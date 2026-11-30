@@ -11,3 +11,7 @@
 - Siege commander candidates show portraits and separate character and command benefits.
 - The Infirmary and Monasteries open when the siege starts. Library shelves open their illustrated books and hover labels sit above visiting figures.
 - Updated intelligence labels and corrected the foreground lance in Cavalry Training.
+
+Windows build verification: 57 editor checks passed. The exported player passed 79 fleet and council checks, 18 monastery checks, 18 final stand checks, 152 journal and strategic-status checks, and 219 Senate checks.
+
+The broader statistics suite passed 47 checks before stopping at a fixture that expects older overview labels. The entire campaign was not replayed for this release.
