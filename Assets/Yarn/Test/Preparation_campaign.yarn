@@ -1,4 +1,4 @@
-﻿title: prepIntelligence
+title: prepIntelligence
 ---
 <b>Siege Preparation — Intelligence</b>: Before the Sultan arrives, strangers still enter his moving camp without attracting much notice. Sphrantzes lays four plans before you. Each cover opens different doors; every agent must live among the men who intend to destroy us.
 -> Send a loyal servant disguised as a beggar. +1 agent; +2 days of land-operation delay; +25 camp alert on arrival.
@@ -124,7 +124,7 @@ title: prepGalataGovernor
 -> Promise Galata to Giovanni after victory. Loyalty +15; retain imperial control for now. <<if GetBool("bCharWarrior0")>>
     <<GrantGalata later>>
     The promise is recorded. It will be honoured upon victory if Galata remains in your hands.
--> Grant autonomous rule immediately. Loyalty +30; Galata defences +25. <<if GetBool("bCharWarrior0")>>
+-> Grant autonomous rule immediately. His loyalty will govern Galata's response. Loyalty +30; Galata defences +25. <<if GetBool("bCharWarrior0")>>
     <<GrantGalata now>>
     Giovanni takes responsibility for the district and reinforces its defences.
 -> Restore the podesta and friendly neutrality.
@@ -213,35 +213,45 @@ title: galata32
 title: giovanniWarning
 ---
 <b>Giovanni Asks for Guarantees</b>: Giovanni’s captains resent your demands on autonomous Galata. He asks for a settlement before resentment becomes defiance.
--> Pay his men 3,000 gold. Loyalty +20. <<if GetInt("iMoney") >= 3000>>
-    <<Change iMoney -3000>>
+-> Make his concerns go away with gold. Pay 5,000 gold. Giovanni's loyalty +20. <<if GetInt("iMoney") >= 5000>>
+    <<Change iMoney -5000>>
     <<CharacterLoyalty 0 20>>
-    <<SetInt iGiovanniWarning 1>>
-    His captains accept the settlement.
--> Refuse. Loyalty −10; the warning remains unresolved.
+    His captains count out the pay. Giovanni gives his word that the men will stand to their posts.
+-> War Economy: promise his family exclusive trade rights in Pontus. Venice goodwill −20, Genoa +10. <<if GetInt("iFocus") == 2>> #focus:2
+    <<GiovanniGoodwill -20 10>>
+    Giovanni asks for the charter under your seal. By evening a copy is on its way to Genoa. The Venetian merchants find their names struck from the grant.
+-> Diplomacy: back his family's hereditary claim to Galata after the war, bypassing Genoa's appointments. Genoa goodwill −20, Giovanni's loyalty +20. <<if GetInt("iFocus") == 4>> #focus:4
+    <<GiovanniGoodwill 0 -20>>
+    <<CharacterLoyalty 0 20>>
+    “Then my son may hold what I defend today.” Giovanni folds your pledge into his coat. Genoa's envoy asks to see you privately.
+-> Tell him to get back to his duties. You have no time for this. Giovanni's loyalty −10.
     <<CharacterLoyalty 0 -10>>
-    <<SetInt iGiovanniWarning 1>>
-    Giovanni leaves with his demands unanswered.
+    Giovanni bows and leaves. His captains follow him across the harbour.
+<<SetInt iGiovanniWarning 1>>
 ===
 title: giovanniThrone
 ---
-<b>The Purple or the Walls</b>: Giovanni holds Galata, commands armed followers and believes you have broken faith with him. Now his supporters demand that he take the imperial throne. This crisis follows an earlier warning.
--> Buy a settlement: 6,000 gold; loyalty +30. <<if GetInt("iMoney") >= 6000>>
-    <<Change iMoney -6000>>
+<b>The Purple or the Walls</b>: Giovanni holds Galata. His captains have crossed the harbour to demand the imperial throne for him. They wait outside the council chamber for your answer.
+-> Buy a settlement for 25,000 gold. Giovanni's loyalty +30. <<if GetInt("iMoney") >= 25000>>
+    <<Change iMoney -25000>>
     <<CharacterLoyalty 0 30>>
-    <<SetInt iGiovanniCrisis 1>>
     His officers accept terms and abandon the challenge.
--> Send 75 Varangians to arrest the conspirators. Lose 25 guards; Giovanni is imprisoned and Galata returns to imperial control. <<if GetInt("iVarangians") >= 75>>
-    <<Change iVarangians -25>>
+-> Arrest the conspirators. Requires 100 Varangians. Lose 20–40 guards, 100–300 infantry and 75–200 archers, up to the men available. Genoa goodwill −30, Venice +10. <<if GetInt("iVarangians") >= 100>>
+    <<RndChange iVarangians -40 -20>>
+    <<RndChange iInfantry -300 -100>>
+    <<RndChange iArchers -200 -75>>
+    <<GiovanniGoodwill 10 -30>>
     <<Change bCharWarrior0 FALSE>>
     <<SetInt iCourtState0 4>>
     <<GalataState 1>>
-    <<SetInt iGiovanniCrisis 1>>
-    The guard breaks the conspiracy.
--> Without the means to resist, concede the throne.
-    <<SetInt iGiovanniCrisis 1>>
+    The Varangians take Giovanni into custody. Some of his followers fall in the fighting, others desert. By morning the Emperor's officers hold Galata.
+-> Diplomacy: spend 3 secrets to have your agents contact Giovanni's father. <<if GetInt("iFocus") == 4 && GetInt("iSecrets") >= 3>> #focus:4
+    <<Change iSecrets -3>>
+    His father's letter comes under the family seal. “Stand by the Emperor. Disgrace our name in Galata and you will have had the last of your inheritance.” Giovanni reads it twice, dismisses his captains and returns to the walls.
+-> Concede the throne.
     <<SetInt iDeposed 1>>
-    You are deposed. Your reign ends; Giovanni’s seizure of the throne does not promise that the City will survive.
+    You surrender the purple. Giovanni takes the throne, and the defence of the City passes to him.
+<<SetInt iGiovanniCrisis 1>>
 ===
 
 title: cardinalReturns

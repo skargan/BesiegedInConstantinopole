@@ -12,15 +12,21 @@ using UnityEngine.UI;
 public sealed class CompactMilitaryCapture : MonoBehaviour
 {
     string output;int passed;int oldWidth,oldHeight;FullScreenMode oldMode;
+    bool fleetOnly;
     readonly List<string> checks=new List<string>();
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     static void Begin()
     {
-        if(!Environment.GetCommandLineArgs().Contains("-compact-military-capture"))return;
-        string path=Path.GetFullPath(Path.Combine(Application.dataPath,"../Captures/CompactMilitary"));Directory.CreateDirectory(path);
+        var args=Environment.GetCommandLineArgs();
+        bool focused=args.Contains("-fleet-orders-check");
+        if(!focused&&!args.Contains("-compact-military-capture"))return;
+        string path=Path.GetFullPath(Path.Combine(Application.dataPath,focused?"../Captures/FleetOrders":"../Captures/CompactMilitary"));Directory.CreateDirectory(path);
         SaveGames.TestRoot=Path.Combine(path,"Saves");VariableSingleton.TestSavePath=Path.Combine(SaveGames.TestRoot,"checkpoint.json");
         Directory.CreateDirectory(SaveGames.TestRoot);
-        var go=new GameObject("Maritime verification");DontDestroyOnLoad(go);go.AddComponent<CompactMilitaryCapture>().output=path;
+        var go=new GameObject("Maritime verification");DontDestroyOnLoad(go);
+        var capture=go.AddComponent<CompactMilitaryCapture>();
+        capture.output=path;
+        capture.fleetOnly=focused;
     }
     void Check(bool ok,string name){if(!ok)throw new Exception(name);checks.Add("PASS "+name);passed++;}
     string State()=>JsonUtility.ToJson(VariableSingleton.Instance.CaptureState());
@@ -63,6 +69,11 @@ public sealed class CompactMilitaryCapture : MonoBehaviour
         foreach(var size in new[]{new Vector2Int(1600,900),new Vector2Int(1280,720),new Vector2Int(1920,1080)})
         {
             Screen.SetResolution(size.x,size.y,false);yield return new WaitForSecondsRealtime(.3f);VariableSingleton.Instance.RestoreValidated(baseline);
+            if(fleetOnly){
+                yield return FleetOrdersChecks(council,size.x);
+                if(size.x==1600)yield return ReleaseCouncilChecks(council);
+                continue;
+            }
             passed+=IntelligenceSpySummaryChecks.Run(council);foreach(int spies in new[]{7,8}){VariableSingleton.SetInt("iSpies",spies);council.Spies();yield return null;Capture("intelligence-"+spies+"-"+size.x+".png");}VariableSingleton.Instance.RestoreValidated(baseline);
             council.TroopUpgrades();yield return new WaitForSecondsRealtime(.8f);Canvas.ForceUpdateCanvases();
             Check(!FindObjectsOfType<ScrollRect>().Any(s=>s.isActiveAndEnabled),"Upgrades has no scrolling at "+size.x);
@@ -80,15 +91,95 @@ public sealed class CompactMilitaryCapture : MonoBehaviour
             Capture("upgrades-pending-"+size.x+".png");
             VariableSingleton.Instance.RestoreValidated(baseline);council.Fleet();yield return new WaitForSecondsRealtime(.8f);
             Check(!FindObjectsOfType<ScrollRect>().Any(s=>s.isActiveAndEnabled),"Fleet overview has no scrolling");
-            foreach(var label in new[]{"Change mission","Plan naval battle","Build warships","All shipyard orders"})Check(FindObjectsOfType<Button>().Any(b=>b.GetComponentInChildren<TMP_Text>()?.text==label),"Fleet action retained: "+label);
+            foreach(var label in new[]{"Change mission","Plan naval battle","Open shipyard"})Check(FindObjectsOfType<Button>().Any(b=>b.GetComponentInChildren<TMP_Text>()?.text==label),"Fleet action retained: "+label);
             Check(FindObjectsOfType<Button>().Any(b=>b.GetComponentInChildren<TMP_Text>()?.text.StartsWith("Repair ships")??false),"Repair remains available");
             Capture("fleet-"+size.x+".png");CheckLayout();
-            FindObjectsOfType<Button>().First(b=>b.GetComponentInChildren<TMP_Text>()?.text=="All shipyard orders").onClick.Invoke();yield return null;
+            FindObjectsOfType<Button>().First(b=>b.GetComponentInChildren<TMP_Text>()?.text=="Open shipyard").onClick.Invoke();yield return null;
             Check(FindObjectsOfType<TMP_Text>().Any(t=>t.text=="No shipyard orders in progress."),"Shipyard details reachable");ControlSingleton.Instance.ReturnAction();yield return null;
             VariableSingleton.SetInt("iShips",0);VariableSingleton.SetInt("iSpies",0);council.Fleet();yield return null;
             Check(!FindObjectsOfType<Button>().First(b=>b.GetComponentInChildren<TMP_Text>()?.text=="Plan naval battle").interactable,"No fleet cannot launch battle");
             Check(FindObjectsOfType<TMP_Text>().Any(t=>t.text=="Unknown"),"Enemy fleet hidden without intelligence");Capture("fleet-empty-"+size.x+".png");council.Hide();
         }
+    }
+    IEnumerator FleetOrdersChecks(CouncilUI council,int width)
+    {
+        Button FindButton(Transform root,string label)=>root.GetComponentsInChildren<Button>().Single(b=>b.GetComponentInChildren<TMP_Text>()?.text==label);
+        VariableSingleton.SetInt("iShips",6);
+        VariableSingleton.SetInt("iFleet",5);
+        VariableSingleton.ChangeBool("bStraitsOpen",true);
+        council.Fleet();
+        yield return null;
+        var desk=GameObject.Find("Command desk").transform;
+        var yard=desk.Find("Shipyards");
+        Check(yard.GetComponentsInChildren<Button>().Length==1,"Exactly one shipyard button at "+width);
+        Capture("fleet-overview-"+width+".png");
+        FindButton(yard,"Open shipyard").onClick.Invoke();
+        yield return null;
+        var shipyard=GameObject.Find("Shipyard screen").transform;
+        Check(FindButton(shipyard,"Build warships")!=null&&FindButton(shipyard,"All orders & recruitment logistics")!=null,"Shipyard retains construction and logistics");
+        council.Fleet();
+        yield return null;
+        FindButton(GameObject.Find("Command desk").transform,"Change mission").onClick.Invoke();
+        yield return null;
+        var page=GameObject.Find("Council screen").transform;
+        Check(page.Find("Scene heading")==null&&page.GetComponentsInChildren<TMP_Text>().Count(t=>t.text=="Orders for the Fleet")==1,"Fleet orders has one heading");
+        int turn=VariableSingleton.Turn;
+        for(int mission=0;mission<5;mission++){
+            page.Find("Command desk/Fleet mission "+mission).GetComponentInChildren<Button>().onClick.Invoke();
+            yield return null;
+            desk=GameObject.Find("Command desk").transform;
+            Canvas.ForceUpdateCanvases();
+            var labels=desk.GetComponentsInChildren<TMP_Text>();
+            foreach(var label in labels)label.ForceMeshUpdate();
+            Check(labels.All(t=>!t.isTextOverflowing),"Mission "+mission+" text fits at "+width);
+            Check(labels.Any(t=>t.text=="6 warships · Entire fleet")&&labels.Any(t=>t.text==(mission==3?"No routine reports":"In 14–21 active siege days")),"Mission "+mission+" shows commitment and report timing");
+            Check(FindButton(desk,"Confirm mission").GetComponent<TurnActionButton>()!=null,"Confirmation keeps the hourglass");
+            Capture("fleet-review-"+mission+"-"+width+".png");
+            FindButton(desk,"Cancel").onClick.Invoke();
+            yield return null;
+            page=GameObject.Find("Council screen").transform;
+            Check(VariableSingleton.Turn==turn&&CouncilActions.Int("iFleet")==5&&page.Find("Command desk/Fleet mission "+mission)!=null,"Cancel returns to orders without advancing time");
+        }
+        council.Hide();
+    }
+    IEnumerator ReleaseCouncilChecks(CouncilUI council)
+    {
+        Check(Application.version=="46"&&CouncilUI.BuildLabel.StartsWith("Version 46"),"Windows player and menu both identify Version 46");
+        foreach(var open in new Action[]{council.Infirmary,council.MonasticResearchView}){
+            open();
+            yield return null;
+            var desk=GameObject.Find("Infirmary desk");
+            Check(desk!=null&&desk.GetComponentsInChildren<Button>().Length==1&&
+                desk.GetComponentsInChildren<TMP_Text>().Any(t=>t.text.Contains("unavailable before the start of the siege")),"Pre-siege medical entry shows the lock and Return");
+        }
+        council.CommanderSelection();
+        yield return null;
+        Canvas.ForceUpdateCanvases();
+        var bonuses=GameObject.Find("Council screen").GetComponentsInChildren<TMP_Text>()
+            .Where(t=>t.text.StartsWith("<b>Character bonus")||t.text.StartsWith("<b>Commander bonus")).ToArray();
+        foreach(var label in bonuses)label.ForceMeshUpdate();
+        Check(bonuses.Length>=2&&bonuses.All(t=>!t.isTextOverflowing),"Commander rows show both bonuses without overflowing");
+        Capture("commander-1600.png");
+
+        council.Palace();
+        yield return null;
+        Canvas.ForceUpdateCanvases();
+        var title=PalaceBookReader.Books[0].title;
+        var shelf=GameObject.Find("Hotspot · "+title).GetComponent<LocationHotspot>();
+        var pixel=(Vector2)RectTransformUtility.WorldToScreenPoint(null,shelf.rectTransform.TransformPoint(
+            Rect.NormalizedToPoint(shelf.rectTransform.rect,new Vector2(.18f,.68f))));
+        var pointer=new PointerEventData(EventSystem.current){position=pixel,button=PointerEventData.InputButton.Left};
+        shelf.OnPointerEnter(pointer);
+        var caption=shelf.transform.Find("Hover label").GetComponent<Canvas>();
+        Check(caption.gameObject.activeSelf&&caption.overrideSorting&&caption.sortingOrder>shelf.canvas.sortingOrder,"Library shelf hover draws above the location");
+        shelf.OnPointerClick(pointer);
+        yield return null;
+        var reader=GameObject.Find("Palace library reader");
+        Check(reader!=null&&reader.GetComponentInChildren<RawImage>().texture!=null&&
+            reader.GetComponentsInChildren<TMP_Text>().Any(t=>t.text==title),"Clicking a library shelf opens the illustrated book");
+        Capture("palace-library-1600.png");
+        reader.GetComponentsInChildren<Button>().Single(b=>b.GetComponentInChildren<TMP_Text>().text=="Close").onClick.Invoke();
+        council.Hide();
     }
     void CheckLayout()
     {

@@ -899,7 +899,7 @@
         "x": 0.384765625,
         "y": 0.5871156661786237
       },
-      "role": "Army assembly Â· grain Â· overland siege supply",
+      "role": "Army assembly · grain · overland siege supply",
       "group": "thrace",
       "note": "",
       "front": {
@@ -907,7 +907,7 @@
         "y": 0.5856515373352855
       },
       "referenceName": "Thrace",
-      "summary": "Thrace Â· Army assembly Â· grain Â· overland siege supply"
+      "summary": "Thrace · Army assembly · grain · overland siege supply"
     },
     {
       "id": "bulgaria",
@@ -1703,7 +1703,7 @@
         "x": 0.3720703125,
         "y": 0.6896046852122987
       },
-      "role": "Grain Â· cavalry routes Â· Danube security",
+      "role": "Grain · cavalry routes · Danube security",
       "group": "bulgaria",
       "note": "",
       "front": {
@@ -1711,7 +1711,7 @@
         "y": 0.6822840409956077
       },
       "referenceName": "Bulgaria / Paristrion",
-      "summary": "Bulgaria / Paristrion Â· Grain Â· cavalry routes Â· Danube security"
+      "summary": "Bulgaria / Paristrion · Grain · cavalry routes · Danube security"
     },
     {
       "id": "macedonia",
@@ -2763,7 +2763,7 @@
         "x": 0.28662109375,
         "y": 0.5856515373352855
       },
-      "role": "Grain depots Â· infantry Â· western communications",
+      "role": "Grain depots · infantry · western communications",
       "group": "macedonia",
       "note": "Thessaloniki is the first operational provincial network.",
       "front": {
@@ -2771,7 +2771,7 @@
         "y": 0.5841874084919473
       },
       "referenceName": "Macedonia / Thessaly / Ottoman Epirus, including Thessaloniki",
-      "summary": "Macedonia / Thessaly / Ottoman Epirus, including Thessaloniki Â· Grain depots Â· infantry Â· western communications"
+      "summary": "Macedonia / Thessaly / Ottoman Epirus, including Thessaloniki · Grain depots · infantry · western communications"
     },
     {
       "id": "bithynia",
@@ -3163,7 +3163,7 @@
         "x": 0.474609375,
         "y": 0.4787701317715959
       },
-      "role": "Bursa workshops Â· Izmit shipping Â· provisions",
+      "role": "Bursa workshops · Izmit shipping · provisions",
       "group": "bithynia",
       "note": "",
       "front": {
@@ -3171,7 +3171,7 @@
         "y": 0.4875549048316252
       },
       "referenceName": "Bursa / Izmit",
-      "summary": "Bursa / Izmit Â· Bursa workshops Â· Izmit shipping Â· provisions"
+      "summary": "Bursa / Izmit · Bursa workshops · Izmit shipping · provisions"
     },
     {
       "id": "karasi",
@@ -3527,7 +3527,7 @@
         "x": 0.4111328125,
         "y": 0.44655929721815524
       },
-      "role": "Straits shipping Â· infantry Â· coastwatch",
+      "role": "Straits shipping · infantry · coastwatch",
       "group": "karasi",
       "note": "",
       "front": {
@@ -3535,7 +3535,7 @@
         "y": 0.45534407027818447
       },
       "referenceName": "Karasi",
-      "summary": "Karasi Â· Straits shipping Â· infantry Â· coastwatch"
+      "summary": "Karasi · Straits shipping · infantry · coastwatch"
     },
     {
       "id": "aydin",
@@ -4079,7 +4079,7 @@
         "x": 0.4140625,
         "y": 0.363103953147877
       },
-      "role": "Aegean ports Â· grain Â· maritime supply",
+      "role": "Aegean ports · grain · maritime supply",
       "group": "aydin",
       "note": "",
       "front": {
@@ -4087,7 +4087,7 @@
         "y": 0.3367496339677891
       },
       "referenceName": "Lydia / Saruhan / Aydin",
-      "summary": "Lydia / Saruhan / Aydin Â· Aegean ports Â· grain Â· maritime supply"
+      "summary": "Lydia / Saruhan / Aydin · Aegean ports · grain · maritime supply"
     },
     {
       "id": "mentese",
@@ -4855,7 +4855,7 @@
         "x": 0.44189453125,
         "y": 0.25475841874084915
       },
-      "role": "Southern harbours Â· timber Â· coastal security",
+      "role": "Southern harbours · timber · coastal security",
       "group": "mentese",
       "note": "",
       "front": {
@@ -4863,7 +4863,7 @@
         "y": 0.2562225475841874
       },
       "referenceName": "Menteshe / Teke",
-      "summary": "Menteshe / Teke Â· Southern harbours Â· timber Â· coastal security"
+      "summary": "Menteshe / Teke · Southern harbours · timber · coastal security"
     },
     {
       "id": "germiyan",
@@ -5279,7 +5279,7 @@
         "x": 0.4638671875,
         "y": 0.38360175695461196
       },
-      "role": "Cavalry levies Â· roads Â· inland grain",
+      "role": "Cavalry levies · roads · inland grain",
       "group": "germiyan",
       "note": "",
       "front": {
@@ -5287,7 +5287,7 @@
         "y": 0.38360175695461196
       },
       "referenceName": "Germiyan",
-      "summary": "Germiyan Â· Cavalry levies Â· roads Â· inland grain"
+      "summary": "Germiyan · Cavalry levies · roads · inland grain"
     },
     {
       "id": "anatolia",
@@ -5615,7 +5615,7 @@
         "x": 0.52880859375,
         "y": 0.4524158125915081
       },
-      "role": "Inland manpower Â· roads Â· grain",
+      "role": "Inland manpower · roads · grain",
       "group": "anatolia",
       "note": "Byzantine-perspective operational district. Boundaries follow the painted plateau and river corridors; not a claim of restored theme administration.",
       "front": {
@@ -5623,7 +5623,7 @@
         "y": 0.4948755490483162
       },
       "referenceName": "Ankara and central plateau",
-      "summary": "Ankara and central plateau Â· Inland manpower Â· roads Â· grain"
+      "summary": "Ankara and central plateau · Inland manpower · roads · grain"
     },
     {
       "id": "hungary",
@@ -17548,7 +17548,7 @@
         "x": 0.572,
         "y": 0.542
       },
-      "role": "Black Sea ports Â· timber Â· coastal levies",
+      "role": "Black Sea ports · timber · coastal levies",
       "group": "candar",
       "note": "Ottoman-controlled inland Paphlagonia is a campaign simplification; the independent Candar coast is shown separately.",
       "front": {
@@ -18232,7 +18232,7 @@
         "x": 0.625,
         "y": 0.4978038067349927
       },
-      "role": "Eastern manpower Â· Black Sea communications",
+      "role": "Eastern manpower · Black Sea communications",
       "group": "armeniakon",
       "note": "Byzantine-perspective operational district. Boundaries follow the painted plateau and river corridors; not a claim of restored theme administration.",
       "front": {
@@ -18240,7 +18240,7 @@
         "y": 0.4948755490483162
       },
       "referenceName": "Amasya / Samsun",
-      "summary": "Amasya / Samsun Â· Eastern manpower Â· Black Sea communications"
+      "summary": "Amasya / Samsun · Eastern manpower · Black Sea communications"
     },
     {
       "id": "bosnia",
@@ -20101,7 +20101,7 @@
         "x": 0.68554688,
         "y": 0.47144949
       },
-      "role": "Eastern diplomacy Â· funds and provisions through Trebizond",
+      "role": "Eastern diplomacy · funds and provisions through Trebizond",
       "note": "Aq Qoyunlu and Qara Qoyunlu lands are grouped here. These are rival courts; your present embassy approaches the Aq Qoyunlu through Trebizond.",
       "referenceName": "Aq Qoyunlu / Qara Qoyunlu",
       "summary": "The Turkmen confederations bring together rival pastoral dynasties and trading towns across eastern Anatolia and its hinterland."
@@ -22502,7 +22502,7 @@
       "id": "lithuania",
       "name": "Lithuanian frontier",
       "kind": "ally",
-      "role": "Grand Duchy of Lithuania Â· southern frontier",
+      "role": "Grand Duchy of Lithuania · southern frontier",
       "group": "poland_lithuania",
       "note": "Lithuania and Poland share Casimir IV, but remain distinct polities. This contested lower-Dnieper frontier opens their existing common embassy, not a second aid account.",
       "referenceName": "Lithuanian frontier",
@@ -23642,7 +23642,7 @@
       "id": "lithuania_part2",
       "name": "Lithuanian frontier",
       "kind": "island",
-      "role": "Grand Duchy of Lithuania Â· southern frontier",
+      "role": "Grand Duchy of Lithuania · southern frontier",
       "group": "poland_lithuania",
       "note": "Lithuania and Poland share Casimir IV, but remain distinct polities. This contested lower-Dnieper frontier opens their existing common embassy, not a second aid account.",
       "referenceName": "Lithuanian frontier",
@@ -23678,7 +23678,7 @@
       "id": "lithuania_part3",
       "name": "Lithuanian frontier",
       "kind": "island",
-      "role": "Grand Duchy of Lithuania Â· southern frontier",
+      "role": "Grand Duchy of Lithuania · southern frontier",
       "group": "poland_lithuania",
       "note": "Lithuania and Poland share Casimir IV, but remain distinct polities. This contested lower-Dnieper frontier opens their existing common embassy, not a second aid account.",
       "referenceName": "Lithuanian frontier",
@@ -23722,7 +23722,7 @@
       "id": "lithuania_part4",
       "name": "Lithuanian frontier",
       "kind": "island",
-      "role": "Grand Duchy of Lithuania Â· southern frontier",
+      "role": "Grand Duchy of Lithuania · southern frontier",
       "group": "poland_lithuania",
       "note": "Lithuania and Poland share Casimir IV, but remain distinct polities. This contested lower-Dnieper frontier opens their existing common embassy, not a second aid account.",
       "referenceName": "Lithuanian frontier",

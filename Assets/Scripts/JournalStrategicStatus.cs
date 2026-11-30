@@ -17,7 +17,11 @@ public static class JournalStrategicStatus
     }
     public static List<Indicator> Read(){
         int galata=PreparationCampaign.GalataState;
+        int shortageDays=DailyLifeEvents.I("iHungerDays");
+        string foodStatus=shortageDays==0?"No shortages":
+            "Shortage day "+shortageDays+" · Public morale −"+SharedProvisions.Format(SharedProvisions.Stock("cityPenalty"))+" points";
         var rows=new List<Indicator>{
+            new Indicator("food","Food situation",foodStatus),
             new Indicator("bosphorus","Bosphorus Passage",VariableSingleton.GetBoolVariable("bStraitsOpen")?"Open":"Closed"),
             new Indicator("chain","Golden Horn Chain",VariableSingleton.GetBoolVariable("bGoldenHornChain")?"Present":"Absent"),
             new Indicator("galata","Galata Alignment",galata==3?"Pro-Ottoman":galata==1||galata==2?"Pro-Emperor":"Neutral"),

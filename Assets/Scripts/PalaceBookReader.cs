@@ -24,7 +24,15 @@ public sealed class PalaceBookReader : MonoBehaviour
     {
         var shade=CampaignHUD.Panel(transform,"Reading shade",Vector2.zero,Vector2.one);shade.GetComponent<Image>().color=new Color(0,0,0,.86f);
         var leaf=CampaignHUD.Panel(shade.transform,"Illustrated leaf",new Vector2(.035f,.04f),new Vector2(.965f,.96f));
-        var image=leaf.AddComponent<RawImage>();image.texture=Resources.Load<Texture2D>("UI/PalaceLibrary/"+Images[index]);leaf.GetComponent<Image>().color=Color.clear;
+        // The panel already owns an Image. Give the page illustration its own Graphic.
+        var artwork=new GameObject("Page artwork",typeof(RectTransform),typeof(RawImage));
+        artwork.transform.SetParent(leaf.transform,false);
+        var rect=artwork.GetComponent<RectTransform>();
+        rect.anchorMin=Vector2.zero;rect.anchorMax=Vector2.one;rect.offsetMin=rect.offsetMax=Vector2.zero;
+        var image=artwork.GetComponent<RawImage>();
+        image.texture=Resources.Load<Texture2D>("UI/PalaceLibrary/"+Images[index]);
+        image.raycastTarget=false;
+        leaf.GetComponent<Image>().color=Color.clear;
         var ink=new Color(.17f,.105f,.055f);var book=Books[index];
         var title=CampaignHUD.Label(leaf.transform,book.title,new Vector2(.40f,.86f),new Vector2(.95f,.95f),30);title.color=ink;title.alignment=TextAlignmentOptions.Center;title.enableAutoSizing=true;title.fontSizeMin=22;title.fontSizeMax=30;
         var sub=CampaignHUD.Label(leaf.transform,book.subtitle,new Vector2(.40f,.80f),new Vector2(.95f,.86f),20);sub.color=ink;sub.alignment=TextAlignmentOptions.Center;

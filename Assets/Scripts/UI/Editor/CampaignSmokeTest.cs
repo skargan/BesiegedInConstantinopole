@@ -435,7 +435,7 @@ public class CampaignSmokeProbe : MonoBehaviour
         VariableSingleton.Instance.EnduringWall.Restore("InnerWall", false);
         VariableSingleton.Instance.EnduringWall.Abandon();
         CampaignHUD.Instance.CheckEnding();
-        Check(GameObject.Find("Campaign Modal") != null, "Loss opens ending screen");
+        Check(FinalStand.Active && GameObject.Find("Final stand wave 1") != null, "Last wall opens the final stand");
         VariableSingleton.ContinueRequested = false;
         SceneManager.LoadScene("Continue Game");
         yield return Frames(10);

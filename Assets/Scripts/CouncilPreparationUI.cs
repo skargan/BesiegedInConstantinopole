@@ -4,8 +4,8 @@ public partial class CouncilUI
 {
     public void FleetOrders()
     {
-        var pane=MilitaryCanvas("Orders for the Fleet","fleet-orders","");ControlSingleton.Instance.ReturnAction=Fleet;
-        CompactText(pane,"ORDERS FOR THE FLEET",.04f,.92f,.96f,.99f,28);
+        var pane=MilitaryCanvas("Orders for the Fleet","fleet-orders","",showSceneHeading:false);ControlSingleton.Instance.ReturnAction=Fleet;
+        CompactText(pane,"Orders for the Fleet",.04f,.92f,.96f,.99f,30);
         int[] sequence={3,2,4,1,0};for(int n=0;n<sequence.Length;n++){int mission=sequence[n];float top=.91f-n*.158f;var row=CompactCard(pane,"Fleet mission "+mission,top-.15f,top);
         CompactText(row,FleetMissionRules.Names[mission],.025f,.66f,.975f,.98f,23);
         CompactText(row,FleetMissionRules.Descriptions[mission],.025f,.06f,.73f,.65f,19);
@@ -15,12 +15,38 @@ public partial class CouncilUI
     }
     public void ReviewFleetMission(int mission)
     {
-        if(mission<0||mission>4)return;var pane=MilitaryCanvas("Review Fleet orders","fleet-orders","");ControlSingleton.Instance.ReturnAction=FleetOrders;
-        CompactText(pane,FleetMissionRules.Names[mission],.05f,.83f,.95f,.98f,30);
-        CompactText(pane,FleetMissionRules.Descriptions[mission],.05f,.48f,.95f,.82f,25);
-        CompactText(pane,mission==3?"The Fleet participates in the defence during assaults; no routine report cycle.":"The whole Fleet takes this mission. Reports arrive after 14–21 active siege days; changing orders restarts that interval.",.05f,.25f,.95f,.48f,22);
-        bool submitted=false;var confirm=CampaignHUD.MakeTurnButton(pane,"Confirm mission",new Vector2(.05f,.12f),new Vector2(.95f,.23f),()=>{if(submitted)return;bool ok=PreparationCampaign.ChangeFleet(mission,out var report);submitted=ok;Finish(ok,report);});confirm.interactable=CouncilActions.Int("iShips")>0&&CouncilActions.Int("iFleet")!=mission&&(mission!=2||VariableSingleton.GetBoolVariable("bStraitsOpen"));
-        CampaignHUD.MakeButton(pane,"Cancel",new Vector2(.25f,.025f),new Vector2(.75f,.10f),FleetOrders);
+        if(mission<0||mission>4)return;
+        var pane=MilitaryCanvas("Review Fleet orders","fleet-orders","",showSceneHeading:false);
+        var desk=(RectTransform)pane;
+        desk.anchorMin=new Vector2(.445f,.235f);
+        desk.anchorMax=new Vector2(.985f,.935f);
+        desk.GetComponent<UnityEngine.UI.Image>().color=ImperialTheme.Navy;
+        ControlSingleton.Instance.ReturnAction=FleetOrders;
+
+        bool defence=mission==3;
+        CompactText(pane,FleetMissionRules.Names[mission],.06f,.81f,.94f,.95f,34);
+        CompactText(pane,defence?"Guard the Golden Horn and support the walls with arrows and cannon fire during assaults."
+            :FleetMissionRules.Descriptions[mission],.06f,.64f,.94f,.81f,24);
+
+        var terms=CompactCard(pane,"Mission commitments",.235f,.59f);
+        int ships=CouncilActions.Int("iShips");
+        CompactText(terms,"Fleet commitment",.04f,.72f,.42f,.94f,22);
+        CompactText(terms,ships==1?"The only warship":ships.ToString("N0")+" warships · Entire fleet",.43f,.72f,.96f,.94f,23);
+        CompactText(terms,"First report",.04f,.41f,.42f,.64f,22);
+        CompactText(terms,defence?"No routine reports":"In 14–21 active siege days",.43f,.41f,.96f,.64f,23);
+        if(!defence)CompactText(terms,"Changing orders restarts the report interval.",.04f,.08f,.96f,.32f,20);
+
+        var cancel=CampaignHUD.MakeButton(pane,"Cancel",new Vector2(.06f,.075f),new Vector2(.37f,.19f),FleetOrders);
+        ImperialTheme.Button(cancel);
+        bool submitted=false;
+        var confirm=CampaignHUD.MakeTurnButton(pane,"Confirm mission",new Vector2(.40f,.075f),new Vector2(.94f,.19f),()=>{
+            if(submitted)return;
+            bool ok=PreparationCampaign.ChangeFleet(mission,out var report);
+            submitted=ok;
+            Finish(ok,report);
+        });
+        ImperialTheme.Button(confirm);
+        confirm.interactable=ships>0&&CouncilActions.Int("iFleet")!=mission&&(mission!=2||VariableSingleton.GetBoolVariable("bStraitsOpen"));
     }
 
     public void ReviewNavalBattle()

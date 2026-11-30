@@ -20,6 +20,15 @@ public class LocationHotspot:MaskableGraphic,ICanvasRaycastFilter,IPointerEnterH
         var hotspot=go.GetComponent<LocationHotspot>();var r=hotspot.rectTransform;r.anchorMin=Vector2.zero;r.anchorMax=Vector2.one;r.offsetMin=r.offsetMax=Vector2.zero;
         hotspot.Shape=polygon;hotspot.Action=action;hotspot.raycastTarget=true;
         var box=CampaignHUD.Panel(go.transform,"Hover label",Vector2.zero,Vector2.zero);box.GetComponent<Image>().color=new Color(.025f,.045f,.07f,.95f);box.GetComponent<Image>().raycastTarget=false;
+        // Sort the caption above figures without moving the hit area or its outline.
+        var canvas=painting.GetComponentInParent<Canvas>();
+        if(canvas!=null)
+        {
+            var overlay=box.AddComponent<Canvas>();
+            overlay.overrideSorting=true;
+            overlay.sortingLayerID=canvas.sortingLayerID;
+            overlay.sortingOrder=canvas.sortingOrder+1;
+        }
         hotspot.caption=box.GetComponent<RectTransform>();hotspot.caption.pivot=new Vector2(0,1);hotspot.caption.sizeDelta=new Vector2(220,43);
         var text=CampaignHUD.Label(box.transform,label,new Vector2(.05f,.05f),new Vector2(.95f,.95f),21);text.color=new Color(1f,.86f,.54f);text.raycastTarget=false;text.alignment=TMPro.TextAlignmentOptions.Center;
         box.SetActive(false);hotspot.SetVerticesDirty();return hotspot;

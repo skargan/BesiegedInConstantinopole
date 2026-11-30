@@ -10,7 +10,7 @@ using TMPro;
 
 // Shared campaign status and modal screens. The existing phase components own the turn flow.
 
-public class CampaignHUD : MonoBehaviour
+public partial class CampaignHUD : MonoBehaviour
 
 {
 
@@ -87,6 +87,7 @@ public class CampaignHUD : MonoBehaviour
 
         back.gameObject.SetActive(ControlSingleton.Instance != null && ControlSingleton.Instance.CanGoBack && !HasModal);
 
+        CheckCouncilGuide();
         status.text = VariableSingleton.GetDate().ToString("d MMM yyyy");
 
 
@@ -104,7 +105,15 @@ public class CampaignHUD : MonoBehaviour
 
         if(MehmedAssassination.Victory) reason="Mehmed is dead. The Ottoman commanders abandon the siege. Constantinople endures.";
         else if(CouncilActions.Int("iSurrenderEnding")>0) reason=SurrenderTerms.EndingText;
-        else if (VariableSingleton.Instance.EnduringWall.CityLost) reason = "The last wall has fallen. Constantinople is lost.";
+        else if (VariableSingleton.Instance.EnduringWall.CityLost && DailyLifeEvents.I("iDeposed")==0)
+        {
+            if(VariableSingleton.CompletedSiegeDays>=240) reason="After 240 days, the Ottoman siege collapses. Constantinople endures.";
+            else {
+                if(FinalStand.Stage==0){FinalStand.Begin();if(FinalStand.Active)SaveGames.Checkpoint();}
+                if(FinalStand.Active){ShowStand();return;}
+                reason=FinalStand.Description;
+            }
+        }
 
         else if (VariableSingleton.GetFloatVariable("fHealth") <= 0) reason = DailyLifeEvents.I("iCombatAssassinationFatal")==1 ? "Assassinated in the palace. The Emperor dies of wounds sustained fighting his attacker." : DailyLifeEvents.I("iLifePoisonEnding")==1 ? "Assassinated by poison. The Emperor dies after eating a poisoned loaf." : "The Emperor has died.";
 
@@ -125,14 +134,15 @@ public class CampaignHUD : MonoBehaviour
         if(!MehmedAssassination.Victory && VariableSingleton.GetIntVariable("iDeposed")>0)reason="Giovanni has seized the imperial throne. Your reign ends; the defence continues under another emperor.";
         if (reason == null) return;
 
-        if(MehmedAssassination.Victory || reason=="The Ottoman field army has been destroyed. The siege is broken." || reason=="After 240 days, the Ottoman siege collapses. Constantinople endures.") { PreparationCampaign.HonourVictory(); Achievements.Unlock(0); Achievements.Victory(); }
-        bool ionianVictory=MehmedAssassination.Victory || reason=="The Ottoman field army has been destroyed. The siege is broken." || reason=="After 240 days, the Ottoman siege collapses. Constantinople endures.";
+        if(!SaveGames.Terminal && (FinalStand.Won || MehmedAssassination.Victory || reason=="The Ottoman field army has been destroyed. The siege is broken." || reason=="After 240 days, the Ottoman siege collapses. Constantinople endures.")) { PreparationCampaign.HonourVictory(); Achievements.Unlock(0); Achievements.Victory(); }
+        bool ionianVictory=FinalStand.Won || MehmedAssassination.Victory || reason=="The Ottoman field army has been destroyed. The siege is broken." || reason=="After 240 days, the Ottoman siege collapses. Constantinople endures.";
         reason+=IonianDiplomacy.EndingReflection(ionianVictory);
-        Achievements.CampaignEnded();
-        SaveGames.End("Campaign ended",reason+"\n\nSiege days survived: "+VariableSingleton.CompletedSiegeDays);
+        if(!SaveGames.Terminal)Achievements.CampaignEnded();
+        string title=FinalStand.Stage>=4?FinalStand.Title:"Campaign ended";
+        if(!SaveGames.Terminal)SaveGames.End(title,reason+"\n\nSiege days survived: "+VariableSingleton.CompletedSiegeDays);
         ended = true;
 
-        ShowModal("Campaign ended", reason + "\n\nSiege days survived: " + VariableSingleton.CompletedSiegeDays +
+        ShowModal(title, reason + "\n\nSiege days survived: " + VariableSingleton.CompletedSiegeDays +
 
             "\nYour next attempt begins with what you learned.", false);
 
@@ -144,7 +154,7 @@ public class CampaignHUD : MonoBehaviour
 
     {
 
-        if (ended) return;
+        if (ended || FinalStand.Active || guideOpen) return;
 
         if (modal != null && modal.name == "Campaign Modal")
 
@@ -170,7 +180,7 @@ public class CampaignHUD : MonoBehaviour
 
     {
 
-        if(modal!=null && !ended){Destroy(modal);modal=null;}
+        if(modal!=null && !ended && !FinalStand.Active){Destroy(modal);modal=null;}
 
     }
 
@@ -178,7 +188,7 @@ public class CampaignHUD : MonoBehaviour
 
     {
 
-        if(ended) return;
+        if(ended || FinalStand.Active) return;
 
         if(modal!=null) Destroy(modal);
 
@@ -233,6 +243,43 @@ public class CampaignHUD : MonoBehaviour
         ImperialTheme.Button(MakeButton(card.transform,"Settings",new Vector2(.12f,.35f),new Vector2(.88f,.45f),()=>AudioSettingsUI.Show(canvas.transform)));
         ImperialTheme.Button(MakeButton(card.transform,"Development Options",new Vector2(.12f,.23f),new Vector2(.88f,.33f),()=>{TogglePause();AssaultPractice.Show(FindObjectOfType<ManagerUI>(true));}));
         ImperialTheme.Button(MakeButton(card.transform,"Return to main menu",new Vector2(.12f,.11f),new Vector2(.88f,.21f),()=>{if(SaveGames.CanCheckpointCouncil)VariableSingleton.Instance.Save();SceneManager.LoadScene("Menu");}));
+    }
+
+    void ShowStand()
+    {
+        int wave=FinalStand.Stage;
+        string name="Final stand wave "+wave;
+        if(modal!=null && modal.name==name)return;
+        if(modal!=null){modal.SetActive(false);Destroy(modal);}
+        modal=Panel(canvas.transform,name,Vector2.zero,Vector2.one);
+        ImperialTheme.Panel(modal);
+        var frame=Panel(modal.transform,"The square",new Vector2(.025f,.08f),new Vector2(.52f,.92f));
+        var image=new GameObject("Wave illustration",typeof(RectTransform),typeof(RawImage));
+        image.transform.SetParent(frame.transform,false);
+        var raw=image.GetComponent<RawImage>();
+        raw.texture=Resources.Load<Texture2D>("UI/Endings/"+FinalStand.Artwork);
+        raw.raycastTarget=false;
+        if(raw.texture!=null){
+            var fit=image.AddComponent<AspectRatioFitter>();
+            fit.aspectMode=AspectRatioFitter.AspectMode.FitInParent;
+            fit.aspectRatio=(float)raw.texture.width/raw.texture.height;
+        }
+        Label(modal.transform,"Wave "+wave+" of 3",new Vector2(.55f,.88f),new Vector2(.96f,.95f),23);
+        Label(modal.transform,FinalStand.Title,new Vector2(.55f,.76f),new Vector2(.97f,.89f),40);
+        Label(modal.transform,FinalStand.Description,new Vector2(.55f,.44f),new Vector2(.96f,.76f),24);
+        float top=.43f;
+        for(int i=0;i<4;i++){
+            string order=FinalStand.Order(i);
+            if(order==null)continue;
+            int choice=i;
+            var button=MakeButton(modal.transform,order,new Vector2(.55f,top-.088f),new Vector2(.97f,top),()=>{
+                if(!FinalStand.Resolve(wave,choice))return;
+                if(FinalStand.Active)SaveGames.Checkpoint();
+                CheckEnding();
+            });
+            ImperialTheme.Button(button);
+            top-=.10f;
+        }
     }
 
     private void ShowModal(string title, string body, bool resume)

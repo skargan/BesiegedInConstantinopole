@@ -21,7 +21,8 @@ public sealed class JournalStatusCapture:MonoBehaviour
     }
     IEnumerator Run(){yield return null;SaveMenu.StartCampaign(false);yield return new WaitForSecondsRealtime(2);CampaignHUD.Instance.DismissReport();DecisionJournal.Entries.Clear();
         string randomBefore=JsonUtility.ToJson(UnityEngine.Random.state);int goldBefore=DailyLifeEvents.I("iMoney");
-        Check(JournalStrategicStatus.Read().Count==5,"five initial indicators");Check(Status("union")=="Undecided","initial Union undecided");Check(JsonUtility.ToJson(UnityEngine.Random.state)==randomBefore&&DailyLifeEvents.I("iMoney")==goldBefore,"status projection has no rewards or randomness");
+        Check(JournalStrategicStatus.Read().Count==6,"six initial indicators");
+        Check(Status("food")=="No shortages","initial food status");Check(Status("union")=="Undecided","initial Union undecided");Check(JsonUtility.ToJson(UnityEngine.Random.state)==randomBefore&&DailyLifeEvents.I("iMoney")==goldBefore,"status projection has no rewards or randomness");
         foreach(bool enabled in new[]{false,true}){VariableSingleton.ChangeBool("bStraitsOpen",enabled);VariableSingleton.ChangeBool("bGoldenHornChain",enabled);Check(Status("bosphorus")== (enabled?"Open":"Closed"),"actual passage");Check(Status("chain")== (enabled?"Present":"Absent"),"actual chain");}
         for(int i=0;i<4;i++){PreparationCampaign.SetGalataState(i);Check(Status("galata")== (i==3?"Pro-Ottoman":i==0?"Neutral":"Pro-Emperor"),"formal Galata "+i);}
         foreach(var pair in new[]{new[]{0,0,1},new[]{15,10,1},new[]{16,10,0},new[]{10,16,2},new[]{0,1,2},new[]{1,0,0}}){VariableSingleton.SetInt("iShips",pair[0]);VariableSingleton.SetInt("iTurkShips",pair[1]);Check(Status("sea")==new[]{"Imperial Fleet","Contested","Ottoman Fleet"}[pair[2]],"shared naval threshold "+pair[0]+":"+pair[1]);}

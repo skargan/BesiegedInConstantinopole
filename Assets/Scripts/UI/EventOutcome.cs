@@ -16,7 +16,7 @@ public static class EventOutcome
 
     private static readonly Dictionary<string,string> Names = new Dictionary<string,string> {
 
-        {"iLoyalty7","Isidore loyalty"},{"iLoyalty203","Gennadios loyalty"},
+        {"iLoyalty0","Giovanni loyalty"},{"iLoyalty7","Isidore loyalty"},{"iLoyalty203","Gennadios loyalty"},
         {"iCampAlert","Enemy camp alert (points)"},{"iIncome","Daily merchant levy (gold)"},{"fSultanRage","Sultan's fury"},{"iEnemyDelay","Enemy operations delayed (days)"},{"iTurkCannons","Ottoman cannons"},{"iTurkSpies","Ottoman spies in Constantinople"},{"iPopulation","City population"},{"iMoney","Gold"},{"iInfantry","Infantry"},{"iArchers","Archers"},{"iCavalry","Cavalry"},
 
         {"iVarangians","Varangian Guard"},{"iShips","Ships"},{"iCannons","Cannons"},{"iProvisions","Provisions"},{"iMaterials","Materials"},
@@ -76,6 +76,14 @@ public static class EventOutcome
 
             if(!ints.TryGetValue(v.key,out var old) || old==v.value) continue;
 
+            const string goodwillPrefix = "iDiplomacyGoodwill_";
+            if (v.key.StartsWith(goodwillPrefix) && int.TryParse(v.key.Substring(goodwillPrefix.Length), out int country)
+                && country >= 0 && country < CountryDiplomacy.Definitions.Length)
+            {
+                float difference = (v.value - old) / 100f;
+                report.AppendLine(CountryDiplomacy.Definitions[country].Name + " goodwill: " + difference.ToString("+0.##;-0.##;0") + " → now " + (v.value / 100f).ToString("0.##"));
+                continue;
+            }
             if(v.key=="iFocus") {report.AppendLine("Siege Focus: "+FocusIcon.Names[Mathf.Clamp(v.value,0,4)]);continue;}
 
             if(v.key=="iGrandCannon") {report.AppendLine("Grand Cannon: "+new[]{"None in service","Ottoman possession","City possession"}[Mathf.Clamp(v.value,0,2)]);continue;}

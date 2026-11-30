@@ -1,0 +1,25 @@
+Giustiniani’s throne crisis — local game rules, 13 November 2026
+
+Autonomous Galata
+Giovanni-assisted capture costs 10 loyalty. Granting autonomous rule immediately adds 30 loyalty and 25 defences. While Giovanni holds autonomous Galata, his personal loyalty is the district’s relationship score. Gifts, Senate audiences and events that move Galatan relations move his loyalty. His loyalty also determines which Galatan relationship events can appear. Existing saves use their current Giovanni loyalty. When autonomous rule ends, Galata resumes its previous independent goodwill score. Appointing Giovanni as an imperial governor or promising autonomy after victory does not grant autonomous rule during the siege.
+
+Giovanni Asks for Guarantees
+During the siege, Giovanni must be present, hold autonomous Galata, have loyalty at or below 30, and have received no previous warning. Each answer marks the warning as heard.
+• Pay 5,000 gold for +20 Giovanni loyalty.
+• War Economy (Treasury): promise his family exclusive trade rights in Pontus. Venice goodwill −20 and Genoa +10. No additional personal loyalty award.
+• Diplomacy: support hereditary ownership of Galata after the war, bypassing Genoa’s appointments. Genoa goodwill −20 and Giovanni loyalty +20.
+• Send him back to his duties. Giovanni loyalty −10.
+
+The Purple or the Walls
+After the warning, the same siege, presence and autonomy requirements apply, with loyalty at or below 20. The crisis can resolve once. On an ordinary random-event turn, the optional-event pool has a 25% chance to be used. With N eligible optional events, this crisis has a 0.25/N chance on that branch. Dated or pending events may take priority.
+
+• Buy a settlement for 25,000 gold. Giovanni gains 30 loyalty, retains Galata and remains in imperial service.
+• Arrest the conspirators with at least 100 Varangians available. The guard loses 20–40 men. Independently, 100–300 infantry and 75–200 archers leave the available forces. Losses stop at zero for a depleted pool. Genoa loses 30 goodwill and Venice gains 10, within their normal goodwill limits. Giovanni is imprisoned, leaves active service and ceases contributing his infantry bonus. Galata returns to direct imperial administration.
+• Diplomacy: spend 3 secrets to reach Giovanni’s father through your agents. He warns his son that disgracing the family puts his inheritance at risk. Giovanni stands down and retains his post. This settles the crisis without a loyalty award.
+• Concede the throne. This choice is always available. After the outcome report, deposition ends the Emperor’s playable campaign. The existing ending priority applies if victory has already been secured.
+
+Example
+Starting at 50 loyalty, Giovanni-assisted capture followed by immediate autonomy leaves him at 70. Two requisitions at −20 each take him to 30. Dismissing his warning takes him to 20 and makes the crisis eligible. Paying the warning takes him to 50. If his loyalty later falls to 20 or below, the crisis can still appear.
+
+Implementation
+PreparationCampaign.OptionalNodes and RestUI.ContinueToEvent control eligibility and timing. Assets/Yarn/Test/Preparation_campaign.yarn contains both decisions. VariableSingleton routes Galatan relationship changes during autonomy. CountryDiplomacy applies the ordinary goodwill limits of 0–95. CampaignHUD.CheckEnding handles deposition.

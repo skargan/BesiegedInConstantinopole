@@ -116,7 +116,7 @@ public class SaveResume : MonoBehaviour {
             if(a.phase=="action"){manager.gameObject.SetActive(false);ActionResults.Instance.Message=a.report;UnityEngine.Object.FindObjectOfType<RestUI>(true).gameObject.SetActive(true);}
             else if(a.phase=="event"){manager.gameObject.SetActive(false);UnityEngine.Object.FindObjectOfType<EventUI>(true).ResumeCheckpoint(a.node,a.title,a.report);}
             else if(a.phase=="advance"){manager.gameObject.SetActive(false);CampaignHUD.Instance.ShowReport(a.title??"Siege report",a.report??"The operation is complete.",()=>{CampaignHUD.Instance.DismissReport();VariableSingleton.IncrementTurn();manager.gameObject.SetActive(true);});}
-            else if(a.phase=="ended")CampaignHUD.Instance.ShowReport(a.title??"Campaign ended",a.report??"This campaign has ended.",()=>SceneManager.LoadScene("Menu"));
+            else if(a.phase=="ended" && FinalStand.Stage<4)CampaignHUD.Instance.ShowReport(a.title??"Campaign ended",a.report??"This campaign has ended.",()=>SceneManager.LoadScene("Menu"));
         }
         if(BisevoDiscovery.Pending && !SaveGames.Terminal && string.IsNullOrEmpty(SaveGames.LastError)) BisevoUI.Show();
         if(!string.IsNullOrEmpty(SaveGames.LastError)&&CampaignHUD.Instance!=null)CampaignHUD.Instance.ShowReport("Save could not be loaded",SaveGames.LastError,()=>SceneManager.LoadScene("Menu"));

@@ -109,13 +109,14 @@ public class VariableSingleton : MonoBehaviour
     [YarnFunction("GetFloat")]
     static public float GetFloatVariable(string varName)
     {
+        if (varName == "fGalataRep" && PreparationCampaign.GalataState == 2) return GetIntVariable("iLoyalty0") / 100f;
         return fDict[varName];
     }
 
     [YarnFunction("GetPercent")]
     static public string GetPercentFloat(string varName)
     {
-        return Mathf.RoundToInt(100 * fDict[varName]).ToString() + "%";
+        return Mathf.RoundToInt(100 * GetFloatVariable(varName)).ToString() + "%";
     }
 
     [YarnCommand("SetInt")]
@@ -198,6 +199,11 @@ public class VariableSingleton : MonoBehaviour
 
     static public void ChangeFloat(string varName, float delta)
     {
+        if (varName == "fGalataRep" && PreparationCampaign.GalataState == 2)
+        {
+            PreparationCampaign.Loyalty(0, Mathf.RoundToInt(delta * 100));
+            return;
+        }
         // Equipment quality is a lethality multiplier; other campaign floats are fractions.
         float value=fDict[varName]+delta;
         Achievements.WallChanged(varName,fDict[varName],Mathf.Clamp01(value));
@@ -207,7 +213,7 @@ public class VariableSingleton : MonoBehaviour
     [YarnCommand("ChangeFraction")]
     static public void ChangePercentFloat(string varName, float delta) 
     {
-        if (fDict[varName] + delta > 1)
+        if (varName != "fGalataRep" && fDict[varName] + delta > 1)
         {
             Achievements.WallChanged(varName,fDict[varName],1);
             fDict[varName] = 1;
@@ -294,6 +300,7 @@ public class VariableSingleton : MonoBehaviour
         RecruitmentLogistics.BeginCampaign();
         SharedProvisions.ResetForRestore();
         MedicalRecovery.ResetForRestore();
+        FinalStand.Reset();
         MonasticResearch.BeginCampaign();
         SpecialistPersonnel.ResetForRestore();
         SpecialistPersonnel.EnsureInitialized();
@@ -411,6 +418,7 @@ public class VariableSingleton : MonoBehaviour
     public void RestoreValidated(CampaignSave data){RestoreState(data);}
     private void RestoreState(CampaignSave data)
     {
+        iDict["iCouncilGuideSeen"] = 0;
         foreach(string key in new[]{BisevoDiscovery.EncounterKey,BisevoDiscovery.SecretKey}) iDict[key]=0;
         KjoldCourtOrders.ResetForRestore();
         CharacterChatter.ResetForRestore();
@@ -423,6 +431,7 @@ public class VariableSingleton : MonoBehaviour
         MarketPurchaseLimits.ResetForRestore();
         SharedProvisions.ResetForRestore();
         MedicalRecovery.ResetForRestore();
+        FinalStand.Reset();
         MonasticResearch.ResetForRestore();
         SpecialistPersonnel.ResetForRestore();
         CountryDiplomacy.ResetForRestore();

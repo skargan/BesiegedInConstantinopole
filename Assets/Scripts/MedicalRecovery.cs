@@ -5,7 +5,7 @@ using System.Collections.Generic;
 // days, unit identities and totals use the campaign's existing saved integer store.
 public static class MedicalRecovery
 {
-    public const int TreatmentDays=15, MonkCost=200, RecruitmentDays=5;
+    public const int TreatmentDays=15, MonkCost=200, RecruitmentDays=5, MonkBatchSize=5;
     // Keep the first four indices stable: existing saves store patients by index.
     public static readonly string[] Units={"iInfantry","iArchers","iCavalry","iVarangians","iEngineers"};
     static int Day => TrainingPool.Day(VariableSingleton.GetDate());
@@ -26,6 +26,15 @@ public static class MedicalRecovery
     public static int QueuedMonks { get {long n=0;foreach(var o in TrainingPool.Orders)if(o.unit=="iHealers")n+=o.quantity;return Bounded(n);} }
     public static int SoonestReturnDays { get {for(int d=1;d<=TreatmentDays;d++)for(int u=0;u<Units.Length;u++)if(I(PatientKey(u,d))>0)return d;return 0;} }
     public static int CountFor(string unit) {int u=Array.IndexOf(Units,unit);if(u<0)return 0;long n=0;for(int d=1;d<=TreatmentDays;d++)n+=I(PatientKey(u,d));return Bounded(n);}
+    public static void RemoveFinalBattleLosses(int unit,int count)
+    {
+        for(int days=TreatmentDays;days>0 && count>0;days--){
+            string key=PatientKey(unit,days);
+            int lost=Math.Min(count,I(key));
+            Put(key,I(key)-lost);
+            count-=lost;
+        }
+    }
     public static int RecoveredFor(string unit) {int u=Array.IndexOf(Units,unit);return u<0?0:I(ReturnedKey(u));}
     public static string TreatmentSummary => Total==0?"The infirmary has no wounded patients. Monks assigned here stand ready to receive casualties.":
         "Recovery takes 15 treatment days. "+
@@ -120,7 +129,8 @@ public static class MedicalRecovery
 
     public static bool RecruitMonks(out string report)
     {
-        if(!TrainingPool.Place("iHealers",5,MonkCost)){report="You need 1,000 gold to call five monks into the medical service.";return false;}
+        if(!TrainingPool.CanPlace("iHealers",MonkBatchSize,MonkCost,out report))return false;
+        if(!TrainingPool.Place("iHealers",MonkBatchSize,MonkCost))return false;
         report="Five monks will join the medical service in five days. Gold −1,000. You may continue issuing orders.";return true;
     }
 }

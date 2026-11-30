@@ -7,16 +7,18 @@ using UnityEngine.UI;
 public partial class CouncilUI
 {
     // These views only reorganise presentation. Existing order and confirmation handlers own costs/time.
-    Transform MilitaryCanvas(string title,string art,string subtitle)
+    Transform MilitaryCanvas(string title,string art,string subtitle,bool showSceneHeading=true)
     {
         Open(title,"");
         foreach(Transform child in screen.transform)child.gameObject.SetActive(false);
         SceneBackdrop.Apply(screen,art);
         screen.transform.Find("Scene artwork").gameObject.SetActive(true);
-        var heading=CampaignHUD.Panel(screen.transform,"Scene heading",new Vector2(.015f,.85f),new Vector2(.425f,.985f));
-        heading.GetComponent<Image>().color=new Color(.015f,.035f,.05f,.84f);
-        CompactText(heading.transform,title,.05f,.48f,.96f,.95f,32);
-        CompactText(heading.transform,subtitle,.05f,.05f,.96f,.48f,20);
+        if(showSceneHeading){
+            var heading=CampaignHUD.Panel(screen.transform,"Scene heading",new Vector2(.015f,.85f),new Vector2(.425f,.985f));
+            heading.GetComponent<Image>().color=new Color(.015f,.035f,.05f,.84f);
+            CompactText(heading.transform,title,.05f,.48f,.96f,.95f,32);
+            CompactText(heading.transform,subtitle,.05f,.05f,.96f,.48f,20);
+        }
         var pane=CampaignHUD.Panel(screen.transform,"Command desk",new Vector2(.445f,.025f),new Vector2(.985f,.985f));
         pane.GetComponent<Image>().color=new Color(.025f,.045f,.065f,.96f);ImperialTheme.Frame(pane);
         notice=CampaignHUD.Label(screen.transform,"",new Vector2(.025f,.02f),new Vector2(.425f,.12f),20);
@@ -117,10 +119,8 @@ public partial class CouncilUI
         var yard=CompactCard(pane,"Shipyards",.08f,.225f);
         CompactText(yard,"SHIPYARDS · "+queued+" building · "+SpecialistPersonnel.RepairingShips+" repairing",.025f,.72f,.975f,.98f,23);
         CompactText(yard,building.Count==0?"No orders in progress.":building[0]+(building.Count>1?" · +"+(building.Count-1)+" orders":""),.025f,.44f,.975f,.72f,20);
-        CampaignHUD.MakeButton(yard,"All shipyard orders",new Vector2(.025f,.04f),new Vector2(.47f,.42f),FleetShipyardOrders);
-        CampaignHUD.MakeButton(yard,"Build warships",new Vector2(.50f,.04f),new Vector2(.975f,.42f),()=>Shipyard());
+        CampaignHUD.MakeButton(yard,"Open shipyard",new Vector2(.025f,.04f),new Vector2(.975f,.42f),()=>Shipyard());
         CampaignHUD.MakeButton(pane,"Repair ships · "+SpecialistPersonnel.AvailableDamagedShips+" available",new Vector2(.025f,.015f),new Vector2(.63f,.067f),RepairDamagedShips);
         CampaignHUD.MakeButton(pane,"Return",new Vector2(.66f,.015f),new Vector2(.975f,.067f),()=>ControlSingleton.Instance.GoBack());
     }
-    void FleetShipyardOrders()=>Shipyard();
 }

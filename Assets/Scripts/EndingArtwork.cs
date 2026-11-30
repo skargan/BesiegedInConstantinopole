@@ -6,7 +6,8 @@ public static class EndingArtwork
             if(MehmedAssassination.Victory)return null;
             if(DailyLifeEvents.I("iDeposed")>0)return "nobles";
             if(DailyLifeEvents.I("iSurrenderEnding")>0)return null;
-            if(VariableSingleton.Instance.EnduringWall.CityLost)return "conquest";
+            if(FinalStand.Stage>=4)return FinalStand.Artwork;
+            if(VariableSingleton.Instance.EnduringWall.CityLost)return null;
             if(VariableSingleton.GetFloatVariable("fHealth")<=0)
                 return DailyLifeEvents.I("iCombatAssassinationFatal")==1||DailyLifeEvents.I("iLifePoisonEnding")==1?"assassination":null;
             if(VariableSingleton.GetFloatVariable("fTroopRep")<=0)return "army";

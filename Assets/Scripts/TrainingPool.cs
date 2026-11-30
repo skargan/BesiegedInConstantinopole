@@ -45,12 +45,15 @@ public static class TrainingPool
     {
         unitCost=UnitPrice(unit,unitCost);if(unitCost<=0||Duration(unit)==0)return 0;
         int affordable=Math.Max(0,DailyLifeEvents.I("iMoney"))/unitCost;
+        if(unit=="iHealers")return MedicalRecovery.QueuedMonks>0?0:Math.Min(affordable,MedicalRecovery.MonkBatchSize);
         return Math.Min(unit=="iVarangians"?CourtServiceBenefits.GuardRemaining:int.MaxValue,SpecialistPersonnel.MaximumOrder(unit,RecruitmentLogistics.MaximumOrder(unit,affordable)));
     }
     public static bool CanPlace(string unit,int quantity,int unitCost,out string reason)
     {
         reason="";unitCost=UnitPrice(unit,unitCost);long cost=(long)quantity*unitCost;
         if(quantity<=0||Duration(unit)==0||unitCost<=0){reason="Choose a valid recruit or construction order.";return false;}
+        if(unit=="iHealers"&&MedicalRecovery.QueuedMonks>0){reason="Wait for the summoned monks to arrive.";return false;}
+        if(unit=="iHealers"&&quantity>MedicalRecovery.MonkBatchSize){reason="You can summon up to five monks at a time.";return false;}
         if(unit=="iVarangians"&&quantity>CourtServiceBenefits.GuardRemaining){reason=CourtServiceBenefits.GuardAvailability;return false;}
         if(cost>DailyLifeEvents.I("iMoney")){reason="Not enough gold.";return false;}
         if(RecruitmentLogistics.IsRegular(unit)&&!RecruitmentLogistics.CanRecruit(unit,quantity)){reason="Not enough uncommitted recruitment manpower.";return false;}

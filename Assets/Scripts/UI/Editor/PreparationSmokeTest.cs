@@ -59,7 +59,16 @@ public class PreparationSmokeProbe:MonoBehaviour
         Set("iFocus",1);Set("iCavalry",50);Set("iBalkans",1000);int infantry=I("iInfantry"),archers=I("iArchers");PreparationCampaign.Scorched(4);
         Check(I("iCavalry")==100&&I("iInfantry")==infantry+300&&I("iArchers")==archers+150&&I("iBalkans")==500,"Serbian defection conserves troop counts");
         VariableSingleton.ChangeBool("bCharWarrior0",true);Set("iFocus",4);PreparationCampaign.Capture("giovanni");Check(PreparationCampaign.GalataState==1&&I("iLoyalty0")==40,"Giovanni capture costs ten loyalty");
+        float priorGalataGoodwill=VariableSingleton.GetFloatVariable("fGalataRep");
         PreparationCampaign.Grant("now");Check(PreparationCampaign.GalataState==2&&I("iLoyalty0")==70&&I("iGalataDefences")==125,"Immediate grant creates autonomy and adds thirty loyalty");
+        Check(VariableSingleton.GetPercentFloat("fGalataRep")=="70%", "Autonomous Galata uses Giovanni loyalty immediately");
+        VariableSingleton.ChangePercentFloat("fGalataRep",.5f);
+        Check(I("iLoyalty0")==100, "Galata gifts cap Giovanni loyalty at 100");
+        VariableSingleton.ChangeFloat("fGalataRep",-.30f);
+        Check(I("iLoyalty0")==70, "Galata event losses change Giovanni loyalty");
+        PreparationCampaign.SetGalataState(1);
+        Check(VariableSingleton.GetFloatVariable("fGalataRep")==priorGalataGoodwill, "Direct administration restores local goodwill");
+        PreparationCampaign.SetGalataState(2);
         bool rejected=false;try{PreparationCampaign.Grant("now");}catch(InvalidOperationException){rejected=true;}Check(rejected,"Governance cannot repeat without capture");
         Set("iShips",10);PreparationCampaign.Retreat();Check(I("iShips")==5&&I("iDamagedShips")==2,"Fleet defeat leaves operational and repairable survivors");
         PreparationCampaign.PrepareFleet(0);Check(PreparationCampaign.FleetMultiplier(0,false)==1f,"Deferred preparation does not multiply core rewards");

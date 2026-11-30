@@ -44,8 +44,9 @@ public static class DecisionJournal
         var rows=JournalStrategicStatus.Read();float height=Mathf.Min(.14f,.96f/rows.Count);
         for(int i=0;i<rows.Count;i++){
             var row=rows[i];float top=1-i*height;var panel=CampaignHUD.Panel(statusParent,"Strategic indicator "+row.Id,new Vector2(0,top-height+.012f),new Vector2(1,top));ImperialTheme.Panel(panel,false);
-            var label=CampaignHUD.Label(panel.transform,row.Name,new Vector2(.025f,.08f),new Vector2(.63f,.92f),25);label.alignment=TextAlignmentOptions.MidlineLeft;
-            var value=CampaignHUD.Label(panel.transform,row.Status,new Vector2(.64f,.08f),new Vector2(.975f,.92f),25);value.alignment=TextAlignmentOptions.MidlineRight;value.color=new Color(.72f,.84f,.89f);value.name="Strategic status "+row.Id;
+            var label=CampaignHUD.Label(panel.transform,row.Name,new Vector2(.025f,.08f),new Vector2(.52f,.92f),25);label.alignment=TextAlignmentOptions.MidlineLeft;
+            var value=CampaignHUD.Label(panel.transform,row.Status,new Vector2(.53f,.08f),new Vector2(.975f,.92f),25);value.alignment=TextAlignmentOptions.MidlineRight;value.color=new Color(.72f,.84f,.89f);value.name="Strategic status "+row.Id;
+            value.enableAutoSizing=true;value.fontSizeMin=18;value.fontSizeMax=25;value.enableWordWrapping=false;
         }
     }
     public static bool Close(){if(JournalPageView.CloseReader())return true;statusParent=null;if(root==null)return false;root.SetActive(false);UnityEngine.Object.Destroy(root);root=null;return true;}

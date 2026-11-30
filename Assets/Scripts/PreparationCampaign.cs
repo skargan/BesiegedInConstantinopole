@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Linq;
 using System.Collections.Generic;
 using UnityEngine;
@@ -85,6 +85,15 @@ public static class PreparationCampaign
     public static readonly string[] GalataStates={"Neutral Galata","Direct imperial control","Giovanni's autonomous rule","Turkish control"};
     [YarnCommand("GalataState")] public static void SetGalataState(int state){VariableSingleton.SetInt("iGalataState",Mathf.Clamp(state,0,3));VariableSingleton.ChangeBool("bGalataIndependence",state==0);}
     [YarnCommand("CharacterLoyalty")] public static void Loyalty(int character,int delta)=>VariableSingleton.SetInt("iLoyalty"+character,Mathf.Clamp(I("iLoyalty"+character)+delta,0,100));
+    public static string GalataMeasure => GalataState == 2 ? "Giovanni's loyalty" : "Galata relations";
+
+    [YarnCommand("GiovanniGoodwill")]
+    public static void GiovanniGoodwill(int venice, int genoa)
+    {
+        CountryDiplomacy.ChangeGoodwill(CountryDiplomacy.Index("venice"), venice);
+        CountryDiplomacy.ChangeGoodwill(CountryDiplomacy.Index("genoa"), genoa);
+    }
+
     [YarnCommand("CaptureGalata")] public static void Capture(string route)
     {
         if(GalataState!=0)throw new InvalidOperationException("Galata is not neutral");
@@ -174,7 +183,7 @@ public static class PreparationCampaign
     {
         report=GalataActionUnavailable(action);if(report!=null)return false;report="";
         if(action==0){if(I("iMoney")<7500||GalataState!=0)return false;Add("iMoney",-7500);VariableSingleton.ChangeFloat("fGalataRep",.3f);report="The podesta receives 7,500 gold. Galata goodwill +30; control is unchanged.";}
-        else if(action==1){if(I("iMoney")<2000)return false;Add("iMoney",-2000);int goodwill=I("iFocus")==3?30:10;VariableSingleton.ChangeFloat("fGalataRep",goodwill/100f);report="Gifts and negotiations: −2,000 gold; +"+goodwill+" goodwill.";}
+        else if(action==1){if(I("iMoney")<2000)return false;Add("iMoney",-2000);int goodwill=I("iFocus")==3?30:10;VariableSingleton.ChangeFloat("fGalataRep",goodwill/100f);report="Gifts and negotiations: −2,000 gold; +"+goodwill+(GalataState==2?" Giovanni loyalty.":" goodwill.");}
         else if(action>=2&&action<=5){if(I("iGalataClaims")<1)return false;Add("iGalataClaims",-1);if(action==2){Add("iProvisions",1000);report="One diplomatic claim redeemed for 1,000 provisions.";}else if(action==3){Add("iMoney",5000);Add("iGalataDebt",5000);report="One claim secures a 5,000-gold, ten-year loan. No repayment falls due during this siege.";}else if(action==4){Add("iInfantry",150);Add("iArchers",100);report="One claim brings 150 infantry and 100 archers.";}else{Add("iGalataDefences",10);report="One claim strengthens the harbour anchorage: Galata defences +10.";}}
         else if(action==6){if(!B("bCharWarrior0")||I("iMoney")<3000)return false;Add("iMoney",-3000);Loyalty(0,10);report="Pay Giovanni's men: −3,000 gold; personal loyalty +10.";}
         else if(action==7){if(GalataState!=2)return false;Add("iMoney",3000);Loyalty(0,-20);report="Requisition autonomous Galata's revenues: +3,000 gold; Giovanni loyalty −20. Repeated demands may provoke a political crisis.";}

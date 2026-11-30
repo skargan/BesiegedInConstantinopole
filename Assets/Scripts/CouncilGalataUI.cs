@@ -17,7 +17,7 @@ public partial class CouncilUI
     {
         switch(action){
             case 0:return "7,500 gold · Goodwill +30";
-            case 1:return "2,000 gold · Goodwill +"+(DailyLifeEvents.I("iFocus")==3?"30":"10");
+            case 1:return "2,000 gold · "+PreparationCampaign.GalataMeasure+" +"+(DailyLifeEvents.I("iFocus")==3?"30":"10");
             case 2:return "1 claim · Receive 1,000 provisions";
             case 3:return "1 claim · Borrow 5,000 gold for ten years";
             case 4:return "1 claim · Receive 150 infantry and 100 archers";
@@ -32,12 +32,12 @@ public partial class CouncilUI
     {
         switch(action){
             case 0:return "The podestà accepts your payment. Galata's political status remains unchanged.";
-            case 1:return "Send gifts and negotiate goodwill with Galata's representatives.";
+            case 1:return PreparationCampaign.GalataState==2?"Send gifts to Giovanni in Galata.":"Send gifts and negotiate goodwill with Galata's representatives.";
             case 2:return "Redeem one diplomatic claim for supplies from Galata's warehouses.";
             case 3:return "Redeem one diplomatic claim for ten-year credit. No repayment falls due during this siege.";
             case 4:return "Redeem one diplomatic claim for troops to reinforce the City's defence.";
             case 5:return "Redeem one diplomatic claim to strengthen Galata's harbour defences.";
-            case 6:return "Pay Giovanni's soldiers. His personal loyalty is separate from Galatan goodwill.";
+            case 6:return "Pay Giovanni's soldiers to secure his loyalty.";
             case 7:return "Claim revenues from Giovanni's autonomous administration. Repeated demands may provoke a political crisis.";
             case 8:return "The podestà sends immediate support under protest. Galata remains neutral.";
             default:return "Publicly recognise Galata's friendly neutrality. Its gates remain its own.";
@@ -58,7 +58,7 @@ public partial class CouncilUI
         GalataText(root,"Galata title","GALATAN DIPLOMACY",.925f,.985f,29);
         int state=Mathf.Clamp(PreparationCampaign.GalataState,0,3);
         GalataText(root,"Galata control",PreparationCampaign.GalataStates[state],.875f,.925f,23);
-        GalataText(root,"Galata measures","Goodwill "+VariableSingleton.GetPercentFloat("fGalataRep")+"  ·  Defences "+DailyLifeEvents.I("iGalataDefences")+"\nGiovanni's loyalty "+DailyLifeEvents.I("iLoyalty0")+"  ·  Claims "+DailyLifeEvents.I("iGalataClaims")+"\nTen-year credit "+DailyLifeEvents.I("iGalataDebt").ToString("N0")+" gold",.735f,.87f,22);
+        GalataText(root,"Galata measures",PreparationCampaign.GalataMeasure+" "+VariableSingleton.GetPercentFloat("fGalataRep")+"  ·  Defences "+DailyLifeEvents.I("iGalataDefences")+"\n"+(state==2?"":"Giovanni's loyalty "+DailyLifeEvents.I("iLoyalty0")+"  ·  ")+"Claims "+DailyLifeEvents.I("iGalataClaims")+"\nTen-year credit "+DailyLifeEvents.I("iGalataDebt").ToString("N0")+" gold",.735f,.87f,22);
         if(review>=0){
             GalataText(root,"Galata review title",GalataOrderNames[review],.62f,.715f,29);
             GalataText(root,"Galata review terms",GalataTerms(review),.455f,.61f,25);
@@ -88,7 +88,7 @@ public partial class CouncilUI
                 // Locked orders may be inspected: their full requirement is shown, but confirmation remains disabled.
                 if(reason!=null)text.color=new Color(.65f,.62f,.51f);
             }
-            string explanation=state==3?"Galata is under Ottoman control. Orders are unavailable.":galataTab==1?"Redeem diplomatic claims for supplies, credit, soldiers or stronger defences.":galataTab==2?"Giovanni's personal loyalty is separate from Galatan goodwill.":"Goodwill shapes Galata's willingness to stand with the City.";
+            string explanation=state==3?"Galata is under Ottoman control. Orders are unavailable.":galataTab==1?"Redeem diplomatic claims for supplies, credit, soldiers or stronger defences.":state==2?"Giovanni rules Galata. His loyalty determines the district's response.":galataTab==2?"Giovanni's personal loyalty is separate from Galatan goodwill.":"Goodwill shapes Galata's willingness to stand with the City.";
             GalataText(root,"Galata context",explanation,.10f,.175f,19);
         }
         var back=CampaignHUD.MakeButton(root,review>=0?"Back to Galata":"Return",new Vector2(.20f,.025f),new Vector2(.80f,.09f),()=>{if(review>=0)Galata();else Diplomacy();});

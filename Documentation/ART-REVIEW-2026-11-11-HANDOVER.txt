@@ -1,0 +1,125 @@
+This is Artwork Review — 11 November 2026, Europe/London.
+BLUF: Director-approved shipyard, burst-cannon and foundry images integrated locally; further menu artwork issues identified for Director review.
+
+Approval: Director said 'You can use the new pictures' after viewing all three selected candidates. This approval covers all three replacements. No other images regenerated in this follow-up.
+
+Branch/revision at start: main-current-november-2026, 86affcd18d625ccc953128f9aee7f8da37ef4ab6. Working tree was clean apart from this chat's untracked output/ candidates. No concurrent tracked changes observed. This workstream owns only its image replacements, provenance addition, event source entry and this handover. Canonical PROJECT_COORDINATION.md was left to its established owner.
+
+Integrated files:
+- Assets/Resources/UI/MidnightMosaic/Scenes/shipyard.png
+- Assets/Resources/EventArt/Covers/random5.png
+- Assets/Resources/UI/MidnightMosaic/Launch/07-foundry.png
+Existing .meta files were preserved byte-for-byte. Resource paths and gameplay code unchanged. All three copied assets exactly match the approved candidate hashes. Original PNGs backed up to ArtSources/ArtReview20261111/. Prompt directions, generated-file IDs and selected candidate hashes are in output/art-review-2026-11-11/ and Documentation/ASSET SOURCES.md. EventArtwork.json random5 source updated; contain and focus unchanged.
+
+Verification:
+- Generated candidates visually reviewed in preceding turn; approved by Director.
+- Byte-identical copy checks and metadata hash checks passed for all three replacements.
+- Event-art preflight equivalent passed: 135 mappings, zero errors, 130 images with existing size/aspect advisory conditions. Python is unavailable on this PC, so the exact Python script could not run. Its manifest/path/meta/PNG-header/dimension checks were reproduced in output/art-review-2026-11-11/check-integration.cjs; result saved as integration-check.json.
+- git diff --check passed.
+- No Unity installation available: not compiled or runtime-tested. The downloaded Version45 executable is unchanged and will continue showing its packaged artwork. No commit, push or publication performed.
+
+Further review: selective full-size source-art inspection of core council backgrounds, markets, military/training screens, specialist recruitment, palace/Hagia Sophia locations and the main-menu illustration series. Previous catalogue-wide contact-sheet screening reused. This is source-art inspection, not a walkthrough of every rendered screen. Review crops live beside this chat under the visualization art-review folder.
+
+Priority findings for Director review (NOT changed):
+1. Scenes/army.png: background archers' bows/arrowheads point right while the visible straw targets are behind them on the left. Correct the archers/range layout as a local edit; preserve the wider scene.
+2. Scenes/specialist-envoys.png: two clear minarets flank the Hagia Sophia dome. Conflicts with the project's explicit pre-conquest no-minarets rule. Scenes/specialist-agents.png also has a slender minaret-like tower left of the distant dome; inspect/remove it in the same skyline cleanup.
+3. Launch/08-garden-between-councils.png: prominent chess pieces sit on an incomplete/inconsistent painted checkerboard; the checker pattern stops under/behind the foreground pieces rather than reading as a coherent board. Rebuild only the tabletop board and pieces, retaining the garden composition. A fallen piece alone is not an error.
+4. Launch/06-hagia-sophia-gallery.png and Locations/hagia-sophia.png: comparison candidate, lower confidence than the direct errors above. Gallery tiers, sanctuary composition and architectural proportions do not readily read as two views of one consistent interior. Resolve against one chosen architectural reference before proposing a repaint; these are attractive pictures, not automatic rejects.
+
+Keep list from this pass: intelligence, fleet-orders, infirmary and most specialist foregrounds read well. Deliberate quiet/dark right-hand UI areas are not defects. Candle wicks and background changes may be animated separately, so a static source alone cannot establish a runtime defect. Military wooden training tools are not flagged simply for being wooden. Existing province-similarity and repeated-face findings from the initial audit remain proposals, not newly discovered errors.
+
+Next responsible action: Director selects any further image revisions; integration/build owner verifies the approved three replacements in Unity before the next publication. No authority inferred to regenerate the new shortlist yet.
+
+FOLLOW-UP — Director approved army, envoy-training and garden-menu review thumbnails for fixing.
+
+Completed and integrated:
+- Scenes/army.png: two image-generation passes; final uses three distinct archery lanes, archers facing their own targets. Foreground army composition retained.
+- Scenes/specialist-envoys.png: removed the two minarets beside Hagia Sophia; foreground and dark menu space retained.
+- Launch/08-garden-between-councils.png: replaced incomplete checker pattern with a framed complete chessboard and sparse upright pieces. Garden composition retained.
+
+All paths above are relative to Assets/Resources/UI/MidnightMosaic/. Selected generated outputs are saved under output/art-review-2026-11-11/ as army-revised.png, specialist-envoys-revised.png and garden-menu-revised.png. Corresponding originals are in ArtSources/ArtReview20261111/. Generation IDs and prompt directions added to ASSET SOURCES.md. The first army pass was rejected because, although facing left, the archers read as firing along one another's line; the second pass resolves this with individual lanes.
+
+Verification: all three generated outputs visually reviewed; PNG decoding, 1672x941 dimensions, exact source/destination hash equality and unchanged Unity metadata checks passed. menu-integration-checks.json records hashes. Repeated event-art manifest validation passed (135 mappings, zero errors); git diff --check passed. Unity compilation, rendered-screen verification, publication and downloaded Version45 remain unchanged. Six approved images in total are now integrated locally across this review workstream.
+
+Remaining review candidates: specialist-agents.png skyline has two minarets flanking the dome (confirmed in enlarged crop) and awaits separate approval; Hagia Sophia gallery/interior continuity needs a chosen common architectural reference before any repaint. The reviewed intelligence, fleet-orders and infirmary pictures do not need a forced regeneration based on this pass.
+
+FOLLOW-UP — Director approved agent recruitment, requested continued inspection and explicitly deferred Hagia Sophia interiors.
+
+Agent recruitment: both minarets removed with built-in image generation, final exec-61e280d5-6c4e-4db9-a12e-a982ee8be77b.png. Visually reviewed; copied to output/art-review-2026-11-11/specialist-agents-revised.png and the existing runtime specialist-agents.png. Original backed up as specialist-agents-original.png. Exact copy and unchanged metadata checks passed. Seven approved replacements now integrated locally. Hagia Sophia interior assets unchanged.
+
+Additional review: 29 source images at full size across six harbour/Candar/Copa backgrounds, Ragusa and Ionian diplomacy, private chamber, three siege illustrations, five library leaves, eight gifts and mercenary captain atlas. Core earlier checks reused. This still does not establish runtime/compositing verification.
+
+New candidate: Scenes/candar-closed.png reads as a Byzantine imperial entrance (imperial eagle banners, Byzantine sentries, Christ mosaic) although CouncilCandarUI selects it for Candar / İsmail Bey, with 'Hostile · a guarded door'. The open scene depicts a different local court. Recommend targeted local heraldry/sentry treatment that distinguishes the local host from the imperial envoy; preserve foreground envoy and established framing. This is an art-direction consistency concern, not proof that a reused Christian structure could never exist there. No change made pending Director review.
+
+Rejected potential flags: PalaceLibrary/fall.png includes minarets, but the associated book explicitly discusses the conquest, mosque conversion and aftermath, so an automatic pre-conquest rejection would be unjustified. Raimondina's source appears dark-backed in the image viewer, but actual background pixels have zero alpha and the game displays it as a separate transparent figure; no opaque-rectangle defect established. Ragusa's chessboard and most reviewed harbour compositions do not justify forced repainting. Large blank parchment regions and quiet background regions are intentional interface areas.
+
+Next action: Director reviews Candar candidate if desired; build owner verifies all seven approved image replacements in Unity before publication. No build, commit, push or publication performed.
+
+FOLLOW-UP — Director approved Candar entrance and library minaret removal, requesting more candidates.
+
+Integrated candar-closed.png: retained imperial envoy and established composition; local guards now wear muted mail/clothing, host banners use the open Candar scene's red/gold geometric motif, and a carved geometric tympanum replaces the Christ mosaic. Integrated PalaceLibrary/fall.png: removed skyline minarets while retaining church cross, parchment, hatching, siege drawing and blank text area. Library prose and Hagia Sophia interiors unchanged. Generated-file IDs and prompt directions in ASSET SOURCES.md; candidates saved as candar-closed-revised.png and library-fall-revised.png. Original backups retained. Nine approved image replacements are now integrated locally.
+
+Verification: generated outputs visually reviewed; exact copy hashes, PNG decoding and unchanged metadata checks passed. candar-library-checks.json records dimensions and hashes. Event-art preflight equivalent: 135 mappings, zero errors. git diff --check passed. No Unity compilation or runtime publication; packaged Version45 unchanged.
+
+Further inspection: vicinity views, all eight provincial battle backgrounds, Rumeli intact/ruined fortress pair and Old St Peter's illustration, reusing prior full-size and catalogue checks. New proposals only:
+- UI/Maps/Landmarks/rumeli-intact.png: open cannon muzzle faces toward the viewer/terrace, away from the water behind it; consider reversing the gun and adjusting crew/carriage so the visual clearly communicates strait interdiction. A source-art interpretation, not a tested firing trajectory.
+- UI/Maps/Landmarks/rumeli-ruined.png: broken barrel edges read as curled thin sheet rather than massive cast bronze; candidate for same thick-fracture treatment as approved random5.
+- UI/Mercenaries/captains.png: row1 column3 and row3 column2 have near-identical young curly-haired faces/head angles. The atlas maps separate cells to company portraits in MercenaryUI.Portrait. Distinct face shapes, ages and gaze would improve company recognition. Preserve atlas layout and company mappings if revised. No atlas changes authorised yet.
+
+No further unrelated assets changed. These are proposals for Director review; most remaining inspected landscape and encounter pictures do not warrant forced regeneration.
+
+This is Artwork review — 11 November 2026, Europe/London.
+BLUF: Director-approved Rumeli pair and captain distinction integrated locally; two further candidates proposed, no publication.
+
+Completed: Rumeli intact now has a straight barrel with a steeper projected waterward orientation; ruined barrel has thick bronze fractures with straight surviving portions. The Director rejected the first pair's shallow/bent appearance and limited corrections to the cannon area. Final masks preserve all pixels outside cannon/carriage footprints relative to the first pair, including the fortress, sky, banks and ships. Masks encompass old support footprints so the original barrel/carriage cannot remain as ghost fragments. Three-pixel blend stays inside masks. Final output files: rumeli-intact-revised.png and rumeli-ruined-revised.png in output/art-review-2026-11-11/. Generation IDs, directions and rejected/intermediate passes recorded in ASSET SOURCES.md. Two requests encountered image-service safety rejection; successful static-geometry edit followed. Do not treat intermediate whole-image generations as selected runtime assets.
+
+Captain: row3 column2 is now older, clean-shaven, grey-haired and distinct from row1 column3. Only this generated cell is inserted into the original 1402x1122 atlas; all pixels outside its rectangle are identical to the original. The generated whole atlas had changed dimensions/cropped bottom and was deliberately not integrated wholesale. Company IDs/UV code unchanged. Selected captains-revised.png; original backups for all three assets in ArtSources/ArtReview20261111/.
+
+Verification: final composited images visually inspected; zero changed pixels outside Rumeli masks and outside captain cell, recorded in rumeli-region-checks.json and captains-checks.json. PNG decode/dimensions, exact selected/runtime copy hashes and unchanged metadata verified. Event-art preflight equivalent: 135 mappings, zero errors. git diff --check passed. Twelve approved image replacements now integrated locally in this workstream. No Unity compilation/playtest, commit, push, build replacement or publication. Version45 unchanged. Integration/build owner must visually verify rendered screens before release.
+
+Additional read-only review: training cannons/archers/cavalry/Varangians/infantry, market peace/war, fleet peace/war, specialist engineers, compact technologies, launch supper/watch/bread/letters, mercenary brokers, crossbow/handcannon/artillery/Greek-fire/grenade technology mosaics, assassination/conquest endings. No forced repaint warranted for most sources.
+
+New candidates awaiting Director approval:
+- Assets/Resources/UI/MidnightMosaic/Technologies/UpgradedCrossbows.png: string crosses the bolt well forward of its rear fletching rather than meeting the rear end. The bolt and string do not read as a coherent loaded mechanism. Rebuild only string/bolt seating, preserving mosaic style.
+- Assets/Resources/UI/MidnightMosaic/Scenes/training-infantry.png: three helmeted bearded foreground trainees share very similar noses, profiles, beards and expressions. Lower priority than direct geometry defects; vary faces/age without changing formation or weapons.
+
+A separate chat introduced itself as GiustinianiX secondary and reported a read-only core-menu review, explicitly leaving this workstream's assets and shared documents alone. No reply or delegation sent from this chat. Shared PROJECT_COORDINATION.md remains untouched.
+
+Final dimension check caught the ruined first-pass generator output at 1671x941. Restored the original runtime PNG's rightmost column to retain 1672x941; no resampling. Region pixel comparison covers the generated baseline's 1671 columns, and the additional column is original-source pixels. Integration checksum record updated.
+
+Concurrent ownership notice received after integration: GiustinianiX secondary reports Director approval to remove minarets only from Scenes/army.png and Scenes/troop-upgrades.png, preserving the already revised archery lanes. These two assets are now outside this chat's modification scope. That agent will supply an isolated handover; no shared-document edits authorised to them from this chat.
+
+This is Artwork review — 11 November 2026, Europe/London.
+BLUF: Ten additional files shortlisted for Director review; no artwork changed by this inspection pass.
+
+Evidence: output/art-review-2026-11-11/ten-more-candidates.json records exact paths, crop rectangles, concern, priority and proposed narrow fix. Two numbered review boards in this chat's visualization art-review/ten-more/ directory were visually checked. Existing 126-image event sheets were screened again, followed by selective full-size checks of more than 40 event/portrait/technology sources. This remains source-art review, not runtime-screen verification.
+
+Strong candidates: story4 refugee audience, story9 water test, story12 court discussion, generic intrigue-r11 and military-r11 illustrations contain minarets in Constantinople skyline depictions. giovanniWarning and giovanniThrone depict Giovanni with long curls/full beard, sharply different from the short-haired clean-shaven Characters/0 portrait and story5 arrival illustration. CourtRoster confirms character0 identity; CharacterPortraits selects that portrait; Yarn preparation nodes explicitly identify Giovanni in the warning/throne scenes. Both are live event manifest entries. Generic art is selected by EventCardArt.Refresh as a category fallback and is therefore still relevant even though most events have dedicated pictures.
+
+Lower-priority polish candidates: hardMissing2 dockside enquiry has very similar leftmost/rightmost guards; lifeInsult has a repeated curly-haired facial template across three foreground men; lifeGunnerResult has very similar helmeted background guards. These are visual similarity judgements, not proof of exact pixel duplication or anatomy defects.
+
+Rejected checks: the apparent split stylus in hardBrothel can read as a pair of dividers, so it was not flagged. Character201 is Shaherezade (confirmed CouncilUI), not Anna; its minaret-bearing portrait background may denote an Ottoman location and is not on this shortlist. No arbitrary hand/finger defects claimed. Hagia Sophia interiors and earlier crossbow/infantry proposals excluded from the ten. story13 attendants also excluded after receiving notice that the Director approved that correction in the secondary chat.
+
+Concurrent notices: GiustinianiX secondary integrated the army/upgrades skyline pass, then reports Director steering for an archer-free army overview and relaxed joking training archers, plus narrow clergy-ending, prepIntelligence column and story13 attendant corrections. Evidence remains in their isolated output subfolders; no assets owned by that chat were modified here. Their claims are not substituted for independent build/runtime verification. Existing shared provenance requires their final isolated handover at integration checkpoint. No shared coordination changes, commit, push or publication in this review pass.
+
+Next responsible action: Director selects desired corrections by review-board numbers. Current ten are proposed only, not approved or regenerated.
+
+This is Artwork integration — 11 November 2026, Europe/London.
+BLUF: Secondary art handovers consolidated into ASSET SOURCES.md; six latest runtime copies independently verified.
+
+Current secondary outputs: army archer-free overview (supersedes its intermediate skyline/archery-lane revision); troop-upgrades minaret removal; training-archers relaxed group beside arrow-filled target; clergy ending marked monk removal plus blessing-hand correction; prepIntelligence supported column; story13 distinct attendants. Exact prompts and generation IDs remain in secondary-skyline/generation-provenance.json, secondary-archery/provenance.json and secondary-marked/provenance.json; source before images/candidates/agent verification retained alongside them. Shared source register now links these records rather than duplicating full prompts.
+
+Verification: root integration owner checked exact selected/runtime hashes for all six latest assets; secondary-consolidated-copy-checks.json records results. No tracked metadata differences; git diff --check passed. Visual inspection/dimension checks remain secondary-agent evidence as documented in their handover, not a new root runtime test. No new image modifications during consolidation, no Unity build/playtest, commit, push or publication. Director's ten-candidate shortlist remains unchanged and proposed only. Next action: obtain decisions on those ten; build owner verifies all integrated art in rendered Unity screens before release.
+
+This is Artwork corrections — 12–13 November 2026, Europe/London.
+BLUF: All ten subsequently approved candidates corrected and integrated locally, including the Director's additional reader/guard depth correction; full throne-crisis breakdown delivered from source inspection.
+
+Completed: minarets removed in story4, story9, story12, intrigue-r11 and military-r11. Giovanni's head now matches the established clean-shaven short-haired Characters/0 portrait in giovanniWarning and giovanniThrone. hardMissing2 has a distinct older left guard plus correct front-to-back overlap: the foreground reader's continuous left sleeve/arm occludes the adjacent guard. Initial interpretation focused on the guard's arm pose; Director clarified reader depth, and the selected final addresses that explicit correction. lifeInsult has distinct standing/seated faces; lifeGunnerResult has a distinct far-right guard.
+
+Affected paths, exact prompts, selected generation IDs, original backups, raw outputs, region masks, staged/final hashes and verification are indexed in ASSET SOURCES.md and output/art-corrections-2026-11-12/. Originals are under ArtSources/ArtReview20261112/. No file ownership collision detected: complete original batch hashes and .meta hashes checked before any runtime replacement. The secondary agent's separate assets were not changed.
+
+Verification: all ten generated outputs and final regional composites visually inspected; each final canvas matches its original dimensions; zero changed pixels outside saved region masks; exact selected/runtime hashes and unchanged metadata checks passed for all ten. Event-art preflight equivalent135mappings/zeroerrors; git diff --check passed. No Unity installation/build/playtest, commit, push or publication. Packaged Version45 unchanged.
+
+Event explanation: Documentation/GIUSTINIANI-THRONE-CRISIS-BREAKDOWN.txt traces governance route, warning eligibility/options, throne-crisis eligibility,25percent optional-event pool selection, all three deterministic outcomes, prevention and implementation quirks. Arrest requires75Varangians but deducts25; payment costs6,000gold and adds30loyalty; concession sets deposition and ends the player's campaign. Paid warning still sets the prerequisite flag, so later low loyalty can trigger the crisis. Concession option is unconditional despite its wording. Source evidence and line references in the report; no event mechanics changed and no new runtime test claimed.
+
+Current owner: this chat completed local art integration and provenance. Next responsible action: integration/build owner verifies replacements in rendered Unity screens before any separately authorised publication. The Director may review the corrected images and the event findings; no further image regeneration inferred.

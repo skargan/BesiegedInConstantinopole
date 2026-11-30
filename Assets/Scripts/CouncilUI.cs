@@ -30,7 +30,7 @@ public partial class CouncilUI : MonoBehaviour
 
 
 
-    public const string BuildLabel="Version 45 · Saving Constantinople";
+    public const string BuildLabel="Version 46 · Saving Constantinople";
 
 
 
@@ -184,21 +184,10 @@ public partial class CouncilUI : MonoBehaviour
         CouncilEmblems.Add(journalButton.transform,11);
         var journalCaption=journalButton.GetComponentInChildren<TMP_Text>();
         journalCaption.rectTransform.anchorMin=new Vector2(.23f,.03f);journalCaption.rectTransform.anchorMax=new Vector2(.96f,.97f);
+        CampaignHUD.Instance.ObserveCouncilForGuide(manager);
     }
 
 
-
-    private string CityAtGlanceText()
-    {
-        string weakest="";float support=2f;
-        for(int i=0;i<4;i++){float value=VariableSingleton.GetFloatVariable(CouncilActions.FactionKeys[i]);if(value<support){support=value;weakest=CouncilActions.FactionNames[i];}}
-        string aid="Relief expeditions: none";int soonest=int.MaxValue,committed=0;
-        for(int i=0;i<CouncilActions.Allies.Length;i++)if(DailyLifeEvents.I("iAidState"+i)==1){
-            committed++;int days=DailyLifeEvents.I("iAidDays"+i);
-            if(days<soonest){soonest=days;aid="Next relief: "+CouncilActions.Allies[i].Name+" · "+days+" days";}
-        }
-        return "Food remaining: "+SupplyEconomy.DaysLeft+" days · Daily consumption: "+SharedProvisions.Format(SharedProvisions.CityDemand)+" provisions\nLowest support: "+weakest+" "+Mathf.RoundToInt(support*100)+"%\n"+aid+(committed>1?" · "+committed+" expeditions committed":"");
-    }
 
     public void Hide() { if(screen!=null) screen.SetActive(false); }
 
@@ -399,7 +388,7 @@ public partial class CouncilUI : MonoBehaviour
 
         ReviewCard(.06f,.48f,"COST","GOLD","−300","Current treasury: "+CouncilActions.Int("iMoney").ToString("N0"),new Color(.89f,.67f,.59f));
 
-        ReviewCard(.52f,.94f,"BENEFIT",CouncilActions.FactionNames[index].ToUpperInvariant(),"+"+gain.ToString("0.#")+(Mathf.Abs(gain-1)<.001f?" point":" points"),"Current support: "+(support*100).ToString("0.#")+"%",new Color(.72f,.80f,.67f));
+        ReviewCard(.52f,.94f,"BENEFIT",(index==4?PreparationCampaign.GalataMeasure:CouncilActions.FactionNames[index]).ToUpperInvariant(),"+"+gain.ToString("0.#")+(Mathf.Abs(gain-1)<.001f?" point":" points"),"Current support: "+(support*100).ToString("0.#")+"%",new Color(.72f,.80f,.67f));
 
 
         notice=CampaignHUD.Label(screen.transform,"",new Vector2(.1f,.01f),new Vector2(.9f,.08f),21);notice.alignment=TextAlignmentOptions.Center;

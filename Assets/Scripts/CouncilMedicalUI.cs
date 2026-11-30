@@ -15,10 +15,18 @@ public partial class CouncilUI
     {
         Open("Infirmary and Monasteries", "");
         ControlSingleton.Instance.ReturnAction=medicalReturnsToResearch?(System.Action)Technologies:Training;
-        SceneBackdrop.Apply(screen,medicalTab==1?"monastic-rediscovery":"infirmary");
+        SceneBackdrop.Apply(screen,medicalTab==1?"monastic-rediscovery":"infirmary",fitInsideFrame:medicalTab==1);
         foreach(Transform child in screen.transform)
             if(child.name!="Scene artwork" && child.name!="Imperial goldwork")child.gameObject.SetActive(false);
         var desk=CampaignHUD.Panel(screen.transform,"Infirmary desk",new Vector2(.505f,.025f),new Vector2(.985f,.975f));
+        if(!VariableSingleton.HasSiegeStarted())
+        {
+            ImperialTheme.Panel(desk);
+            desk.GetComponent<Image>().color=new Color(.40f,.40f,.40f);
+            MedicalText(desk.transform,"Infirmary and Monasteries are unavailable before the start of the siege",new Vector2(.10f,.30f),new Vector2(.90f,.70f),28,TextAlignmentOptions.Center);
+            CampaignHUD.MakeButton(desk.transform,"Return",new Vector2(.24f,.025f),new Vector2(.76f,.09f),()=>ControlSingleton.Instance.GoBack());
+            return;
+        }
         ImperialTheme.Panel(desk,false);medicalCanvas=desk.transform;
         MedicalText(medicalCanvas,"INFIRMARY & MONASTERIES",new Vector2(.035f,.935f),new Vector2(.965f,.99f),29,TextAlignmentOptions.Center);
         MedicalText(medicalCanvas,MonasticResearch.TotalMonks.ToString("N0")+" monks  ·  "+MonasticResearch.InfirmaryMonks.ToString("N0")+" tending the wounded  ·  "+MonasticResearch.ResearchMonks.ToString("N0")+" researching",
@@ -32,14 +40,17 @@ public partial class CouncilUI
         if(medicalTab==0)MedicalTreatmentPanel();else MonasticResearchPanel();
 
         var recruitment=MedicalCard("Monastic service",new Vector2(.025f,.105f),new Vector2(.975f,.23f));
-        MedicalText(recruitment.transform,"Five monks · 1,000 gold\nReady in five days · "+MedicalRecovery.QueuedMonks.ToString("N0")+" on their way",new Vector2(.025f,.08f),new Vector2(.60f,.94f),21);
+        var terms=MedicalText(recruitment.transform,"Five monks · 1,000 gold · Ready in five days",new Vector2(.075f,.57f),new Vector2(.965f,.94f),25,TextAlignmentOptions.Center);
+        terms.enableWordWrapping=false;
         bool submitted=false;
-        var recruit=CampaignHUD.MakeButton(recruitment.transform,"Call five monks",new Vector2(.625f,.17f),new Vector2(.975f,.83f),()=>{
+        var recruit=CampaignHUD.MakeButton(recruitment.transform,"Summon additional monks",new Vector2(.20f,.08f),new Vector2(.80f,.53f),()=>{
             if(submitted)return;submitted=true;
             if(MedicalRecovery.RecruitMonks(out var result))InfirmaryPage(result);
             else {submitted=false;notice.text=result;notice.transform.parent.gameObject.SetActive(true);}
         });
-        recruit.name="Recruit five monks";recruit.interactable=CouncilActions.Int("iMoney")>=1000;ImperialTheme.Button(recruit);
+        recruit.name="Recruit five monks";
+        recruit.interactable=TrainingPool.CanPlace("iHealers",MedicalRecovery.MonkBatchSize,MedicalRecovery.MonkCost,out _);
+        ImperialTheme.Button(recruit);
         var back=CampaignHUD.MakeButton(medicalCanvas,"Return",new Vector2(.24f,.025f),new Vector2(.76f,.09f),()=>ControlSingleton.Instance.GoBack());
         back.name="Medical return";ImperialTheme.Button(back);
         var noticePanel=CampaignHUD.Panel(screen.transform,"Medical feedback",new Vector2(.025f,.025f),new Vector2(.485f,.19f));

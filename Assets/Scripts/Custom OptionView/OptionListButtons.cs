@@ -61,15 +61,22 @@ namespace Yarn.Unity
             var hint=transform.Find("Choice scroll hint");if(hint!=null) hint.gameObject.SetActive(false);
             var story=CampaignHUD.Panel(transform,"Event narrative",new Vector2(.018f,.025f),new Vector2(.448f,.49f));
             story.GetComponent<UnityEngine.UI.Image>().color=ImperialTheme.Navy;ImperialTheme.Frame(story);
-            story.AddComponent<UnityEngine.UI.RectMask2D>().padding=new Vector4(8,12,18,12);
+            var storyViewport=new GameObject("Narrative viewport",typeof(RectTransform),typeof(UnityEngine.UI.RectMask2D));
+            var storyRect=storyViewport.GetComponent<RectTransform>();
+            storyRect.SetParent(story.transform,false);
+            storyRect.anchorMin=Vector2.zero;storyRect.anchorMax=Vector2.one;
+            storyRect.offsetMin=new Vector2(8,12);storyRect.offsetMax=new Vector2(-30,-12);
             storyScroll=story.AddComponent<UnityEngine.UI.ScrollRect>();storyScroll.horizontal=false;storyScroll.scrollSensitivity=45;
             storyScroll.movementType=UnityEngine.UI.ScrollRect.MovementType.Clamped;
-            storyScroll.viewport=story.GetComponent<RectTransform>();
-            lastLineText.transform.SetParent(story.transform,false);
+            storyScroll.viewport=storyRect;
+            lastLineText.transform.SetParent(storyRect,false);
             var textRect=lastLineText.rectTransform;textRect.anchorMin=new Vector2(0,1);textRect.anchorMax=Vector2.one;textRect.pivot=new Vector2(.5f,1);
             textRect.offsetMin=textRect.offsetMax=Vector2.zero;
-            lastLineText.maskable=true;lastLineText.RecalculateMasking();lastLineText.fontStyle=FontStyles.Normal;lastLineText.font=ImperialTheme.Font;lastLineText.enableAutoSizing=false;lastLineText.fontSize=24;lastLineText.margin=new Vector4(12,12,28,12);
-            storyScroll.content=textRect;CampaignHUD.AddScrollbar(storyScroll,story.transform,new Vector2(.98f,.01f),new Vector2(1,.99f));
+            lastLineText.maskable=true;lastLineText.RecalculateMasking();lastLineText.fontStyle=FontStyles.Normal;lastLineText.font=ImperialTheme.Font;lastLineText.enableAutoSizing=false;lastLineText.fontSize=24;lastLineText.margin=new Vector4(4,0,4,0);
+            storyScroll.content=textRect;
+            CampaignHUD.AddScrollbar(storyScroll,story.transform,new Vector2(1,0),Vector2.one);
+            var track=(RectTransform)storyScroll.verticalScrollbar.transform;
+            track.offsetMin=new Vector2(-24,12);track.offsetMax=new Vector2(-6,-12);
             Canvas.ForceUpdateCanvases();
         }
         public void Start()
@@ -185,7 +192,7 @@ namespace Yarn.Unity
                     }
 
                     lastLineText.text=paragraphs;
-                    lastLineText.rectTransform.sizeDelta=new Vector2(0,Mathf.Max(storyScroll.viewport.rect.height,lastLineText.GetPreferredValues(paragraphs,storyScroll.viewport.rect.width-40,9999).y+30));
+                    lastLineText.rectTransform.sizeDelta=new Vector2(0,Mathf.Max(storyScroll.viewport.rect.height,lastLineText.GetPreferredValues(paragraphs,storyScroll.viewport.rect.width-8,9999).y+4));
                     lastLineText.rectTransform.anchoredPosition=Vector2.zero;storyScroll.verticalNormalizedPosition=1;
                     lastLineContainer.SetActive(true);
                 }

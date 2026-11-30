@@ -32,11 +32,22 @@ public static class CourtRoster
         return id>=0&&id<8?Names[id]:"The Emperor · personal direction";
     }
     public static bool CanCommand(int id)=>((id==200||id==203)&&GardenConversations.Available(id))||InService(id)||(CharacterPreparations.InService&&id==CharacterPreparations.CommanderId);
+    public static string CharacterBenefit(int id)
+    {
+        if(id==200)return "Kjeld serves as the Emperor’s personal bodyguard. Recruit up to 5 Varangians per period. Training takes 30 days.";
+        if(id==203)return SermonBenefit(1);
+        string ability=id>=100?CharacterPreparations.Abilities[id-100]:Abilities[id];
+        return ability.Substring(0,ability.IndexOf(';'))+".";
+    }
+
+    static string SermonBenefit(int points) =>
+        $"Daily sermons restore {points} {(points==1?"point":"points")} to public morale, army morale, clergy support or noble support.";
+
     public static string CommanderBenefit(int id)
     {
         if(!CanCommand(id))return "No commander bonus active.";
-        if(id==200)return "Varangian recruitment doubled; training takes 15 days. Personal bodyguard protection suspended while commanding.";
-        if(id==203)return "Sermons restore 3 support points each day.";
+        if(id==200)return "Recruit up to 10 Varangians per period. Training is twice as fast (15 days). While commanding, Kjeld cannot serve as the Emperor’s personal bodyguard.";
+        if(id==203)return SermonBenefit(3);
         if(id>=100)return new[]{"Infantry lethality +12%.","Aid acceptance +12 percentage points.","Wall defence +4 points.","Cannon lethality +12%.","Effective army morale in breach tests +6 points.","Assault casualty bonus +9%."}[id-100];
         switch(id){
             case 0:return "Infantry lethality +15%.";

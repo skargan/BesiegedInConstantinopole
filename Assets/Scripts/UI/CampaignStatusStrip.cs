@@ -31,7 +31,7 @@ public sealed class CampaignStatusStrip : MonoBehaviour
         var title=CampaignHUD.Label(panel.transform,name,new Vector2(.014f,.77f),new Vector2(.986f,.97f),12);
         title.color=GroupColours[group];title.characterSpacing=.8f;title.alignment=TextAlignmentOptions.Center;title.fontStyle=FontStyles.Normal;
         // Food needs room for a fractional stock; percentages need less than population.
-        float[] widths=group==0?new[]{.85f,1.15f,1.18f,1f,1.32f,.8f}:null;
+        float[] widths=group==0?new[]{.85f,1.15f,1.18f,1f,2.1f,.8f}:null;
         float total=0,cursor=0;for(int n=0;n<count;n++)total+=widths==null?1:widths[n];
         for(int n=0;n<count;n++) {
             int index=first+n;
@@ -74,7 +74,8 @@ public sealed class CampaignStatusStrip : MonoBehaviour
         if(!VariableSingleton.IsInitialized || Time.unscaledTime<nextRefresh)return;
         nextRefresh=Time.unscaledTime+.15f;
         for(int i=0;i<amounts.Length;i++) {
-            string value=CampaignStatistics.Header[i].Value;
+            var stat=CampaignStatistics.Header[i];
+            string value=stat.Key==SharedProvisions.City?CampaignStatistics.FoodHeader:stat.Value;
             if(amounts[i].text!=value){amounts[i].text=value;needsLayout=true;}
             bool low=(i==0||i>=10)&&VariableSingleton.GetFloatVariable(CampaignStatistics.Header[i].Key)<.25f;
             amounts[i].color=low?new Color(1,.60f,.45f):ImperialTheme.Ivory;
@@ -125,10 +126,11 @@ public sealed class CampaignStatTooltip : MonoBehaviour, IPointerEnterHandler, I
         var corners=new Vector3[4];((RectTransform)transform).GetWorldCorners(corners);
         float centre=(corners[0].x+corners[2].x)*.5f/Screen.width;
         float left=Mathf.Clamp(centre-.14f,.01f,.71f);
-        panel=CampaignHUD.Panel(canvas.transform,"Statistic detail",new Vector2(left,.72f),new Vector2(left+.28f,.875f));
-        ImperialTheme.Panel(panel,false);panel.GetComponent<Image>().raycastTarget=false;
         var stat=CampaignStatistics.Header[Index];
-        var label=CampaignHUD.Label(panel.transform,"<b>"+stat.Name+" · "+stat.Value+"</b>\n"+stat.Meaning,new Vector2(.045f,.08f),new Vector2(.955f,.93f),21);
+        bool statIsFood=stat.Key==SharedProvisions.City;
+        panel=CampaignHUD.Panel(canvas.transform,"Statistic detail",new Vector2(left,statIsFood?.64f:.72f),new Vector2(left+.28f,.875f));
+        ImperialTheme.Panel(panel,false);panel.GetComponent<Image>().raycastTarget=false;
+        var label=CampaignHUD.Label(panel.transform,statIsFood?CampaignStatistics.FoodTooltip:"<b>"+stat.Name+" · "+stat.Value+"</b>\n"+stat.Meaning,new Vector2(.045f,.08f),new Vector2(.955f,.93f),21);
         label.enableAutoSizing=true;label.fontSizeMin=17;label.fontSizeMax=21;
     }
 }

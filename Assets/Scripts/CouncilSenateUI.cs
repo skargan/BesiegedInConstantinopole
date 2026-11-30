@@ -6,7 +6,7 @@ using UnityEngine.UI;
 public partial class CouncilUI
 {
     int senateSelection;
-    static Sprite senatePainting;
+    static Sprite senatePainting, senateGiovanni;
     static readonly string[] SenateGroups={"Officers","Townspeople","Noble households","Clergy","Galata delegation"};
     void ShowSenate()
     {
@@ -19,17 +19,40 @@ public partial class CouncilUI
         var texture=Resources.Load<Texture2D>("UI/MidnightMosaic/Scenes/senate-landmarks");
         var image=painting.GetComponent<Image>();image.raycastTarget=false;
         if(texture!=null){if(senatePainting==null)senatePainting=Sprite.Create(texture,new Rect(0,0,texture.width,texture.height),new Vector2(.5f,.5f));image.sprite=senatePainting;image.color=Color.white;var fit=painting.AddComponent<AspectRatioFitter>();fit.aspectMode=AspectRatioFitter.AspectMode.FitInParent;fit.aspectRatio=(float)texture.width/texture.height;}
+        bool autonomous = PreparationCampaign.GalataState == 2;
+        const string giovanni = "Giovanni Giustiniani";
+        if (autonomous)
+        {
+            var detail = CampaignHUD.Panel(painting.transform, giovanni,
+                new Vector2(1327f/1672f, 159f/941f), new Vector2(1497f/1672f, 545f/941f));
+            var overlay = detail.GetComponent<Image>();
+            if (senateGiovanni == null)
+            {
+                var art = Resources.Load<Texture2D>("UI/MidnightMosaic/Scenes/senate-giustiniani");
+                senateGiovanni = Sprite.Create(art, new Rect(0,0,art.width,art.height), new Vector2(.5f,.5f));
+            }
+            overlay.sprite = senateGiovanni;
+            overlay.color = Color.white;
+            overlay.raycastTarget = false;
+        }
         // Coordinates are attached to the fitted artwork, so letterboxing cannot move targets.
         for(int i=0;i<5;i++){
             int choice=i;
-            var group=LocationHotspot.Create(painting.transform,SenateGroups[i],SenateHotspots.Groups[i],()=>{senateSelection=choice;ShowSenate();});
-            if(i==4){var flag=LocationHotspot.Create(painting.transform,"Galata delegation",SenateHotspots.Flag,()=>{senateSelection=4;ShowSenate();});var peers=new[]{group,flag};group.OutlinePeers=peers;flag.OutlinePeers=peers;}
+            bool ruler = i == 4 && autonomous;
+            var group = LocationHotspot.Create(painting.transform, ruler ? giovanni : SenateGroups[i],
+                ruler ? SenateHotspots.Giovanni : SenateHotspots.Groups[i], () => { senateSelection=choice; ShowSenate(); });
+            if (i == 4)
+            {
+                var flag = LocationHotspot.Create(painting.transform, SenateGroups[i], SenateHotspots.Flag, group.Action);
+                var peers = ruler ? new[]{group, flag, LocationHotspot.Create(painting.transform, SenateGroups[i], SenateHotspots.Guards, group.Action)} : new[]{group, flag};
+                foreach (var peer in peers) peer.OutlinePeers = peers;
+            }
         }
         LocationHotspot.Create(painting.transform,"Research tower",SenateHotspots.Tower,()=>{Technologies();ControlSingleton.Instance.ReturnAction=ShowSenate;});
         LocationHotspot.Create(painting.transform,"Shipyard",SenateHotspots.Shipyard,()=>Shipyard(ShowSenate));
         LocationHotspot.Create(painting.transform,"Hagia Sophia",SenateHotspots.Cathedral,()=>{HagiaSophia();ControlSingleton.Instance.ReturnAction=ShowSenate;});
         // Later sibling wins this small overlap, leaving the rest of the envoy selectable.
-        LocationHotspot.Create(painting.transform,"Bribe the podestà",SenateHotspots.Hand,()=>{
+        if (!autonomous) LocationHotspot.Create(painting.transform,"Bribe the podestà",SenateHotspots.Hand,()=>{
             GalataMenu(0);ControlSingleton.Instance.ReturnAction=ShowSenate;
             var back=screen.transform.Find("Galata desk/Galata return").GetComponent<Button>();
             back.onClick.RemoveAllListeners();back.onClick.AddListener(ShowSenate);
@@ -40,7 +63,7 @@ public partial class CouncilUI
         var back=CampaignHUD.MakeButton(screen.transform,"Return",new Vector2(.83f,.94f),new Vector2(.98f,.995f),()=>ControlSingleton.Instance.GoBack());ImperialTheme.Button(back);
         for(int i=0;i<5;i++){
             int choice=i;float x=.02f+i*.194f;
-            var button=CampaignHUD.MakeButton(screen.transform,CouncilActions.FactionNames[i]+" · "+VariableSingleton.GetPercentFloat(CouncilActions.FactionKeys[i]),new Vector2(x,.89f),new Vector2(x+.188f,.935f),()=>{senateSelection=choice;ShowSenate();});
+            var button=CampaignHUD.MakeButton(screen.transform,(i==4?PreparationCampaign.GalataMeasure:CouncilActions.FactionNames[i])+" · "+VariableSingleton.GetPercentFloat(CouncilActions.FactionKeys[i]),new Vector2(x,.89f),new Vector2(x+.188f,.935f),()=>{senateSelection=choice;ShowSenate();});
             button.name="Senate delegation "+i;ImperialTheme.Button(button);
             var label=button.GetComponentInChildren<TMP_Text>();label.fontSize=21;label.enableAutoSizing=true;label.fontSizeMin=16;label.fontSizeMax=21;label.margin=new Vector4(4,0,4,0);
             if(i==senateSelection)label.color=ImperialTheme.Gold;
@@ -48,7 +71,7 @@ public partial class CouncilUI
         }
         var panel=CampaignHUD.Panel(screen.transform,"Senate selected delegation",new Vector2(.02f,.015f),new Vector2(.98f,.16f));ImperialTheme.Panel(panel,false);
         int selected=Mathf.Clamp(senateSelection,0,4);
-        MedicalText(panel.transform,SenateGroups[selected],new Vector2(.02f,.67f),new Vector2(.61f,.96f),25);
+        MedicalText(panel.transform,selected==4 && autonomous ? giovanni : SenateGroups[selected],new Vector2(.02f,.67f),new Vector2(.61f,.96f),25);
         MedicalText(panel.transform,CouncilActions.FactionDescriptions[selected],new Vector2(.02f,.08f),new Vector2(.60f,.65f),21);
         float support=VariableSingleton.GetFloatVariable(CouncilActions.FactionKeys[selected]);
         string gain=Mathf.Max(0,Mathf.Min(3,(1-support)*100)).ToString("0.#");

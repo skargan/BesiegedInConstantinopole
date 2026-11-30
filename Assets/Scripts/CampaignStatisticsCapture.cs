@@ -91,7 +91,7 @@ public sealed class CampaignStatisticsCapture : MonoBehaviour
         var failures=new List<string>();var rects=new List<Rect>();var outer=Bounds(root.GetComponent<RectTransform>());
         for(int i=0;i<Keys.Length;i++){
             var cell=cells.First(c=>c.Index==i);var value=cell.GetComponentsInChildren<TMP_Text>().FirstOrDefault(t=>t.name=="Stat value "+i);
-            string expected=Keys[i].StartsWith("f")?Mathf.RoundToInt(VariableSingleton.GetFloatVariable(Keys[i])*100)+"%":VariableSingleton.GetIntVariable(Keys[i]).ToString("N0",CultureInfo.InvariantCulture);
+            string expected=Keys[i]==SharedProvisions.City?CampaignStatistics.FoodHeader:Keys[i].StartsWith("f")?Mathf.RoundToInt(VariableSingleton.GetFloatVariable(Keys[i])*100)+"%":VariableSingleton.GetIntVariable(Keys[i]).ToString("N0",CultureInfo.InvariantCulture);
             if(value==null||value.text!=expected)failures.Add(i+" expected "+expected+" got "+(value==null?"missing":value.text));
             var r=Bounds(cell.GetComponent<RectTransform>());if(!Inside(outer,r))failures.Add("outside header "+i);rects.Add(r);
         }
@@ -105,7 +105,7 @@ public sealed class CampaignStatisticsCapture : MonoBehaviour
     {
         foreach(var t in FindObjectsOfType<CampaignStatTooltip>())t.OnPointerExit(null);
         yield return null;
-        foreach(int index in new[]{0,7,13}){
+        foreach(int index in new[]{0,4,7,13}){
             var cell=FindObjectsOfType<CampaignStatTooltip>().First(t=>t.Index==index);
             string state=State(),rng=RandomState();
             cell.OnPointerEnter(new PointerEventData(EventSystem.current){position=Bounds(cell.GetComponent<RectTransform>()).center});

@@ -28,7 +28,8 @@ public partial class CouncilUI
         orders.name="Intelligence operations tab";
         var selected=operations?orders:reports;selected.interactable=false;var selectionColours=selected.colors;selectionColours.disabledColor=new Color(.72f,.58f,.34f);selected.colors=selectionColours;
         if(operations){
-            IntelligenceText(desk.transform,"PAY WITH",new Vector2(.46f,.63f),new Vector2(.58f,.705f),18);
+            var paymentLabel=IntelligenceText(desk.transform,"PAY WITH",new Vector2(.46f,.63f),new Vector2(.59f,.705f),18);
+            paymentLabel.alignment=TextAlignmentOptions.Center;
             var gold=IntelligenceButton(desk.transform,"1,000 gold",new Vector2(.59f,.63f),new Vector2(.79f,.705f),()=>{paySecret=false;IntelligenceMenu(true);});gold.name="Spy payment gold";
             var secrets=IntelligenceButton(desk.transform,"1 secret",new Vector2(.80f,.63f),new Vector2(1,.705f),()=>{paySecret=true;IntelligenceMenu(true);});secrets.name="Spy payment secrets";var payment=paySecret?secrets:gold;var paymentColours=payment.colors;paymentColours.normalColor=new Color(.72f,.58f,.34f);paymentColours.selectedColor=paymentColours.normalColor;payment.colors=paymentColours;
             IntelligenceOperations(desk.transform);

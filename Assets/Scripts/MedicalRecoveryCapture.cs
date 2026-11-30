@@ -12,6 +12,7 @@ public class MedicalRecoveryCapture : MonoBehaviour
 {
     string output;
     int passed;
+    bool summonsOnly;
     VariableSingleton.CampaignSave baseline;
     readonly List<string> results=new List<string>();
     static readonly string[] Units={"iInfantry","iArchers","iCavalry","iVarangians"};
@@ -19,13 +20,17 @@ public class MedicalRecoveryCapture : MonoBehaviour
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     static void Begin()
     {
-        if(!Environment.GetCommandLineArgs().Contains("-medical-recovery-capture"))return;
-        string root=Path.GetFullPath(Path.Combine(Application.dataPath,"../Captures/MedicalRecovery"));
+        var args=Environment.GetCommandLineArgs();
+        bool focused=args.Contains("-monk-summons-check");
+        if(!focused&&!args.Contains("-medical-recovery-capture"))return;
+        string root=Path.GetFullPath(Path.Combine(Application.dataPath,focused?"../Captures/MonkSummons":"../Captures/MedicalRecovery"));
         Directory.CreateDirectory(root);
         SaveGames.TestRoot=Path.Combine(root,"Saves");Directory.CreateDirectory(SaveGames.TestRoot);
         VariableSingleton.TestSavePath=Path.Combine(SaveGames.TestRoot,"checkpoint.besieged.json");
         var go=new GameObject("Medical recovery verification");DontDestroyOnLoad(go);
-        go.AddComponent<MedicalRecoveryCapture>().output=root;
+        var capture=go.AddComponent<MedicalRecoveryCapture>();
+        capture.output=root;
+        capture.summonsOnly=focused;
     }
     void Check(bool ok,string label)
     {
@@ -141,8 +146,10 @@ public class MedicalRecoveryCapture : MonoBehaviour
 
         day=Fixture(100);Check(MedicalRecovery.RecruitMonks(out var recruitReport),"Recruiting five monks succeeds with sufficient gold");
         Check(I("iMoney")==4000&&MedicalRecovery.Monks==100&&MedicalRecovery.QueuedMonks==5,"Monks cost gold and wait in the existing recruitment queue");
+        Check(!MedicalRecovery.RecruitMonks(out _)&&!TrainingPool.Place("iHealers",1,MedicalRecovery.MonkCost)&&I("iMoney")==4000&&MedicalRecovery.QueuedMonks==5,"Pending summons blocks repeat orders without charging gold");
         TrainingPool.CompleteDueOrders(day.AddDays(4));Check(MedicalRecovery.Monks==100&&MedicalRecovery.QueuedMonks==5,"Monks cannot arrive early");
         TrainingPool.CompleteDueOrders(day.AddDays(5));Check(MedicalRecovery.Monks==105&&MedicalRecovery.QueuedMonks==0,"Five monks arrive after five days");
+        Check(TrainingPool.CanPlace("iHealers",5,MedicalRecovery.MonkCost,out _)&&!TrainingPool.CanPlace("iHealers",6,MedicalRecovery.MonkCost,out _),"Arrival reopens recruitment for up to five monks");
         VariableSingleton.SetInt("iMoney",999);Check(!MedicalRecovery.RecruitMonks(out recruitReport)&&I("iMoney")==999&&MedicalRecovery.QueuedMonks==0,"Insufficient gold causes no partial recruitment purchase");
     }
     void SaveChecks()
@@ -156,6 +163,7 @@ public class MedicalRecoveryCapture : MonoBehaviour
         Fixture(0);Check(SaveGames.Load(path,out var error),"Medical archive loads: "+error);
         Check(MedicalState()==expected&&MedicalRecovery.Total==20&&MedicalRecovery.SoonestReturnDays==10,"Archive restores patient identity and progress");
         Check(MedicalRecovery.QueuedMonks==5&&I("iProvisions")==food&&RandomState()==rng,"Archive restores monk recruitment, provisions and random state");
+        Check(!MedicalRecovery.RecruitMonks(out _),"Reloading a pending summons keeps recruitment blocked");
         MedicalRecovery.Advance(day.AddDays(5));Check(MedicalState()==expected&&I("iProvisions")==food,"Reloading cannot repeat an already-paid treatment day");
         MedicalRecovery.Advance(day.AddDays(15));Check(MedicalRecovery.Total==0&&I("iInfantry")==990,"Saved patients finish on their original schedule");
         var legacy=Clone(baseline);legacy.ints.RemoveAll(p=>p.key.StartsWith("iMedical"));
@@ -187,6 +195,7 @@ public class MedicalRecoveryCapture : MonoBehaviour
         AudioListener.volume=0;Application.runInBackground=true;yield return null;
         SaveMenu.StartCampaign(false);yield return WaitForCampaign(0);
         baseline=VariableSingleton.Instance.CaptureState();
+        if(summonsOnly){yield return SummonsAndArtwork();yield break;}
         ModelChecks();SaveChecks();PhasedCommitChecks();DailyHookCheck();
         Fixture();MedicalRecovery.ApplyCombatLosses(true,50,20,10,6);
         int previous=VariableSingleton.Instance.GetInstanceID();SaveMenu.StartCampaign(false);yield return WaitForCampaign(previous);
@@ -200,12 +209,45 @@ public class MedicalRecoveryCapture : MonoBehaviour
             Check(recruitButton.interactable,"Infirmary recruitment control is available with sufficient gold");
             recruitButton.onClick.Invoke();yield return null;
             Check(I("iMoney")==4000&&MedicalRecovery.QueuedMonks==5,"Infirmary recruitment control places the actual paid order");
+            Check(!FindObjectsOfType<UnityEngine.UI.Button>().Single(b=>b.name=="Recruit five monks").interactable,"Recruitment button disables while monks are on their way");
             DateTime day=Fixture();MedicalRecovery.ApplyCombatLosses(true,120,40,20,20);MedicalRecovery.Advance(day.AddDays(5));
             MedicalRecovery.RecruitMonks(out _);council.Infirmary();yield return Capture("infirmary-active-"+size.x+"x"+size.y);
             VariableSingleton.SetInt("iHealers",30);VariableSingleton.SetInt("iProvisions",1);MedicalRecovery.Advance(day.AddDays(6));
             council.Infirmary();yield return Capture("infirmary-shortage-"+size.x+"x"+size.y);
             council.Training();yield return Capture("recruitment-recovery-"+size.x+"x"+size.y,false);
         }
+    }
+    IEnumerator SummonsAndArtwork()
+    {
+        var council=CouncilUI.For(FindObjectOfType<ManagerUI>());
+        var day=Fixture();
+        council.MonasticResearchView();
+        yield return Capture("research-ready");
+        var page=GameObject.Find("Council screen");
+        var art=page.transform.Find("Scene artwork").GetComponent<UnityEngine.UI.RawImage>();
+        var rect=art.rectTransform;
+        Check(art.uvRect==new Rect(0,0,1,1)&&rect.offsetMin.x>=5&&rect.offsetMin.y>=5&&rect.offsetMax.x<=-5&&rect.offsetMax.y<=-5,"Research art fits wholly inside the frame");
+        Check(Mathf.Abs(rect.rect.width/rect.rect.height-(float)art.texture.width/art.texture.height)<.001f,"Research art preserves its proportions");
+        var terms=page.GetComponentsInChildren<TMP_Text>().Single(label=>label.text=="Five monks · 1,000 gold · Ready in five days");
+        Check(!terms.isTextOverflowing&&terms.textInfo.lineCount==1,"Recruitment terms fit on one line");
+        var button=page.GetComponentsInChildren<UnityEngine.UI.Button>().Single(b=>b.name=="Recruit five monks");
+        Check(button.interactable,"Summons starts enabled");
+        button.onClick.Invoke();
+        yield return Capture("research-pending");
+        Check(I("iMoney")==4000&&MedicalRecovery.QueuedMonks==5,"One click spends 1,000 gold and orders five monks");
+        Check(SaveGames.Checkpoint(),"Pending order can be archived");
+        var save=SaveGames.Read(VariableSingleton.SavePath);
+        VariableSingleton.Instance.RestoreValidated(save.campaign);
+        council.Infirmary();
+        yield return null;
+        Check(!GameObject.Find("Recruit five monks").GetComponent<UnityEngine.UI.Button>().interactable,"Pending order still disables the button after load and tab change");
+        Check(!MedicalRecovery.RecruitMonks(out _)&&I("iMoney")==4000,"A repeated order cannot charge gold");
+        TrainingPool.CompleteDueOrders(day.AddDays(4));
+        Check(MedicalRecovery.QueuedMonks==5,"Monks are still travelling on day four");
+        TrainingPool.CompleteDueOrders(day.AddDays(5));
+        council.MonasticResearchView();
+        yield return null;
+        Check(MedicalRecovery.Monks==105&&GameObject.Find("Recruit five monks").GetComponent<UnityEngine.UI.Button>().interactable,"Arrival on day five enables the next summons");
     }
     IEnumerator Capture(string name,bool completePage=true)
     {

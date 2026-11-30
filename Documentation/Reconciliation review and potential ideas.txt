@@ -125,6 +125,8 @@ I06 Late siege chapters emerge from conditions: relief promised but overdue, fir
 I07 Character quests connect to existing mechanics once: a gunfounder's defective casting can affect an actual commission; a pay dispute changes an existing contingent's commitment. A quest should not create an unrelated hidden army or duplicate a research bonus.
 I08 Geopolitical map art brief: midnight-blue sea, parchment/stone land, restrained gold routes and frame; readable silhouettes at ordinary zoom. Active pieces and overlays remain code-driven. Historical reference is a separate corner link. Generate clean geography without baked-in labels or troops so changing political states remain possible.
 
+I09 Technology tracks: distinguish recovered technologies (rediscovered through manuscripts, study and reconstruction) from innovations (developed through experiments and workshop practice). Explore whether different advisers should excel at one track based on their expertise.
+
 ORDER OF WORK
 First resolve R01 (support mismatch), R02/R03 (event scheduling), R06 (integration), and R04/R05 (reward ownership) before broad expansion. Then a single regional operation with observable supply effects, monks/recovery and envoys. Coalition fronts, dynastic concessions and richer map animation follow proved accounting. Existing other-agent Version31 work remains untouched.
 Balance-agent handoff: test infinite-delay attempts, recurring fleet droughts, Galata requisition loops, aid-expediting floors, recovery conservation, preparation opportunity cost and causes of early death. Report seed/version and a reproduction, not a speculative numerical fix.

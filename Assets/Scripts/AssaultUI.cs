@@ -49,6 +49,11 @@ public class AssaultUI : UIWindowFam
     {
         if (finished || AI.Instance.AwaitingBreachDecision || AI.Instance.HasPendingPhased) return;
         finished = true;
+        if (VariableSingleton.Instance.EnduringWall.CityLost && VariableSingleton.CompletedSiegeDays < 239)
+        {
+            CampaignHUD.Instance.CheckEnding();
+            return;
+        }
         VariableSingleton.IncrementTurn();
         wallsHeldMessage.SetActive(false);
         wallsOverwhelmedChoice.SetActive(false);

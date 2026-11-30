@@ -191,6 +191,11 @@ public class ManagerUI : UIWindowFam
         date.text = VariableSingleton.GetDate().ToString("d MMM yyyy");
         if (VariableSingleton.IsInitialized)
         {
+            if (VariableSingleton.Instance.EnduringWall.CityLost && CampaignHUD.Instance != null)
+            {
+                CampaignHUD.Instance.CheckEnding();
+                return;
+            }
             OttomanDirector.PrepareTurn();
             // Include the public report in the same checkpoint that preserves its notice.
             if (!AssaultPractice.Active && !string.IsNullOrEmpty(VariableSingleton.ArrivalNotice))
