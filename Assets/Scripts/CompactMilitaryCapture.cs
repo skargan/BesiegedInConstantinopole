@@ -117,8 +117,9 @@ public sealed class CompactMilitaryCapture : MonoBehaviour
         yield return null;
         var shipyard=GameObject.Find("Shipyard screen").transform;
         Check(FindButton(shipyard,"Build warships")!=null&&FindButton(shipyard,"All orders & recruitment logistics")!=null,"Shipyard retains construction and logistics");
-        council.Fleet();
+        ControlSingleton.Instance.GoBack();
         yield return null;
+        Check(GameObject.Find("Command desk/Shipyards")!=null,"Shipyard returns to the Fleet overview");
         FindButton(GameObject.Find("Command desk").transform,"Change mission").onClick.Invoke();
         yield return null;
         var page=GameObject.Find("Council screen").transform;

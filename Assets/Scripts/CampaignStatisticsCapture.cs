@@ -97,7 +97,7 @@ public sealed class CampaignStatisticsCapture : MonoBehaviour
         }
         for(int i=0;i<rects.Count;i++)for(int j=i+1;j<rects.Count;j++)if(Overlap(rects[i],rects[j]))failures.Add("overlap "+i+"/"+j);
         Check(failures.Count==0,context+" values exact and cells contained without overlap: "+string.Join("; ",failures));
-        Check(new[]{"CITY & STORES","GARRISON","SUPPORT"}.All(n=>strip.transform.Find(n)!=null),context+" three named groups");
+        Check(new[]{"IMPERIAL RESOURCES","MILITARY","SUPPORT"}.All(n=>strip.transform.Find(n)!=null),context+" three named groups");
         Check(Inside(new Rect(0,0,Screen.width,Screen.height),outer),context+" header stays on screen");
         TextFits(root,context+" header");
     }

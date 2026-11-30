@@ -119,7 +119,7 @@ public partial class CouncilUI
         var yard=CompactCard(pane,"Shipyards",.08f,.225f);
         CompactText(yard,"SHIPYARDS · "+queued+" building · "+SpecialistPersonnel.RepairingShips+" repairing",.025f,.72f,.975f,.98f,23);
         CompactText(yard,building.Count==0?"No orders in progress.":building[0]+(building.Count>1?" · +"+(building.Count-1)+" orders":""),.025f,.44f,.975f,.72f,20);
-        CampaignHUD.MakeButton(yard,"Open shipyard",new Vector2(.025f,.04f),new Vector2(.975f,.42f),()=>Shipyard());
+        CampaignHUD.MakeButton(yard,"Open shipyard",new Vector2(.025f,.04f),new Vector2(.975f,.42f),()=>Shipyard(Fleet));
         CampaignHUD.MakeButton(pane,"Repair ships · "+SpecialistPersonnel.AvailableDamagedShips+" available",new Vector2(.025f,.015f),new Vector2(.63f,.067f),RepairDamagedShips);
         CampaignHUD.MakeButton(pane,"Return",new Vector2(.66f,.015f),new Vector2(.975f,.067f),()=>ControlSingleton.Instance.GoBack());
     }
