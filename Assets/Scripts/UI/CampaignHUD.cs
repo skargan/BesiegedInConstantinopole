@@ -222,6 +222,92 @@ public partial class CampaignHUD : MonoBehaviour
 
 
 
+    public void ShowEventReport(string title,EventDecisionHistory.Outcome outcome,UnityEngine.Events.UnityAction next)
+    {
+        if(ended || FinalStand.Active)return;
+        if(modal!=null){modal.SetActive(false);Destroy(modal);}
+        modal=Panel(canvas.transform,"Event outcome",Vector2.zero,Vector2.one);
+        ImperialTheme.Panel(modal);
+        Label(modal.transform,title,new Vector2(.075f,.87f),new Vector2(.925f,.98f),34);
+        if(!string.IsNullOrEmpty(outcome.verdict))
+        {
+            var verdict=Label(modal.transform,outcome.verdict,new Vector2(.075f,.805f),new Vector2(.925f,.87f),27);
+            verdict.color=outcome.verdict=="Succeeded"?new Color(.65f,.82f,.66f):new Color(.94f,.65f,.60f);
+        }
+
+        string story=(string.IsNullOrEmpty(outcome.order)?"":"<i>"+outcome.order+"</i>\n\n")+outcome.narrative;
+        bool hasChanges=!string.IsNullOrWhiteSpace(outcome.changes);
+        EventReportPanel("Account of the decision",story,new Vector2(.075f,.20f),new Vector2(hasChanges?.585f:.925f,.795f),false);
+        if(hasChanges)EventReportPanel("What changed",outcome.changes,new Vector2(.595f,.20f),new Vector2(.925f,.795f),true);
+        MakeButton(modal.transform,"Continue",new Vector2(.34f,.07f),new Vector2(.66f,.16f),next);
+    }
+
+    void EventReportPanel(string name,string body,Vector2 min,Vector2 max,bool showHeading)
+    {
+        var card=Panel(modal.transform,name,min,max);
+        ImperialTheme.Panel(card,false);
+        if(showHeading)Label(card.transform,name,new Vector2(.045f,.85f),new Vector2(.95f,.97f),24);
+        var viewport=Panel(card.transform,"Outcome scroll",new Vector2(.045f,.035f),new Vector2(.91f,showHeading?.84f:.95f));
+        viewport.AddComponent<RectMask2D>();
+        var scroll=viewport.AddComponent<ScrollRect>();
+        scroll.viewport=(RectTransform)viewport.transform;
+        scroll.horizontal=false;scroll.scrollSensitivity=35;scroll.movementType=ScrollRect.MovementType.Clamped;
+        Canvas.ForceUpdateCanvases();
+        if(showHeading)DrawEventChanges(scroll,body);
+        else
+        {
+            var text=Label(viewport.transform,body,Vector2.zero,Vector2.one,22);
+            text.alignment=TextAlignmentOptions.TopLeft;
+            var rect=text.rectTransform;
+            rect.anchorMin=new Vector2(0,1);rect.anchorMax=Vector2.one;rect.pivot=new Vector2(.5f,1);
+            rect.anchoredPosition=Vector2.zero;
+            scroll.content=rect;
+            rect.sizeDelta=new Vector2(0,Mathf.Max(scroll.viewport.rect.height,text.GetPreferredValues(body,scroll.viewport.rect.width,Mathf.Infinity).y+12));
+        }
+        AddScrollbar(scroll,card.transform,new Vector2(.925f,.035f),new Vector2(.975f,showHeading?.84f:.95f));
+    }
+
+    static void DrawEventChanges(ScrollRect scroll,string body)
+    {
+        var content=new GameObject("Outcome changes",typeof(RectTransform)).GetComponent<RectTransform>();
+        content.SetParent(scroll.viewport,false);
+        content.anchorMin=new Vector2(0,1);content.anchorMax=Vector2.one;content.pivot=new Vector2(.5f,1);
+        content.anchoredPosition=Vector2.zero;
+        var layout=content.gameObject.AddComponent<VerticalLayoutGroup>();
+        layout.spacing=5;layout.childControlWidth=true;layout.childControlHeight=true;layout.childForceExpandHeight=false;
+        const float rowHeight=44;
+        int rows=0;
+        void AddRow(string label,string delta,string now)
+        {
+            var row=Panel(content,"Outcome change",Vector2.zero,Vector2.one);
+            row.GetComponent<Image>().color=rows++%2==0?ImperialTheme.Surface:Color.clear;
+            row.AddComponent<LayoutElement>().preferredHeight=rowHeight;
+            var name=Label(row.transform,label,new Vector2(.025f,.03f),new Vector2(delta==null?.975f:.55f,.97f),21);
+            name.alignment=TextAlignmentOptions.MidlineLeft;name.enableAutoSizing=true;name.fontSizeMin=16;name.fontSizeMax=21;
+            if(delta==null)return;
+            var change=Label(row.transform,delta,new Vector2(.56f,.03f),new Vector2(.765f,.97f),21);
+            var total=Label(row.transform,now,new Vector2(.775f,.03f),new Vector2(.975f,.97f),21);
+            foreach(var text in new[]{change,total})
+            {
+                text.alignment=TextAlignmentOptions.MidlineRight;text.enableAutoSizing=true;text.fontSizeMin=15;text.fontSizeMax=21;
+            }
+        }
+        AddRow("", "Change", "Now");
+        foreach(string raw in body.Split('\n'))
+        {
+            string line=raw.Trim();
+            if(line.Length==0)continue;
+            int colon=line.IndexOf(':');
+            int arrow=line.IndexOf("→",System.StringComparison.Ordinal);
+            if(colon<0||arrow<=colon){AddRow(line,null,null);continue;}
+            string total=line.Substring(arrow+1).Trim();
+            if(total.StartsWith("now ",System.StringComparison.Ordinal))total=total.Substring(4);
+            AddRow(line.Substring(0,colon),line.Substring(colon+1,arrow-colon-1).Trim(),total);
+        }
+        content.sizeDelta=new Vector2(0,Mathf.Max(scroll.viewport.rect.height,rows*(rowHeight+layout.spacing)));
+        scroll.content=content;
+    }
+
     public void MarkReportAdvance(string hint)
     {
         if(modal==null)return;

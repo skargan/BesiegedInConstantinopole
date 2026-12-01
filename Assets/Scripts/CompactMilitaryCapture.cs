@@ -145,7 +145,7 @@ public sealed class CompactMilitaryCapture : MonoBehaviour
     }
     IEnumerator ReleaseCouncilChecks(CouncilUI council)
     {
-        Check(Application.version=="46"&&CouncilUI.BuildLabel.StartsWith("Version 46"),"Windows player and menu both identify Version 46");
+        Check(Application.version=="47"&&CouncilUI.BuildLabel.StartsWith("Version 47"),"Windows player and menu both identify Version 47");
         foreach(var open in new Action[]{council.Infirmary,council.MonasticResearchView}){
             open();
             yield return null;

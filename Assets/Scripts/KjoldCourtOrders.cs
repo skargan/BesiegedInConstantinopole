@@ -28,9 +28,14 @@ public static class KjoldCourtOrders
     public static string Name(int person)=>person==Storyteller?"Shaherezade":GardenConversations.Name(person);
     public static string Stamp(int person)=>For(person)==Sentence.Exile?"EXILED":For(person)==Sentence.Imprison?"IMPRISONED":For(person)==Sentence.Execute?"EXECUTED":"";
     public static bool Available=>KjoldConversations.SecurityHeard&&GardenConversations.Available(GardenConversations.Kjold);
+    static readonly string[] DomesticSupport={"fTroopRep","fPeopleRep","fPriestRep","fNobleRep"};
+    static int SupportCost(Sentence sentence)=>sentence==Sentence.Imprison?6:sentence==Sentence.Exile?3:10;
+    static string SupportCostText(Sentence sentence)=>
+        "−"+SupportCost(sentence)+" points each to army morale, public morale, clergy support and noble support.";
+
     public static string Review(int person,Sentence sentence){
         string action=sentence==Sentence.Exile?"exile":sentence==Sentence.Imprison?"imprison":"execute";
-        return "Order Kjold to "+action+" "+Name(person)+".\n\nTheir imperial service will end, including any active specialist or commander benefit. They will no longer appear for conversations.\n\n"+
+        return "Order Kjeld to "+action+" "+Name(person)+".\n\nCost: "+SupportCostText(sentence)+"\n\nTheir imperial service will end, including any active specialist or commander benefit. They will no longer appear for conversations.\n\n"+
             (sentence==Sentence.Imprison?"They will remain in custody. Release is not available through this order.":sentence==Sentence.Exile?"They will be escorted from the City.":"The death sentence cannot be withdrawn after it is carried out.");
     }
     public static bool CarryOut(int person,Sentence sentence,out string report){
@@ -45,12 +50,14 @@ public static class KjoldCourtOrders
             VariableSingleton.SetInt("iAdventurerArrived",0);
         } else VariableSingleton.SetInt("iShahStatus",sentence==Sentence.Imprison?6:5);
         if(commanded)VariableSingleton.SetInt("iCommander",-1);
+        foreach(string key in DomesticSupport)VariableSingleton.ChangePercentFloat(key,-SupportCost(sentence)/100f);
         string name=Name(person);
         report=sentence==Sentence.Exile?"“"+name+" has been escorted from the City, my emperor. Their service is ended.”":
             sentence==Sentence.Imprison?"“"+name+" is under guard. They will receive no visitors without your permission.”":
             "“Your sentence has been carried out, my emperor.”";
         report+="\n\n"+name+" — "+Stamp(person)+".";
-        if(commanded)report+="\nCommand of the defence returns to your personal direction.";
+        if(commanded)report+="\nThe commander’s post is vacant until you appoint a successor.";
+        report+="\n"+SupportCostText(sentence);
         DecisionJournal.Record("court-sentence-"+person,name+" — "+Stamp(person),report,true);
         return true;
     }

@@ -34,13 +34,14 @@ public sealed class PalaceBookReader : MonoBehaviour
         image.raycastTarget=false;
         leaf.GetComponent<Image>().color=Color.clear;
         var ink=new Color(.17f,.105f,.055f);var book=Books[index];
-        var title=CampaignHUD.Label(leaf.transform,book.title,new Vector2(.40f,.86f),new Vector2(.95f,.95f),30);title.color=ink;title.alignment=TextAlignmentOptions.Center;title.enableAutoSizing=true;title.fontSizeMin=22;title.fontSizeMax=30;
-        var sub=CampaignHUD.Label(leaf.transform,book.subtitle,new Vector2(.40f,.80f),new Vector2(.95f,.86f),20);sub.color=ink;sub.alignment=TextAlignmentOptions.Center;
-        copy=CampaignHUD.Label(leaf.transform,book.text,new Vector2(.42f,.16f),new Vector2(.94f,.78f),23);copy.color=ink;copy.alignment=TextAlignmentOptions.TopLeft;copy.enableWordWrapping=true;copy.overflowMode=TextOverflowModes.Page;copy.richText=false;copy.lineSpacing=3;copy.paragraphSpacing=8;
-        previous=CampaignHUD.MakeButton(leaf.transform,"Previous",new Vector2(.42f,.055f),new Vector2(.55f,.12f),()=>Turn(-1));
-        next=CampaignHUD.MakeButton(leaf.transform,"Next",new Vector2(.70f,.055f),new Vector2(.83f,.12f),()=>Turn(1));
-        counter=CampaignHUD.Label(leaf.transform,"",new Vector2(.56f,.055f),new Vector2(.69f,.12f),21);counter.color=ink;counter.alignment=TextAlignmentOptions.Center;
-        CampaignHUD.MakeButton(leaf.transform,"Close",new Vector2(.845f,.055f),new Vector2(.965f,.12f),()=>Destroy(gameObject));
+        const float columnLeft=.485f,columnRight=.95f;
+        var title=CampaignHUD.Label(leaf.transform,book.title,new Vector2(columnLeft,.86f),new Vector2(columnRight,.95f),30);title.color=ink;title.alignment=TextAlignmentOptions.Center;title.enableAutoSizing=true;title.fontSizeMin=22;title.fontSizeMax=30;
+        var sub=CampaignHUD.Label(leaf.transform,book.subtitle,new Vector2(columnLeft,.80f),new Vector2(columnRight,.86f),20);sub.color=ink;sub.alignment=TextAlignmentOptions.Center;
+        copy=CampaignHUD.Label(leaf.transform,book.text,new Vector2(columnLeft,.16f),new Vector2(columnRight,.78f),23);copy.color=ink;copy.alignment=TextAlignmentOptions.TopLeft;copy.enableWordWrapping=true;copy.overflowMode=TextOverflowModes.Page;copy.richText=false;copy.lineSpacing=3;copy.paragraphSpacing=8;
+        previous=CampaignHUD.MakeButton(leaf.transform,"Previous",new Vector2(columnLeft,.055f),new Vector2(.605f,.12f),()=>Turn(-1));
+        next=CampaignHUD.MakeButton(leaf.transform,"Next",new Vector2(.71f,.055f),new Vector2(.82f,.12f),()=>Turn(1));
+        counter=CampaignHUD.Label(leaf.transform,"",new Vector2(.615f,.055f),new Vector2(.70f,.12f),21);counter.color=ink;counter.alignment=TextAlignmentOptions.Center;
+        CampaignHUD.MakeButton(leaf.transform,"Close",new Vector2(.83f,.055f),new Vector2(columnRight,.12f),()=>Destroy(gameObject));
         Canvas.ForceUpdateCanvases();copy.ForceMeshUpdate();page=1;Refresh();
     }
     void Turn(int change){page=Mathf.Clamp(page+change,1,Mathf.Max(1,copy.textInfo.pageCount));Refresh();PalaceBookSound.Play();}

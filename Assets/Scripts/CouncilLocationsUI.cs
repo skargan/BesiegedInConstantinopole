@@ -23,9 +23,12 @@ public partial class CouncilUI
         if(place==0){
             LocationHotspot.Create(holder.transform,"To the garden",GardenDoor(),Garden);
             LocationHotspot.Create(holder.transform,"Hagia Sophia",PalaceCathedral(),HagiaSophia);
-            LocationHotspot.Create(holder.transform,"Defence of the walls",new[]{new Vector2(.322f,.385f),new Vector2(.425f,.420f),new Vector2(.575f,.443f),new Vector2(.695f,.430f),new Vector2(.755f,.345f),new Vector2(.855f,.272f),new Vector2(.670f,.205f),new Vector2(.435f,.295f)},PalaceActions);
+            LocationHotspot.Create(holder.transform,"Defence of the walls",PalaceObjectContours.DefenceMap,PalaceActions);
             LocationHotspot.Create(holder.transform,"The Emperor's chamber",PalaceObjectContours.PalaceToChamber,PrivateChamber);
-            for(int shelf=0;shelf<5;shelf++){int book=shelf;float top=.710f-shelf*.061f;LocationHotspot.Create(holder.transform,PalaceBookReader.Books[book].title,RoomBox(.143f,top-.051f,.216f,top),()=>PalaceBookReader.Open(book));}
+            for(int shelf=0;shelf<PalaceObjectContours.LibraryShelves.Length;shelf++){
+                int book=shelf;
+                LocationHotspot.Create(holder.transform,PalaceBookReader.Books[book].title,PalaceObjectContours.LibraryShelves[book],()=>PalaceBookReader.Open(book));
+            }
             var ships=new[]{
                 LocationHotspot.Create(holder.transform,"Fleet orders",PalaceObjectContours.FleetShips[0],Fleet),
                 LocationHotspot.Create(holder.transform,"Fleet orders",PalaceObjectContours.FleetShips[1],Fleet),
@@ -50,7 +53,6 @@ public partial class CouncilUI
         }
         if(place==0&&visitor>=0&&!locationFigure){var last=holder.transform.GetChild(holder.transform.childCount-1).GetComponent<RectTransform>();last.anchorMin=new Vector2(.03f,.07f);last.anchorMax=new Vector2(.31f,.24f);}
     }
-    private static Vector2[] RoomBox(float left,float bottom,float right,float top)=>new[]{new Vector2(left,bottom),new Vector2(left,top),new Vector2(right,top),new Vector2(right,bottom)};
     private static Sprite privateChamberPainting;
     public void PrivateChamber()
     {
@@ -62,8 +64,8 @@ public partial class CouncilUI
         if(texture!=null){if(privateChamberPainting==null)privateChamberPainting=Sprite.Create(texture,new Rect(0,0,texture.width,texture.height),new Vector2(.5f,.5f));image.sprite=privateChamberPainting;image.color=Color.white;image.preserveAspect=true;var fit=holder.AddComponent<AspectRatioFitter>();fit.aspectMode=AspectRatioFitter.AspectMode.FitInParent;fit.aspectRatio=(float)texture.width/texture.height;}
         else image.color=ImperialTheme.Navy;
         LocationHotspot.Create(holder.transform,"Return to the Palace",PalaceObjectContours.ChamberToPalace,Palace);
-        LocationHotspot.Create(holder.transform,"The Emperor's reflection",new[]{new Vector2(.748f,.39f),new Vector2(.735f,.49f),new Vector2(.739f,.65f),new Vector2(.765f,.748f),new Vector2(.787f,.735f),new Vector2(.812f,.63f),new Vector2(.814f,.49f),new Vector2(.790f,.40f)},PrivateReflection);
-        LocationHotspot.Create(holder.transform,"Decision Journal",new[]{new Vector2(.301f,.572f),new Vector2(.365f,.568f),new Vector2(.400f,.502f),new Vector2(.337f,.493f)},()=>DecisionJournal.Show(true));
+        LocationHotspot.Create(holder.transform,"The Emperor's reflection",PalaceObjectContours.ReflectionMirror,PrivateReflection);
+        LocationHotspot.Create(holder.transform,"Decision Journal",PalaceObjectContours.Journal,()=>DecisionJournal.Show(true));
     }
     private Vector2[] GardenDoor()
     {

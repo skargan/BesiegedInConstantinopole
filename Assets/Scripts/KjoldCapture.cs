@@ -46,13 +46,17 @@ public sealed class KjoldCapture:MonoBehaviour
         Check(!KjoldCourtOrders.Targets().Contains(200),"Kjold is not ordered to sentence himself");
         foreach(var sentence in new[]{KjoldCourtOrders.Sentence.Exile,KjoldCourtOrders.Sentence.Imprison,KjoldCourtOrders.Sentence.Execute})for(int id=0;id<8;id++){
             Restore();PrepareCore(id);KjoldConversations.HearSecurity();VariableSingleton.SetInt("iCommander",id);
-            int gold=CouncilActions.Int("iMoney"),turn=VariableSingleton.Turn;float support=VariableSingleton.GetFloatVariable("fPeopleRep");string rng=Rng();
+            int gold=CouncilActions.Int("iMoney"),turn=VariableSingleton.Turn;string rng=Rng();
+            var supportKeys=new[]{"fTroopRep","fPeopleRep","fPriestRep","fNobleRep"};
+            var supportBefore=supportKeys.Select(VariableSingleton.GetFloatVariable).ToArray();
+            float cost=sentence==KjoldCourtOrders.Sentence.Imprison?.06f:sentence==KjoldCourtOrders.Sentence.Exile?.03f:.10f;
             Check(KjoldCourtOrders.CarryOut(id,sentence,out var report),"Core order accepted "+id+" "+sentence);
             Check(!CourtRoster.InService(id)&&!GardenConversations.Available(id),"Core service and conversation stop "+id+" "+sentence);
             Check(CourtRoster.Bonus(id,5,15)==0&&!CourtRoster.CanCommand(id)&&DailyLifeEvents.I("iCommander")==-1,"Core commander and specialist benefit removed "+id+" "+sentence);
             Check(DailyLifeEvents.I("iCourtState"+id)==(sentence==KjoldCourtOrders.Sentence.Exile?6:sentence==KjoldCourtOrders.Sentence.Imprison?4:3),"Existing fate state reused "+id+" "+sentence);
             Check(!KjoldCourtOrders.Targets().Contains(id)&&!KjoldCourtOrders.CarryOut(id,sentence,out ignored),"Repeat sentence rejected "+id+" "+sentence);
-            Check(CouncilActions.Int("iMoney")==gold&&VariableSingleton.Turn==turn&&VariableSingleton.GetFloatVariable("fPeopleRep")==support&&Rng()==rng,"No invented costs, turn, support or RNG "+id+" "+sentence);
+            Check(CouncilActions.Int("iMoney")==gold&&VariableSingleton.Turn==turn&&Rng()==rng,"Sentence spends no gold, turn or RNG "+id+" "+sentence);
+            Check(supportKeys.Select((key,index)=>Mathf.Abs(VariableSingleton.GetFloatVariable(key)-Mathf.Max(0,supportBefore[index]-cost))<.0001f).All(correct=>correct),"Sentence charges each domestic group once "+id+" "+sentence);
         }
         foreach(var sentence in new[]{KjoldCourtOrders.Sentence.Exile,KjoldCourtOrders.Sentence.Imprison,KjoldCourtOrders.Sentence.Execute})for(int candidate=0;candidate<6;candidate++){
             Restore();VariableSingleton.SetInt("iAdventurerChoice",candidate+1);VariableSingleton.SetInt("iAdventurerArrived",1);int person=100+candidate;VariableSingleton.SetInt("iCommander",person);KjoldConversations.HearSecurity();
@@ -79,7 +83,12 @@ public sealed class KjoldCapture:MonoBehaviour
             int[] beforeTargets=KjoldCourtOrders.Targets().ToArray();FindButton("Cancel").onClick.Invoke();yield return null;Check(beforeTargets.SequenceEqual(KjoldCourtOrders.Targets()),"Cancel leaves court unchanged "+size);
             Root.GetComponentsInChildren<Button>().First(b=>b.GetComponentInChildren<TMP_Text>()?.text=="Review sentence").onClick.Invoke();yield return null;FindButton("Confirm sentence").onClick.Invoke();yield return null;
             Check(KjoldCourtOrders.For(beforeTargets[0])==KjoldCourtOrders.Sentence.Imprison,"Actual confirm applies imprisonment "+size);
-            CampaignHUD.Instance.DismissReport();council.Court();yield return null;
+            var outcome=GameObject.Find("Event outcome");
+            Check(outcome!=null,"Sentence shows outcome "+size);
+            outcome.GetComponentsInChildren<Button>().Single(b=>b.GetComponentInChildren<TMP_Text>()?.text=="Continue").onClick.Invoke();
+            yield return null;
+            Check(GameObject.Find("Event outcome")==null&&HasButton("Imprison a courtier"),"Continue closes outcome and returns to orders "+size);
+            council.Court();yield return null;
             Check(Root.GetComponentsInChildren<TMP_Text>().Any(t=>t.text=="IMPRISONED"),"Sentenced character retained with stamp "+size);
             Check(!Root.GetComponentsInChildren<TMP_Text>().Any(t=>t.text.StartsWith("Expected arrival:")&&t.text.Contains(KjoldCourtOrders.Name(beforeTargets[0]))),"No false incoming notice for sentenced character "+size);yield return Capture("kjold-court-stamp-"+size.x);
         }

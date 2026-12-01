@@ -19,7 +19,7 @@ title: shah2
 ---
 <b>A Page Sewn Shut</b>: A servant finds Shaherezade near the passage used by the cupbearers. She says she was looking for the library. Later, a guard intercepts a scrap of paper addressed to someone beyond the walls: ‘The bird drinks after the third bell.’
 Shaherezade says the line belongs to a story. She can recite the passage around it. The guard points out that your evening wine is brought after the third bell.
--> Have your agents trace the letter and examine the book. (1 secret) <<if GetInt("iSecrets") >= 1>>
+-> Have your agents trace the letter and examine the book. (1 secret) <<if GetInt("iSecrets") >= 1>> #need:iSecrets:1
     <<ShahChoose investigate>>
     Your agents copy the handwriting and follow the servant who carried the scrap. The book returns to its shelf with its stitches carefully replaced. Someone in the palace will discover that the Emperor can keep a secret too.
 -> Ask her to tell you the story in private. (Unsupervised access; risk of an attack.)

@@ -1,4 +1,5 @@
 using UnityEngine;
+using System.Linq;
 
 public static class EspionageSystem
 {
@@ -13,8 +14,12 @@ public static class EspionageSystem
     };
     public static readonly string[] IntelligenceLabels = {
         "Enemy soldiers", "Ottoman artillery and fleet", "Enemy food stores", "Food consumption",
-        "Sultan's fury", "Enemy morale", "Next Ottoman operation", "Enemy spies and their assessment", "Ottoman strategy", "Assassinate Mehmed"
+        "Sultan's fury", "Detailed Intelligence", "Morale and next operation", "Enemy spies and their assessment", "Ottoman strategy", "Assassinate Mehmed"
     };
+    public const int DetailedIntelligenceAgents = 6;
+    public static bool HasDetailedIntelligence => CouncilActions.Int("iSpies")>=DetailedIntelligenceAgents;
+    internal static readonly string[] ArmyKeys={"iBalkans","iBazouks","iJanissaries","iOttLightCavalry"};
+    internal static readonly string[] ArmyNames={"Christian Balkan contingents","Bashi-bazouks · irregulars","Janissaries","Ottoman light cavalry"};
     public static int AlertFloor => MehmedAssassination.HasFailed ? 50 : 0;
     public static int ClampAlert(int value) => Mathf.Clamp(value,AlertFloor,100);
     public static int Alert => ClampAlert(CouncilActions.Int("iCampAlert"));
@@ -24,13 +29,13 @@ public static class EspionageSystem
     {
         if(CouncilActions.Int("iSpies")<level+1) return "Unknown";
         switch(level) {
-            case 0: return (CouncilActions.Int("iBalkans")+CouncilActions.Int("iBazouks")+CouncilActions.Int("iJanissaries")+DailyLifeEvents.I("iOttLightCavalry")).ToString("N0");
+            case 0: return ArmyKeys.Sum(key=>(long)CouncilActions.Int(key)).ToString("N0");
             case 1: return CouncilActions.Int("iTurkCannons")+" cannons · "+NavalState.EnemyShips+" vessels"+(DailyLifeEvents.I("iOttGrandCannon")>0?" · great bombard deployed":"");
             case 2: return SharedProvisions.CampStockReport;
             case 3: return SharedProvisions.CampConsumptionReport;
             case 4: return VariableSingleton.GetPercentFloat("fSultanRage");
-            case 5: return CouncilActions.Int("iMorale").ToString();
-            case 6: return OttomanDirector.PlanReport;
+            case 5: return "Inspect an informed choice to see exact odds and known commitments or rewards.";
+            case 6: return "Ottoman morale · "+CouncilActions.Int("iMorale")+"\n\nNext Ottoman operation\n"+OttomanDirector.PlanReport;
             case 7: return CouncilActions.Int("iTurkSpies")+" infiltrators. "+OttomanDirector.BeliefReport;
             case 8: return OttomanDirector.StrategyReport;
             case 9: return MehmedAssassination.Status;

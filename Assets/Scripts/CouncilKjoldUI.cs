@@ -62,7 +62,11 @@ public partial class CouncilUI
         CampaignHUD.MakeButton(body,"Confirm sentence",new Vector2(.65f,.08f),new Vector2(.95f,.23f),()=>{
             if(submitted)return;
             if(!KjoldCourtOrders.CarryOut(person,sentence,out var report)){notice.text=report;return;}
-            submitted=true;SaveGames.Checkpoint();Hide();CampaignHUD.Instance.ShowReport("Order carried out",report,KjoldOrders);
+            submitted=true;SaveGames.Checkpoint();Hide();
+            CampaignHUD.Instance.ShowReport("Order carried out",report,()=>{
+                CampaignHUD.Instance.DismissReport();
+                KjoldOrders();
+            });
         });
         CampaignHUD.MakeButton(body,"Cancel",new Vector2(.36f,.08f),new Vector2(.62f,.23f),()=>KjoldTargets(sentence));
     }

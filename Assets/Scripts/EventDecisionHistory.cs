@@ -10,7 +10,11 @@ public static class EventDecisionHistory
     public const string Prefix="event-history-";
     [Serializable] public class Choice {public string text;public bool chosen;}
     [Serializable] public class Stage {public string narrative;public List<Choice> choices=new List<Choice>();}
-    [Serializable] public class Record {public int format=1;public string node,title,parent,ending;public List<Stage> stages=new List<Stage>();}
+    [Serializable] public class Outcome
+    {
+        public string order,narrative,changes,verdict;
+    }
+    [Serializable] public class Record {public int format=1;public string node,title,parent,ending;public Outcome outcome;public List<Stage> stages=new List<Stage>();}
     public sealed class Recorder
     {
         readonly Record record;string prose="";Stage pending;string finishedId;
@@ -26,9 +30,10 @@ public static class EventDecisionHistory
             bool found=false;foreach(var choice in pending.choices){choice.chosen=!found&&choice.text==text;found|=choice.chosen;}
             if(!found)pending.choices.Add(new Choice{text=text,chosen=true});pending=null;
         }
-        public string Finish(string title,string publicOutcome){
+        public string Finish(string title,string publicOutcome,Outcome outcome=null){
             if(finishedId!=null)return finishedId;
             record.title=title;record.ending=prose+(string.IsNullOrEmpty(publicOutcome)?"":"\n\n"+publicOutcome);
+            record.outcome=outcome;
             if(record.stages.Count==0&&string.IsNullOrWhiteSpace(record.ending))return null;
             string id=Prefix+VariableSingleton.Turn+"-"+record.node+"-"+DecisionJournal.Entries.Count;
             DecisionJournal.Record(id,title,JsonUtility.ToJson(record),true);finishedId=id;return id;

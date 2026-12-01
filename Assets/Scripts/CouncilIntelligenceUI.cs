@@ -60,9 +60,10 @@ public partial class CouncilUI
         select=(i)=>{
             foreach(Transform child in detail.transform){child.gameObject.SetActive(false);Destroy(child.gameObject);}
             bool known=agents>i;
-            IntelligenceText(detail.transform,EspionageSystem.IntelligenceLabels[i],new Vector2(.04f,.80f),new Vector2(.96f,.98f),25);
-            IntelligenceText(detail.transform,known?EspionageSystem.IntelligenceValue(i):"?",new Vector2(.04f,.20f),new Vector2(.96f,.80f),23);
-            if(i==0){var troops=IntelligenceButton(detail.transform,"View troops",new Vector2(.04f,.025f),new Vector2(.96f,.18f),()=>EnemyTroops(Spies));troops.name="Intelligence troop details";}
+            if(i==0){IntelligenceArmyReport(detail.transform,known);return;}
+            IntelligenceText(detail.transform,EspionageSystem.IntelligenceLabels[i],new Vector2(.05f,.82f),new Vector2(.95f,.97f),25).color=ImperialTheme.Gold;
+            var report=IntelligenceText(detail.transform,known?EspionageSystem.IntelligenceValue(i):"Requires "+(i+1)+" agents in the Ottoman camp.",new Vector2(.05f,.20f),new Vector2(.95f,.80f),23);
+            report.alignment=TextAlignmentOptions.TopLeft;
             if(i==9){var attempt=IntelligenceButton(detail.transform,"Review attempt",new Vector2(.04f,.025f),new Vector2(.96f,.18f),ReviewAssassination);attempt.name="Intelligence assassination";attempt.interactable=known;}
         };
         for(int i=0;i<10;i++){int tier=i;float top=.985f-i*.097f;
@@ -75,6 +76,31 @@ public partial class CouncilUI
             button.name="Select intelligence report "+i;
         }
         select(0);
+    }
+
+    void IntelligenceArmyReport(Transform panel,bool known)
+    {
+        IntelligenceText(panel,"OTTOMAN FIELD ARMY",new Vector2(.05f,.87f),new Vector2(.95f,.97f),23).color=ImperialTheme.Gold;
+        if(!known)
+        {
+            IntelligenceText(panel,"Requires one agent in the Ottoman camp to report troop strength.",new Vector2(.05f,.52f),new Vector2(.95f,.82f),22);
+            return;
+        }
+        IntelligenceText(panel,"Reported strength",new Vector2(.05f,.72f),new Vector2(.65f,.85f),22);
+        var total=IntelligenceText(panel,EspionageSystem.IntelligenceValue(0),new Vector2(.67f,.72f),new Vector2(.95f,.85f),31);
+        total.alignment=TextAlignmentOptions.MidlineRight;
+        for(int i=0;i<EspionageSystem.ArmyKeys.Length;i++)
+        {
+            float top=.69f-i*.118f;
+            var row=CampaignHUD.Panel(panel,EspionageSystem.ArmyNames[i],new Vector2(.045f,top-.105f),new Vector2(.955f,top));
+            row.GetComponent<Image>().color=ImperialTheme.Surface;
+            var name=IntelligenceText(row.transform,EspionageSystem.ArmyNames[i],new Vector2(.035f,.06f),new Vector2(.70f,.94f),20);
+            name.alignment=TextAlignmentOptions.MidlineLeft;name.enableWordWrapping=false;
+            var count=IntelligenceText(row.transform,CouncilActions.Int(EspionageSystem.ArmyKeys[i]).ToString("N0"),new Vector2(.72f,.06f),new Vector2(.965f,.94f),22);
+            count.alignment=TextAlignmentOptions.MidlineRight;count.enableWordWrapping=false;
+        }
+        var button=IntelligenceButton(panel,"View troop details",new Vector2(.05f,.045f),new Vector2(.95f,.165f),()=>EnemyTroops(Spies));
+        button.name="Intelligence troop details";
     }
 
     private void IntelligenceOperations(Transform parent)

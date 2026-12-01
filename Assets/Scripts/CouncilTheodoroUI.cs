@@ -50,8 +50,6 @@ public partial class CouncilUI
         TheodoroButton("Tell me about your people",.52f,.62f,()=>MariaConversation(1));
         TheodoroButton("What do you think of the Genoese?",.39f,.49f,()=>MariaConversation(2));
         TheodoroButton("The affairs of Theodoro",.27f,.36f,TheodoroCourt);
-        TheodoroButton("The wall garden",.16f,.24f,TheodoroGarden);
-        TheodoroButton("The chamber of seals",.06f,.14f,TheodoroSeals);
         TheodoroPalaceDoors();
         ControlSingleton.Instance.ReturnAction=TheodoroCourt;
     }

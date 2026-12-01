@@ -1,6 +1,7 @@
 using UnityEngine;
 using Yarn.Unity;
 using System.Text.RegularExpressions;
+using System.Linq;
 
 public class EventUI : UIWindowFam
 {
@@ -13,6 +14,7 @@ public class EventUI : UIWindowFam
     private string title="Council decision";
     private string decision="";
     private string narrative="";
+    private string verdict;
     private bool chose;
     private bool resumed;
     private EventDecisionHistory.Recorder history;
@@ -22,7 +24,7 @@ public class EventUI : UIWindowFam
     {
         resumed=false;Node=node;
         history=new EventDecisionHistory.Recorder(node,pendingHistoryParent);pendingHistoryParent=null;historyId=null;
-        before=VariableSingleton.Instance.CaptureState();completed=false;title="Council decision";decision="";narrative="";chose=false;
+        before=VariableSingleton.Instance.CaptureState();completed=false;title="Council decision";decision="";narrative="";verdict=null;chose=false;
     }
     public void ObserveLine(string text)
     {
@@ -31,7 +33,13 @@ public class EventUI : UIWindowFam
         var match=Regex.Match(text,@"<b>\s*(.*?)\s*</b>");
         if(match.Success) title=match.Groups[1].Value;
     }
-    public void RecordChoice(string text) { history?.Choose(text);decision=Regex.Replace(text,"<[^>]+>",""); narrative="";chose=true; }
+    public void RecordChoice(string text,string order=null) { history?.Choose(text);decision=order??EventDecisionHistory.Plain(text); narrative="";chose=true; }
+    [YarnCommand("EventVerdict")]
+    public static void SetVerdict(string result)
+    {
+        var view=FindObjectOfType<EventUI>();
+        if(view!=null&&!view.completed)view.verdict=result=="success"?"Succeeded":result=="failure"?"Failed":null;
+    }
     public void ObserveOptions(Yarn.Unity.DialogueOption[] options){history?.Options(options);}
     public void PresentChoices() { if(chose) narrative=""; }
     public void FinishEvent()
@@ -39,13 +47,25 @@ public class EventUI : UIWindowFam
         if(completed || before==null) return;
         completed=true;
         PreparationCampaign.Complete(Node);
-        string changes=EventOutcome.Describe(before,VariableSingleton.Instance.CaptureState());
-        historyId=history?.Finish(title,changes);
+        var after=VariableSingleton.Instance.CaptureState();
+        string changes=EventOutcome.Describe(before,after);
+        var outcome=new EventDecisionHistory.Outcome {
+            order=decision,narrative=narrative,verdict=verdict,
+            changes=EventOutcome.Describe(before,after,true)
+        };
+        historyId=history?.Finish(title,changes,outcome);
         string body=(decision.Length>0?"<i>"+decision+"</i>\n\n":"")+(narrative.Length>0?narrative+"\n\n":"")+changes;
         SaveGames.Checkpoint("event",Node,title+" — outcome",body);
-        CampaignHUD.Instance.ShowReport(title+" — outcome",body,ContinueToAssault);MarkCalendarProgression();
+        CampaignHUD.Instance.ShowEventReport(title+" — outcome",outcome,ContinueToAssault);MarkCalendarProgression();
     }
-    public void ResumeCheckpoint(string node,string heading,string body){Node=node;completed=true;resumed=true;historyId=EventDecisionHistory.LatestId(node);CampaignHUD.Instance.ShowReport(heading,body,ContinueToAssault);MarkCalendarProgression();}
+    public void ResumeCheckpoint(string node,string heading,string body)
+    {
+        Node=node;completed=true;resumed=true;historyId=EventDecisionHistory.LatestId(node);
+        var record=EventDecisionHistory.Read(DecisionJournal.Entries.FirstOrDefault(e=>e.id==historyId));
+        if(record?.outcome!=null)CampaignHUD.Instance.ShowEventReport(heading,record.outcome,ContinueToAssault);
+        else CampaignHUD.Instance.ShowReport(heading,body,ContinueToAssault);
+        MarkCalendarProgression();
+    }
     void MarkCalendarProgression()
     {
         if(Node==ChurchCourt.ArrivalNode)return;

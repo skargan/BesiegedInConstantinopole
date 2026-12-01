@@ -21,10 +21,12 @@ public partial class CouncilUI
     {
         VisitScene("theodoro-gate");
         TheodoroText("THE GATE OF MANGUP",.88f,.98f,27);
-        TheodoroText(TheodoroVisit.Admitted?"The captain recognises you and signals to the gatekeeper.":"The young captain bows without leaving the gateway. His companion watches your escort.\n\n‘My lady receives few visitors. Give me an answer, Majesty, and I shall announce you. Or leave a gift for the household, and spare us both the examination.’",.54f,.85f,22);
+        TheodoroText(TheodoroVisit.Admitted?"The captain recognises you and signals to the gatekeeper.":
+            TheodoroVisit.RiddleClosedToday?TheodoroVisit.TryTomorrow:
+            "The young captain bows without leaving the gateway. His companion watches your escort.\n\n‘My lady receives few visitors. Give me an answer, Majesty, and I shall announce you. Or leave a gift for the household, and spare us both the examination.’",.54f,.85f,22);
         if(TheodoroVisit.Admitted)TheodoroButton("Enter the palace",.40f,.50f,MariaAudience);
         else {
-            TheodoroButton("Let me hear your question",.40f,.50f,TheodoroRiddle);
+            if(!TheodoroVisit.RiddleClosedToday)TheodoroButton("Let me hear your question",.40f,.50f,TheodoroRiddle);
             TheodoroButton("Offer 3,000 gold",.28f,.38f,TheodoroGift);
         }
         TheodoroButton("Speak to the Tatar guard",.16f,.26f,TheodoroRetainer);
@@ -41,19 +43,26 @@ public partial class CouncilUI
     void TheodoroRiddle()
     {
         if(TheodoroVisit.Admitted){MariaAudience();return;}
+        if(TheodoroVisit.RiddleClosedToday){TheodoroGate();return;}
         VisitScene("theodoro-gate");
         TheodoroText("THE CAPTAIN'S QUESTION",.88f,.98f,27);
-        TheodoroText("‘What is broken the moment you speak its name?’\n\nHe waits. The other guard appears to have heard this question rather often.",.64f,.84f,23);
+        TheodoroText("‘"+TheodoroVisit.Question+"’\n\nHe waits.",.64f,.84f,23);
         var box=CampaignHUD.Panel(theodoroDesk,"Theodoro riddle answer",new Vector2(.04f,.50f),new Vector2(.96f,.60f));ImperialTheme.Panel(box,false);
         var input=box.AddComponent<TMP_InputField>();
         var value=CampaignHUD.Label(box.transform,"",new Vector2(.03f,.1f),new Vector2(.97f,.9f),24);value.richText=false;value.raycastTarget=false;
         input.textViewport=(RectTransform)box.transform;input.textComponent=(TextMeshProUGUI)value;input.targetGraphic=box.GetComponent<Image>();input.characterLimit=60;
         input.customCaretColor=true;input.caretColor=ImperialTheme.Gold;
+        input.caretBlinkRate=.85f;input.caretWidth=2;
         var response=TheodoroText("",.30f,.45f,20);
-        UnityEngine.Events.UnityAction submit=()=>{if(TheodoroVisit.Enter(false,input.text,out string reply))TheodoroGate();else response.text=reply;};
+        UnityEngine.Events.UnityAction submit=()=>{
+            if(TheodoroVisit.Enter(false,input.text,out string reply)||TheodoroVisit.RiddleClosedToday)TheodoroGate();
+            else {response.text=reply;input.Select();input.ActivateInputField();}
+        };
         input.onSubmit.AddListener(_=>submit());
         TheodoroButton("Answer",.18f,.28f,submit);
         TheodoroButton("Return",.035f,.125f,TheodoroGate);ControlSingleton.Instance.ReturnAction=TheodoroGate;
+        input.Select();
+        input.ActivateInputField();
     }
     void TheodoroGift()
     {
@@ -70,10 +79,26 @@ public partial class CouncilUI
         TheodoroText("‘Hoş keldiñiz.’\nWelcome.\n\nThe greeting is civil. His glance at the captain is less so.\n\nHe says something else in his own language. Your interpreter hesitates, then leans towards you. ‘He says the young lord has a question for every visitor, and a purse for every answer.’\n\nThe captain smiles. ‘Our friend has travelled widely. He has acquired some unfortunate manners.’",.24f,.84f,22);
         TheodoroButton("Return",.035f,.125f,TheodoroGate);ControlSingleton.Instance.ReturnAction=TheodoroGate;
     }
+    // Pixel coordinates on the 1672 by 941 source paintings, from the top left.
+    void TheodoroPaintedHot(string label,UnityEngine.Events.UnityAction action,params int[] xy)
+    {
+        var points=new Vector2[xy.Length/2];
+        for(int i=0;i<points.Length;i++)points[i]=new Vector2(xy[i*2]/1672f,1-xy[i*2+1]/941f);
+        LocationHotspot.Create(theodoroDesk.parent,label,points,action);
+    }
+
     void TheodoroPalaceDoors()
     {
-        TheodoroHot("The wall garden",TheodoroGarden,0f,.41f,0f,.069f,.021f,.019f,.040f,0f,.077f,0f,.109f,.022f,.131f,.060f,.140f,.108f,.137f,.166f,.131f,.221f,.133f,.285f,.115f,.310f,.088f,.361f,.079f,.417f);
-        TheodoroHot("The chamber of seals",TheodoroSeals,.478f,.614f,.478f,.241f,.483f,.179f,.495f,.139f,.513f,.112f,.531f,.086f,.549f,.112f,.567f,.138f,.575f,.175f,.575f,.615f);
+        TheodoroPaintedHot("The wall garden",TheodoroGarden,
+            19,68, 29,43, 48,20, 74,0, 124,0, 136,15, 151,36, 160,63,
+            167,92, 168,105, 182,117, 185,146, 184,257, 180,302, 163,321, 149,344,
+            133,362, 113,361, 98,343, 86,342, 76,351, 74,364, 42,360, 23,357,
+            21,305, 20,247, 20,186, 20,128);
+        TheodoroPaintedHot("The chamber of seals",TheodoroSeals,
+            815,597, 803,550, 801,492, 800,429, 801,355, 802,280, 803,233, 811,195,
+            819,168, 835,142, 854,121, 876,103, 897,83, 911,107,
+            930,129, 944,152, 954,173, 958,190, 956,304, 955,410, 952,502, 949,593,
+            888,598);
     }
     void TheodoroGarden()
     {
@@ -83,8 +108,25 @@ public partial class CouncilUI
         TheodoroButton("Tell me about yourself",.45f,.55f,()=>TheodoroTraveller(-1));
         TheodoroButton("Tell me about your faith",.32f,.42f,()=>TheodoroTraveller(0));
         TheodoroButton("Return to Maria",.035f,.125f,MariaAudience);ControlSingleton.Instance.ReturnAction=MariaAudience;
-        TheodoroHot("Return to the palace",MariaAudience,.057f,.640f,.057f,.220f,.065f,.163f,.081f,.125f,.103f,.105f,.126f,.095f,.148f,.116f,.168f,.158f,.183f,.214f,.193f,.288f,.195f,.590f,.162f,.612f,.106f,.638f);
-        TheodoroHot("Tenzin Dorje",()=>TheodoroTraveller(-1),.149f,.845f,.151f,.816f,.173f,.761f,.185f,.703f,.198f,.661f,.208f,.601f,.210f,.535f,.226f,.479f,.251f,.446f,.269f,.442f,.276f,.424f,.279f,.399f,.293f,.379f,.314f,.375f,.330f,.388f,.336f,.412f,.336f,.443f,.329f,.461f,.327f,.479f,.349f,.491f,.376f,.510f,.396f,.538f,.404f,.583f,.413f,.648f,.411f,.692f,.402f,.732f,.407f,.779f,.401f,.817f,.380f,.828f,.350f,.805f,.341f,.787f,.329f,.814f,.315f,.851f,.291f,.855f,.262f,.861f,.229f,.855f,.195f,.862f,.170f,.853f);
+        TheodoroPaintedHot("Return to the palace",MariaAudience,
+            97,631, 97,413, 97,266, 96,189, 102,168, 112,148, 125,124, 144,107,
+            166,96, 187,90, 201,89, 217,96, 228,108, 228,262, 229,406, 228,533,
+            227,603, 185,610, 140,620);
+        TheodoroPaintedHot("Tenzin Dorje",()=>TheodoroTraveller(-1),
+            312,251, 337,278, 354,300, 361,329, 369,331, 380,348, 377,361, 390,382,
+            407,414, 430,449, 438,431, 455,421, 467,412, 465,399, 465,383, 472,368,
+            484,358, 500,354, 518,354, 535,361, 550,374, 556,389, 557,408, 563,420,
+            554,425, 554,438, 550,449, 563,451, 578,459, 595,467, 618,477, 638,491,
+            654,515, 665,536, 676,568, 683,601, 689,631, 695,657, 688,671, 681,687,
+            676,718, 676,735, 665,740, 678,751, 680,763, 663,771, 630,772, 600,766,
+            588,757, 618,818, 618,828, 608,824, 595,807, 563,751, 547,750, 529,760,
+            516,773, 515,789, 498,799, 476,807, 450,811, 416,811, 387,806, 351,808,
+            325,801, 296,800, 266,795, 250,788, 260,775, 270,758, 245,755, 226,741,
+            220,721, 222,697, 215,686, 223,670, 228,652, 235,635, 242,617, 253,603,
+            259,582, 270,559, 287,544, 306,538, 324,537, 351,548, 347,533, 351,518,
+            363,496, 372,475, 382,462, 385,449, 379,429, 371,412, 369,389, 363,375,
+            357,379, 351,406, 353,434, 350,448, 346,430, 347,402, 348,373, 347,354,
+            351,338, 345,322, 332,301, 318,273);
     }
     void TheodoroTraveller(int step)
     {

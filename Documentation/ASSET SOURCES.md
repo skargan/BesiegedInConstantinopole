@@ -71,7 +71,7 @@ Cursor refinement prompt: Produce two matching transparent cursors from concept 
 - `Documentation/UI-asset-prompts.txt`
 - `Documentation/Art assets and presentation standard.txt`
 
-This index is being consolidated, not a completed licence audit of every legacy asset. Music supplied by the designer, including The Last Ison, needs its author/licence declaration attached here before external distribution.
+This index is being consolidated, not a completed licence audit of every legacy asset. The Director reports generating The Last Ison with Suno. Record the original track link or ID, generation date, subscription or written commercial-use permission at generation, and download provenance before commercial distribution. The Civilization VI placeholder recording and its Unity scene references were removed from the working source after Version 46. The already-published Version 46 archive predates that removal.
 
 ## Discovery integration
 
@@ -180,3 +180,7 @@ Senate, autonomous Galata (13 November 2026). UI/MidnightMosaic/Scenes/senate-gi
 Monastic Rediscovery tabletop prototype: OpenAI image edit 0fe75377-5157-4161-848b-736c5bf49f4d composited into the existing painting. The local mask covers the old tabletop model and its immediate footprint.
 
 November 30 Archer Training lesson: OpenAI image generations 8c30f872-625b-4756-896e-655683e6b9d9 and ffb47de2-1488-4dd5-8f3d-328ec866123e (selected). The lesson stays visible left of the Military selection desk. Cavalry training lance correction by GiustinianiX: generation faad7b60-4caa-4441-a5c8-03fd5351a381. Both retain their Unity import settings at 1672 by 941 pixels.
+
+Palace Library, Sunset of an Empire. Local chessboard and cannon vignette edits from OpenAI image generations eb915e79-e91a-44b8-8202-22fecfb9bdec and 288803eb-9268-48a4-87a7-31f211365b59. Selected edits composited over the existing 1536 by 1024 page.
+
+Sunset of an Empire chess revision. OpenAI image generation selected 14e29296-d977-45ba-848a-98ca3925c578 after board and piece-count revisions. The chess region was composited into the 1536 by 1024 page. The cannon vignette and right text area retain their preceding pixels.

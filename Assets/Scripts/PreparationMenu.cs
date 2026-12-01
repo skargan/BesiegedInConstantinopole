@@ -13,7 +13,7 @@ public static class PreparationMenu
         var old=parent.Find("Monthly preparation");if(old!=null){old.gameObject.SetActive(false);UnityEngine.Object.Destroy(old.gameObject);}
         var panel=CampaignHUD.Panel(parent,"Monthly preparation",Vector2.zero,Vector2.one);ImperialTheme.Panel(panel);
         CampaignHUD.Label(panel.transform,"SIEGE PREPARATIONS · "+VariableSingleton.GetDate().ToString("MMMM yyyy"),new Vector2(.04f,.91f),new Vector2(.96f,.98f),30);
-        CampaignHUD.Explanation(panel.transform,"Choose one main preparation. Completed choices cannot be repeated. Career achievements: "+PreparationCampaign.CareerCount,new Vector2(.04f,.85f),new Vector2(.96f,.91f),20);
+        CampaignHUD.Explanation(panel.transform,"Choose one main preparation for this month. Completed choices cannot be repeated. Career achievements: "+PreparationCampaign.CareerCount,new Vector2(.04f,.85f),new Vector2(.96f,.91f),20);
         var viewport=CampaignHUD.Panel(panel.transform,"Preparation list",new Vector2(.04f,.13f),new Vector2(.92f,.84f));viewport.AddComponent<RectMask2D>();
         var content=new GameObject("Preparation choices",typeof(RectTransform));content.transform.SetParent(viewport.transform,false);
         var rect=content.GetComponent<RectTransform>();rect.anchorMin=new Vector2(0,1);rect.anchorMax=Vector2.one;rect.pivot=new Vector2(.5f,1);rect.anchoredPosition=Vector2.zero;

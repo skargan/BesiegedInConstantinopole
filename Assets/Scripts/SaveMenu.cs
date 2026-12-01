@@ -80,12 +80,13 @@ public static class SaveMenu {
 // Disabled choices remain hoverable so their unlock requirements are discoverable.
 public sealed class CampaignChoiceTooltip:MonoBehaviour,IPointerEnterHandler,IPointerExitHandler,ISelectHandler,IDeselectHandler {
     public string Hint;GameObject tip;static CampaignChoiceTooltip owner;
-    public static void Attach(Button button,string hint){button.gameObject.AddComponent<CampaignChoiceTooltip>().Hint=hint;}
+    public static void Attach(Selectable button,string hint){button.gameObject.AddComponent<CampaignChoiceTooltip>().Hint=hint;}
     public void OnPointerEnter(PointerEventData e){Show();}public void OnPointerExit(PointerEventData e){Hide();}
     public void OnSelect(BaseEventData e){Show();}public void OnDeselect(BaseEventData e){Hide();}
     void OnDisable(){Hide();}void OnDestroy(){Hide();}
     void Hide(){if(tip!=null){tip.SetActive(false);Destroy(tip);tip=null;}if(owner==this)owner=null;}
     void Show(){
+        if(string.IsNullOrEmpty(Hint))return;
         Hide();if(owner!=null)owner.Hide();var canvas=GetComponentInParent<Canvas>();if(canvas==null)return;canvas=canvas.rootCanvas;owner=this;
         tip=new GameObject("Campaign choice explanation",typeof(RectTransform),typeof(Canvas),typeof(Image));tip.transform.SetParent(canvas.transform,false);
         var layer=tip.GetComponent<Canvas>();layer.overrideSorting=true;layer.sortingOrder=700;

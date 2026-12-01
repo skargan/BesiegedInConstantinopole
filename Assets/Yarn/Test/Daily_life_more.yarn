@@ -5,7 +5,7 @@ title: lifeStones
 -> Thank her before the workers. Public morale +1.
     <<ChangeFraction fPeopleRep 0.01>>
     You take one handle and help her carry it. Nobody cheers until the stones are safely down.
--> Organise a working party around her. Lose 10 provisions; gain 10 materials. <<if GetInt("iProvisions") >= 10>>
+-> Organise a working party around her. Lose 10 provisions; gain 10 materials. <<if GetInt("iProvisions") >= 10>> #need:iProvisions:10 #cost:10_provisions
     <<Change iProvisions -10>>
     <<Change iMaterials 10>>
     By noon there are twenty baskets moving through the street. She refuses a lighter one, but accepts someone to carry the other handle.
@@ -51,7 +51,7 @@ title: lifeRoof
 ---
 <<LifeSeen lifeRoof>>
 <b>Rain through the Roof</b>: <br> Water drips through the roof of a crowded shelter. A woman holds a bowl above a sleeping child while her husband moves their bedding towards a patch of floor which is merely damp.
--> Send materials to repair it. Lose 10 materials; public morale +1. <<if GetInt("iMaterials") >= 10>>
+-> Send materials to repair it. Lose 10 materials; public morale +1. <<if GetInt("iMaterials") >= 10>> #need:iMaterials:10 #cost:10_materials
     <<Change iMaterials -10>>
     <<ChangeFraction fPeopleRep 0.01>>
     The carpenters complain about the old beams, then set to work. By nightfall the bowls can return to the kitchen.
@@ -67,7 +67,7 @@ title: lifeSong
 ---
 <<LifeSeen lifeSong>>
 <b>A Song from Home</b>: <br> After sunset, foreign soldiers sing softly beside their cooking fire. You understand none of the words, but recognise the way one man stops before a verse the others know. Local defenders gather at the edge of the light.
--> Send wine to the fire. Lose 50 gold; army morale +2. <<if GetInt("iMoney") >= 50>>
+-> Send wine to the fire. Lose 50 gold; army morale +2. <<if GetInt("iMoney") >= 50>> #need:iMoney:50 #cost:50_gold
     <<Change iMoney -50>>
     <<ChangeFraction fTroopRep 0.02>>
     The cups pass between men who share few words. Someone begins a Greek song, and this time the foreigners listen.
@@ -117,17 +117,19 @@ title: lifeGunner
 ---
 <<LifeSeen lifeGunner>>
 <b>The Apprentice Gunner</b>: <br> During your inspection, an infantryman steps out and declares that he has always wanted to serve the guns. He has watched the crews carefully, he says. The nearest engineer closes his eyes at the word "watched."
--> Assign an engineer for five days. Mentor and soldier temporarily unavailable; 80% chance of gaining an engineer when they return. <<if GetInt("iEngineers") >= 1 && GetInt("iInfantry") >= 1>>
+-> Assign an engineer to mentor the soldier. He may qualify for the gun crews. <<if GetInt("iEngineers") >= 1 && GetInt("iInfantry") >= 1>> #cost:One_engineer_and_one_soldier_for_five_days #odds:80 #intel:public #inspect:Success__gain_one_engineer_on_return #need:iEngineers:1 #need:iInfantry:1
     <<LifeMentor>>
     The engineer takes the soldier aside before he can touch a powder measure. For five days they will work away from their regular posts. The first lesson is how to recognise what he does not yet know.
--> Give him powder to practise alone. Spend 2 ammunition. 30% chance of gaining an engineer; otherwise he and 10 other infantry die. <<if GetInt("iAmmunition") >= 2 && GetInt("iInfantry") >= 11>>
+-> Let the soldier practise alone. He might earn a place with the gun crews. A powder accident could kill him and men nearby. <<if GetInt("iAmmunition") >= 2 && GetInt("iInfantry") >= 11>> #cost:2_ammunition #odds:30 #intel:public #inspect:Success__gain_one_engineer #need:iAmmunition:2 #need:iInfantry:11
     <<Change iAmmunition -2>>
     <<set $chance = dice(100)>>
     <<if $chance <= 30>>
+    <<EventVerdict success>>
     <<Change iInfantry -1>>
     <<Change iEngineers 1>>
     Against the engineer's expectations, the young man proves a careful student. He earns a place with the gun crews and joins the engineer roster.
     <<else>>
+    <<EventVerdict failure>>
     <<Change iInfantry -11>>
     A flash runs into the loose powder. When the smoke clears, the would-be gunner and ten other soldiers are dead.
     <<endif>>
@@ -138,7 +140,7 @@ title: lifeLights
 ---
 <<LifeSeen lifeLights>>
 <b>Lights across the Water</b>: <br> Three lights appear on the opposite shore: two together, one apart. They vanish when the harbour bell rings and return farther east. A boatman swears there is no path along that bank. By dawn, everyone who saw them remembers a different number.
--> Pay a boatman to investigate discreetly. Spend 50 gold. <<if GetInt("iMoney") >= 50>>
+-> Pay a boatman to investigate discreetly. Spend 50 gold. <<if GetInt("iMoney") >= 50>> #need:iMoney:50
     <<Change iMoney -50>>
     <<set $chance = dice(100)>>
     <<if $chance <= 25>>

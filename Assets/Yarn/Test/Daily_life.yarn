@@ -26,7 +26,7 @@ title: lifeMorea
 ---
 <<SetInt iLifeSailsDue 0>>
 <b>Sails: Morean Merchants</b>: <br> A merchant from our holdings in the Morea has slipped through the blockade with 500 provisions. He offers the cargo to the City, but expects to depart with his ship. His crew watches the harbour guards closely.
--> Accept the cargo and reward his courage. Lose 100 gold; gain 500 provisions. The ship departs. <<if GetInt("iMoney") >= 100>>
+-> Accept the cargo and reward his courage. Lose 100 gold; gain 500 provisions. The ship departs. <<if GetInt("iMoney") >= 100>> #need:iMoney:100 #cost:100_gold
     <<Change iMoney -100>>
     <<Change iProvisions 500>>
     The captain receives your reward with a bow. His men unload the grain, then prepare to sail while the passage remains open.
@@ -42,7 +42,7 @@ title: lifeMercenaries
 ---
 <<SetInt iLifeSailsDue 0>>
 <b>Sails: Italian Mercenaries</b>: <br> An Italian captain brings thirty infantry, thirty archers and a ship fit for service. He admires your courage, he says, but his men cannot eat admiration. Their price is 1,000 gold, vessel included.
--> Hire the company and its ship. Lose 1,000 gold; gain 30 infantry, 30 archers and 1 ship. <<if GetInt("iMoney") >= 1000>>
+-> Hire the company and its ship. Lose 1,000 gold; gain 30 infantry, 30 archers and 1 ship. <<if GetInt("iMoney") >= 1000>> #need:iMoney:1000 #cost:1000_gold
     <<Change iMoney -1000>>
     <<Change iInfantry 30>>
     <<Change iArchers 30>>
@@ -109,12 +109,14 @@ title: lifeWell
 -> Send the senior watchman to settle it. Army morale +1.
     <<ChangeFraction fTroopRep 0.01>>
     The watchman separates the loudest disputants and makes them carry water for the oldest residents. His men approve of a problem with such an immediate solution.
--> Resolve it personally. 70%: public morale +5. Failure: public morale -1, noble and clergy support -3.
+-> Resolve the quarrel personally. A settlement could improve public morale. #odds:70 #intel:public #inspect:Success__public_morale_plus_5_points
     <<set $chance = dice(100)>>
     <<if $chance <= 70>>
+    <<EventVerdict success>>
     <<ChangeFraction fPeopleRep 0.05>>
     You listen, establish turns and carry the first bucket to an elderly woman. The crowd cheers an Emperor who has come down from the palace to hear them.
     <<else>>
+    <<EventVerdict failure>>
     <<ChangeFraction fPeopleRep -0.01>>
     <<ChangeFraction fNobleRep -0.03>>
     <<ChangeFraction fPriestRep -0.03>>
@@ -133,7 +135,7 @@ title: lifeGhost
 -> Let the men tell their story. Army morale +1.
     <<ChangeFraction fTroopRep 0.01>>
     If their comrade still keeps watch, the soldiers say, the least they can do is keep him company.
--> Faith and Unity: visit the post at night and pray. <<if GetInt("iFocus") == 3>>
+-> Faith and Unity: visit the post at night and pray. <<if GetInt("iFocus") == 3>> #needfocus:3
     <<set $chance = dice(100)>>
     <<if $chance <= 70>>
     <<Change iSecrets 1>>
@@ -163,7 +165,7 @@ title: lifeBarrelOwner
 ---
 <<SetInt iLifeBarrelDue 0>>
 <b>The Barrel's Owner Appears</b>: <br> A wine merchant arrives with a witness, a warehouse key and a surprisingly clear description of the allegedly unmarked barrel. He demands 250 gold in compensation.
--> Pay him 250 gold. <<if GetInt("iMoney") >= 250>>
+-> Pay him 250 gold. <<if GetInt("iMoney") >= 250>> #need:iMoney:250 #cost:250_gold
     <<Change iMoney -250>>
     He counts the money and declares the misunderstanding resolved.
 -> Return the sealed barrel from the infirmary. <<if LifeInt("iLifeBarrelUse") == 3>>
@@ -176,7 +178,7 @@ title: lifeCobbler
 ---
 <<LifeSeen lifeCobbler>>
 <b>The Cobbler's Petition</b>: <br> A cobbler shows you a soldier's boot with daylight where the sole should be. He can repair a whole company, he says, if someone finds the leather.
--> Pay for leather. Lose 100 gold; army morale +2. <<if GetInt("iMoney") >= 100>>
+-> Pay for leather. Lose 100 gold; army morale +2. <<if GetInt("iMoney") >= 100>> #need:iMoney:100 #cost:100_gold
     <<Change iMoney -100>>
     <<ChangeFraction fTroopRep 0.02>>
     By evening, his apprentices are stitching beneath the shop awning.
@@ -194,7 +196,7 @@ title: lifeDrawing
 -> Display it in the guardroom. Army morale +1.
     <<ChangeFraction fTroopRep 0.01>>
     The guards admire the strategic advantages of your proposed height.
--> Send a small gift. Lose 25 gold; public morale +1. <<if GetInt("iMoney") >= 25>>
+-> Send a small gift. Lose 25 gold; public morale +1. <<if GetInt("iMoney") >= 25>> #need:iMoney:25 #cost:25_gold
     <<Change iMoney -25>>
     <<ChangeFraction fPeopleRep 0.01>>
     Your messenger returns with another drawing. This one includes a considerably larger crown.
@@ -203,7 +205,7 @@ title: lifeCandles
 ---
 <<LifeSeen lifeCandles>>
 <b>Someone Has Eaten the Candles</b>: <br> Tallow candles have vanished from a store. The watch finds them in a hungry household's cooking pot. The storekeeper demands punishment; the smell makes his case less straightforward.
--> Issue emergency rations. Lose 100 provisions; public morale +1. <<if GetInt("iProvisions") >= 100>>
+-> Issue emergency rations. Lose 100 provisions; public morale +1. <<if GetInt("iProvisions") >= 100>> #need:iProvisions:100 #cost:100_provisions
     <<Change iProvisions -100>>
     <<ChangeFraction fPeopleRep 0.01>>
     Food is distributed through the neighbourhood. For once, the lamps are left to burn.
@@ -227,7 +229,7 @@ title: lifeWedding
 ---
 <<LifeSeen lifeWedding>>
 <b>A Wedding Under Arms</b>: <br> A soldier asks leave to marry before his next watch. The bride is waiting outside, dressed in a gown borrowed from three different relatives.
--> Allow a modest celebration. Lose 10 provisions; army morale +2. <<if GetInt("iProvisions") >= 10>>
+-> Allow a modest celebration. Lose 10 provisions; army morale +2. <<if GetInt("iProvisions") >= 10>> #need:iProvisions:10 #cost:10_provisions
     <<Change iProvisions -10>>
     <<ChangeFraction fTroopRep 0.02>>
     For an hour, the courtyard sounds like a place where people expect a future.
@@ -239,7 +241,7 @@ title: lifeOnions
 ---
 <<LifeSeen lifeOnions>>
 <b>The Price of Onions</b>: <br> An argument over the price of an onion becomes a market brawl. The onion itself is lost early in the proceedings.
--> Release food from the public stores. Lose 250 provisions; public morale +2. <<if GetInt("iProvisions") >= 250>>
+-> Release food from the public stores. Lose 250 provisions; public morale +2. <<if GetInt("iProvisions") >= 250>> #need:iProvisions:250 #cost:250_provisions
     <<Change iProvisions -250>>
     <<ChangeFraction fPeopleRep 0.02>>
     Ration carts quiet the market more effectively than threats.
@@ -251,7 +253,7 @@ title: lifeQuiet
 ---
 <<LifeSeen lifeQuiet>>
 <b>An Unusually Quiet Morning</b>: <br> The Ottoman guns are silent. Men lean over the parapet, listening to birds they had forgotten lived here.
--> Use the respite for repairs. Lose 10 materials; restore 1 point of current wall integrity. <<if GetInt("iMaterials") >= 10>>
+-> Use the respite for repairs. Lose 10 materials; restore 1 point of current wall integrity. <<if GetInt("iMaterials") >= 10>> #need:iMaterials:10 #cost:10_materials
     <<Change iMaterials -10>>
     <<LifeRepair>>
     Masons work while the silence lasts.
@@ -275,7 +277,7 @@ title: lifeSurprise
     <<ChangeFraction fTroopRep 0.03>>
     <<LifeSurprise>>
     You reach the stair at a run. Men who were hesitating follow you towards the fighting.
--> Issue reserve ammunition. Lose 5 ammunition; army morale +2 before the assault. <<if GetInt("iAmmunition") >= 5>>
+-> Issue reserve ammunition. Lose 5 ammunition; army morale +2 before the assault. <<if GetInt("iAmmunition") >= 5>> #need:iAmmunition:5 #cost:5_ammunition
     <<Change iAmmunition -5>>
     <<ChangeFraction fTroopRep 0.02>>
     <<LifeSurprise>>

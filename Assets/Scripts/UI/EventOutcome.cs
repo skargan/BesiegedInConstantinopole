@@ -27,7 +27,7 @@ public static class EventOutcome
 
         {"fHealth","Emperor's health"},{"fOuterWall","Theodosian Wall"},{"fMiddleWall","Constantinian Wall"},{"fInnerWall","Severan Wall"},
 
-        {"fMoat","Moat integrity"},{"fNobleRep","Noble support"},{"fPeopleRep","Public morale"},{"fPriestRep","Clergy support"},{"fTroopRep","Troop morale"},
+        {"fMoat","Moat integrity"},{"fNobleRep","Noble support"},{"fPeopleRep","Public morale"},{"fPriestRep","Clergy support"},{"fTroopRep","Army morale"},
 
         {"fGalataRep","Galata relations"},{"fInfantryQuality","Infantry quality"},{"fArchersQuality","Archer quality"},{"fCavalryQuality","Cavalry quality"},
 
@@ -43,16 +43,26 @@ public static class EventOutcome
 
     static double FoodBalance(VariableSingleton.CampaignSave state,string key)=>
         (state.ints.FirstOrDefault(v=>v.key==key)?.value??0)+(state.ints.FirstOrDefault(v=>v.key=="iProvisionPart_"+key)?.value??0)/1000000d;
-    public static string Describe(VariableSingleton.CampaignSave before, VariableSingleton.CampaignSave after)
+    static readonly HashSet<string> LowerIsBetter=new HashSet<string>{
+        "iCampAlert","fSultanRage","iTurkCannons","iTurkSpies","iBalkans","iBazouks","iJanissaries",SharedProvisions.Camp
+    };
+
+    public static string Describe(VariableSingleton.CampaignSave before, VariableSingleton.CampaignSave after,bool styled=false)
 
     {
 
         var report=new StringBuilder();
+        string Delta(string key,double value,string amount)
+        {
+            if(!styled)return amount;
+            bool good=(value>0)!=LowerIsBetter.Contains(key);
+            return "<color="+(good?"#A8D3A9":"#ECA59A")+">"+amount+"</color>";
+        }
         report.Append(PopulationAccounting.Report(before,after));
         foreach(string food in new[]{SharedProvisions.City,SharedProvisions.Camp}) {
             if(food==SharedProvisions.Camp&&DailyLifeEvents.I("iSpies")<3)continue;
             double prior=FoodBalance(before,food),current=FoodBalance(after,food),delta=current-prior;
-            if(System.Math.Abs(delta)>.0000005)report.AppendLine(Name(food)+": "+(delta>0?"+":"")+SharedProvisions.Format(delta)+"  →  now "+SharedProvisions.Format(current));
+            if(System.Math.Abs(delta)>.0000005)report.AppendLine(Name(food)+": "+Delta(food,delta,(delta>0?"+":"")+SharedProvisions.Format(delta))+"  →  now "+SharedProvisions.Format(current));
         }
 
         var ints=before.ints.ToDictionary(v=>v.key,v=>v.value);
@@ -61,7 +71,7 @@ public static class EventOutcome
 
         {
             if(v.key=="iCardinalReceptionDone"||v.key=="iGennadiosPresent")continue;
-            if(v.key==SharedProvisions.City||v.key==SharedProvisions.Camp)continue;
+            if(v.key==SharedProvisions.City||v.key==SharedProvisions.Camp||v.key.StartsWith("iRecruitmentLost")||v.key==TheodoroVisit.FailedRiddleDayKey)continue;
             if(v.key.StartsWith("iProvision")&&v.key!="iProvisions")continue;
 
             if(v.key.StartsWith("iWbw") || v.key.StartsWith("iOtt") || v.key.StartsWith("iHard") || v.key.StartsWith("iCombat") || v.key=="iEmperorAtWall" || v.key=="iFencing" || v.key.StartsWith("iLife") || v.key.StartsWith("iPopulation") || v.key=="iMerchantFavor")continue;
@@ -81,7 +91,7 @@ public static class EventOutcome
                 && country >= 0 && country < CountryDiplomacy.Definitions.Length)
             {
                 float difference = (v.value - old) / 100f;
-                report.AppendLine(CountryDiplomacy.Definitions[country].Name + " goodwill: " + difference.ToString("+0.##;-0.##;0") + " → now " + (v.value / 100f).ToString("0.##"));
+                report.AppendLine(CountryDiplomacy.Definitions[country].Name + " goodwill: " + Delta(v.key,difference,difference.ToString("+0.##;-0.##;0")) + " → now " + (v.value / 100f).ToString("0.##"));
                 continue;
             }
             if(v.key=="iFocus") {report.AppendLine("Siege Focus: "+FocusIcon.Names[Mathf.Clamp(v.value,0,4)]);continue;}
@@ -98,7 +108,7 @@ public static class EventOutcome
 
             long change=(v.value-(long)old)*factor;
 
-            report.AppendLine(Name(v.key)+": "+(change>0 ? "+" : "")+change.ToString("N0")+"  →  now "+(v.value*factor).ToString("N0"));
+            report.AppendLine(Name(v.key)+": "+Delta(v.key,change,(change>0 ? "+" : "")+change.ToString("N0"))+"  →  now "+(v.value*factor).ToString("N0"));
 
         }
 
@@ -112,11 +122,11 @@ public static class EventOutcome
 
             if(v.key.EndsWith("Quality")) {
                 float improvement=v.value-old;
-                report.AppendLine(Name(v.key)+": "+(improvement>0?"+":"")+improvement.ToString("0.##")+" → now "+v.value.ToString("0.##")+"× lethality");continue;
+                report.AppendLine(Name(v.key)+": "+Delta(v.key,improvement,(improvement>0?"+":"")+improvement.ToString("0.##"))+" → now "+v.value.ToString("0.##")+"× lethality");continue;
             }
             float delta=(v.value-old)*100;
 
-            report.AppendLine(Name(v.key)+": "+(delta>0?"+":"")+delta.ToString("0.#")+" points  →  now "+(v.value*100).ToString("0.#")+"%");
+            report.AppendLine(Name(v.key)+": "+Delta(v.key,delta,(delta>0?"+":"")+delta.ToString("0.#")+" points")+"  →  now "+(v.value*100).ToString("0.#")+"%");
 
         }
 

@@ -4,6 +4,8 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using TMPro;
 using System;
+using System.Linq;
+using System.Text.RegularExpressions;
 
 
 namespace Yarn.Unity
@@ -19,6 +21,7 @@ namespace Yarn.Unity
         DialogueOption _option;
 
         bool hasSubmittedOptionSelection = false;
+        string selectedOrder;
 
         public DialogueOption Option
         {
@@ -45,14 +48,17 @@ namespace Yarn.Unity
                     text.text = line.Text;
                 }
 
-                text.text=System.Text.RegularExpressions.Regex.Replace(text.text,@"<color=[^>]+><i>\[Focus - [^\]]+\]</i></color>\s*", "");
-                text.text=text.text.Replace(".<color", ". <color");
+                var choice=FormatChoice(text.text,value.Line.Metadata,value.IsAvailable);
+                text.text=choice.caption;
+                selectedOrder=choice.order;
+                var tooltip=GetComponent<CampaignChoiceTooltip>();
+                if(tooltip==null)tooltip=gameObject.AddComponent<CampaignChoiceTooltip>();
+                tooltip.Hint=choice.detail;
                 text.font = ImperialTheme.Font;
                 text.fontSize = 24;text.fontStyle=FontStyles.Normal;
                 text.enableAutoSizing = true;
                 text.fontSizeMin = 20; text.fontSizeMax = 26;
                 text.enableWordWrapping = true;
-                text.color = new Color(.95f,.91f,.82f);
                 text.alignment = TextAlignmentOptions.MidlineLeft;
                 text.margin = new Vector4(18,8,18,8);
                 var tr = text.rectTransform;
@@ -60,6 +66,7 @@ namespace Yarn.Unity
                 tr.offsetMin = tr.offsetMax = Vector2.zero;
                 var background = GetComponent<UnityEngine.UI.Image>();
                 ImperialTheme.Button(this); var glow=colors;glow.highlightedColor=new Color(1.3f,1.22f,1.06f);glow.colorMultiplier=1.15f;glow.fadeDuration=.10f;colors=glow;
+                if(!value.IsAvailable)text.color=new Color(.67f,.66f,.62f);
                 var border=GetComponent<UnityEngine.UI.Outline>();if(border==null)border=gameObject.AddComponent<UnityEngine.UI.Outline>();border.enabled=false;
                 var badge = GetComponentInChildren<FocusIcon>(true);
                 if(badge != null) badge.gameObject.SetActive(false);
@@ -115,7 +122,7 @@ namespace Yarn.Unity
             if (hasSubmittedOptionSelection == false)
             {
                 ButtonAudio.Play();
-                FindObjectOfType<EventUI>()?.RecordChoice(Option.Line.Text.Text);
+                FindObjectOfType<EventUI>()?.RecordChoice(Option.Line.Text.Text,selectedOrder);
                 OnOptionSelected.Invoke(Option);
                 hasSubmittedOptionSelection = true;
             }
@@ -132,6 +139,119 @@ namespace Yarn.Unity
         public override void OnPointerEnter(PointerEventData eventData)
         {
             base.Select();
+        }
+
+        static readonly Regex FocusNote=new Regex(@"<color=[^>]+><i>\[Focus - [^\]]+\]</i></color>\s*",RegexOptions.IgnoreCase);
+        static readonly Regex CostNote=new Regex(@"(?:<color=[^>]+><i>)?\[Cost\s*[-:]\s*(?<cost>[^\]]+)\](?:</i></color>)?|\((?<cost>[\d, ]+ gold)\)",RegexOptions.IgnoreCase);
+        static readonly Regex SpendSentence=new Regex(@"(?<=[.!?]\s)Spend (?<cost>[\d, ]+ (?:gold|provisions|ammunition|materials|secrets?))(?=[.;]|$)[.;]?\s*",RegexOptions.IgnoreCase);
+        static readonly Regex LegacyEffects=new Regex(
+            @"(?:<color=[^>]+><i>)?\[(?<note>[^\]]+)\](?:</i></color>)?",RegexOptions.IgnoreCase);
+        static readonly Regex StatDelta=new Regex(
+            @"\b(?<stat>army morale|troop morale|public morale|clergy support|noble support|Galata goodwill|[\p{L}’'-]+ loyalty|health|infantry lethality|enemy casualties in assaults|cannon lethality|wall repair gold costs|ranged lethality)\s*[:=]?\s*(?<sign>[+−-])\s*\d+(?:\.\d+)?(?:%|\s+points?)?",
+            RegexOptions.IgnoreCase);
+        static readonly Regex SentenceEnd=new Regex(@"[.!?](?=\s|$)");
+        static readonly Dictionary<string,string> RequirementNames=new Dictionary<string,string>{
+            {"iMoney","gold"},{"iProvisions","provisions"},{"iMaterials","materials"},{"iAmmunition","ammunition"},
+            {"iSecrets","Secrets"},{"iVarangians","Varangians"},{"iInfantry","infantry"},{"iArchers","archers"},
+            {"iCavalry","cavalry"},{"iSpies","agents"},{"iEngines","engines"},{"iEngineers","engineers"},
+            {"iShips","warships"},{"iHealers","monks"},{"iEnvoys","envoys"}
+        };
+
+        internal static (string caption,string order,string detail) FormatChoice(string source,IEnumerable<string> tags,bool available)
+        {
+            tags=tags??Array.Empty<string>();
+            string Tag(string name)=>tags.FirstOrDefault(t=>t.StartsWith(name+":",StringComparison.Ordinal))?.Substring(name.Length+1).Replace("__"," · ").Replace('_',' ');
+            string body=FocusNote.Replace(source,"").Trim();
+            string cost=Tag("cost");
+            body=CostNote.Replace(body,m=>{if(cost==null)cost=m.Groups["cost"].Value.Trim();return "";});
+            body=SpendSentence.Replace(body,m=>{if(cost==null)cost=m.Groups["cost"].Value.Trim();return "";}).Trim();
+            var notes=new List<string>();
+            body=LegacyEffects.Replace(body,m=>{
+                string note=m.Groups["note"].Value;
+                if(!Regex.IsMatch(note,@"\d|^(?:Risk|High casualties|Lose morale|Gain morale)\b",RegexOptions.IgnoreCase))return m.Value;
+                if(available && cost==null && Regex.IsMatch(note,@"^(?:Risk|High casualties|Lose morale)\b",RegexOptions.IgnoreCase))cost=note;
+                else if(Tag("inspect")==null && !Regex.IsMatch(note,@"\d+%") && available)
+                {
+                    if(cost!=null)note=Regex.Replace(note,@"^Gold\s*[-−]\s*[\d, ]+\s*;\s*","",RegexOptions.IgnoreCase);
+                    notes.Add(DescribeDirection(note));
+                }
+                return "";
+            }).Trim();
+            string order=Tag("order");
+            string context=body;
+            if(order==null)
+            {
+                var end=SentenceEnd.Match(body);
+                int split=end.Success?end.Index+1:body.Length;
+                order=body.Substring(0,split);
+                context=body.Substring(split).TrimStart();
+            }
+            context=DescribeDirection(context);
+            string probability=Tag("odds");
+            int odds=probability=="rumeli"?PreparationCampaign.RumeliChance():
+                probability=="naval"?NavalState.VictoryChance:
+                int.TryParse(probability,out int fixedOdds)?fixedOdds:-1;
+            string chance=odds>=0?ChanceWord(odds):null;
+            string detail=Tag("inspect");
+            bool known=Tag("intel")=="public"||(EspionageSystem.HasDetailedIntelligence&&(Tag("intel")=="camp"||Tag("intel")=="galata"&&PreparationCampaign.GalataState==0));
+            if(!available || !known)detail=null;
+            else if(chance!=null)detail=odds+"% chance of success"+(detail==null?"":"\n"+detail);
+
+            var commitments=new List<string>();
+            if(available)
+            {
+                if(!string.IsNullOrEmpty(cost))commitments.Add("<b>Cost</b> · "+Regex.Replace(cost,@"(?<![\d,])\d{4,}(?![\d,])",m=>long.TryParse(m.Value,out long amount)?amount.ToString("N0"):m.Value));
+                if(chance!=null)commitments.Add("<b>Chance</b> · "+chance);
+                if(notes.Count>0 && detail==null && (cost==null || chance==null))
+                    commitments.Add(string.Join(" · ",notes));
+            }
+            else commitments.Add(UnavailableReason(tags));
+            string caption="<b>"+order+"</b>"+(context.Length==0?"":"  "+context);
+            if(commitments.Count>0)caption+="\n<color="+(available?"#B8CFDA":"#9A9D98")+">"+string.Join("  ·  ",commitments)+"</color>";
+            return (caption,EventDecisionHistory.Plain(order),detail);
+        }
+
+        static string DescribeDirection(string text)=>StatDelta.Replace(text,m=>{
+            string stat=m.Groups["stat"].Value.ToLowerInvariant();
+            if(stat=="troop morale")stat="army morale";
+            return (m.Groups["sign"].Value=="+"?"Increase ":"Reduce ")+stat;
+        });
+
+        internal static string ChanceWord(int chance)
+        {
+            if(chance>=100)return "Certain";
+            if(chance>=90)return "Expected";
+            if(chance>55)return "Likely";
+            if(chance>=45)return "Even";
+            if(chance>=25)return "Unlikely";
+            if(chance>=10)return "Slim";
+            return "Remote";
+        }
+
+        static string UnavailableReason(IEnumerable<string> tags)
+        {
+            foreach(string tag in tags)
+            {
+                if(tag.StartsWith("locked:",StringComparison.Ordinal))return tag.Substring(7).Replace('_',' ');
+                if(tag.StartsWith("needfocus:",StringComparison.Ordinal)&&int.TryParse(tag.Substring(10),out int focus)&&focus>=0&&focus<FocusIcon.Names.Length&&DailyLifeEvents.I("iFocus")!=focus)
+                    return "Requires "+FocusIcon.Names[focus];
+                if(tag.StartsWith("needflag:",StringComparison.Ordinal))
+                {
+                    string key=tag.Substring(9);
+                    if(VariableSingleton.GetBoolVariable(key))continue;
+                    int courtier=Array.IndexOf(CourtRoster.Keys,key);
+                    if(courtier>=0)return "Requires "+CourtRoster.Names[courtier]+" in service";
+                    if(key=="bStraitsOpen")return "Requires open straits";
+                    if(key=="bTruce")return "Requires a truce";
+                    if(key=="bSecretRomanTunnel")return "Requires the hidden tunnels";
+                }
+                if(!tag.StartsWith("need:",StringComparison.Ordinal))continue;
+                string[] parts=tag.Split(':');
+                if(parts.Length!=3||!int.TryParse(parts[2],out int amount)||!RequirementNames.TryGetValue(parts[1],out string label))continue;
+                int have=DailyLifeEvents.I(parts[1]);
+                if(have<amount)return "Requires "+amount.ToString("N0")+" "+label+" · "+have.ToString("N0")+" available";
+            }
+            return "Unavailable";
         }
     }
 }

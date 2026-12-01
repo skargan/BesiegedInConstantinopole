@@ -44,12 +44,12 @@ title: random1
     You go to the two biggest monasteries and talk to the deserters, urging them to return to your service, stressing the need for their strength to protect the City. Some deserters are touched by your passionate speech and agree to return. However, others remain sceptical and continue to hide within the safety of the monasteries.
     <<Change iInfantry +50>>
     <<Change iArchers +25>>
--> Send the Varangian Guard to drag back the deserters and punish them publicly. \[Lose morale\] <<if GetInt("iVarangians") > 0>>
+-> Send the Varangian Guard to drag back the deserters and punish them publicly. \[Lose morale\] <<if GetInt("iVarangians") > 0>> #need:iVarangians:1
     The Varangian Guard, known for their loyalty and fearsome reputation, carries out the order with ruthless efficiency. Deserters are forcefully brought back to their posts, and a public punishment spectacle – a mass whipping - is orchestrated to deter further acts of desertion. While this approach instils fear, it may also breed resentment among the defenders, as some sympathize with the harsh treatment of their comrades.
     <<Change iInfantry +100>>
     <<Change iArchers +50>>
     <<ChangeFraction fTroopRep -0.05>>
--> Offer rewards to all troops who remained on the walls. \[Cost - 1000 gold\] <<if GetInt("iMoney") >= 1000>>
+-> Offer rewards to all troops who remained on the walls. \[Cost - 1000 gold\] <<if GetInt("iMoney") >= 1000>> #need:iMoney:1000
     Troops on the walls receive commendations, extra rations, and additional privileges. This approach fosters a sense of unity and encourages defenders to persevere. Some deserters are also incentivised to return to their posts, although very few.
     <<Change iMoney -1000>>
     <<ChangeFraction fTroopRep 0.05>>
@@ -60,7 +60,7 @@ title: random1
     <<Change iInfantry +100>>
     <<Change iArchers +50>>
     <<ChangeFraction fPriestRep 0.05>>
--> Declare that members of the families of those who deserted will be called up in their stead. (Mobilisation) <<if GetInt("iFocus") == 1>>
+-> Declare that members of the families of those who deserted will be called up in their stead. (Mobilisation) <<if GetInt("iFocus") == 1>> #needfocus:1
     As families of deserters now face the burden of military service, placing pressure on them to ensure their kin fulfil their duties, there’s some public outcry, but soon absolute majority of the deserters come back to their posts to ensure that their families don’t have to suffer in their stead.
     <<Change iInfantry +90>>
     <<Change iArchers +45>>
@@ -70,7 +70,7 @@ title: random2
 ---
 <<LifeSeen random2>>
 <b> Food Riots in the Merchant Quarter</b>: <br> Bread prices have risen again. In the Merchant Quarter, a crowd overturns a stall and demands that the Emperor make the merchants sell at a fair price. Shopkeepers bolt their doors. The City needs both its hungry people and the men who keep its markets supplied.
--> Implement Price Controls for All Food Sales <<if GetInt("iProvisions") >= 500>>
+-> Implement Price Controls for All Food Sales <<if GetInt("iProvisions") >= 500>> #need:iProvisions:500 #cost:500_provisions
     The Emperor decides to impose strict price controls on all food items, aiming to make them more accessible to the populace. This move prioritises affordability but may have consequences for merchants and the overall economy. Short-term relief is provided as prices stabilize, calming the riots. However, soon merchants will reduce their stocks, hiding them or seeking to sell them on the black market, exacerbating existing shortages and effectively reducing the amount of remaining food. The masses do not understand the cause and effect of your policy decisions and love you for your perceived wise decision. Meanwhile the nobility and merchants see the results of your actions and disapprove of them.
     <<Change iProvisions -500>>
     <<ChangeFraction fPeopleRep 0.06>>
@@ -79,11 +79,11 @@ title: random2
     As a show of authority, the Emperor deploys city guard to forcefully disperse the rioters and restore order. This approach emphasises maintaining law and order but the people feel that the Emperor is taking the side of the rich merchants profiting from the siege. Immediate order is restored, but the use of force does not address underlying issues of food scarcity and high prices, causing anger among the people, although the merchants and the nobility are pleased that even during the siege city’s economy functions as normal.
     <<ChangeFraction fPeopleRep -0.12>>
     <<ChangeFraction fNobleRep 0.06>>
--> Hand Out Some Food to Appease the Masses <<if GetInt("iProvisions") >= 100>>
+-> Hand Out Some Food to Appease the Masses <<if GetInt("iProvisions") >= 100>> #need:iProvisions:100 #cost:100_provisions
     To quell the unrest, the Emperor orders the distribution of limited food supplies among the rioters. This gesture is intended to provide immediate relief and demonstrate empathy for the citizens' plight. The distribution of food temporarily appeases the masses and eases tensions. However, this approach does not address the root causes of the food shortages.
     <<Change iProvisions -100>>
     <<ChangeFraction fPeopleRep 0.03>>
--> Order the most powerful merchants to form a food price cartel and control the rise of prices. (War Economy) <<if GetInt("iFocus") == 2>>
+-> Order the most powerful merchants to form a food price cartel and control the rise of prices. (War Economy) <<if GetInt("iFocus") == 2>> #needfocus:2
     The Emperor engages in negotiations with influential merchants to collaboratively control the rise of prices. This option seeks a cooperative approach between the ruling authority and the economic elite, potentially benefiting both parties. Prices are stabilized through a collaborative effort, providing a middle ground for merchants and citizens. This approach may lead to accusations of favouritism and deepen the divide between the powerful and the people, but we do not care, because the cartel is now easily taxable and will bring in additional taxes every turn.
     <<Change iIncome 150>>
     <<ChangeFraction fPeopleRep -0.1>>
@@ -94,7 +94,7 @@ title: random3
 ---
 <<LifeSeen random3>>
 <b> Sudden Storm Hits the City </b>: <br> Rain sweeps across the harbour and thunder drowns the guns. Ottoman watch-fires disappear behind the downpour. The storm offers cover for a raid, if our own men can find their way home. It also offers something the garrison has almost forgotten: a night of rest.
--> Use the storm as cover for a surprise assault — send out the cavalry. Lose 10 cavalry; inflict up to 100 casualties across enemy contingents <<if GetInt("iCavalry") >= 10>>
+-> Use the storm as cover for a surprise assault — send out the cavalry. Lose 10 cavalry; inflict up to 100 casualties across enemy contingents <<if GetInt("iCavalry") >= 10>> #need:iCavalry:10
     Seeing an opportunity in the storm's cover, the Emperor orders a swift and surprise assault by sending out the cavalry to exploit the disorientation it may cause among the enemy forces. The surprise assault catches the enemy off guard, causing confusion and inflicting casualties. However, the storm also poses challenges for the cavalry, as many riders get lost in the storm and fail to return.
     <<Change iCavalry -10>>
     <<StormRaid>>
@@ -104,7 +104,7 @@ title: random3
 ->  Let the troops rest beneath the cover of the storm — +10 army morale points
     Acknowledging the toll of the prolonged siege on the troops, the Emperor opts to let them rest during the storm, providing an opportunity for recuperation and regaining strength, as there is little chance of any major attack by the enemy tonight. Troops appreciate the respite, and their overall morale improves.
     <<ChangeFraction fTroopRep 0.1>>
--> Deploy fire ships in the storm to confuse the enemy fleet — -1 ships; -2 enemy supply days <<if GetInt("iShips") >= 1>>
+-> Deploy fire ships in the storm to confuse the enemy fleet — -1 ships; -2 enemy supply days <<if GetInt("iShips") >= 1>> #need:iShips:1
     Taking advantage of the storm's chaos, the Emperor orders the deployment of fire ships to confuse and disrupt the enemy fleet. The storm provides additional cover for the Byzantine naval forces to execute this manoeuvre. The fire ships create confusion among the enemy fleet, causing some vessels to scatter.
     <<SinkShips 1>>
     <<EnemyFoodDays -2>>
@@ -121,14 +121,14 @@ title: random4
     We order our own agents to spread counter-propaganda, emphasizing the enslavement for all citizens that awaits them if the City falls. Your rumours outline that the Sultan's terms were unacceptable, and that the Emperor acts in the best interest of the people. This scares the people slightly, but motivates our troops - they know that there is no way out but victory for them.
     <<ChangeFraction fTroopRep 0.05>>
     <<ChangeFraction fPeopleRep -0.05>>
--> Crack down on alehouses and inns to stop the rumours <<if GetInt("iMoney") >= 350>>
+-> Crack down on alehouses and inns to stop the rumours <<if GetInt("iMoney") >= 350>> #need:iMoney:350
     To stem the spread of rumours, we decide to implement a crackdown on alehouses and inns where the propaganda is gaining traction. This approach will suppress the dissemination of false information by targeting key locations. However, the population is still slightly displeased about the fact that their favourite places to relax and have a cup of wine are now closed and you lose some money.
     <<ChangeFraction fPeopleRep -0.02>>
     <<Change iMoney -350>>
--> Order our spies to find and eliminate the source of these rumours (Diplomacy and Spycraft) <<if GetInt("iFocus") == 4 >>
+-> Order our spies to find and eliminate the source of these rumours (Diplomacy and Spycraft) <<if GetInt("iFocus") == 4 >> #needfocus:4
     Our spies quickly identify the people paid by the Ottomans to spread these defeatist rumours. Soon they end up at the bottom of the harbour with sacks of stones tied to their necks and all the rumours end.
     <<ChangeFraction fPeopleRep 0.03>>
--> Request the priests to calm the people (Faith and Unity) <<if GetInt("iFocus") == 3 >>
+-> Request the priests to calm the people (Faith and Unity) <<if GetInt("iFocus") == 3 >> #needfocus:3
     At your request, priests address the rumours in their sermons and encourage people to avoid them like sin. While the rumours don’t completely disappear, the authority of the Mother Church and confident preaching minimise their effects.
     <<ChangeFraction fPeopleRep 0.02>>
     <<ChangeFraction fPriestRep 0.01>>
@@ -146,7 +146,7 @@ title: random5
     <<Change iEngineers -1>>
     <<Change iCannons -1>>
     <<ChangeFraction fTroopRep -0.02>>
--> It's only a bad dream... Since we hired Orban as our Master Gunner, his practices prevent all accidents.<<if GetBool("bCharArtillerist5")>>
+-> It's only a bad dream... Since we hired Orban as our Master Gunner, his practices prevent all accidents.<<if GetBool("bCharArtillerist5")>> #needflag:bCharArtillerist5
     Hiring him was a valuable investment - our artillery force is possibly the most professional in Europe right now. Also, we receive news that Orban has managed to create some additional ammunition at no cost to us!
     <<Change iAmmunition 5>>
 -> This is war, accidents happen. Do nothing.
@@ -189,17 +189,17 @@ title: random7
     <<ChangeFraction fPeopleRep 0.01>>
     <<ChangeFraction fNobleRep 0.03>>
     <<Change iMoney 3>>
--> Let the poor man go, this won’t change anything. <<if GetInt("iProvisions") >= 50>>
+-> Let the poor man go, this won’t change anything. <<if GetInt("iProvisions") >= 50>> #need:iProvisions:50
     Releasing the thief without punishment may be interpreted as a gesture of compassion but also risks undermining the authority of the Emperor. Other desperate citizens might be emboldened to steal, thinking there are no severe consequences for such acts. Indeed, over the following weeks, more cases of food theft are reported across the city, but people think of you as a merciful ruler.
     <<ChangeFraction fPeopleRep 0.05>>
     <<ChangeFraction fNobleRep -0.05>>
     <<Change iProvisions -50>>
--> Do what Jesus would do - invite the man to your table, dine and talk with him. (Faith and Unity) <<if GetInt("iFocus") == 3 >>
+-> Do what Jesus would do - invite the man to your table, dine and talk with him. (Faith and Unity) <<if GetInt("iFocus") == 3 >> #needfocus:3
     The Emperor personally engages with the thief, learning about the plight of the city’s most desperate. This act of magnanimity inspires loyalty and admiration among the populace. However the nobility are outraged by this act. Also, the thief does know a certain secret that he shares with you...
     <<ChangeFraction fPeopleRep 0.1>>
     <<ChangeFraction fNobleRep -0.05>>
     <<Change iSecrets 1>>
--> Make use of this thief (Diplomacy and Spycraft) <<if GetInt("iFocus") == 4 >>
+-> Make use of this thief (Diplomacy and Spycraft) <<if GetInt("iFocus") == 4 >> #needfocus:4
     This thief appears to be a talented infiltrator - let us train him to become our spy.
     <<Change iSpies 1>>
 ===
@@ -239,7 +239,7 @@ title: random9
 ---
 <<LifeSeen random9>>
 <b> Street Poet </b>: <br> A poet has drawn a crowd in the Grand Market. His verses praise the people who keep the City alive. They also make several pointed observations about their Emperor. You hear that the best of these have already reached the barracks. What shall we do with him?
--> Bribe him to sing us praises instead <<if GetInt("iMoney") >= 1000>>
+-> Bribe him to sing us praises instead <<if GetInt("iMoney") >= 1000>> #need:iMoney:1000
     The poet accepts the bribe and begins crafting verses that extol the Emperor’s virtues, weaving tales of his leadership and wisdom. The public, however, grows suspicious of the sudden shift in tone, causing some to question his authenticity.
     <<ChangeFraction fPeopleRep 0.1>>
     <<Change iMoney -1000>>
@@ -251,7 +251,7 @@ title: random9
 -> Throw him into the dungeon
     The poet is swiftly apprehended and imprisoned, sending a clear message that dissent will not be tolerated. While this silences the critical verses, it also dampens public morale, as citizens perceive the Emperor as overly harsh.
     <<ChangeFraction fPeopleRep -0.1>>
--> Recruit him for the military (Mobilisation) <<if GetInt("iFocus") == 1 >>
+-> Recruit him for the military (Mobilisation) <<if GetInt("iFocus") == 1 >> #needfocus:1
     If he wants to sing, let him sing on the walls about the Sultan's arse! You order the poet to be apprehended and enlisted in the military. The poet, reluctant at first, finds himself inspiring troops through rousing chants and battle songs.
     <<ChangeFraction fTroopRep 0.07>>
 ===
@@ -267,18 +267,18 @@ title: random10
     <<ChangeFraction fOuterWall 0.03>>
     <<ChangeFraction fMiddleWall 0.03>>
     <<ChangeFraction fInnerWall 0.03>>
--> Send some engineers to direct them. (Fortifications and Artillery) <<if GetInt("iFocus") == 0 >>
+-> Send some engineers to direct them. (Fortifications and Artillery) <<if GetInt("iFocus") == 0 >> #needfocus:0
     A team of skilled engineers is sent to guide the citizens' efforts, ensuring their work strengthens the walls more effectively and efficiently. Under professional supervision, the repairs hold up better against future cannon fire, reinforcing critical defensive points.
     <<ChangeFraction fOuterWall 0.07>>
     <<ChangeFraction fMiddleWall 0.07>>
     <<ChangeFraction fInnerWall 0.07>>
--> See if any of them are talented and if so - promote them. (Mobilisation) <<if GetInt("iFocus") == 1 >>
+-> See if any of them are talented and if so - promote them. (Mobilisation) <<if GetInt("iFocus") == 1 >> #needfocus:1
     You soon notice that a few of the citizen's leading the informal effort to repair the walls clearly have some talent for engineering. While repairing the walls if important, there are other tasks you would like to use them for, so you promote them to full engineers. Unfortunately, it means that the ongoing attempt to repair the walls does not produce much utility.
     <<ChangeFraction fOuterWall 0.01>>
     <<ChangeFraction fMiddleWall 0.01>>
     <<ChangeFraction fInnerWall 0.01>>
     <<Change iEngineers 2>>
--> Reward the most industrious workers with rations.\[Cost - 50 Provisions\] <<if GetInt("iProvisions") >= 50 >>
+-> Reward the most industrious workers with rations.\[Cost - 50 Provisions\] <<if GetInt("iProvisions") >= 50 >> #need:iProvisions:50
     Recognising the extraordinary efforts of key individuals, you distribute extra food to them as a reward. This gesture encourages others to contribute to communal defence efforts and improves the quality of labour.
     <<Change iProvisions -50>>
     <<ChangeFraction fOuterWall 0.06>>
@@ -308,56 +308,66 @@ title: random13
 ---
 <<LifeSeen random13>>
 <b> Surprise Assault Proposal </b>: <br> The war council proposes a raid on the Ottoman camp. The enemy believes us cornered behind the walls; a sudden attack might burn supplies, kill gunners or draw men into an ambush. The council's enthusiasm grows until someone asks who will lead it. How shall we proceed?
--> Launch a night attack to surprise the enemy and cause chaos in their camp. (50% success) — Success: -300 enemy irregulars, -20 infantry, army morale +3; failure: -100 infantry, morale -3 <<if GetInt("iInfantry") >= 100>>
+-> Launch a night attack on the camp. Surprise the enemy and disrupt their ranks. <<if GetInt("iInfantry") >= 100>> #cost:Infantry_losses #odds:50 #intel:camp #inspect:Success__enemy_irregulars_down_300__army_morale_plus_3_points #need:iInfantry:100
     <<set $chance = dice(100)>>
     <<if $chance <= 50>>
+    <<EventVerdict success>>
     The attack catches the Ottomans off guard, causing confusion and heavy casualties in their camp. Morale in the city surges as the enemy struggles to recover.
     <<Change iBazouks -300>>
     <<Change iInfantry -20>>
     <<ChangeFraction fTroopRep 0.03>>
     <<else>>
+    <<EventVerdict failure>>
     Unfortunately our poor coordination in the dark leads to heavy losses. The Ottomans quickly regroup and retaliate, leaving your forces weakened and morale shaken.
     <<Change iInfantry -100>>
     <<ChangeFraction fTroopRep -0.03>>
     <<endif>>
--> Send the cavalry out at dawn, with the sun behind us. (50% success) — Success: -250 enemy irregulars, -10 cavalry; failure: -50 cavalry <<if GetInt("iCavalry") >= 50>>
+-> Send the cavalry out at dawn. Attack with the sun behind us. <<if GetInt("iCavalry") >= 50>> #cost:Cavalry_losses #odds:50 #intel:camp #inspect:Success__enemy_irregulars_down_250 #need:iCavalry:50
     <<set $chance = dice(100)>>
     <<if $chance <= 50>>
+    <<EventVerdict success>>
     At sunrise, the cavalry charges from the gates, using the blinding light to confuse the enemy. This bold move inspires our troops and creates panic in the Ottoman ranks.
     <<Change iBazouks -250>>
     <<Change iCavalry -10>>
     <<else>>
+    <<EventVerdict failure>>
     Unfortunately the Turk spies catch wind of our plan and anticipate the charge with a formation of spearmen hidden among their tents. The cavalry suffers devastating losses, leaving the city with fewer resources for future battles.
     <<Change iCavalry -50>>
     <<endif>>
--> Send Turkish defectors to sneak into their camp and kill the guards. (90% success) — Success: enemy food -3, irregulars -150; failure: army morale -5 <<if GetBool("bCharNomad3")>>
+-> Send Turkish defectors into the Ottoman camp. Strike the guards and disrupt their stores. <<if GetBool("bCharNomad3")>> #cost:Defectors_at_risk #odds:90 #intel:camp #inspect:Success__enemy_irregulars_down_150_and_stores_reduced #needflag:bCharNomad3
     <<set $chance = dice(100)>>
     <<if $chance <= 90>>
+    <<EventVerdict success>>
     Orhan's hand-picked Turkish defectors blend into the Ottoman camp, taking out key guards and sabotaging supplies before escaping. This is a great victory for us, sowing chaos and terror among our enemies.
     <<EnemyFoodDays -3>>
     <<Change iBazouks -150>>
     <<else>>
+    <<EventVerdict failure>>
     Unfortunately Orhan's infiltrators are caught and executed - their screams wake the City in the morning as they are tortured to death in front of the Walls. Even worse, some among our own are whispering that maybe Orhan is only pretending to be on our side and he made our plan fail. While you know that this is nonsense and that Prince Orhan would be the first one to lose his head if Mehmed took the City, these rumours lower morale of the troops.
     <<ChangeFraction fTroopRep -0.05>>
     <<endif>>
--> Attack the area where our soldiers and the Turks have a truce. (75% success) — Success: enemy food -4, irregulars -250; failure: -10 infantry <<if GetBool("bTruce") && GetInt("iInfantry") >= 10>>
+-> Attack where our soldiers and the Turks have a truce. Burn supplies and break through their lines. <<if GetBool("bTruce") && GetInt("iInfantry") >= 10>> #odds:75 #intel:camp #inspect:Success__enemy_irregulars_down_250_and_stores_reduced #need:iInfantry:10 #needflag:bTruce
     <<set $chance = dice(100)>>
     <<if $chance <= 75>>
+    <<EventVerdict success>>
     In a spot where neither side usually attacks, we launch a surprise strike. The Turks are taken completely by surprise, allowing us to break through their lines, burn their food stores and inflict significant damage to their forces.
     <<EnemyFoodDays -4>>
     <<Change iBazouks -250>>
     <<else>>
+    <<EventVerdict failure>>
     Unfortunately the Turk spies catch wind of our plan and anticipate the attack. We don't manage to achieve our goals, but neither do we suffer any serious casualties ourselves.
     <<Change iInfantry -10>>
     <<endif>>
--> Use hidden tunnels to send elite troops behind enemy lines. (90% success) — Success: enemy food -5, cannon -1; failure: -100 infantry. The tunnel is lost either way <<if GetBool("bSecretRomanTunnel") && GetInt("iInfantry") >= 100>>
+-> Send elite troops through the hidden tunnels. Strike enemy guns and supplies from behind. <<if GetBool("bSecretRomanTunnel") && GetInt("iInfantry") >= 100>> #cost:Hidden_tunnels_lost #odds:90 #intel:camp #inspect:Success__one_enemy_cannon_lost_and_stores_reduced #need:iInfantry:100 #needflag:bSecretRomanTunnel
     <<set $chance = dice(100)>>
     <<if $chance <= 90>>
+    <<EventVerdict success>>
     Using secret passages, our best soldiers attack the Ottoman camp from the rear, targeting supplies, cannons and sleeping soldiers. This is a devastating attack, that significantly weakens our enemies. In the aftermath of the attack the tunnels collapse, so unfortunately we will not be able to use them again.
     <<Change bSecretRomanTunnel false>>
     <<EnemyFoodDays -5>>
     <<Change iTurkCannons -1>>
     <<else>>
+    <<EventVerdict failure>>
     Unfortunately the Turk spies catch wind of our plan and anticipate the attack. The tunnels are discovered, and your elite troops are trapped and slaughtered, a serious loss for us. In the aftermath of the attack the tunnels collapse, so unfortunately we will not be able to use them again.
     <<Change bSecretRomanTunnel false>>
     <<Change iInfantry -100>>
@@ -370,16 +380,16 @@ title: random14
 ---
 <<LifeSeen random14>>
 <b> Cracks in the Outer Wall </b>: <br> Guards find long cracks in the outer wall. One swears they were smaller yesterday. The masons disagree about how far they run through the stone. A surface flaw might be harmless; a weak foundation could give the enemy a breach. We must decide before the guns resume.
--> Order Immediate Repairs \[Cost - 25 Materials\] <<if GetInt("iMaterials") >= 25>>
+-> Order Immediate Repairs \[Cost - 25 Materials\] <<if GetInt("iMaterials") >= 25>> #need:iMaterials:25
     You prioritise the allocation of resources and manpower to swiftly repair the damaged sections of the outer wall. While this addresses the immediate threat, it strains already limited resources.
     <<Change iMaterials -25>>
 -> Ignore the warning \[Wall deteriorates\]
     These are mere surface cracks. Ignore them.
     <<ChangeFraction fOuterWall -0.07>>
--> Ask Johannes Grant, our chief architect, to look into this <<if GetBool("bCharArchitect6")>>
+-> Ask Johannes Grant, our chief architect, to look into this <<if GetBool("bCharArchitect6")>> #needflag:bCharArchitect6
     Johannes goes to inspect the wall in person. After carefully analysing the issue he is happy to announce that the cracks are merely cosmetic - only the outer brick layer seems to be affected, and the inner wall is as strong as ever, so we don't need to take any further action. While he is there, Johannes even improves the wall slightly.
     <<ChangeFraction fOuterWall 0.05>>
--> We are already aware of this problem (Fortifications and Artillery) <<if GetInt("iFocus") == 0 >>
+-> We are already aware of this problem (Fortifications and Artillery) <<if GetInt("iFocus") == 0 >> #needfocus:0
     Our focus on Fortification has allowed us to send additional engineers to inspect our walls. After carefully analysing the issue they happily announce that the cracks are merely cosmetic - only the outer brick layer seems to be affected, and the inner wall is as strong as ever, so we don't need to take any further action.
 ===
 
@@ -387,7 +397,7 @@ title: random15
 ---
 <<LifeSeen random15>>
 <b> Hunt for the Traitor </b>: <br> Loukas Notaras reports a suspected traitor among the palace servants. Your network has {GetInt("iSpies")} spies, and several have noticed the man leaving at night. He returns before dawn and gives different accounts of where he has been. Notaras asks whether to investigate, arrest him or make him disappear.
--> Verify the evidence against the suspect and catch him in the act, we must avoid any possibility of falsely accusing an innocent <<if GetInt("iProvisions") >= 50>>
+-> Verify the evidence against the suspect and catch him in the act, we must avoid any possibility of falsely accusing an innocent <<if GetInt("iProvisions") >= 50>> #need:iProvisions:50
     <<set $chance = dice(100)>>
     <<if $chance <= 40>>
     After a deeper investigation we find out that the servant appears to be visiting a brothel in secret. While it is a sin, he seems to be no traitor. We are lucky that we have not sentenced an innocent man to death.
@@ -403,11 +413,11 @@ title: random15
     The accused traitor is apprehended, shackled, and brought forth before you and your court. The atmosphere is thick with solemnity as the crowd gathers to witness the judgement. A hushed tension pervades the air, marking the gravity of the moment. With a voice that carries both authority and a sombre acknowledgment of duty, the pronouncement is made by the herald. The traitor shouts out that he is innocent and all of this is a mistake, but executioner's axe cuts his justifications short, together with his head. The people are concerned, both because of the betrayal and because of how quickly and without second thought you dealt with the suspected person. Some start to murmur - what if you were wrong? What if the person in question was actually innocent?
     <<RndChange iTurkSpies 0 -1>>
     <<ChangeFraction fPeopleRep -0.04>>
--> Ask George Sphrantzes to make him disappear. <<if GetBool("bCharDiplomat4")>>
+-> Ask George Sphrantzes to make him disappear. <<if GetBool("bCharDiplomat4")>> #needflag:bCharDiplomat4
     We are not completely sure if he's really a traitor, but we don't have the luxury of investigating. George Sphrantzes is a man of many talents and while most know him as our foremost diplomat, he also moonlights as our spymaster. After receiving your request, he simply nods - where there is no man, there is no problem. The next time the suspected traitor goes for a walk, he simply never returns. Unfortunately you will also never know whether he was a real traitor or merely an unlucky servant, but that doesn't really matter. Sphrantzes also notes that he did find a cache of jewelry in the servants' quarters, most likely stolen from the palace nobles and he will not need them anyway, so they are added to our treasury.
     <<RndChange iTurkSpies 0 -1>>
     <<Change iMoney 575>>
--> We could confront the suspected spy and offer him to work for us instead, promising him a better reward and harsher punishment if he would refuse. (Diplomacy and Spycraft) <<if GetInt("iFocus") == 4>>
+-> We could confront the suspected spy and offer him to work for us instead, promising him a better reward and harsher punishment if he would refuse. (Diplomacy and Spycraft) <<if GetInt("iFocus") == 4>> #needfocus:4
     In the dimly lit chamber, the suspected spy is brought before you, the air heavy with tension and suspicion. As you confront the shadow lurking within your ranks, your offer is simple - great reward or even greater punishment. The spy for a moment considers trying to lie, but your unflinching tone forces him to drop this idea. The traitor drops to his knees and accepts your offer, begging for mercy and simultaneously promising his undying loyalty. While you have little trust for his words, you know that under close supervision of your other agents, this spy could be of great use to you. Now you have a double agent who will be very useful for your future schemes...
     <<Change iTurkSpies -1>>
     <<Change iSpies 1>>
@@ -431,7 +441,7 @@ title: random16
     You decide to leave this matter unaddressed, allowing the people and the nobles to think what they may. While this choice emphasises maintaining the semblance of stability and shielding the court from having to deal with the problem directly, the rumours spread and the mood of both nobles and commoners alike sours.
     <<RndFraction fPeopleRep -0.03 -0.09>>
     <<RndFraction fNobleRep -0.03 -0.09>>
--> Ask George Sphrantzes how could this situation be used to our advantage. <<if GetBool("bCharDiplomat4")>>
+-> Ask George Sphrantzes how could this situation be used to our advantage. <<if GetBool("bCharDiplomat4")>> #needflag:bCharDiplomat4
     Our spymaster is quick on his feet and soon a new rumour goes through the palace - poor noble was assassinated by foul Turkish spies! George Sphrantzes launches an immediate investigation of your nobles and their servants - everyone is too worried about the mysterious Turkish assassin that the fact of suicide is soon swept under the rug. Finally, Sphrantzes announces that the assassin was caught while trying to poison Emperor's breakfast and unfortunately imperial kitchen stores had to be purged to avoid any other poisoned food. Noble families were invited to send some of their food as a sign of support for the Emperor, which both allows them to feel useful and slightly increases our stores of provisions.
     <<Change iProvisions 50>>
 ===
@@ -443,7 +453,7 @@ title: random17
 <<Change iTurkCannons -1>>
 -> Thank the Lord, there’s one fewer of those damned cannons…
     We warn our own artillerists to be careful and avoid something like this.
--> Prince Orhan urges you to use the opportunity and let him launch a swift raid with his Turkish lancers! — -150 enemy irregulars; -5 cavalry <<if GetBool("bCharNomad3") && GetInt("iCavalry") >= 5>>
+-> Prince Orhan urges you to use the opportunity and let him launch a swift raid with his Turkish lancers! — -150 enemy irregulars; -5 cavalry <<if GetBool("bCharNomad3") && GetInt("iCavalry") >= 5>> #need:iCavalry:5 #needflag:bCharNomad3
     Prince Orhan's Turkish blood can be clearly seen to give him an edge of nomadic warlike insights, so you listen to him. Seizing the moment, you order a swift raid, capitalising on the enemy's confusion to inflict further damage and send out a small party of Turkish riders to cut down deafened and confused enemies. They strike swiftly and within minutes turn back, having reaped a bloody harvest, prince Orhan rides in front of the pack, waving a cut-off head of an Ottoman gunner.
     <<Change iBazouks -150>>
     <<Change iCavalry -5>>
@@ -453,7 +463,7 @@ title: random18
 ---
 <<LifeSeen random18>>
 <b>News from the Fleet</b>: A boat enters the harbour after dark. Its messenger carries the seal of your fleet commander.
--> Hear the report. ({FleetReportPreview()}) <<if GetInt("iFleet") != 5 && GetInt("iShips") > 0>>
+-> Hear the report. ({FleetReportPreview()}) <<if GetInt("iFleet") != 5 && GetInt("iShips") > 0>> #need:iShips:1
     <<FleetReport>>
     The account is entered into the naval ledger. The ships return to their assigned duties.
 -> Question him under guard. <<if GetInt("iFleet") == 5 || GetInt("iShips") == 0>>
@@ -468,7 +478,7 @@ title: random19
 ---
 <<LifeSeen random19>>
 <b> Fire in the City </b>: <br> Fire breaks out near the Phanar docks. The wind carries sparks from roof to roof, and a warehouse keeper is trying to drag his stock into the street. Bells summon help. Someone must organise it before the whole quarter burns.
-->  Dispatch Troops to quell the fires <<if GetInt("iInfantry") >= 150>>
+->  Dispatch Troops to quell the fires <<if GetInt("iInfantry") >= 150>> #need:iInfantry:150
     You decide to dispatch well-trained troops equipped with water-soaked blankets and rudimentary firefighting tools to respond to the fire in the Phanar district. Disciplined troops swiftly move to the forefront, forming an efficient line to combat the encroaching flames. The soldiers manage to contain the blaze effectively, preventing further devastation to residential areas and key structures, however the casualties are primarily concentrated among our troops and they resent being used like this.
     <<Change iInfantry -150>>
     <<ChangeFraction fTroopRep -0.05>>
@@ -476,16 +486,16 @@ title: random19
     As the call to action rings throughout the Phanar district, able-bodied citizens rally to form an impromptu human chain. Armed with buckets filled from available water sources, they combat the encroaching flames threatening their homes and community. The bucket brigade, composed of determined individuals from all walks of life, proves to be a formidable force against the fire. With each passing bucket, they create a continuous stream of water directed at the heart of the blaze. The citizens, working together with shared determination, manage to contain and extinguish smaller outbreaks, preventing the fire from spreading further. However, these people are not trained to deal with something like this and casualties among them are severe.
     <<Change iPopulation -3000>>
     <<ChangeFraction fPeopleRep -0.04>>
--> Sacrifice the district and use demolition to stop the fires from spreading <<if GetInt("iProvisions") >= 150 && GetInt("iMaterials") >= 50>>
+-> Sacrifice the district and use demolition to stop the fires from spreading <<if GetInt("iProvisions") >= 150 && GetInt("iMaterials") >= 50>> #need:iProvisions:150 #need:iMaterials:50 #cost:150_provisions__50_materials
     With a heavy heart, the decision is made to sacrifice certain sections of the Phanar district by implementing controlled demolitions. Your engineers, guided by a strategic plan, initiate precise demolitions to create firebreaks, effectively cutting off the path of the encroaching flames. As buildings crumble and controlled fires are set to consume predetermined areas, the sacrifice of these sections proves successful in halting the spread of the main inferno. The demolition strategy, while severe, prevents the fire from advancing further into other residential areas and critical infrastructure. Unfortunately among the sacrificed parts of the dockyard district were the warehouses and a lot of materials and provisions were destroyed in the fire. Your merchants are greatly displeased.
     <<Change iProvisions -150>>
     <<Change iMaterials -50>>
     <<Change iPopulation -1000>>
     <<ChangeFraction fNobleRep -0.04>>
--> Order the priests to pray in support of our firefighters <<if GetInt("iFocus") == 3>>
+-> Order the priests to pray in support of our firefighters <<if GetInt("iFocus") == 3>> #needfocus:3
     A solemn decree is issued to the clergy, urging them to organise processions and prayers in support of the valiant firefighters. The streets reverberate with the echoes of religious chants as priests lead processions through the district, invoking divine intervention to aid those combating the encroaching flames. The collective prayers resonate through the air, creating an atmosphere of spiritual unity among the citizens and the courageous individuals battling the inferno. While the fires take a massive toll, the wind suddenly changes direction and fires seem to dissipate on their own. Was it divine intervention? It seems that all we suffer in the end is some minor damage.
     <<ChangeFraction fPriestRep 0.03>>
--> Alvise Diedo, our Venetian Admiral, rapidly reacts by deploying his sailors to fight the fires! <<if GetBool("bCharAdmiral1")>>
+-> Alvise Diedo, our Venetian Admiral, rapidly reacts by deploying his sailors to fight the fires! <<if GetBool("bCharAdmiral1")>> #needflag:bCharAdmiral1
     Alvise Diedo, drawing on his experience as a captain, knows well that uncontrolled fire is nowhere more dangerous than on a ship or a dock, where one is trapped between the two elements. As soon as smoke appeared in the sky, Diedo acted without waiting for orders and quickly organised a firefighting response, successfully extinguishing the flames before they could spread further. Grateful merchants of Phanar repay him by gifting him a beautiful war horse, which he donates to your war treasury, claiming that he needs no reward, because what he did, any good Christian would do. On the other hand, it may also be due to reason that he feels himself much more comfortable on ship's deck than on a horse.
     <<Change iMoney 500>>
 ===
@@ -497,7 +507,7 @@ title: random20
 -> Very unfortunate, but such is life.
     We shall remember his sacrifice.
     <<Change iEngineers -1>>
--> Send his family a small compensation. <<if GetInt("iMoney") >= 150>>
+-> Send his family a small compensation. <<if GetInt("iMoney") >= 150>> #need:iMoney:150 #cost:150_gold
     The engineer's family will receive compensation from you for his service. While it will not bring their husband and father back, it will help them to endure his loss more easily.
     <<Change iMoney -150>>
     <<Change iEngineers -1>>
@@ -510,7 +520,7 @@ title: random21
 ---
 <<LifeSeen random21>>
 <b>Food spoils</b>: <br> The storekeeper opens a barrel and finds mould beneath the top layer of grain. Several more are the same. He asks whether to burn the spoiled food or try to salvage it. Today that seems a question for a cook. Soon it may be a question for the Emperor.
--> Have the cooks salvage what they can and serve it first. Risk a food-poisoning outbreak. <<if GetInt("iProvisions") >= 150>>
+-> Have the cooks salvage what they can and serve it first. Risk a food-poisoning outbreak. <<if GetInt("iProvisions") >= 150>> #need:iProvisions:150
     <<set $chance = dice(100)>>
     <<if $chance <= 80>>
     The cooks discard the worst grain and stretch the rest through the soup kitchens. No outbreak is reported, and the threatened stores are saved.
@@ -524,15 +534,15 @@ title: random21
     <<ChangeFraction fPeopleRep -0.03>>
     <<Change iProvisions -150>>
     <<endif>>
--> The poor will eat anything, order your cooks to sell the rotten food on the black market, somebody will buy it anyway. <<if GetInt("iProvisions") >= 150>>
+-> The poor will eat anything, order your cooks to sell the rotten food on the black market, somebody will buy it anyway. <<if GetInt("iProvisions") >= 150>> #need:iProvisions:150 #cost:150_provisions
     The grain finds buyers among those who cannot afford better. Your treasury receives 150 gold. Then reports of illness arrive from the poorer quarters: three thousand residents die in the outbreak. The palace kitchens and barracks remain untouched.
     <<Change iPopulation -3000>>
     <<Change iMoney +150>>
     <<Change iProvisions -150>>
--> Admiral Diedo, after he hears about your issue, suggests an alternative method. <<if GetBool("bCharAdmiral1") && GetInt("iProvisions") >= 75>>
+-> Admiral Diedo, after he hears about your issue, suggests an alternative method. <<if GetBool("bCharAdmiral1") && GetInt("iProvisions") >= 75>> #need:iProvisions:75 #needflag:bCharAdmiral1 #cost:75_provisions
     Diedo orders the stores sorted under his sailors' supervision. Sound grain is moved into dry barrels; spoiled sacks are destroyed. The careful inspection saves half the threatened stock.
     <<Change iProvisions -75>>
--> Burn the spoiled stores. Lose up to 150 provisions; remaining food stays safe.
+-> Burn the spoiled stores. Lose up to 150 provisions; remaining food stays safe. #cost:150_provisions
     While it is unpleasant to throw away food while being under siege, it is better than having sickness inside the walls.
     <<Change iProvisions -150>>
 ===
@@ -541,7 +551,7 @@ title: random22
 ---
 <<LifeSeen random22>>
 <b> Rising tensions among the soldiers</b>: <br> Quarrels break out in the barracks. Men complain about the rations, their cramped quarters and the officers who always seem to eat better. Yesterday two sentries traded blows over a blanket. Your captains ask for something to distract the men before the next quarrel becomes a mutiny.
--> Increase food rations - hungry soldiers are angry soldiers. — -50 provisions; +5 army morale points <<if GetInt("iProvisions") >= 50>>
+-> Increase food rations - hungry soldiers are angry soldiers. — -50 provisions; +5 army morale points <<if GetInt("iProvisions") >= 50>> #need:iProvisions:50 #cost:50_provisions
     You decide to allocate additional provisions to the barracks to alleviate food shortages and ensure soldiers are adequately nourished for the challenges ahead. Boosting rations improves morale among soldiers, as it is always easier to concentrate on the defence of the city when your stomach is not growling.
     <<Change iProvisions -50>>
     <<ChangeFraction fTroopRep 0.05>>
@@ -551,11 +561,11 @@ title: random22
     <<Change iArchers -12>>
     <<Change iCavalry -3>>
     <<ChangeFraction fTroopRep 0.05>>
--> Organise more recreation and entertainment. — -500 gold; +4 army morale points <<if GetInt("iMoney") >= 500>>
+-> Organise more recreation and entertainment. — -500 gold; +4 army morale points <<if GetInt("iMoney") >= 500>> #need:iMoney:500 #cost:500_gold
     You order your commanders to ensure adequate entertainment activities within the barracks to offer soldiers a much-needed respite from the rigours of military life. Soon, one of the detachments organises a drinking competition, while another one throws a comedy play. These activities improve morale and camaraderie among soldiers, serving as a valuable outlet for stress, although they cost some money.
     <<Change iMoney -500>>
     <<ChangeFraction fTroopRep 0.04>>
--> Ask Giovanni Giustiniani to intervene.  — +6 army morale points <<if GetBool("bCharWarrior0")>>
+-> Ask Giovanni Giustiniani to intervene.  — +6 army morale points <<if GetBool("bCharWarrior0")>> #needflag:bCharWarrior0
     The old condottiero over his life has spent more time with his soldiers than with his wife, so he knows them inside out. He goes straight to the barracks, has a stern talk with the Catholic mercenaries, then goes to the military chapel to pray with the Orthodox troops and finally goes and spends a night drinking with the detachment leaders. By morning all and any tensions among the troops are gone and everything is back to normal, at least for now.
     <<ChangeFraction fTroopRep 0.06>>
 -> Ignore the issue. — -7 army morale points

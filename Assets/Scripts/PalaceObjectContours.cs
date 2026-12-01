@@ -1,10 +1,46 @@
 using UnityEngine;
 
-// Traced against the current 1672 x 941 paintings. Points follow visible openings,
-// sail edges, masts and hulls, not their bounding rectangles.
+// Pixel traces on the source paintings, measured from the top left.
 public static class PalaceObjectContours
 {
-    static Vector2[] Trace(params float[] xy){var p=new Vector2[xy.Length/2];for(int i=0;i<p.Length;i++)p[i]=new Vector2(xy[i*2]/1672f,1-xy[i*2+1]/941f);return p;}
+    static Vector2[] Trace(params float[] xy)=>NormalizeTrace(1672f,xy);
+    static Vector2[] TracePalace(params float[] xy)=>NormalizeTrace(1670f,xy);
+    static Vector2[] NormalizeTrace(float width,float[] xy)
+    {
+        var points=new Vector2[xy.Length/2];
+        for(int i=0;i<points.Length;i++)points[i]=new Vector2(xy[i*2]/width,1-xy[i*2+1]/941f);
+        return points;
+    }
+
+    public static readonly Vector2[] DefenceMap=TracePalace(
+        600,596, 645,591, 755,583, 858,576, 985,566, 1115,559,
+        1166,583, 1231,615, 1295,648, 1370,682,
+        1256,695, 1128,711, 1000,727, 898,741,
+        830,708, 746,668, 665,629);
+
+    // Trace the opening inside each rail. The perspective changes from shelf I to V.
+    public static readonly Vector2[][] LibraryShelves={
+        TracePalace(242,271, 280,275, 327,279, 364,283, 364,328, 327,326, 280,323, 242,321),
+        TracePalace(242,334, 280,336, 327,338, 364,341, 364,381, 327,380, 280,380, 242,380),
+        TracePalace(242,390, 280,390, 327,391, 364,392, 364,432, 327,435, 280,437, 242,439),
+        TracePalace(242,450, 280,447, 327,444, 364,442, 364,490, 327,495, 280,500, 242,504),
+        TracePalace(242,515, 280,511, 327,505, 364,501, 364,550, 327,556, 280,565, 242,570)
+    };
+
+    public static readonly Vector2[] ReflectionMirror=Trace(
+        1239,330, 1241,317, 1245,301, 1250,285, 1257,271, 1264,258,
+        1273,249, 1275,239, 1281,232, 1289,230, 1291,220, 1294,218,
+        1294,212, 1297,209, 1300,212, 1300,219, 1304,223, 1305,231,
+        1313,231, 1319,237, 1321,247, 1329,253, 1337,264, 1343,278,
+        1348,294, 1352,311, 1355,333, 1357,358, 1358,382, 1357,410,
+        1354,439, 1350,463, 1343,485, 1335,503, 1325,517, 1315,526,
+        1308,530, 1302,536, 1296,538, 1290,534, 1285,530, 1275,525,
+        1266,516, 1257,503, 1250,487, 1244,468, 1240,448, 1237,423,
+        1236,399, 1236,375, 1237,352);
+
+    public static readonly Vector2[] Journal=Trace(
+        511,402, 622,402, 627,405, 664,461, 665,468, 658,473,
+        548,476, 542,473, 541,467, 509,408);
     public static readonly Vector2[] GardenToPalace=Trace(
         55,218, 80,219, 111,224, 153,232, 154,514, 148,529,
         120,533, 91,524, 80,507, 76,489, 84,468, 77,449,
