@@ -21,7 +21,7 @@ public partial class CouncilUI
   CampaignHUD.MakeButton(pane,"−",new Vector2(.05f,.49f),new Vector2(.14f,.57f),()=>{slider.value=quantity-1;});
   CampaignHUD.MakeButton(pane,"+",new Vector2(.86f,.49f),new Vector2(.95f,.57f),()=>{slider.value=quantity+1;});
 
-  bool placed=false;confirm=CampaignHUD.MakeButton(pane,"Confirm order",new Vector2(.05f,.105f),new Vector2(.95f,.185f),()=>{if(placed)return;if(!TrainingPool.Place(key,quantity,price)){refresh();return;}placed=true;SaveGames.Checkpoint();Hide();back();CampaignHUD.Instance.ShowReport("Order commissioned",quantity+" "+TrainingPool.Name(key)+" \u00B7 "+((long)quantity*price).ToString("N0")+" gold.\nReady "+VariableSingleton.GetDate().AddDays(TrainingPool.Duration(key)).ToString("d MMM yyyy"),()=>CampaignHUD.Instance.DismissReport());});
+  bool placed=false;confirm=CampaignHUD.MakeButton(pane,"Confirm order",new Vector2(.05f,.105f),new Vector2(.95f,.185f),()=>{if(placed)return;if(!TrainingPool.Place(key,quantity,price)){refresh();return;}placed=true;ManagerUI.CommitImperialOrder();SaveGames.Checkpoint();Hide();back();CampaignHUD.Instance.ShowReport("Order commissioned",quantity+" "+TrainingPool.Name(key)+" \u00B7 "+((long)quantity*price).ToString("N0")+" gold.\nReady "+VariableSingleton.GetDate().AddDays(TrainingPool.Duration(key)).ToString("d MMM yyyy"),()=>CampaignHUD.Instance.DismissReport());});
   CampaignHUD.MakeButton(pane,"Cancel",new Vector2(.25f,.025f),new Vector2(.75f,.09f),()=>ControlSingleton.Instance.GoBack());refresh();
  }
  public void Shipyard(Action back=null)

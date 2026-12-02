@@ -48,7 +48,8 @@ namespace Yarn.Unity
                     text.text = line.Text;
                 }
 
-                var choice=FormatChoice(text.text,value.Line.Metadata,value.IsAvailable);
+                string authoredText = text.text;
+                var choice=FormatChoice(authoredText,value.Line.Metadata,value.IsAvailable);
                 text.text=choice.caption;
                 selectedOrder=choice.order;
                 var tooltip=GetComponent<CampaignChoiceTooltip>();
@@ -88,7 +89,9 @@ namespace Yarn.Unity
                     badge.Focus=focus; badge.SetVerticesDirty(); badge.gameObject.SetActive(true);
                     text.margin=new Vector4(94,8,22,8);
                     // Always retain a written label alongside the emblem.
-                    text.text="<b>"+FocusIcon.Names[focus]+"</b> — "+text.text;
+                    bool openingFocus = System.Array.IndexOf(value.Line.Metadata, "opening-focus") >= 0;
+                    text.text="<b>"+FocusIcon.Names[focus]+"</b> — "+(openingFocus ? authoredText : text.text);
+                    if (openingFocus) selectedOrder = FocusIcon.Names[focus];
                 }
                 interactable = value.IsAvailable;
             }

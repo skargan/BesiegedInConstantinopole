@@ -7,6 +7,7 @@ using Yarn.Unity;
 // Calendar and one-time event state use the existing campaign dictionaries/save service.
 public static class PreparationCampaign
 {
+    public static readonly DateTime RumeliOperational = new DateTime(1452, 9, 1);
     public const int SiegeTurn=16;
     public static readonly string[] Nodes={"story2","story8","story10","story11","story6","story15","story19","story18","story14","prepIntelligence","prepNaval","prepGrain","story16","story17","prepScorched","story13","story12","story9","prepAdventurers","story7","story20"};
     public static readonly string[] Titles={"Walls","Call on a Major Christian Power","Recruitment","Morean Orders","Provisions Planning","Galata","The Great Chain of the Golden Horn","Orders for the Fleet","Commander","Intelligence","Naval Warfare — Under development","Overseas Grain Missions","Assault on the Straitcutter Fortress","Greek Fire","Scorched Earth","Our Turks","Should We Trust the Venetians?","Mind over Matter","Call on Adventurers","Lord of the Imperial Wardrobe","Fate of Stadia and Therapia"};
@@ -33,7 +34,7 @@ public static class PreparationCampaign
         int count=achievements<0?CareerCount:achievements;
         if(count<UnlockCounts[index])return "Requires "+UnlockCounts[index]+" career achievements (earned: "+count+")";
         if(Nodes[index]=="story15"&&GalataState!=0)return "Galata is no longer neutral";
-        if(Nodes[index]=="story16"&&VariableSingleton.GetDate()<new DateTime(1452,9,1))return "Available from September 1452";
+        if(Nodes[index]=="story16"&&VariableSingleton.GetDate()<RumeliOperational)return "Available from September 1452";
         if(Nodes[index]=="story18"&&I("iShips")==0)return "Requires a fleet";
         return null;
     }
@@ -132,11 +133,11 @@ public static class PreparationCampaign
     }
     public static bool ChangeFleet(int mission,out string report)
     {
-        report="A fleet and an available route are required.";if(mission<0||mission>4||I("iShips")<=0||(mission==2&&!B("bStraitsOpen")))return false;
+        report="A fleet and an available route are required.";if(mission<0||mission>4||FleetMissionRules.Restricted(mission)||I("iShips")<=0||(mission==2&&!B("bStraitsOpen")))return false;
         if(I("iFleet")==mission){report="The fleet already has those orders.";return false;}
         VariableSingleton.SetInt("iFleet",mission);FleetOperations.OrdersChanged(mission);VariableSingleton.SetInt("iFleetPrepared",0);report="The whole fleet receives its new mission. ";return true;
     }
-    [YarnCommand("PrepFleet")] public static void PrepareFleet(int mission){if(mission<0||mission>4||I("iShips")<=0||(mission==2&&!B("bStraitsOpen")))throw new InvalidOperationException("Fleet mission unavailable");VariableSingleton.SetInt("iFleet",mission);FleetOperations.OrdersChanged(mission);VariableSingleton.SetInt("iFleetPrepared",0);}
+    [YarnCommand("PrepFleet")] public static void PrepareFleet(int mission){if(mission<0||mission>4||FleetMissionRules.Restricted(mission)||I("iShips")<=0||(mission==2&&!B("bStraitsOpen")))throw new InvalidOperationException("Fleet mission unavailable");VariableSingleton.SetInt("iFleet",mission);FleetOperations.OrdersChanged(mission);VariableSingleton.SetInt("iFleetPrepared",0);}
     [YarnCommand("FleetRetreat")] public static void Retreat(){int sailed=Mathf.Max(0,I("iShips")),survived=(sailed+1)/2,damaged=(sailed-survived)/2;NavalState.SinkShips(sailed-survived-damaged);VariableSingleton.SetInt("iShips",survived);Add("iDamagedShips",damaged);VariableSingleton.SetInt("iFleet",3);VariableSingleton.SetInt("iFleetPrepared",0);}
     [YarnCommand("PrepGrain")] public static void Grain(int route)
     {

@@ -9,13 +9,13 @@ public sealed class MapLandmarks : MonoBehaviour, IPointerEnterHandler, IPointer
 {
     public const string OutcomeKey="iRumeliLandmark"; // 1 known; 2 ruined; 3 captured; 4 artillery disabled
     public static int Outcome=>DailyLifeEvents.I(OutcomeKey);
-    public static bool FortressVisible=>Outcome>0||VariableSingleton.GetDate()>=new DateTime(1452,9,1);
-    public static bool Building=>Outcome<=1&&VariableSingleton.GetDate()<new DateTime(1452,9,1);
+    public static bool FortressVisible=>Outcome>0||VariableSingleton.GetDate()>=PreparationCampaign.RumeliOperational;
+    public static bool Building=>Outcome<=1&&VariableSingleton.GetDate()<PreparationCampaign.RumeliOperational;
     // European bank of the painted Bosphorus; a short leader keeps the two
     // neighbouring landmarks distinct at overview scale without moving the site offshore.
     public static readonly Vector2 RumeliPosition=new Vector2(932f/2048f,1f-306f/683f);
     public static string FortressTitle=>Building?"Rumeli Fortress · under construction":Outcome==2?"The ruins of Rumeli":Outcome==3?"Rumeli Fortress · captured":Outcome==4?"Rumeli Fortress · guns silenced":"The Strait-Cutter Fortress";
-    public static string FortressText=>Outcome==0&&VariableSingleton.GetBoolVariable("bStraitsOpen")?
+    public static string FortressText=>!Building&&Outcome==0&&VariableSingleton.GetBoolVariable("bStraitsOpen")?
         "Rumeli watches over the narrow water between Constantinople and the Black Sea. The passage is currently open to our shipping.\n\nThe surviving records do not establish whether the fortress was captured, damaged or otherwise deprived of its power to bar the route.":Building?
         "Stone barges gather beneath the European shore. Mehmed's masons raise towers above the narrow water, where ships from the Black Sea must pass on their way to Constantinople.\n\nThe works are not yet complete. When the guns are mounted, every vessel beneath these walls will sail under their threat.":Outcome==2?
         "Broken masonry slopes towards the water, and the gun platforms stand empty. The fortress that was meant to sever Constantinople from the Black Sea has been reduced to ruins.\n\nA merchantman makes northwards under full sail. These guns no longer threaten her passage; whatever dangers await at sea, they will not come from this shore.":Outcome==3?

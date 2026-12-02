@@ -1,20 +1,20 @@
 ﻿title: story0
 ---
 <<declare $chance = 100>>
-<b>Messenger arrives</b>: <br> A dusty messenger stumbles into your courtroom, clearly after riding many miles. Loukas Notaras, your megas doux and chief minister, takes the scroll from the messenger's shaking hand and unfolds it. You can see how the colour drains from the face of your trusted adviser. He reads it and you realise that peace has come to an end. Sultan Mehmed the Second, Lord of the Turks, Master of the Ottoman Empire, is gathering armies in the city of Adrianople. His criers are spreading the call of Jihad across Anatolia and the Balkans, his engineers are improving roads and bridges leading to Constantinople and there are rumours of massive cannons being forged. A massive army is being gathered and there can be only one target for it - the last piece of the Eastern Roman Empire, the Holy City of Constantinople, your home. Although you have suspected that this attack will come, you hoped for more time. But now, you realise that you have mere months to prepare. Notaras asks: 'Imperator, what shall be your orders? How do we prepare for this?' <br><br> <color=\#B8CFDA><i>\[This is an extremely important decision that will shape the rest of our preparations. Your Siege Focus unlocks special choices marked with its emblem. Choose carefully: this commitment will guide the campaign.\] This focus will unlock special decisions throughout the game.</i></color> 
--> Theodosian Walls defended the City for over a thousand years, however we also need to embrace gunpowder to keep pace with the times. Our focus will be Fortifications and Artillery! #focus:0
+<b>Messenger arrives</b>: <br> A dusty messenger stumbles into your courtroom, clearly after riding many miles. Loukas Notaras, your megas doux and chief minister, takes the scroll from the messenger's shaking hand and unfolds it. You can see how the colour drains from the face of your trusted adviser. He reads it and you realise that peace has come to an end. Sultan Mehmed the Second, Lord of the Turks, Master of the Ottoman Empire, is gathering armies in the city of Adrianople. His criers are spreading the call of Jihad across Anatolia and the Balkans, his engineers are improving roads and bridges leading to Constantinople and there are rumours of massive cannons being forged. A massive army is being gathered and there can be only one target for it - the last piece of the Eastern Roman Empire, the Holy City of Constantinople, your home. Although you have suspected that this attack will come, you hoped for more time. But now, you realise that you have mere months to prepare. Notaras asks: 'Imperator, what shall be your orders? How do we prepare for this?' <br><br> <color=\#B8CFDA><i>\[This is an extremely important decision that will shape the rest of our preparations. Your Siege Focus unlocks special choices marked with its emblem. Choose carefully: this commitment will guide the campaign.\]</i></color>
+-> The Theodosian Walls have defended the City for a thousand years. Now we need gunpowder to keep pace with our enemies. #focus:0 #opening-focus
     We will do all we can, but Fortifications and Artillery will be our main focus during the preparation for the siege. <br> <color=\#B8CFDA><i>\[Siege Focus is set to Fortifications and Artillery.\] This focus will unlock special decisions throughout the game.</i></color>
     <<SetInt iFocus 0>>
--> No walls can defend the City if there are no men to guard them. Our focus will be Mobilisation! #focus:1
+-> No walls can defend the City if there are no men to guard them. #focus:1 #opening-focus
     We will do all we can, but Mobilisation will be our main focus during the preparation for the siege. <br> <color=\#B8CFDA><i>\[Siege Focus is set to Mobilisation.\] This focus will unlock special decisions throughout the game.</i></color>
     <<SetInt iFocus 1>>
--> Gold is the sinews of war. We need money and resources to arm ourselves. Our focus will be War Economy! #focus:2
+-> Gold is the sinews of war. We need money and resources to arm ourselves. #focus:2 #opening-focus
     We will do all we can, but War Economy will be our main focus during the preparation for the siege. <br> <color=\#B8CFDA><i>\[Siege Focus is set to War Economy.\] This focus will unlock special decisions throughout the game.</i></color>
     <<SetInt iFocus 2>>
--> God, not gold, will save us, as he did so many times before. If our morale falters, no weapons will help us. Our focus will be Faith and Unity! #focus:3
+-> God, not gold, will save us, as he did so many times before. If our morale falters, no weapons will help us. #focus:3 #opening-focus
     We will do all we can, but Faith and Unity will be our main focus during the preparation for the siege. <br> <color=\#B8CFDA><i>\[Siege Focus is set to Faith and Unity.\] This focus will unlock special decisions throughout the game.</i></color>
     <<SetInt iFocus 3>>
--> We will not overcome this threat with just our swords. We need to strategise, scheme and call on our allies. Our focus will be Diplomacy and Spycraft! #focus:4
+-> We will not overcome this threat with just our swords. We need to strategise, scheme and call on our allies. #focus:4 #opening-focus
     We will do all we can, but Diplomacy and Spycraft will be our main focus during the preparation for the siege. <br> <color=\#B8CFDA><i>\[Siege Focus is set to Diplomacy and Spycraft.\]</i></color>
     <<SetInt iFocus 4>>
 
@@ -618,18 +618,18 @@ title: story18
 ---
 <b>Siege Preparation — Orders for the Fleet</b>: <br> It is clear that the Empire is too weak to meet Mehmed in the open field, however our small, but professional fleet is one of the few tools we have which we could still use offensively against our enemy. Our fleet is currently {GetInt("iShips")}, while the Ottoman western fleet gathered for the siege by your estimation has around 31 galleys and a large number of rowboats. Our admirals think that victory in a direct battle is possible, but far from guaranteed. Some suggest that we should instead use the fleet in a more defensive manner. What shall be the purpose of our fleet during the siege? We will be able to change this mission at a later point, however we should consider carefully.
 {NavalReport()}
--> The fleet should be used to raid Ottoman food shipping and disrupt their logistics
+-> The fleet should be used to raid Ottoman food shipping and disrupt their logistics <<if ImperialSeaDominance()>>
     Our fleet will now engage in raiding activities, interfering with Turkish supply routes, causing Ottoman food supplies to run out quicker than they would otherwise.
     <<PrepFleet 0>>
--> The fleet should be ordered to raid Ottoman coastal villages and target valuable merchant ships, we could use their plunder to fund the siege.
+-> The fleet should be ordered to raid Ottoman coastal villages and target valuable merchant ships, we could use their plunder to fund the siege. <<if ImperialSeaDominance()>>
     Your fleet will now engage in a guerrilla campaign against the soft underbelly of the Ottoman Empire, attacking unprotected villages and trade ships, seeking to cause chaos and plunder gold to bring it back to you.
     <<PrepFleet 1>>
--> As Rumeli fortress is no longer a threat, our fleet should establish a lifeline to the Genoese colonies in Crimea and bring us grain. <<if GetBool("bStraitsOpen")>> #needflag:bStraitsOpen
+-> While the Bosphorus is open, our fleet should establish a lifeline to the Genoese colonies in Crimea and bring us grain. <<if GetBool("bStraitsOpen")>> #needflag:bStraitsOpen
     On your orders the fleet will travel to Genoese colonies in Crimea, we know that their markets are full of cheap grain - they will run the blockade and keep bringing supplies to the city.
     <<PrepFleet 2>>
 -> Order the fleet to remain in the Golden Horn, protecting the city and shooting their cannons at the attackers.
     <<PrepFleet 3>>
--> Order the fleet to visit various ports around the Mediterranean Sea and bring volunteers, supplies and donations to help the besieged City.
+-> Order the fleet to visit various ports around the Mediterranean Sea and bring volunteers, supplies and donations to help the besieged City. <<if ImperialSeaDominance()>>
     <<PrepFleet 4>>
 -> Engage the Ottoman fleet. Win room for our ships to operate. #cost:Warships_and_crews_at_risk #odds:naval #intel:camp #inspect:Success__break_the_Ottoman_fleet
     <<set $chance = dice(100)>>
@@ -654,15 +654,15 @@ title: story18a
 ---
 <b>Victorious Fleet</b>: <br> Now that our fleet has claimed an amazing victory over the Turks at Lesbos, it has much more freedom to operate and requires new orders. Enemy survivors remain at sea, and new ships will reinforce them. Our captains can seek new opportunities along the sea routes. Give the victorious fleet its next mission. You may later change it in the core Fleet menu by spending an action. 
 {NavalReport()}
--> The fleet should be used to raid Ottoman food shipping and disrupt their logistics, so that their food supplies would run out as soon as possible.
+-> The fleet should be used to raid Ottoman food shipping and disrupt their logistics, so that their food supplies would run out as soon as possible. <<if ImperialSeaDominance()>>
     <<SetInt iFleet 0>>
--> The fleet should be ordered to raid Ottoman coastal villages and target valuable merchant ships, we could use their plunder to fund the siege.
+-> The fleet should be ordered to raid Ottoman coastal villages and target valuable merchant ships, we could use their plunder to fund the siege. <<if ImperialSeaDominance()>>
     <<SetInt iFleet 1>>
 -> The fleet should travel to the Genoese colonies in Crimea, we know that their markets are full of cheap grain - they should run the blockade and keep bringing supplies to the city whenever possible.
     <<SetInt iFleet 2>>
 -> Order the fleet to remain in the Golden Horn, protecting the city and shooting their cannons at the attackers.
     <<SetInt iFleet 3>>
--> Order the fleet to visit various ports around the Mediterranean Sea and bring volunteers, supplies and donations to help the besieged City.
+-> Order the fleet to visit various ports around the Mediterranean Sea and bring volunteers, supplies and donations to help the besieged City. <<if ImperialSeaDominance()>>
     <<SetInt iFleet 4>>
 ===
 title: story19

@@ -144,7 +144,7 @@ public partial class CouncilUI : MonoBehaviour
 
 
 
-        string[] labels={"Siege overview","Military and recruitment","Fleet","Spies and intelligence","The Palace","Rest","Defence of the walls","The Senate","Diplomacy and court","Research and Rediscovery","Treasury and market"};
+        string[] labels={"Siege overview","Military and recruitment","Fleet","Spies and intelligence","The Palace","Rest","Defence of the walls","The Senate","Diplomacy and Court","Research and Rediscovery","Treasury and market"};
 
 
 
@@ -190,6 +190,19 @@ public partial class CouncilUI : MonoBehaviour
 
 
     public void Hide() { if(screen!=null) screen.SetActive(false); }
+
+    public void ReturnToImperialCouncil()
+    {
+        Hide();
+        ControlSingleton.Instance.ClearHistory();
+        manager.gameObject.SetActive(true);
+    }
+
+    private void LabelCouncilReturn(string destination)
+    {
+        var back=screen.transform.Find("Return");
+        if(back!=null)back.GetComponentInChildren<TMP_Text>().text=destination;
+    }
 
 
 
@@ -240,7 +253,7 @@ public partial class CouncilUI : MonoBehaviour
 
 
 
-        if(sceneArt!=null){var artRect=viewport.GetComponent<RectTransform>();artRect.anchorMax=new Vector2(.945f,.61f);if(title=="Diplomacy and court"){artRect.anchorMin=new Vector2(.57f,.11f);artRect.anchorMax=new Vector2(.945f,.77f);}}
+        if(sceneArt!=null){var artRect=viewport.GetComponent<RectTransform>();artRect.anchorMax=new Vector2(.945f,.61f);if(title=="Diplomacy and Court"){artRect.anchorMin=new Vector2(.57f,.11f);artRect.anchorMax=new Vector2(.945f,.77f);}}
         viewport.AddComponent<RectMask2D>();
 
 
@@ -274,6 +287,7 @@ public partial class CouncilUI : MonoBehaviour
 
 
         ControlSingleton.Instance.LogToEsc(manager.gameObject,screen);
+        ControlSingleton.Instance.ImperialCouncilShortcut=ReturnToImperialCouncil;
 
 
 
@@ -330,6 +344,7 @@ public partial class CouncilUI : MonoBehaviour
 
 
         if(!success) {notice.text=result;return;}
+        ManagerUI.CommitImperialOrder();
         PalaceAdministration.RecordOrder("Imperial order",(result??"").Split(new[]{'\r','\n'},StringSplitOptions.RemoveEmptyEntries).Length>0?(result??"").Split(new[]{'\r','\n'},StringSplitOptions.RemoveEmptyEntries)[0]:"");
 
 
@@ -591,41 +606,54 @@ public partial class CouncilUI : MonoBehaviour
 
 
 
-    public void Diplomacy()
+    public void Diplomacy()=>Diplomacy(false);
 
+    private void Diplomacy(bool foreignAid)
     {
-
-        Open("Diplomacy and court","Receive your advisers, send envoys abroad or exchange messages with the Sultan.");
-
-        var links=Row(0,340);
+        Open("Diplomacy and Court","Receive your advisers, send envoys abroad or exchange messages with the Sultan.");
+        LabelCouncilReturn("Imperial Council");
+        const int linksHeight=290;
+        var links=Row(0,linksHeight);
+        CampaignHUD.MakeButton(links.transform,"Relations Overview · "+CouncilActions.Allies.Length+" powers",new Vector2(.04f,.77f),new Vector2(.96f,.97f),DiplomaticRelations);
+        CampaignHUD.MakeButton(links.transform,"Negotiate with the Sultan",new Vector2(.04f,.53f),new Vector2(.96f,.73f),Sultan);
+        CampaignHUD.MakeButton(links.transform,"Blachernae Imperial Court",new Vector2(.04f,.29f),new Vector2(.96f,.49f),Court);
+        CampaignHUD.MakeButton(links.transform,"War Beyond the Walls",new Vector2(.04f,.05f),new Vector2(.96f,.25f),()=>WarTheatreUI.Show("Diplomacy and Court",()=>Diplomacy(foreignAid)));
 
         var incoming=new System.Collections.Generic.List<string>();
+        if(foreignAid)
+        {
+            for(int i=0;i<CouncilActions.Allies.Length;i++)
+                if(CouncilActions.Int("iAidState"+i)==1)
+                    incoming.Add(CouncilActions.Allies[i].Name+" · "+ArrivalDays(CouncilActions.Int("iAidDays"+i)));
+            if(RagusaDiplomacy.FoodAtSea)incoming.Add("Ragusa · "+RagusaDiplomacy.FoodStatus);
+            for(int i=0;i<MercenaryRoster.All.Length;i++)
+            {
+                var state=MercenaryContracts.State(i);
+                if(state==MercenaryContracts.Status.Travelling)incoming.Add(MercenaryRoster.All[i].Name+" · "+ArrivalDays(MercenaryContracts.Remaining(i)));
+                if(state==MercenaryContracts.Status.Decision||state==MercenaryContracts.Status.Payment)incoming.Add(MercenaryRoster.All[i].Name+" · "+MercenaryContracts.StatusText(i));
+            }
+        }
+        else incoming.AddRange(EnvoyRoster.StatusLines());
 
-        for(int i=0;i<CouncilActions.Allies.Length;i++) if(CouncilActions.Int("iAidState"+i)==1)
-
-            incoming.Add(CouncilActions.Allies[i].Name+": "+CouncilActions.Int("iAidDays"+i)+" days");
-
-        float summaryHeight=System.Math.Max(130,70+incoming.Count*35);
-
-        var summary=Row(0,summaryHeight);var sr=summary.GetComponent<RectTransform>();sr.anchoredPosition+=new Vector2(0,-340);
-
-        BodyHeight(340+summaryHeight);
-
-        CampaignHUD.Label(summary.transform,incoming.Count==0?"No foreign expeditions are currently committed.":"Committed reinforcements\n"+string.Join("\n",incoming),new Vector2(.03f,.06f),new Vector2(.97f,.94f),25);
-
-        CampaignHUD.MakeButton(links.transform,"Relations Overview · "+CouncilActions.Allies.Length+" powers",new Vector2(.04f,.77f),new Vector2(.96f,.97f),DiplomaticRelations);
-
-        CampaignHUD.MakeButton(links.transform,"Negotiate with the Sultan",new Vector2(.04f,.53f),new Vector2(.96f,.73f),Sultan);
-
-        CampaignHUD.MakeButton(links.transform,"Court and characters",new Vector2(.04f,.29f),new Vector2(.48f,.49f),Court);
-
-        CampaignHUD.MakeButton(links.transform,"Galata relations",new Vector2(.52f,.29f),new Vector2(.96f,.49f),Galata);
-        CampaignHUD.MakeButton(links.transform,"Theatre map",new Vector2(.04f,.05f),new Vector2(.48f,.25f),WarTheatreUI.Show);
-        CampaignHUD.MakeButton(links.transform,"Mercenary brokers"+(MercenaryContracts.Pending>0?" · "+MercenaryContracts.Pending:""),new Vector2(.52f,.05f),new Vector2(.96f,.25f),()=>MercenaryUI.Show());
-
+        float summaryHeight=Mathf.Max(130,78+incoming.Count*42);
+        var summary=Row(0,summaryHeight);
+        summary.GetComponent<RectTransform>().anchoredPosition+=new Vector2(0,-linksHeight);
+        BodyHeight(linksHeight+summaryHeight);
+        float tabsBottom=1f-56f/summaryHeight;
+        var envoys=CampaignHUD.MakeButton(summary.transform,"Envoys",new Vector2(.03f,tabsBottom),new Vector2(.49f,.97f),()=>Diplomacy(false));
+        var aid=CampaignHUD.MakeButton(summary.transform,"Foreign aid",new Vector2(.51f,tabsBottom),new Vector2(.97f,.97f),()=>Diplomacy(true));
+        (foreignAid?aid:envoys).interactable=false;
+        if(incoming.Count==0)
+            CampaignHUD.Label(summary.transform,foreignAid?"No foreign expeditions are currently committed.":"No envoys in your service.",new Vector2(.04f,.05f),new Vector2(.96f,tabsBottom-.02f),23);
+        for(int i=0;i<incoming.Count;i++)
+        {
+            float top=1-(61f+42f*i)/summaryHeight;
+            var entry=CampaignHUD.Label(summary.transform,incoming[i],new Vector2(.04f,top-40f/summaryHeight),new Vector2(.96f,top),22);
+            entry.enableAutoSizing=true;entry.fontSizeMin=15;entry.fontSizeMax=22;
+        }
     }
 
-
+    static string ArrivalDays(int days)=>days<=0?"Arrives today":days==1?"Arrives in 1 day":"Arrives in "+days+" days";
 
     public void DiplomaticRelations() => UnifiedDiplomaticRelations();
 
@@ -806,9 +834,10 @@ public partial class CouncilUI : MonoBehaviour
 
     {
 
-        Open("Court and characters","Serving advisers and officers. Their specialist benefits apply while in service.");
+        Open("Blachernae Imperial Court","Serving advisers and officers");
 
         ControlSingleton.Instance.ReturnAction=Diplomacy;
+        LabelCouncilReturn("Diplomacy and Court");
 
         bool shahServing=SultanGifts.Known && (DailyLifeEvents.I("iShahStatus")==4 || DailyLifeEvents.I("iShahStatus")==7);
 
@@ -838,7 +867,16 @@ public partial class CouncilUI : MonoBehaviour
 
         }
 
-        if(ChurchCourt.GennadiosAvailable){var row=Row(position++,230);CampaignHUD.Label(row.transform,"Gennadios Scholarios · Loyalty "+DailyLifeEvents.I("iLoyalty203")+" / 100",new Vector2(.04f,.64f),new Vector2(.96f,.94f),27);CampaignHUD.Explanation(row.transform,"Sermons: +1 support point each day; +3 as commander.",new Vector2(.04f,.40f),new Vector2(.96f,.63f),23);CampaignHUD.MakeButton(row.transform,"Speak",new Vector2(.60f,.08f),new Vector2(.96f,.36f),()=>GardenTalk(ChurchCourt.Gennadios,0));}
+        if(ChurchCourt.GennadiosAvailable)
+        {
+            var row=Row(position++,230);
+            IllustratedIdentity.Portrait(row.transform,ChurchCourt.Gennadios);
+            CampaignHUD.Label(row.transform,"Gennadios Scholarios",new Vector2(.20f,.74f),new Vector2(.98f,.98f),29);
+            CampaignHUD.Label(row.transform,"In service · Loyalty "+DailyLifeEvents.I("iLoyalty203")+" / 100",new Vector2(.20f,.53f),new Vector2(.98f,.75f),22);
+            CampaignHUD.Explanation(row.transform,"Theologian and preacher\nHis daily sermon helps one group, favouring the one whose support is at least 10 points below the others.",new Vector2(.20f,.09f),new Vector2(.60f,.52f),22);
+            CampaignHUD.Label(row.transform,"<color=#E8C36F>Daily sermon: +1 support point, or +3 as commander.</color>",new Vector2(.64f,.35f),new Vector2(.97f,.53f),21);
+            CampaignHUD.MakeButton(row.transform,"Speak",new Vector2(.64f,.08f),new Vector2(.97f,.30f),()=>GardenTalk(ChurchCourt.Gennadios,0));
+        }
         if(sentencedShah)CourtSentenceRow(KjoldCourtOrders.Storyteller,position++);
         else if(shahServing) {var row=Row(position++,230);IllustratedIdentity.Portrait(row.transform,201);CampaignHUD.Label(row.transform,"Shaherezade — "+SultanGifts.Status+"\n\n"+SultanGifts.Note,new Vector2(.20f,.08f),new Vector2(.97f,.94f),25);}
         if(showKjold)CourtKjoldRow(position++);
@@ -870,14 +908,18 @@ public partial class CouncilUI : MonoBehaviour
 
     {
 
-        Open("Wall defences · Special actions","Direct your artillery against the Ottoman batteries.");
+        Open("Wall defences · Special actions","Order artillery fire or lead a cavalry sortie.");
 
         ControlSingleton.Instance.ReturnAction=()=>{Hide();manager.BringUpSiegeUI();};
+        LabelCouncilReturn("Defence of the walls");
 
         BodyHeight(540);
 
         var sally=Row(2,180);
-        CampaignHUD.MakeButton(sally.transform,"Sally out",new Vector2(.03f,.15f),new Vector2(.97f,.85f),()=>SallyOrders());
+        CampaignHUD.Label(sally.transform,"Sally out",new Vector2(.03f,.65f),new Vector2(.69f,.96f),28);
+        CampaignHUD.Explanation(sally.transform,"Send cavalry out through the gates to strike at the Ottoman camp.",new Vector2(.03f,.38f),new Vector2(.69f,.64f),21);
+        CampaignHUD.Label(sally.transform,CouncilActions.Int("iCavalry").ToString("N0")+" cavalry available",new Vector2(.03f,.08f),new Vector2(.69f,.37f),22);
+        CampaignHUD.MakeButton(sally.transform,"Choose objective",new Vector2(.72f,.15f),new Vector2(.97f,.85f),()=>SallyOrders());
         for(int i=0;i<2;i++) {
 
             bool grand=i==1;var row=Row(i,180);

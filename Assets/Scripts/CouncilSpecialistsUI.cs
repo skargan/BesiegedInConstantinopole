@@ -46,7 +46,7 @@ public partial class CouncilUI
         CampaignHUD.MakeButton(agents.transform,"Recruit camp agent",new Vector2(.04f,.05f),new Vector2(.58f,.25f),ReviewSpecialistAgent);
         CampaignHUD.MakeButton(agents.transform,"Intelligence",new Vector2(.61f,.05f),new Vector2(.96f,.25f),Spies);
         var envoys=SpecialistCard("ENVOYS · "+CountryDiplomacy.AvailableEnvoys+" available / "+CountryDiplomacy.TotalEnvoys+" total",1,1);
-        SpecialistText(envoys.transform,(CountryDiplomacy.TotalEnvoys-CountryDiplomacy.AvailableEnvoys)+" travelling or serving abroad"+
+        SpecialistText(envoys.transform,CountryDiplomacy.AssignedEnvoys+" travelling or serving abroad"+
             "\n"+PendingSpecialists("iEnvoys")+" new envoys in training"+
             "\n750 gold · one manpower · ten days each"+
             "\nResident envoys open deeper negotiations.",new Vector2(.04f,.29f),new Vector2(.96f,.81f),23);
@@ -80,9 +80,9 @@ public partial class CouncilUI
         var pane=SpecialistOrderCanvas(engineer?"Train engineers":"Train envoys",engineer?"specialist-engineers":"specialist-envoys",engineer?"Organise skilled craftsmen and develop their apprentices.":"Prepare a new generation of messengers and resident diplomats.");
         CompactText(pane,"RECRUITMENT TERMS",.045f,.91f,.95f,.985f,28);
         var detail=CompactCard(pane,"Recruitment terms",.58f,.90f);
-        string terms=engineer?"Each trainee: 250 gold, one manpower and an engineer instructor for ten days. The instructor returns with the graduate.":"Each envoy: 750 gold and one manpower. Ready in ten days; no instructor required.";
+        string terms=engineer?"Each trainee: 250 gold, one manpower and an engineer instructor for ten days. The instructor returns with the graduate.":"Each trainee: 750 gold, one manpower and an envoy mentor for ten days. Both are available when training ends.";
         if(engineer&&SpecialistPersonnel.Available==0)terms+="\nNo engineers are available. One trainee may learn without an instructor"+(SpecialistPersonnel.EmergencyTrainingActive?"; that exceptional place is already occupied.":".");
-        SpecialistText(detail,terms+"\nAvailable manpower: "+RecruitmentLogistics.AvailableManpower.ToString("N0")+" · Available engineers: "+SpecialistPersonnel.Available,new Vector2(.04f,.06f),new Vector2(.96f,.94f),24);
+        SpecialistText(detail,terms+"\nAvailable manpower: "+RecruitmentLogistics.AvailableManpower.ToString("N0")+(engineer?" · Available engineers: "+SpecialistPersonnel.Available:" · Available envoys: "+CountryDiplomacy.AvailableEnvoys),new Vector2(.04f,.06f),new Vector2(.96f,.94f),24);
         var order=CompactCard(pane,"Select recruits",.22f,.565f);TMP_Text amount=SpecialistText(order,"",new Vector2(.04f,.74f),new Vector2(.96f,.96f),28);
         var preview=SpecialistText(order,"",new Vector2(.04f,.08f),new Vector2(.96f,.47f),23);
         var confirm=CampaignHUD.MakeButton(pane,"Confirm training",new Vector2(.025f,.025f),new Vector2(.64f,.105f),()=>{});
@@ -92,6 +92,7 @@ public partial class CouncilUI
         bool submitted=false;confirm.onClick.AddListener(()=>{
             if(submitted)return;if(!TrainingPool.CanPlace(unit,count,price,out var reason)){notice.text=reason;return;}
             if(!TrainingPool.Place(unit,count,price)){notice.text="The order could not be placed. Review available personnel and resources.";return;}submitted=true;
+            ManagerUI.CommitImperialOrder();SaveGames.Checkpoint();
             string text=count+" "+TrainingPool.Name(unit).ToLowerInvariant()+" commissioned. Ready "+VariableSingleton.GetDate().AddDays(TrainingPool.Duration(unit)).ToString("d MMM yyyy")+".\n"+preview.text+"\nYou may continue issuing orders.";
             SpecialistRoster();CampaignHUD.Instance.ShowReport("Training commissioned",text,()=>CampaignHUD.Instance.DismissReport());
         });refresh();StyleSpecialistButtons();
@@ -117,6 +118,6 @@ public partial class CouncilUI
         var confirm=CampaignHUD.MakeButton(order.transform,"Confirm repairs",new Vector2(.29f,.05f),new Vector2(.71f,.23f),()=>{});
         Action refresh=()=>{amount.text=count+" ships · maximum "+maximum;preview.text=count>0?(count*250).ToString("N0")+" gold · "+count*5+" materials · "+count*10+" replacement crew · "+count*2+" engineers\nReady "+VariableSingleton.GetDate().AddDays(5).ToString("d MMM yyyy"):"No repairs can be commissioned with the current hulls, personnel and resources.";confirm.interactable=count>0;};
         SpecialistQuantitySlider(order.transform,maximum,count,n=>{count=n;refresh();});bool submitted=false;
-        confirm.onClick.AddListener(()=>{if(submitted)return;if(!TrainingPool.PlaceShipRepairs(count,out var text)){notice.text=text;return;}submitted=true;Fleet();CampaignHUD.Instance.ShowReport("Ship repairs commissioned",text+"\nYou may continue issuing orders.",()=>CampaignHUD.Instance.DismissReport());});refresh();StyleSpecialistButtons();
+        confirm.onClick.AddListener(()=>{if(submitted)return;if(!TrainingPool.PlaceShipRepairs(count,out var text)){notice.text=text;return;}submitted=true;ManagerUI.CommitImperialOrder();SaveGames.Checkpoint();Fleet();CampaignHUD.Instance.ShowReport("Ship repairs commissioned",text+"\nYou may continue issuing orders.",()=>CampaignHUD.Instance.DismissReport());});refresh();StyleSpecialistButtons();
     }
 }

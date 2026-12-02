@@ -19,6 +19,8 @@ public class ControlSingleton : MonoBehaviour
     bool escActive;
     public bool CanGoBack => escActive;
     public System.Action ReturnAction;
+    public bool SuppressHudBack;
+    public System.Action ImperialCouncilShortcut;
 
     public GameObject returnFrom;
     public GameObject returnTo;
@@ -45,6 +47,8 @@ public class ControlSingleton : MonoBehaviour
     public void ClearHistory()
     {
         ReturnAction = null;
+        SuppressHudBack = false;
+        ImperialCouncilShortcut = null;
         backHistory.Clear();
         returnFrom = null;
         returnTo = null;
@@ -53,11 +57,11 @@ public class ControlSingleton : MonoBehaviour
 
     public void GoBack()
     {
-        if(BisevoUI.Back())return;
+        if(BisevoUI.Back()||MercenaryUI.Close())return;
         if(MapLandmarks.ViewOpen){MapLandmarks.CloseView();return;}
         if(ConstantinopleVicinityUI.Close())return;
         if(ProvinceHistoryUI.Close()||ProvincialConflictUI.Back())return;
-        if(EventCardArt.ClosePreview()||DecisionJournal.Close()||WorldMapUI.Close()||MaritimeCityVisitUI.Close()||HexamilionVisitUI.Close()||WarTheatreUI.Close()||TechnologyArtwork.ClosePreview())return;
+        if(EventCardArt.ClosePreview()||DecisionJournal.Close()||WorldMapUI.Close()||MaritimeCityVisitUI.Close()||HexamilionVisitUI.Close()||WarTheatreUI.Back()||TechnologyArtwork.ClosePreview())return;
         if (ReturnAction != null) { var action=ReturnAction; ClearHistory(); action(); return; }
         if (returnTo == null || returnFrom == null) { ClearHistory(); return; }
         returnTo.SetActive(true);
@@ -90,11 +94,11 @@ public class ControlSingleton : MonoBehaviour
     {
         if (Input.GetKeyDown(KeyCode.Escape))
         {
-            if(BisevoUI.Back())return;
+            if(BisevoUI.Back()||MercenaryUI.Close())return;
             if(MapLandmarks.ViewOpen){MapLandmarks.CloseView();return;}
             if(ConstantinopleVicinityUI.Close())return;
             if(ProvinceHistoryUI.Close()||ProvincialConflictUI.Back())return;
-            if(EventCardArt.ClosePreview()||AudioSettingsUI.Close()||DecisionJournal.Close()||WorldMapUI.Close()||MaritimeCityVisitUI.Close()||HexamilionVisitUI.Close()||WarTheatreUI.Close()||SaveMenu.Close()||TechnologyArtwork.ClosePreview())return;
+            if(EventCardArt.ClosePreview()||AudioSettingsUI.Close()||DecisionJournal.Close()||WorldMapUI.Close()||MaritimeCityVisitUI.Close()||HexamilionVisitUI.Close()||WarTheatreUI.Back()||SaveMenu.Close()||TechnologyArtwork.ClosePreview())return;
             if (CampaignHUD.Instance != null && CampaignHUD.Instance.HasModal) { CampaignHUD.Instance.TogglePause(); return; }
             if (escActive || ReturnAction != null)
             {

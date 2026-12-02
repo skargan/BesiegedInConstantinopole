@@ -329,7 +329,7 @@ public class SultanAudienceCapture : MonoBehaviour
         yield return null;
         Click(LabelButton("Return"));
         yield return null;
-        Check(GameObject.Find("Sultan audience") == null && ScreenPanel().GetComponentsInChildren<TMP_Text>().Any(t => t.text == "Diplomacy and court"), "Return did not reach diplomacy");
+        Check(GameObject.Find("Sultan audience") == null && ScreenPanel().GetComponentsInChildren<TMP_Text>().Any(t => t.text == "Diplomacy and Court"), "Return did not reach diplomacy");
 
         // Last fixture spends a major action. Deliberate duplicate callback tests its guard.
         yield return Resize(1600, 900);

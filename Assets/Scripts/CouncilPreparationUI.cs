@@ -4,12 +4,12 @@ public partial class CouncilUI
 {
     public void FleetOrders()
     {
-        var pane=MilitaryCanvas("Orders for the Fleet","fleet-orders","",showSceneHeading:false);ControlSingleton.Instance.ReturnAction=Fleet;
-        CompactText(pane,"Orders for the Fleet",.04f,.92f,.96f,.99f,30);
+        var pane=MilitaryCanvas("Standing orders for the fleet","fleet-orders","",showSceneHeading:false);ControlSingleton.Instance.ReturnAction=Fleet;
+        CompactText(pane,"Standing orders for the fleet",.04f,.92f,.96f,.99f,30);
         int[] sequence={3,2,4,1,0};for(int n=0;n<sequence.Length;n++){int mission=sequence[n];float top=.91f-n*.158f;var row=CompactCard(pane,"Fleet mission "+mission,top-.15f,top);
         CompactText(row,FleetMissionRules.Names[mission],.025f,.66f,.975f,.98f,23);
         CompactText(row,FleetMissionRules.Descriptions[mission],.025f,.06f,.73f,.65f,19);
-        bool current=CouncilActions.Int("iFleet")==mission;bool closed=mission==2&&!VariableSingleton.GetBoolVariable("bStraitsOpen");var button=CampaignHUD.MakeButton(row,current?"Current orders":closed?"Straits closed":"Review",new Vector2(.76f,.08f),new Vector2(.975f,.61f),()=>ReviewFleetMission(mission));button.interactable=!current&&!closed&&CouncilActions.Int("iShips")>0;}
+        bool current=CouncilActions.Int("iFleet")==mission;bool closed=mission==2&&!VariableSingleton.GetBoolVariable("bStraitsOpen");var button=CampaignHUD.MakeButton(row,FleetMissionRules.Restricted(mission)?"Sea dominance required":closed?"Straits closed":current?"Current orders":"Review",new Vector2(.76f,.08f),new Vector2(.975f,.61f),()=>ReviewFleetMission(mission));button.interactable=!current&&!FleetMissionRules.Restricted(mission)&&!closed&&CouncilActions.Int("iShips")>0;}
         CampaignHUD.MakeButton(pane,"Return",new Vector2(.04f,.025f),new Vector2(.48f,.095f),Fleet);
         CampaignHUD.MakeButton(pane,"Naval battle",new Vector2(.52f,.025f),new Vector2(.96f,.095f),ReviewNavalBattle);
     }
@@ -46,13 +46,126 @@ public partial class CouncilUI
             Finish(ok,report);
         });
         ImperialTheme.Button(confirm);
-        confirm.interactable=ships>0&&CouncilActions.Int("iFleet")!=mission&&(mission!=2||VariableSingleton.GetBoolVariable("bStraitsOpen"));
+        confirm.interactable=!FleetMissionRules.Restricted(mission)&&ships>0&&CouncilActions.Int("iFleet")!=mission&&(mission!=2||VariableSingleton.GetBoolVariable("bStraitsOpen"));
     }
 
+    static readonly string[] Challenges={"Challenge the Bosphorus blockade","Hunt the fleet in the Marmara","Intercept the Smyrna convoy"};
+    static readonly int[] Width={15,50,30}, Acceptance={30,65,85};
     public void ReviewNavalBattle()
     {
-        Open("Commit the fleet","Victory and defeat both cost ships.");ControlSingleton.Instance.ReturnAction=FleetOrders;BodyHeight(440);
-        var terms=Row(0,290);CampaignHUD.Explanation(terms.transform,"Our ships: "+CouncilActions.Int("iShips")+" · Ottoman vessels: "+NavalState.EnemyShips+"\nVictory chance: "+NavalState.VictoryChance+"%\nVictory: lose 5–15% of our ships; enemy loses 40–65%.\nDefeat: lose 25–50% of our ships; enemy loses 10–25%.\nOttoman provincial shipyards dispatch reinforcements fortnightly; output depends on Wealth and ownership.",new Vector2(.04f,.08f),new Vector2(.96f,.94f),25);
-        bool submitted=false;var controls=Row(2,145);CampaignHUD.MakeButton(controls.transform,"Return",new Vector2(.04f,.1f),new Vector2(.45f,.9f),FleetOrders);CampaignHUD.MakeTurnButton(controls.transform,"Confirm battle",new Vector2(.52f,.1f),new Vector2(.96f,.9f),()=>{if(submitted||CouncilActions.Int("iShips")<=0||NavalState.EnemyShips<=0)return;submitted=true;bool won=Random.Range(0,100)<NavalState.VictoryChance;NavalState.Battle(won);Finish(true,(won?"The enemy yields the sea.\n":"Our captains withdraw to the harbour.\n")+NavalState.LastReport);});
+        var pane=MilitaryCanvas("Naval expeditions","fleet-orders","",showSceneHeading:false);
+        ControlSingleton.Instance.ReturnAction=Fleet;
+        CompactText(pane,"Offer battle",.04f,.86f,.96f,.98f,32);
+        string[] objectives={"Open a passage for supply ships","Force a public Ottoman withdrawal","Capture a merchantman worth 5,000 gold"};
+        int today=TrainingPool.Day(VariableSingleton.GetDate());
+        for(int i=0;i<3;i++){
+            int site=i,ready=DailyLifeEvents.I("iFleetChallengeDue"+i);
+            float top=.84f-i*.23f;
+            var row=CompactCard(pane,Challenges[i],top-.21f,top);
+            CompactText(row,objectives[i],.03f,.59f,.97f,.96f,23);
+            CompactText(row,Width[i]+" ships per line"+(i==2?" · Towers score 2 hits each exchange":""),.03f,.32f,.97f,.60f,19);
+            var button=CampaignHUD.MakeButton(row,ready>today?"Available in "+(ready-today)+" days":Challenges[i],new Vector2(.03f,.02f),new Vector2(.97f,.32f),()=>StartExpedition(site));
+            button.interactable=ready<=today&&CouncilActions.Int("iShips")>0&&NavalState.EnemyShips>0;
+        }
+        CampaignHUD.MakeButton(pane,"Return",new Vector2(.30f,.03f),new Vector2(.70f,.12f),Fleet);
+    }
+    void StartExpedition(int site)
+    {
+        int day=TrainingPool.Day(VariableSingleton.GetDate());
+        int ours=CouncilActions.Int("iShips"),enemy=NavalState.EnemyShips;
+        if(ours<=0||enemy<=0||DailyLifeEvents.I("iFleetChallengeDue"+site)>day)return;
+        VariableSingleton.SetInt("iFleetChallengeDue"+site,day+10);
+        int width=Width[site],round=0,ourDamage=0,enemyDamage=0,ourTotal=ours,enemyTotal=enemy,ourLine=0,enemyLine=0,enemyLineDamage=0;
+        bool fire=TechnologySystem.Has("GreekFire"),finished=false;
+        string report="";
+        int chance=Acceptance[site]+Mathf.Clamp(Mathf.Min(width,enemy)-Mathf.Min(width,ours),-15,15);
+        void Support(float bonus){
+            foreach(var key in new[]{"fTroopRep","fPeopleRep","fPriestRep","fNobleRep"})VariableSingleton.ChangePercentFloat(key,bonus);
+        }
+        void End(bool won){
+            if(finished)return;
+            finished=true;
+            NavalState.SinkShips(ours-ourTotal);
+            VariableSingleton.ChangeInt("iShips",-ourDamage);
+            VariableSingleton.ChangeInt("iDamagedShips",ourDamage);
+            VariableSingleton.ChangeInt("iTurkShips",enemyTotal-enemy-enemyDamage);
+            NavalState.Sync();
+            VariableSingleton.SetInt("iNavalOurLoss",ours-ourTotal);
+            VariableSingleton.SetInt("iNavalEnemyLoss",enemy-enemyTotal);
+            VariableSingleton.ChangeInt("iNavalBattles",1);
+            VariableSingleton.SetInt("iNavalDiplomacyReward",DiplomaticBattleEvents.NavalVictory(won,enemy,enemy-enemyTotal)?1:0);
+            if(won){Support(.05f);if(site==2)VariableSingleton.ChangeInt("iMoney",5000);}
+            Finish(true,(won?"Imperial victory · Domestic support +5":"The expedition ends")+ (won&&site==2?" · Prize 5,000 gold":"")+"\n"+report+"\nImperial ships sunk: "+(ours-ourTotal)+" · Returned for repair: "+ourDamage+"\nOttoman ships sunk: "+(enemy-enemyTotal)+" · Disabled: "+enemyDamage);
+        }
+        int Volley(int count,int damaged){
+            int hits=0;
+            for(int i=0;i<count;i++)if(Random.value<(i<damaged?.15f:.30f))hits++;
+            return hits;
+        }
+        void Apply(int hits,int focus,ref int total,ref int damage,ref int line,ref int hurt){
+            while(hits-->0&&line>0){
+                if(hurt>0&&(hurt==line||Random.Range(0,100)<focus)){total--;damage--;line--;hurt--;}
+                else{damage++;hurt++;}
+            }
+        }
+        void Exchange(bool incendiary){
+            round++;
+            ourLine=Mathf.Min(width,ourTotal);enemyLine=Mathf.Min(width,enemyTotal);
+            int hurt=Mathf.Max(0,ourLine-(ourTotal-ourDamage));
+            enemyLineDamage=Mathf.Max(0,enemyLine-(enemyTotal-enemyDamage));
+            int rolls=ourLine+(round==1&&TechnologySystem.Has("ArtilleryShips")?(ourLine-hurt)/5:0);
+            int a=Volley(rolls,hurt),b=Volley(enemyLine,enemyLineDamage),enemyRolls=enemyLine;
+            Apply(a,75,ref enemyTotal,ref enemyDamage,ref enemyLine,ref enemyLineDamage);
+            Apply(b+(site==2?2:0),75,ref ourTotal,ref ourDamage,ref ourLine,ref hurt);
+            report="Imperial: "+rolls+" rolls, "+a+" hits · Ottoman: "+enemyRolls+" rolls, "+b+" hits"+(site==2?" + 2 tower hits":"");
+            if(incendiary&&ourLine>0){fire=false;int extra=Volley(3,0);Apply(extra,75,ref enemyTotal,ref enemyDamage,ref enemyLine,ref enemyLineDamage);report+="\nGreek Fire: 3 rolls, "+extra+" hits";}
+            if(ourTotal==0||enemyTotal==0||enemyTotal*2<=enemy){End(ourTotal>0);return;}
+            var pane=MilitaryCanvas(Challenges[site],"fleet-orders","",showSceneHeading:false);
+            ControlSingleton.Instance.ReturnAction=()=>{};
+            CompactText(pane,Challenges[site]+" · Exchange "+round,.04f,.83f,.96f,.99f,28);
+            CompactText(pane,report+"\nImperial: "+ourTotal+" afloat · "+ourDamage+" damaged\nOttoman: "+enemyTotal+" afloat · "+enemyDamage+" damaged",.04f,.56f,.96f,.82f,23);
+            int slot=0;
+            void Order(string label,System.Action action){
+                float top=.54f-slot++*.10f;
+                CampaignHUD.MakeButton(pane,label,new Vector2(.04f,top-.085f),new Vector2(.96f,top),()=>{if(pane.gameObject.activeInHierarchy&&!finished)action();});
+            }
+            Order("Continue battle",()=>Exchange(false));
+            void Retreat(bool cover){
+                int line=cover?Mathf.CeilToInt(ourLine/10f):ourTotal;
+                int damaged=cover?Mathf.Min(hurt,line):ourDamage;
+                Apply(Volley(enemyLine,enemyLineDamage),cover?75:10,ref ourTotal,ref ourDamage,ref line,ref damaged);
+                End(false);
+            }
+            Order("Cover withdrawal · "+Mathf.CeilToInt(ourLine/10f)+" rearguard",()=>Retreat(true));
+            Order("Break off · Risk pursuit",()=>Retreat(false));
+            if(fire){
+                Order("Attack with Greek Fire · 3 closing rolls",()=>Exchange(true));
+                if(site==0)Order("Greek Fire screen · Withdraw safely",()=>End(false));
+            }
+        }
+        if(Random.Range(0,100)<chance){Exchange(false);return;}
+        if(site==1){
+            bool first=DailyLifeEvents.I("iMarmaraPrestige")==0;
+            if(first){Support(.02f);VariableSingleton.SetInt("iMarmaraPrestige",1);}
+            Finish(true,"The Ottoman fleet declines battle."+(first?" Domestic support +2.":""));return;
+        }
+        if(site==2){VariableSingleton.ChangeInt("iMoney",5000);Finish(true,"The convoy escort withdraws. Prize captured · 5,000 gold.");return;}
+        string[] goods={"iProvisions","iMaterials","iAmmunition","iCannons"},names={"provisions","materials","ammunition","cannons"};
+        int Price(int i)=>i==3?1000:Mathf.Max(1,SupplyEconomy.Price(goods[i]));
+        int cargo=Random.Range(0,3),amount=500/Price(cargo);
+        void Grant(int i,int quantity){if(i==0)SharedProvisions.Add(SharedProvisions.City,quantity);else VariableSingleton.ChangeInt(goods[i],quantity);}
+        var shop=MilitaryCanvas("Smugglers reach the City","fleet-orders","",showSceneHeading:false);
+        string gift="The blockade opens. The City receives "+amount+" "+names[cargo]+".";
+        CompactText(shop,gift,.04f,.78f,.96f,.97f,25);
+        void Accept(int i){
+            if(finished||(i>=0&&CouncilActions.Int("iMoney")<1000))return;
+            finished=true;Grant(cargo,amount);
+            if(i>=0){VariableSingleton.ChangeInt("iMoney",-1000);Grant(i,1000/Price(i));}
+            Finish(true,gift+(i>=0?" Additional "+names[i]+" purchased.":""));
+        }
+        ControlSingleton.Instance.ReturnAction=()=>Accept(-1);
+        for(int i=0;i<4;i++){int index=i;float top=.75f-.14f*i;
+            CampaignHUD.MakeButton(shop,"Buy "+1000/Price(i)+" "+names[i]+" · 1,000 gold",new Vector2(.04f,top-.12f),new Vector2(.96f,top),()=>Accept(index)).interactable=CouncilActions.Int("iMoney")>=1000;}
+        CampaignHUD.MakeButton(shop,"Leave the rest to private buyers",new Vector2(.04f,.04f),new Vector2(.96f,.16f),()=>Accept(-1));
     }
 }

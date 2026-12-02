@@ -71,7 +71,7 @@ fSiegeRamp,0
 fSultanRage,0.3
 bGalataIndependence,TRUE
 bMoreanDistraction,FALSE
-bStraitsOpen,FALSE
+bStraitsOpen,TRUE
 bTurkFleet,TRUE
 iGrandCannon,0
 iFleet,2

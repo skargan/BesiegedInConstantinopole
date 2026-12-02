@@ -36,11 +36,17 @@ public partial class CouncilUI
             foreach(var ship in ships)ship.OutlinePeers=ships;
         }else if(place==1){
             LocationHotspot.Create(holder.transform,"Return to the Palace",PalaceObjectContours.GardenToPalace,Palace);
+            LocationHotspot fountain=null;
+            fountain=LocationHotspot.Create(holder.transform,"Drink from the fountain",PalaceObjectContours.GardenFountain,()=>{
+                notice.text=PalaceLocations.DrinkFromFountain();fountain.SetSpent(PalaceLocations.FountainDays>0);
+            });
+            fountain.SetSpent(PalaceLocations.FountainDays>0);
             LocationHotspot.Create(holder.transform,"Hagia Sophia",new[]{new Vector2(.665f,.669f),new Vector2(.665f,.70f),new Vector2(.679f,.70f),new Vector2(.684f,.714f),new Vector2(.695f,.72f),new Vector2(.707f,.712f),new Vector2(.712f,.702f),new Vector2(.724f,.696f),new Vector2(.724f,.672f)},HagiaSophia);
         }else{
             LocationHotspot.Create(holder.transform,"Return to the Palace",HagiaPalacePortal(),Palace);
             LocationHotspot.Create(holder.transform,"Walk in the garden",HagiaGardenPortal(),Garden);
         }
+        LabelCouncilReturn("Imperial Council");
         int visitor=PalaceLocations.Visitor(place);
         bool locationFigure=visitor>=0 && PalaceCourtFigure.TryCreate(holder.transform,visitor,place,()=>{conversationLocation=place;GardenTalk(visitor,0);});
         if(visitor>=0 && !locationFigure){

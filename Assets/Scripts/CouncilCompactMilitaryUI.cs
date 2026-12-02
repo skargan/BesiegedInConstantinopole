@@ -97,7 +97,7 @@ public partial class CouncilUI
         FleetText(strength,"warships",.02f,.04f,.31f,.27f,19);
         FleetText(strength,"CONTROL OF THE SEA",.32f,.72f,.68f,.96f,21);
         FleetText(strength,NavalState.SeaControl,.32f,.25f,.68f,.73f,27);
-        FleetText(strength,"Outnumber their fleet to secure the sea",.32f,.02f,.68f,.29f,18);
+        FleetText(strength,"Dominance above 3:2 strength",.32f,.02f,.68f,.29f,18);
         FleetText(strength,"OTTOMAN",.69f,.72f,.98f,.96f,21);
         FleetText(strength,known?NavalState.EnemyShips.ToString("N0"):"Unknown",.69f,.25f,.98f,.73f,40);
         FleetText(strength,known?"Shipyards supply fortnightly":"Requires 2 camp agents",.69f,.02f,.98f,.29f,18);
@@ -105,22 +105,22 @@ public partial class CouncilUI
         var mission=CompactCard(pane,"Current mission",.585f,.81f);
         CompactText(mission,orders[order],.025f,.76f,.975f,.97f,27);
         CompactText(mission,ships==0?"No ships available. Construction takes 30 days.":effects[order],.025f,.56f,.975f,.77f,22);
-        CompactText(mission,order==3?"Participates in wall defence · No routine reports":order==2&&!VariableSingleton.GetBoolVariable("bStraitsOpen")?"Grain mission suspended: Bosphorus closed.":"Report in "+FleetOperations.DaysRemaining+" active siege days · 14–21-day cycle.",.025f,.22f,.63f,.55f,20);
+        CompactText(mission,FleetMissionRules.Restricted(order)?"Suspended · Imperial sea dominance required":order==3?"Standing orders":order==2&&!VariableSingleton.GetBoolVariable("bStraitsOpen")?"Grain mission suspended: Bosphorus closed.":"Report in "+FleetOperations.DaysRemaining+" active siege days · 14–21-day cycle.",.025f,.22f,.63f,.55f,20);
         CampaignHUD.MakeButton(mission,"Change mission",new Vector2(.65f,.30f),new Vector2(.975f,.55f),FleetOrders);
         var harbour=CompactCard(pane,"Harbour and command",.355f,.575f);
         CompactText(harbour,"HARBOUR & COMMAND",.025f,.78f,.975f,.98f,24);
         CompactText(harbour,"Great Chain: "+(VariableSingleton.GetBoolVariable("bGoldenHornChain")?"intact":"removed")+" · Artillery Ships: "+(TechnologySystem.Has("ArtilleryShips")?"active":"not researched"),.025f,.57f,.975f,.80f,21);
         float bonus=ships>0&&order==3?CourtRoster.Bonus(1,.05f,.15f)*100:0;
         CompactText(harbour,"Alvise Diedo: "+CourtRoster.Status(1),.025f,.36f,.975f,.58f,21);
-        CompactText(harbour,"Archer support +"+bonus.ToString("0")+"% while defending the Golden Horn.\nHarbour reports: 4 casualties per ship; Artillery Ships doubles this.",.025f,.035f,.975f,.37f,20);
+        if(bonus>0)CompactText(harbour,"Archer support +"+bonus.ToString("0")+"% while defending the Golden Horn.",.025f,.035f,.975f,.37f,20);
         var report=CompactCard(pane,"Latest naval battle",.235f,.345f);
-        CompactText(report,CouncilActions.Int("iNavalBattles")>0?"LAST BATTLE\nShips lost: ours "+CouncilActions.Int("iNavalOurLoss")+" · Ottoman "+CouncilActions.Int("iNavalEnemyLoss"):"LAST BATTLE\nNo naval battle has been fought.",.025f,.08f,.61f,.93f,22);
+        CompactText(report,CouncilActions.Int("iNavalBattles")>0?"LAST BATTLE\nShips lost: ours "+CouncilActions.Int("iNavalOurLoss")+" · Ottoman "+CouncilActions.Int("iNavalEnemyLoss"):"Naval expeditions",.025f,.08f,.61f,.93f,22);
         var battle=CampaignHUD.MakeButton(report,"Plan naval battle",new Vector2(.64f,.17f),new Vector2(.975f,.83f),ReviewNavalBattle);battle.interactable=ships>0&&NavalState.EnemyShips>0;
         var yard=CompactCard(pane,"Shipyards",.08f,.225f);
         CompactText(yard,"SHIPYARDS · "+queued+" building · "+SpecialistPersonnel.RepairingShips+" repairing",.025f,.72f,.975f,.98f,23);
-        CompactText(yard,building.Count==0?"No orders in progress.":building[0]+(building.Count>1?" · +"+(building.Count-1)+" orders":""),.025f,.44f,.975f,.72f,20);
+        if(building.Count>0)CompactText(yard,building.Count==0?"No orders in progress.":building[0]+(building.Count>1?" · +"+(building.Count-1)+" orders":""),.025f,.44f,.975f,.72f,20);
         CampaignHUD.MakeButton(yard,"Open shipyard",new Vector2(.025f,.04f),new Vector2(.975f,.42f),()=>Shipyard(Fleet));
-        CampaignHUD.MakeButton(pane,"Repair ships · "+SpecialistPersonnel.AvailableDamagedShips+" available",new Vector2(.025f,.015f),new Vector2(.63f,.067f),RepairDamagedShips);
+        if(SpecialistPersonnel.AvailableDamagedShips>0)CampaignHUD.MakeButton(pane,"Repair ships · "+SpecialistPersonnel.AvailableDamagedShips+" available",new Vector2(.025f,.015f),new Vector2(.63f,.067f),RepairDamagedShips);
         CampaignHUD.MakeButton(pane,"Return",new Vector2(.66f,.015f),new Vector2(.975f,.067f),()=>ControlSingleton.Instance.GoBack());
     }
 }

@@ -25,7 +25,10 @@ public sealed class SenateCapture:MonoBehaviour
         foreach(var size in new[]{new Vector2Int(1280,720),new Vector2Int(1600,900),new Vector2Int(1440,1080)}){
             Screen.SetResolution(size.x,size.y,false);yield return new WaitForSecondsRealtime(.4f);council.CivicRelations();yield return null;Canvas.ForceUpdateCanvases();
             Check(GameObject.Find("Senate title").GetComponent<TMP_Text>().alignment==TextAlignmentOptions.Center,"centred title");
-            Check(Painting().GetComponentsInChildren<LocationHotspot>().Length==10,"five groups, connected Galata flag and four distinct shortcuts");
+            Check(Painting().GetComponentsInChildren<LocationHotspot>().Length==12,"separate officer and noble silhouettes, connected Galata flag and four distinct shortcuts");
+            Check(Target("Officers",105,565).OutlinePeers.Length==2,"officers highlight together");
+            Check(Target("Noble households",780,590).OutlinePeers.Length==2,"noble households highlight together");
+            Check(Hit(Point(854,644))?.name!="Hotspot · Noble households","open stairs between nobles are excluded");
             string[] names={"Officers","Townspeople","Noble households","Clergy","Galata delegation"};float[] px={210,491,960,1257,1510};float[] py={541,552,555,563,569};
             for(int i=0;i<5;i++){
                 var target=Target(names[i],px[i],py[i]);Check(target.Shape.Length>25,"traced silhouette "+names[i]);Check(!target.Contains(new Vector2(.4f,.85f)),"sky outside delegation");
@@ -45,6 +48,14 @@ public sealed class SenateCapture:MonoBehaviour
             }
             ControlSingleton.Instance.GoBack();yield return null;Check(GameObject.Find("Senate scene")==null,"return leaves Senate");
         }
+        PreparationCampaign.SetGalataState(2);
+        council.CivicRelations();yield return null;Canvas.ForceUpdateCanvases();
+        var giovanni=Target("Giovanni Giustiniani",1401,550);
+        Check(giovanni.OutlinePeers.Length==3,"Giovanni, guards and flag highlight together");
+        Check(GameObject.Find("Hotspot · Bribe the podestà")==null,"autonomous delegation has no bribe shortcut");
+        giovanni.OnPointerEnter(new PointerEventData(EventSystem.current){position=Point(1401,550)});
+        ScreenCapture.CaptureScreenshot(Path.Combine(folder,"giovanni-outline.png"));yield return new WaitForSecondsRealtime(.2f);
+        ControlSingleton.Instance.GoBack();
         council.PrivateChamber();yield return null;Check(GameObject.Find("Private chamber painting").GetComponent<Image>().sprite!=null,"private chamber painting loads without former null reference");ControlSingleton.Instance.GoBack();yield return null;
         Check(errors.Count==0,"no runtime exceptions: "+string.Join("; ",errors));
     }

@@ -82,11 +82,12 @@ public static class ImperialTheme
         var words=caption!=null?caption.text.ToLowerInvariant():"";
         if(words=="return" || words=="cancel" || words=="resume")colors.normalColor=new Color(.48f,.85f,.78f,1);
         if(words.StartsWith("accept terms") || words.StartsWith("confirm surrender"))colors.normalColor=new Color(1,.42f,.37f,1);
-        colors.disabledColor=words=="active"?new Color(1f,.78f,.32f,1):new Color(.25f,.29f,.32f,1);colors.fadeDuration=.12f;button.colors=colors;
+        bool currentOrders = words == "current orders";
+        colors.disabledColor=currentOrders ? new Color(.52f,.83f,1f,1f) : words=="active"?new Color(1f,.78f,.32f,1):new Color(.25f,.29f,.32f,1);colors.fadeDuration=.12f;button.colors=colors;
         Frame(button.gameObject);
         ImperialButtonLight.Attach(button);
         var outline=button.GetComponent<Outline>();if(outline!=null)outline.enabled=false;
-        foreach(var label in button.GetComponentsInChildren<TMP_Text>(true)) { label.font=Font;label.color=Ivory; }
+        foreach(var label in button.GetComponentsInChildren<TMP_Text>(true)) { label.font=Font;label.color=currentOrders ? new Color(.65f,.88f,1f,1f) : Ivory; }
     }
     public static void Icon(Transform parent,int focus,Vector2 min,Vector2 max) {
         var obj=new GameObject("Ivory focus emblem",typeof(RectTransform),typeof(FocusIcon));obj.transform.SetParent(parent,false);

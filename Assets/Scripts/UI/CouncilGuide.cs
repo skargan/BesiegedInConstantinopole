@@ -1,3 +1,4 @@
+using System.Text;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -7,44 +8,94 @@ public partial class CampaignHUD
     const string CouncilGuideSeen = "iCouncilGuideSeen";
     ManagerUI guideCouncil;
     bool guideOpen;
+    bool guideShowsStatus;
+
+    internal bool CanShowCampaignStatTooltip => !HasModal || (guideOpen && guideShowsStatus);
 
     static readonly (string Title, string Brief, string Detail)[] CouncilGuide = {
+        ("Campaign status",
+         "At the top of the screen you can see the Emperor’s health, gold, population, materials, provisions and Secrets, along with your troops and the support of the city’s factions. Hover over any icon or number for more information.",
+         null),
         ("Siege overview",
-         "Check the condition of the city before spending your next turn. Compare the food remaining, the weakest source of support and any relief already on its way.",
-         "The food estimate uses the current stock and daily demand. One provision feeds 1,000 people for a day. Treat the estimate as a snapshot: changes in the population, treatment at the infirmary and incoming supplies can change how long the stores last."),
+         "See the state of the siege in one place. Compare your defences, supplies, reinforcements and support to decide what needs attention first. Open the relevant council screen for a fuller report or to issue orders.",
+         null),
         ("Military and recruitment",
-         "Recruit troops early enough for them to reach the walls. Visit the infirmary to see how many wounded could return to duty.",
-         "New recruits enter a queue with a ready date. Troops receiving drills remain available while their training improves. Wounded taken to the infirmary are out of action until they complete 15 days of treatment, with the pace limited by the monks and provisions available."),
+         "Organise and build up your army. You have four core troop types.\n\n"
+         + "• <b>Archers.</b> Your main source of damage as enemies advance. Their volleys thin the assault before it reaches the walls.\n"
+         + "• <b>Infantry.</b> Your cheapest recruits. They do their most important work when the enemy reaches the walls and the fighting closes.\n"
+         + "• <b>Cavalry.</b> Expensive, well-trained troops who can fight dismounted on the walls. Their greatest value is giving you the option to sally out and take the fight beyond the defences.\n"
+         + "• <b>Varangian Guard.</b> Your loyal bodyguard and elite reserve. Keep them ready for critical events and fighting at a breach.",
+         "<b>Recruitment</b>\nOrders enter a queue with a ready date. Recruit before you need the troops. Drilling existing soldiers improves their training while they remain available for duty.\n\n"
+         + "<b>Wounded and the infirmary</b>\nSome battle casualties are wounded and taken out of action. Those admitted need 15 days of treatment before returning to duty. Monks assigned to care and available provisions limit treatment.\n\n"
+         + "<b>Manpower</b>\nThe local pool is one tenth of the city’s population. Regulars already serving, queued recruits, regular wounded, and commitments such as specialist crews reduce how many people remain available. Foreign regulars do not draw from the local pool.\n\n"
+         + "<b>Varangian Guard</b>\nThe Guard can intervene in threats to the Emperor and fight at a breach. You can recruit five per calendar month before the siege, or five per seven-day siege period. They take 30 days to train. If Kjeld commands, the allowance rises to ten and training takes 15 days."),
         ("Fleet",
-         "Give the ships a mission that matches your immediate need. A fleet guarding the city serves a different purpose from one sent away on an operation.",
-         "The fleet and the harbour chain both matter to the Golden Horn. The chain protects the harbour entrance. Control of the Bosphorus affects routes through the strait separately. Check a mission’s commitments and return time before you dispatch ships."),
+         "Access to the sea has helped Constantinople survive for centuries. While the army holds the walls, your ships can defend the harbour, bring in grain and volunteers, or raid Ottoman shipping. New warships are costly, and a risky battle can cost you ships and crews you still need to survive the siege.",
+         "<b>The harbour chain</b>\nThe chain blocks the entrance to the Golden Horn while its defences hold. The Ottomans can try to breach the anchorage or bring ships overland behind it. The Bosphorus is a separate passage, and the Crimean grain mission depends on it staying open.\n\n"
+         + "<b>Mission commitments</b>\nYour whole fleet takes one order at a time. Ships sent to raid or bring supplies are unavailable to support the walls.\n\n"
+         + "<b>Fleet reports</b>\nReporting missions deliver results after 14–21 active siege days. Changing orders restarts that interval. Defending the Golden Horn produces no routine reports.\n\n"
+         + "<b>Land defence and sea dominance</b>\nSet the fleet to defend the Golden Horn to support the walls with arrows and cannon fire. Either side dominates at sea when it has more than one and a half times the other side’s operational ships. Otherwise the waters are contested."),
         ("Spies and intelligence",
-         "Send agents to learn what the Ottoman camp is doing and to disrupt its preparations. Use counterespionage to hunt spies inside the city.",
-         "Your agents in the enemy camp and Ottoman spies inside the city are separate counts. Deeper operations require enough agents in position. Read each operation’s requirements and risks before committing the turn."),
+         "The Roman Empire has long relied on spies. So have its enemies. Keep track of three groups.\n\n"
+         + "• <b>Our agents in the Ottoman camp.</b> Each agent reveals more about the army and its plans. An attempt on Mehmed’s life requires deep infiltration and can fail with serious consequences.\n"
+         + "• <b>Our agents in Ottoman provinces.</b> In former imperial lands, Greek-speaking communities and people loyal to the Emperor can be sources of information. Agents track what the provinces send to the siege, disrupt preparations and can help raise a rebellion.\n"
+         + "• <b>Enemy spies in Constantinople.</b> The Ottomans may send new infiltrators during the siege to sabotage the city. Their numbers are initially hidden. Use counter-espionage to hunt them.",
+         "<b>Launching operations</b>\nReview the cost, risk of losing an agent and effect on camp alert before committing. Camp operations can cost 1,000 gold or one Secret. A more alert camp makes most future operations riskier.\n\n"
+         + "<b>Preparing a rebellion</b>\nUse War Beyond the Walls to build provincial networks and review local conditions. Prepare support before you commit to an uprising.\n\n"
+         + "<b>Rebellions</b>\nAn uprising can draw Ottoman attention and resources away from Constantinople. Track the fighting and resolve who governs the province when the opportunity arises.\n\n"
+         + "<b>Delaying Ottoman operations</b>\nDisruption buys time by adding days to the delay shown in the intelligence summary. Use the breathing room for repairs or arrivals.\n\n"
+         + "<b>Agents in the Ottoman camp</b>\nEach additional agent unlocks another report or option.\n"
+         + "• <b>1.</b> Ottoman field army strength and counts by troop type.\n"
+         + "• <b>2.</b> Ottoman artillery and fleet, including whether the great bombard is deployed.\n"
+         + "• <b>3.</b> Food remaining in the Ottoman camp.\n"
+         + "• <b>4.</b> The camp’s rate of food consumption.\n"
+         + "• <b>5.</b> The Sultan’s fury.\n"
+         + "• <b>6.</b> Detailed intelligence on informed choices, including exact odds and known commitments or rewards.\n"
+         + "• <b>7.</b> Ottoman morale and their next operation.\n"
+         + "• <b>8.</b> The number of enemy spies in the city and the Ottoman assessment of your defences.\n"
+         + "• <b>9.</b> The Ottoman strategic plan.\n"
+         + "• <b>10.</b> The option to review an attempt on Mehmed’s life."),
         ("The Palace",
-         "Speak to your court and visit the palace rooms. Use conversations to understand what your advisers want before asking them to support you.",
-         "A character’s loyalty belongs to that person. The Senate tracks the support of whole groups. Court appointments and favours can matter well after the conversation in which you make them."),
+         "Visit the palace rooms and speak with your advisers, companions and guests. Conversations reveal what each person wants and where their loyalties lie. Court appointments and favours can bear fruit well after the conversation in which you make them. The Senate tracks the support of wider groups in the city.",
+         null),
         ("Rest",
-         "Rest when the Emperor needs time to recover or when you are ready to move on. Check your pending orders and supplies before you confirm.",
-         "Rest advances the campaign through the normal turn sequence. Scheduled arrivals and other dated effects resolve as time passes. During the siege the Ottomans also have their own activity phase."),
+         "Rest when the Emperor needs to recover or you are ready to move on. Rest advances the turn, so check your supplies and pending orders first. Dated orders and arrivals come due as time passes, and during the siege the Ottomans take their own turn.",
+         "Some events appear automatically as the campaign advances. Others need a certain date, situation or earlier decision. Read the choices and select one. It can change resources, relationships, or what happens later. Watch for the hourglass on choices that advance time."),
         ("Defence of the walls",
-         "Inspect the active line and repair it before the next assault. Check which line the defence will fall back to before ordering a retreat.",
-         "The landward defence has outer, middle and inner lines. Repair orders use engineering capacity and materials. The sea walls have their own garrison and integrity. Review both when a coastal attack is expected."),
+         "Inspect the active line, its garrison and its condition before the next assault. Repair orders use engineers and materials. The landward defence has outer, middle and inner lines, so check where the army will fall back before ordering a retreat. The sea walls have their own garrison and integrity.",
+         "<b>The moat</b>\nThe moat slows attackers on the approach and gives defenders more time to fire. Watch its protection fall as Ottoman crews fill it.\n\n"
+         + "<b>The sea walls</b>\nAssign troops to the coast and track its integrity separately from the land walls. Review both the garrison and access to the Golden Horn when a coastal assault threatens.\n\n"
+         + "<b>Ottoman siege engines</b>\nSiege ramps and towers help assault troops reach the defenders. Battering rams threaten the gates, and arrow shields protect troops on the approach. Check the progress of the works before deciding where to reinforce.\n\n"
+         + "<b>Cannons</b>\nYour guns help break up assaults. Keep ammunition in reserve, and use counter-battery fire when you have unlocked it to destroy Ottoman guns. Ottoman bombardment damages the walls, so track their batteries and repair the line while you have time."),
         ("The Senate",
-         "Meet the groups whose support keeps the city functioning. Attend to a delegation when its support is falling and check what its demands will cost.",
-         "The army, townspeople, nobility and clergy have separate support values. The city can fall politically before its walls give way. Galata’s entry reflects who governs it, including Giovanni’s loyalty if he takes control."),
-        ("Diplomacy and court",
-         "Look beyond the city for grain, troops and allies. Check current goodwill and allow time for any help to arrive.",
-         "An agreement and its delivery are separate steps. Check whether aid is promised, travelling, or already available. Some agreements require an envoy or a specific concession, and transport can face delays or hazards."),
+         "The Senate is where you manage relations with the city’s four factions and with Galata. Check whose support is slipping, speak with its delegation and weigh what its demands will cost. A collapse in domestic support can end the campaign before the walls give way.",
+         "• <b>The army.</b> Soldiers respond to pay, morale and the choices you make when committing them to battle.\n"
+         + "• <b>The townspeople.</b> Food, civilian hardship and how you share the burden of the siege affect public support.\n"
+         + "• <b>The nobility.</b> The great families take an interest in their privileges, appointments and demands on their wealth.\n"
+         + "• <b>The clergy.</b> Religious policy, especially the Union of Florence, can decide how firmly the Church backs you.\n"
+         + "• <b>Galata.</b> The Genoese colony across the Golden Horn has its own interests. Your treatment of its trade and autonomy can change its goodwill. If Giovanni takes control, his personal loyalty takes the place of Galata’s goodwill."),
+        ("Diplomacy and Court",
+         "Diplomacy had long been central to Roman government. By the mid-fifteenth century, Constantinople’s rulers knew the isolated city could scarcely withstand Ottoman power alone. As Emperor, you can bargain for grain, troops or allies. Allow time for help to arrive. An agreement made early may decide whether the city survives.",
+         "<b>Agreements and delivery</b>\nA promise of aid is the first step. Check when an envoy will reach the court, what concessions the agreement requires, and when any troops or cargo are due. Advance orders leave time for distance and delays.\n\n"
+         + "<b>Mercenaries</b>\nHire troops through brokers. Review the price, the size of the company and when it can enter service before you commit the treasury.\n\n"
+         + "<b>Diplomatic attitude</b>\nAttitude ranges from Hostile to Allied. It affects how quickly a resident envoy can build goodwill and whether a court can be asked to enter the war.\n\n"
+         + "<b>Goodwill</b>\nGoodwill is the numerical starting point for the odds of securing aid. Church policy, your focus, advisers and events can modify the final chance. Read the breakdown before making a request.\n\n"
+         + "<b>War Beyond the Walls</b>\nForeign allies and provincial networks can bring the war to Ottoman territory. Check who is mobilising, where enemy supplies and reinforcements come from, and where a new front might divert them."),
         ("Research and Rediscovery",
-         "Spend Secrets to unlock an improvement suited to your plans. Visit Monastic Research to assign monks between the infirmary and study.",
-         "Unlocking a technology spends the displayed Secrets immediately. During the siege, assigned monks produce research progress toward another Secret. At the standard rate one assigned monk contributes one point per day, and 1,000 points produce a Secret. Monks assigned to research cannot tend the wounded at the same time."),
+         "Greek scholars and manuscripts helped accelerate the Renaissance. Here in Constantinople, scholars and libraries still preserve remarkable knowledge, though much has been lost or left unused. Set monks to search the old manuscripts at Blachernae and invite inventors and travellers from Italy and beyond. Put what they rediscover or invent to work in the city’s defence.",
+         "Unlocking a technology spends the displayed Secrets immediately. During the siege, each assigned monk contributes one research point per day at the standard rate. Every 1,000 points yield a Secret. Divide your monks between research and care for the wounded."),
         ("Treasury and market",
-         "Buy what the city needs and compare the market’s capacity with the rate you consume supplies. Arrange other sources of grain before the stock runs low.",
-         "A market purchase is limited by the supply available that day. A full purchase can still cover only part of the city’s daily needs. Use the food estimate and the arrival dates of shipments to decide how early to act."),
+         "Buy what the city needs while supplies are available. The market is severely constrained once the siege begins. Orders are limited by the stock available that day, and even buying all the grain on offer may cover only part of your daily needs. Compare the city’s food reserves with the arrival dates of other shipments before committing gold.",
+         null),
         ("Decision Journal",
-         "Revisit your earlier orders and their outcomes. Use the journal to reconnect a new development with the decision that set it in motion.",
-         "Reading a past entry does not run the event again. Use the recorded outcomes to review what actually changed and the strategic summaries to see which commitments are still pending.")
+         "Use the journal to check where the campaign stands and what brought you there.\n\n"
+         + "• <b>Strategic Status.</b> Check ongoing conditions, such as whether you accepted the Union of Florence or stayed on the Orthodox path.\n"
+         + "• <b>Palace Administration.</b> Look up purchases, recruitment orders, losses and other public reports by date.\n"
+         + "• <b>Emperor’s Decisions.</b> Find events by date and title. Review the original choices, see what you selected and open its recorded outcome.",
+         null),
+        ("Curiosities and discoveries",
+         "Look beyond the menus. Hover over the scenery for objects you can inspect, such as the shelves in the palace library. Try speaking to people you meet along the way. A careful look or a conversation can uncover stories, opportunities or Secrets.",
+         null)
     };
 
     public void ObserveCouncilForGuide(ManagerUI council)
@@ -70,31 +121,48 @@ public partial class CampaignHUD
         }
 
         modal = Panel(canvas.transform, "Imperial Council guide", Vector2.zero, Vector2.one);
-        modal.GetComponent<Image>().color = new Color(.015f, .022f, .034f, .64f);
-        var card = Panel(modal.transform, "Guide card", new Vector2(.235f,.225f), new Vector2(.765f,.775f));
+        var shade = modal.GetComponent<Image>();
+        shade.color = new Color(.015f, .022f, .034f, .22f);
+        guideShowsStatus = step == 0;
+        if (guideShowsStatus) {
+            // Keep the status hover targets reachable while blocking council orders and the campaign menu.
+            shade.raycastTarget = false;
+            Panel(modal.transform,"Council input shield",Vector2.zero,new Vector2(1,.88f)).GetComponent<Image>().color = Color.clear;
+            Panel(modal.transform,"Menu input shield",new Vector2(.885f,.88f),Vector2.one).GetComponent<Image>().color = Color.clear;
+        }
+
+        bool compact = step < 0 || (!detail && (step == 0 || step == 1 || step == 5 || step == 6 || step == 11));
+        var cardBounds = compact ? Rect.MinMaxRect(.295f,.25f,.705f,.73f)
+            : Rect.MinMaxRect(.295f,.18f,.705f,.77f);
+        if (step >= 0) DrawGuidePointer(step,cardBounds);
+
+        var card = Panel(modal.transform, "Guide card", cardBounds.min, cardBounds.max);
         ImperialTheme.Panel(card);
 
         string title = step < 0 ? "Imperial Council" : CouncilGuide[step].Title;
         string copy = step == -2
-            ? "You are in " + VariableSingleton.GetDate().Year + ". The campaign begins in 1452 with one turn per month. When the siege begins on 6 April 1453, turns become daily.\n\nOrders marked with this hourglass move time forward."
+            ? "The campaign begins in January 1452 with one turn per month. When the siege begins on 6 April 1453, each turn becomes one day.\n\nOrders marked with this hourglass move time forward."
             : step == -1 ? "Tour the council to see what each room is for."
-            : detail ? CouncilGuide[step].Detail : CouncilGuide[step].Brief;
+            : detail ? GuideDetails(step) : CouncilGuide[step].Brief;
 
-        var heading = Label(card.transform,title,new Vector2(.07f,.77f),new Vector2(.93f,.94f),40);
+        var heading = Label(card.transform,title,new Vector2(.06f,.85f),new Vector2(.94f,.96f),34);
         heading.alignment = TextAlignmentOptions.Center;
+        heading.enableAutoSizing = true;
+        heading.fontSizeMin = 21;
+        heading.fontSizeMax = 34;
+        heading.color = ImperialTheme.Gold;
         if (step >= 0) {
-            var progress = Label(card.transform,(detail ? "Additional information · " : "")+(step+1)+" / "+CouncilGuide.Length,
-                new Vector2(.07f,.69f),new Vector2(.93f,.78f),20);
+            var progress = Label(card.transform,(detail ? GuideDetailLabel(step)+" · " : "")+(step+1)+" / "+CouncilGuide.Length,
+                new Vector2(.07f,.785f),new Vector2(.93f,.85f),18);
             progress.alignment = TextAlignmentOptions.Center;
         }
-        var body = Label(card.transform,copy,new Vector2(.09f,step == -2 ? .29f : .34f),new Vector2(.91f,.69f),27);
-        body.alignment = TextAlignmentOptions.MidlineLeft;
-        body.enableAutoSizing = true;
-        body.fontSizeMin = 20;
-        body.fontSizeMax = 27;
+        bool palaceExample = step == CouncilGuide.Length-1;
+        var image = detail && step == 6 ? Resources.Load<Texture2D>("UI/CouncilGuide/opening-focus")
+            : palaceExample ? Resources.Load<Texture2D>("UI/MidnightMosaic/Locations/palace-interior") : null;
+        DrawGuideCopy(card.transform,copy,step,image,palaceExample);
 
         if (step == -2) {
-            var hourglass = Panel(card.transform,"Turn hourglass example",new Vector2(.46f,.19f),new Vector2(.54f,.30f)).GetComponent<Image>();
+            var hourglass = Panel(card.transform,"Turn hourglass example",new Vector2(.46f,.175f),new Vector2(.54f,.30f)).GetComponent<Image>();
             hourglass.sprite = TurnActionButton.Emblem;
             hourglass.color = Color.white;
             hourglass.preserveAspect = true;
@@ -107,12 +175,166 @@ public partial class CampaignHUD
             AddGuideButton(card.transform,"Return",.34f,.66f,()=>DrawCouncilGuide(step));
         } else {
             if (step > 0) AddGuideButton(card.transform,"Previous",.06f,.25f,()=>DrawCouncilGuide(step-1));
-            AddGuideButton(card.transform,"Additional information",.265f,.735f,()=>DrawCouncilGuide(step,true));
+            if (CouncilGuide[step].Detail != null)
+                AddGuideButton(card.transform,GuideDetailLabel(step),.265f,.735f,()=>DrawCouncilGuide(step,true));
             if (step+1 < CouncilGuide.Length)
                 AddGuideButton(card.transform,"Next",.75f,.94f,()=>DrawCouncilGuide(step+1));
             else
                 AddGuideButton(card.transform,"Done",.75f,.94f,FinishCouncilGuide);
         }
+    }
+
+    static string GuideDetailLabel(int step)
+    {
+        switch (step) {
+            case 2: return "Deeper troop mechanics";
+            case 3:
+            case 4:
+            case 7: return "Deeper mechanics";
+            case 6: return "About events";
+            case 8: return "More about factions";
+            case 9: return "More about diplomacy";
+            default: return "Additional information";
+        }
+    }
+
+    static string GuideDetails(int step)
+    {
+        string copy = CouncilGuide[step].Detail;
+        if (CouncilGuide[step].Title != "Research and Rediscovery") return copy;
+        var catalogue = new StringBuilder(copy).Append("\n\n<b>Technologies</b>");
+        foreach (var tech in TechnologySystem.All)
+            catalogue.Append("\n• <b>").Append(tech.Name).Append(".</b> ").Append(tech.Effect);
+        return catalogue.ToString();
+    }
+
+    static void DrawGuideCopy(Transform card,string copy,int step,Texture2D illustration,bool palaceExample)
+    {
+        float bottom = step == -2 ? .31f : .21f;
+        float top = illustration == null ? .76f : .43f;
+        if (illustration != null) {
+            var region = Panel(card,"Example region",new Vector2(.075f,.46f),new Vector2(.925f,.76f));
+            region.GetComponent<Image>().color = Color.clear;
+            var frame = Panel(region.transform,"Tutorial example",Vector2.zero,Vector2.one);
+            var aspect = frame.AddComponent<AspectRatioFitter>();
+            aspect.aspectMode = AspectRatioFitter.AspectMode.FitInParent;
+            aspect.aspectRatio = (float)illustration.width/illustration.height;
+            var art = new GameObject(palaceExample ? "Palace shelf example" : "Opening event screenshot",
+                typeof(RectTransform),typeof(RawImage));
+            art.transform.SetParent(frame.transform,false);
+            var artRect = (RectTransform)art.transform;
+            artRect.anchorMin = Vector2.zero;
+            artRect.anchorMax = Vector2.one;
+            artRect.offsetMin = Vector2.one*3;
+            artRect.offsetMax = -Vector2.one*3;
+            art.GetComponent<RawImage>().texture = illustration;
+            art.GetComponent<RawImage>().raycastTarget = false;
+            if (palaceExample) DrawGuideShelfExample(art.transform);
+            ImperialTheme.Frame(frame);
+        }
+        var viewport = Panel(card,"Guide text viewport",new Vector2(.075f,bottom),new Vector2(.904f,top));
+        viewport.GetComponent<Image>().color = Color.clear;
+        viewport.AddComponent<RectMask2D>();
+        var scroll = viewport.AddComponent<ScrollRect>();
+        scroll.viewport = (RectTransform)viewport.transform;
+        scroll.horizontal = false;
+        scroll.movementType = ScrollRect.MovementType.Clamped;
+        scroll.scrollSensitivity = 35;
+
+        var body = Label(viewport.transform,copy,new Vector2(0,1),Vector2.one,22);
+        body.alignment = TextAlignmentOptions.TopLeft;
+        body.rectTransform.pivot = new Vector2(.5f,1);
+        body.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+        scroll.content = body.rectTransform;
+        AddScrollbar(scroll,card,new Vector2(.927f,bottom),new Vector2(.946f,top));
+    }
+
+    static void DrawGuideShelfExample(Transform art)
+    {
+        var shape = PalaceObjectContours.LibraryShelves[2];
+        var shelf = LocationHotspot.Create(art,"Palace library",shape,null);
+        shelf.raycastTarget = false;
+        shelf.SetHighlighted(true);
+        var caption = (RectTransform)shelf.transform.Find("Hover label");
+        caption.anchorMin = caption.anchorMax = new Vector2(.25f,.58f);
+        caption.anchoredPosition = Vector2.zero;
+        caption.sizeDelta = new Vector2(145,27);
+        caption.GetComponentInChildren<TMP_Text>().fontSize = 17;
+
+        var cursorTexture = Resources.Load<Texture2D>(ByzantineCursor.ResourcePath);
+        if (cursorTexture == null) return;
+        var centre = Vector2.zero;
+        foreach (var point in shape) centre += point;
+        centre /= shape.Length;
+        var hand = new GameObject("Example cursor",typeof(RectTransform),typeof(RawImage));
+        hand.transform.SetParent(art,false);
+        var rect = (RectTransform)hand.transform;
+        rect.anchorMin = rect.anchorMax = centre;
+        rect.pivot = ByzantineCursor.Hotspot;
+        rect.sizeDelta = Vector2.one*31;
+        rect.anchoredPosition = Vector2.zero;
+        var image = hand.GetComponent<RawImage>();
+        image.texture = cursorTexture;
+        image.uvRect = new Rect(0,0,.5f,1);
+        image.raycastTarget = false;
+    }
+
+    void DrawGuidePointer(int step,Rect card)
+    {
+        RectTransform target;
+        if (step == 0)
+            target = canvas.transform.Find("Campaign Status") as RectTransform;
+        else if (step == CouncilGuide.Length-1)
+            target = guideCouncil.transform.Find("The Palace") as RectTransform;
+        else
+            target = guideCouncil.transform.Find(CouncilGuide[step].Title == "Rest" ? "ButtonToContinue" : CouncilGuide[step].Title) as RectTransform;
+        if (target == null) return;
+
+        Canvas.ForceUpdateCanvases();
+        var overlay = (RectTransform)modal.transform;
+        var corners = new Vector3[4];
+        target.GetWorldCorners(corners);
+        var min = Rect.PointToNormalized(overlay.rect,overlay.InverseTransformPoint(corners[0]));
+        var max = Rect.PointToNormalized(overlay.rect,overlay.InverseTransformPoint(corners[2]));
+        if (step == 0) {
+            min.x += .004f;
+            max.x -= .004f;
+            max.y -= .004f;
+        }
+
+        const float thicknessX = .0015f, thicknessY = .0026f;
+        GuideMark("Highlight bottom",min,new Vector2(max.x,min.y+thicknessY));
+        GuideMark("Highlight top",new Vector2(min.x,max.y-thicknessY),max);
+        GuideMark("Highlight left",min,new Vector2(min.x+thicknessX,max.y));
+        GuideMark("Highlight right",new Vector2(max.x-thicknessX,min.y),max);
+
+        if (step == 0) {
+            const float pointerX = .65f;
+            GuideMark("Status pointer",new Vector2(pointerX-thicknessX*.5f,card.yMax),
+                new Vector2(pointerX+thicknessX*.5f,min.y));
+            return;
+        }
+
+        bool left = max.x < card.center.x;
+        float targetX = left ? max.x : min.x;
+        float cardX = left ? card.xMin : card.xMax;
+        float targetY = (min.y+max.y)*.5f;
+        float cardY = Mathf.Clamp(targetY,card.yMin+.025f,card.yMax-.025f);
+        float elbowX = (targetX+cardX)*.5f;
+        GuideMark("Pointer to selection",new Vector2(Mathf.Min(targetX,elbowX),targetY-thicknessY*.5f),
+            new Vector2(Mathf.Max(targetX,elbowX),targetY+thicknessY*.5f));
+        if (!Mathf.Approximately(cardY,targetY))
+            GuideMark("Pointer bend",new Vector2(elbowX-thicknessX*.5f,Mathf.Min(cardY,targetY)-thicknessY*.5f),
+                new Vector2(elbowX+thicknessX*.5f,Mathf.Max(cardY,targetY)+thicknessY*.5f));
+        GuideMark("Pointer from guide",new Vector2(Mathf.Min(cardX,elbowX),cardY-thicknessY*.5f),
+            new Vector2(Mathf.Max(cardX,elbowX),cardY+thicknessY*.5f));
+    }
+
+    void GuideMark(string name,Vector2 min,Vector2 max)
+    {
+        var mark = Panel(modal.transform,name,min,max).GetComponent<Image>();
+        mark.color = new Color(1f,.79f,.38f);
+        mark.raycastTarget = false;
     }
 
     static void AddGuideButton(Transform parent,string label,float left,float right,UnityEngine.Events.UnityAction action)

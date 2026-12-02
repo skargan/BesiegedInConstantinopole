@@ -123,7 +123,7 @@ public sealed class CompactMilitaryCapture : MonoBehaviour
         FindButton(GameObject.Find("Command desk").transform,"Change mission").onClick.Invoke();
         yield return null;
         var page=GameObject.Find("Council screen").transform;
-        Check(page.Find("Scene heading")==null&&page.GetComponentsInChildren<TMP_Text>().Count(t=>t.text=="Orders for the Fleet")==1,"Fleet orders has one heading");
+        Check(page.Find("Scene heading")==null&&page.GetComponentsInChildren<TMP_Text>().Count(t=>t.text=="Standing orders for the fleet")==1,"Fleet orders has one heading");
         int turn=VariableSingleton.Turn;
         for(int mission=0;mission<5;mission++){
             page.Find("Command desk/Fleet mission "+mission).GetComponentInChildren<Button>().onClick.Invoke();

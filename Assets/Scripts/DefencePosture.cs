@@ -33,6 +33,7 @@ public static class DefencePosture {
   int[] values={0,25,50,75,100};for(int i=0;i<5;i++){int n=values[i];float x=.04f+i*.185f;CampaignHUD.MakeButton(panel.transform,(SeaPercent==n?"✓ ":"")+n+"% to sea walls",new Vector2(x,.36f),new Vector2(x+.175f,.47f),()=>{VariableSingleton.SetInt("iSeaGarrisonPercent",n);UnityEngine.Object.Destroy(panel);Show(manager,after);});}
   CampaignHUD.MakeButton(panel.transform,Dismounted?"Dismount cavalry: ON":"Dismount cavalry: OFF · kept in reserve",new Vector2(.04f,.19f),new Vector2(.63f,.31f),()=>{VariableSingleton.SetInt("iWallCavalry",Dismounted?0:1);UnityEngine.Object.Destroy(panel);Show(manager,after);});
   var repair=CampaignHUD.MakeTurnButton(panel.transform,"Repair sea walls\n500 gold · "+RepairMaterials+" materials",new Vector2(.66f,.19f),new Vector2(.96f,.31f),()=>{if(Repair(out var report)){UnityEngine.Object.Destroy(panel);ActionResults.Instance.Message=report;manager.CompleteAction();}});repair.interactable=after==null&&Integrity<100&&CouncilActions.Int("iMoney")>=500&&CouncilActions.Int("iMaterials")>=RepairMaterials;
-  CampaignHUD.MakeButton(panel.transform,"Confirm dispositions",new Vector2(.30f,.035f),new Vector2(.70f,.14f),()=>{UnityEngine.Object.Destroy(panel);after?.Invoke();});
+  bool confirmed=false;
+  CampaignHUD.MakeButton(panel.transform,"Confirm dispositions",new Vector2(.30f,.035f),new Vector2(.70f,.14f),()=>{if(confirmed)return;confirmed=true;ManagerUI.CommitImperialOrder();UnityEngine.Object.Destroy(panel);after?.Invoke();});
  }
 }

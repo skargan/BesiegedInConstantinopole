@@ -32,6 +32,9 @@ public class VariableSingleton : MonoBehaviour
         EspionageSystem.AdvanceTurn();
         turn++;
         if (Instance.overrideTurn > -1) { turn = Instance.overrideTurn; Instance.overrideTurn = -1; }
+        if (PreparationCampaign.Active && previousDate < PreparationCampaign.RumeliOperational
+            && GetDate() >= PreparationCampaign.RumeliOperational && MapLandmarks.Outcome <= 1)
+            ChangeBool("bStraitsOpen", false);
         if(CompletedSiegeDays>0 && TechnologySystem.Has("RomanTaxation"))
         {
             int income=PopulationAccounting.Tax(); ChangeInt("iMoney",income);
@@ -454,6 +457,9 @@ public class VariableSingleton : MonoBehaviour
         iDict["iCampAlert"] = 0; // Saves from before the alert system start at zero.
         foreach (var pair in data.ints) iDict[pair.key] = pair.value;
         NeutraliseRetiredFactions();
+        // Repair the old closed starting flag in pre-fortress preparation saves.
+        if (PreparationCampaign.Active && GetDate() < PreparationCampaign.RumeliOperational)
+            ChangeBool("bStraitsOpen", true);
         if(!data.ints.Any(v=>v.key=="iOttDirectorVersion"))iDict["iOttDirectorVersion"]=0;
         iDict["iPopulation"] = checked((int)PopulationAccounting.Count(data));
         iDict.Remove("iPopulationRemainder");

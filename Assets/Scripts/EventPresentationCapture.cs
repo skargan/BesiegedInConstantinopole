@@ -64,6 +64,10 @@ public sealed class EventPresentationCapture : MonoBehaviour
             for(int n=0;n<40&&!FindObjectsOfType<Yarn.Unity.OptionButton>().Any(o=>o.IsInteractable());n++)yield return new WaitForSecondsRealtime(.15f);
             yield return new WaitForSecondsRealtime(.3f);Canvas.ForceUpdateCanvases();
             var options=FindObjectsOfType<Yarn.Unity.OptionButton>();Check(options.Length>=5,"actual preparation focus choices rendered");
+            foreach (var choice in options.Where(o => o.IsInteractable())) {
+                var caption = choice.GetComponentInChildren<TMP_Text>().text;
+                Check(caption.StartsWith("<b>") && caption.IndexOf("<b>", 3, StringComparison.Ordinal) < 0 && caption.Contains("</b> — ") && !caption.Contains("Our focus will be"), "one bold focus title with regular explanation");
+            }
             var scrolls=FindObjectsOfType<ScrollRect>();var narrative=scrolls.First(s=>s.content!=null&&s.content.GetComponent<TMP_Text>()!=null&&s.name.Contains("narrative"));
             Check(narrative.viewport.GetComponent<RectMask2D>()!=null,"narrative has clipping viewport");Check(narrative.content.GetComponent<TMP_Text>().maskable,"narrative text obeys mask");
             Check(narrative.content.rect.height>narrative.viewport.rect.height,"long narrative scrolls");

@@ -184,3 +184,5 @@ November 30 Archer Training lesson: OpenAI image generations 8c30f872-625b-4756-
 Palace Library, Sunset of an Empire. Local chessboard and cannon vignette edits from OpenAI image generations eb915e79-e91a-44b8-8202-22fecfb9bdec and 288803eb-9268-48a4-87a7-31f211365b59. Selected edits composited over the existing 1536 by 1024 page.
 
 Sunset of an Empire chess revision. OpenAI image generation selected 14e29296-d977-45ba-848a-98ca3925c578 after board and piece-count revisions. The chess region was composited into the 1536 by 1024 page. The cannon vignette and right text area retain their preceding pixels.
+
+Sally out menu, 2 December 2026. `UI/MidnightMosaic/Scenes/sally-out.png` is a 1536 × 1024 OpenAI built-in image generation, `exec-0a36a43f-2c57-4087-be05-710cb0f40a2e`. A landscape revision of `exec-24c4cdb1-411f-4cf6-bd72-c7c796605c0a` shows a Byzantine officer directing mounted troops through a gate of the Theodosian walls toward distant Ottoman batteries. The composition keeps all three elements inside the left-hand menu pane.

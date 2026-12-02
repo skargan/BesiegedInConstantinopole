@@ -51,7 +51,11 @@ public partial class CouncilUI
             input.text=marketQuantities[index].ToString();
 
             var buy=CampaignHUD.MakeButton(row.transform,"Buy",new Vector2(.55f,.08f),new Vector2(.975f,.46f),()=>{
-                if(SupplyEconomy.Buy(resource,marketQuantities[index],out var report))VariableSingleton.Instance.Save();
+                if(SupplyEconomy.Buy(resource,marketQuantities[index],out var report))
+                {
+                    ManagerUI.CommitImperialOrder();
+                    VariableSingleton.Instance.Save();
+                }
                 Market();notice.text=report;
             });
             buy.gameObject.name="Market buy "+resource;MarketButtonText(buy,22);

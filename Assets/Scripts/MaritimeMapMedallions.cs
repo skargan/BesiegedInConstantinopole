@@ -101,6 +101,6 @@ public sealed class MaritimeMapMedallions : MonoBehaviour, IPointerEnterHandler,
     {
         var council=FindObjectOfType<CouncilUI>(true);if(council==null)return;
         WarTheatreUI.Close();council.Fleet();
-        ControlSingleton.Instance.ReturnAction=()=>{council.Hide();WarTheatreUI.Show();};
+        ControlSingleton.Instance.ReturnAction=()=>{council.Hide();WarTheatreUI.Reopen();};
     }
 }

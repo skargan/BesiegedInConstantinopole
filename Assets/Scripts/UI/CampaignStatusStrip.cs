@@ -121,7 +121,7 @@ public sealed class CampaignStatTooltip : MonoBehaviour, IPointerEnterHandler, I
     void Clear() {if(panel!=null)Destroy(panel);panel=null;}
     void Show()
     {
-        if(panel!=null||!VariableSingleton.IsInitialized||CampaignHUD.Instance.HasModal)return;
+        if(panel!=null||!VariableSingleton.IsInitialized||!CampaignHUD.Instance.CanShowCampaignStatTooltip)return;
         var canvas=GetComponentInParent<Canvas>();
         var corners=new Vector3[4];((RectTransform)transform).GetWorldCorners(corners);
         float centre=(corners[0].x+corners[2].x)*.5f/Screen.width;

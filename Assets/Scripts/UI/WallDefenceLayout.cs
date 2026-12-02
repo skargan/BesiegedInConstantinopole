@@ -7,6 +7,11 @@ public static class WallDefenceLayout
 {
     static readonly string[] Keys = {"fOuterWall", "fMiddleWall", "fInnerWall", "fMoat"};
     static readonly string[] Names = {"Theodosian Wall", "Constantinian Wall", "Severan Wall", "Moat"};
+    static readonly string[] WallNotes = {
+        "<b>Defence bonus +20</b>\nBuilt under Theodosius II in the early fifth century, these walls enclosed the city’s western expansion. A moat and two lines of walls shielded the approach from Thrace. The land walls withstood repeated sieges and formed Constantinople’s main defence in 1453.",
+        "<b>Defence bonus +10</b>\nConstantine raised this circuit in the fourth century as he enlarged ancient Byzantium. By 1453 the old line had largely disappeared and played no part in the siege. You can rebuild it here as a shorter defensive line.",
+        "<b>Defence bonus +0</b>\nThe Severan circuit dates to the rebuilding of Byzantium under Septimius Severus around the turn of the third century. It enclosed a much smaller city near the eastern end of the peninsula. In the campaign it is the oldest and weakest line of defence."
+    };
 
     public static void Apply(GameObject root, ManagerUI manager)
     {
@@ -29,6 +34,7 @@ public static class WallDefenceLayout
                 {
                     var button=CampaignHUD.MakeButton(panel,Names[i],new Vector2(.04f,top-.074f),new Vector2(.96f,top),()=>actions.GetSelection(Keys[index]));
                     button.name="Wall row "+Keys[i];
+                    CampaignChoiceTooltip.Attach(button,WallNotes[i]);
                 }
                 else
                 {

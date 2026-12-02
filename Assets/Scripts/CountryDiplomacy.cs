@@ -74,7 +74,7 @@ public static class CountryDiplomacy
     {
         if(VariableSingleton.Instance!=null)
             foreach(var value in VariableSingleton.Instance.CaptureState().ints)
-                if(value.key.StartsWith(Prefix,StringComparison.Ordinal))VariableSingleton.SetInt(value.key,0);
+                if(value.key.StartsWith(Prefix,StringComparison.Ordinal)||value.key.StartsWith(EnvoyRoster.Prefix,StringComparison.Ordinal))VariableSingleton.SetInt(value.key,0);
         Put("Ready",0);VariableSingleton.SetInt("iEnvoys",0);
     }
     public static void BeginCampaign(){ResetForRestore();Ensure();}
@@ -144,7 +144,8 @@ public static class CountryDiplomacy
     public static string ChanceBreakdown(int i)=>"Goodwill "+Goodwill(i).ToString("0.##")+" · Church policy "+Signed(PolicyModifier(i))+" · Focus "+Signed(FocusModifier)+" · Adviser "+Signed(AdviserModifier)+" · Events "+Signed(EventModifier(i))+" = "+FinalChance(i).ToString("0.##")+"% (maximum 95%).";
 
     public static int AvailableEnvoys{get{Ensure();return Math.Max(0,DailyLifeEvents.I("iEnvoys"));}}
-    public static int TotalEnvoys{get{Ensure();return AvailableEnvoys+Enumerable.Range(0,Definitions.Length).Count(i=>ReadEnvoy(i)>0);}}
+    public static int AssignedEnvoys{get{Ensure();return Enumerable.Range(0,Definitions.Length).Count(i=>ReadEnvoy(i)>0);}}
+    public static int TotalEnvoys=>AvailableEnvoys+AssignedEnvoys+EnvoyRoster.Mentors+(BisevoDiscovery.State==1?1:0);
     public static EnvoyAssignment EnvoyState(int i){Ensure();return (EnvoyAssignment)(Valid(i)?ReadEnvoy(i):0);}
     public static int EnvoyDeadline(int i){Ensure();return I(K("EnvoyDue",i));}
     public static DateTime EnvoyDue(int i)=>Date(EnvoyDeadline(i));
@@ -161,8 +162,9 @@ public static class CountryDiplomacy
     public static bool Dispatch(int i,out string report)
     {
         report=DispatchReason(i);if(report!=null)return false;
+        int envoy=EnvoyRoster.AssignToCourt(i);
         VariableSingleton.ChangeInt("iEnvoys",-1);Put(K("Envoy",i),1);Put(K("EnvoyDue",i),Day+Definitions[i].EnvoyDays);
-        report="An envoy departs for "+Definitions[i].Name+". Arrival: "+EnvoyDue(i).ToString("d MMM yyyy")+". Diplomatic work begins after arrival.";return true;
+        report=EnvoyRoster.Name(envoy)+" departs for "+Definitions[i].Name+". Arrival: "+EnvoyDue(i).ToString("d MMM yyyy")+". Diplomatic work begins after arrival.";return true;
     }
     public static string RecallReason(int i){Ensure();return !Valid(i)?"Unknown court":ReadEnvoy(i)==2||ReadEnvoy(i)==1?null:"No outward or resident envoy to recall";}
     public static bool Recall(int i,out string report)
@@ -259,9 +261,10 @@ public static class CountryDiplomacy
                 }
             }
             if((state==1||state==3)&&I(K("EnvoyDue",i))<=day) {
+                int envoy=EnvoyRoster.AtCourt(i);
                 Put(K("Envoy",i),state==1?2:0);Put(K("EnvoyDue",i),0);
-                if(state==3)VariableSingleton.ChangeInt("iEnvoys",1);
-                report.AppendLine(Date(day).ToString("d MMM")+": "+(state==1?"your envoy reaches "+Definitions[i].Name+" and takes up residence.":"your envoy returns from "+Definitions[i].Name+" and is available for reassignment."));
+                if(state==3){EnvoyRoster.ReturnHome(envoy);VariableSingleton.ChangeInt("iEnvoys",1);}
+                report.AppendLine(Date(day).ToString("d MMM")+": "+EnvoyRoster.Name(envoy)+(state==1?" reaches "+Definitions[i].Name+" and takes up residence.":" returns from "+Definitions[i].Name+" and is available for reassignment."));
             }
             if(ReadWar(i)==2&&I(K("WarDue",i))<=day) {
                 Put(K("War",i),3);report.AppendLine(Date(day).ToString("d MMM")+": "+Definitions[i].Name+" finishes mobilisation and begins "+Definitions[i].InterventionType.ToLowerInvariant()+". Ottoman deliveries will report any actual disruption.");

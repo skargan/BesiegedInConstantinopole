@@ -43,7 +43,9 @@ public class ManagerUI : UIWindowFam
         ActionResults.Instance.LastAction = 0;
         ControlSingleton.Instance.GoBack();
         ControlSingleton.Instance.GoBack();
-        ContinueToRest();
+        CommitImperialOrder();
+        ActionResults.Instance.Message = "The repairs have been ordered. The council will hear the next petition.";
+        CompleteAction();
     }
 
 
@@ -139,7 +141,9 @@ public class ManagerUI : UIWindowFam
         ActionResults.Instance.LastAction = 1;
         ControlSingleton.Instance.GoBack();
         ControlSingleton.Instance.GoBack();
-        ContinueToRest();
+        CommitImperialOrder();
+        ActionResults.Instance.Message = "Recruitment has been ordered. The council will hear the next petition.";
+        CompleteAction();
     }
 
 
@@ -160,9 +164,15 @@ public class ManagerUI : UIWindowFam
 
     public void ContinueToRest()
     {
-        VariableSingleton.ChangePercentFloat("fHealth", Random.Range(0.01f, 0.1f));
+        if(VariableSingleton.GetFloatVariable("fHealth")<=0){CampaignHUD.Instance?.CheckEnding();return;}
+        VariableSingleton.ChangePercentFloat("fHealth", Random.Range(0.05f, 0.10f));
         ActionResults.Instance.Message = "You rest while the city prepares. The council will hear the next petition.";
         CompleteAction();
+    }
+
+    public static void CommitImperialOrder()
+    {
+        VariableSingleton.ChangePercentFloat("fHealth",-.01f);
     }
 
     public void CompleteAction()
@@ -173,6 +183,7 @@ public class ManagerUI : UIWindowFam
             if (panel != null) panel.SetActive(false);
         restPhaseUI.SetActive(true);
         gameObject.SetActive(false);
+        if(VariableSingleton.GetFloatVariable("fHealth")<=0)CampaignHUD.Instance?.CheckEnding();
     }
 
 

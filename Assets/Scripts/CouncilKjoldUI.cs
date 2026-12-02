@@ -62,7 +62,7 @@ public partial class CouncilUI
         CampaignHUD.MakeButton(body,"Confirm sentence",new Vector2(.65f,.08f),new Vector2(.95f,.23f),()=>{
             if(submitted)return;
             if(!KjoldCourtOrders.CarryOut(person,sentence,out var report)){notice.text=report;return;}
-            submitted=true;SaveGames.Checkpoint();Hide();
+            submitted=true;ManagerUI.CommitImperialOrder();SaveGames.Checkpoint();Hide();
             CampaignHUD.Instance.ShowReport("Order carried out",report,()=>{
                 CampaignHUD.Instance.DismissReport();
                 KjoldOrders();
@@ -82,7 +82,9 @@ public partial class CouncilUI
     private void CourtKjoldRow(int position)
     {
         var row=Row(position,230);IllustratedIdentity.Portrait(row.transform,GardenConversations.Kjold);
-        CampaignHUD.Label(row.transform,"Kjeld Haraldsson · Varangian officer",new Vector2(.20f,.72f),new Vector2(.97f,.96f),28);
-        CampaignHUD.Explanation(row.transform,"In service: 50% chance to intercept an assassin while not commander.\n\nAs commander: double Varangian recruitment; 15 days’ training.",new Vector2(.20f,.06f),new Vector2(.97f,.69f),20).enableAutoSizing=true;
+        CampaignHUD.Label(row.transform,"Kjeld Haraldsson",new Vector2(.20f,.74f),new Vector2(.98f,.98f),29);
+        CampaignHUD.Label(row.transform,CouncilActions.Int("iCommander")==GardenConversations.Kjold?"In service · Appointed commander":"In service",new Vector2(.20f,.53f),new Vector2(.98f,.75f),22);
+        CampaignHUD.Explanation(row.transform,"Varangian officer\nAs bodyguard, he has a 50% chance to intercept an assassin.",new Vector2(.20f,.09f),new Vector2(.60f,.52f),22);
+        CampaignHUD.Label(row.transform,"<color=#E8C36F>As commander: double Varangian recruitment, 15 days’ training, and no bodyguard duty.</color>",new Vector2(.64f,.09f),new Vector2(.97f,.51f),21);
     }
 }

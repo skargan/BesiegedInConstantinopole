@@ -10,14 +10,14 @@ public sealed class MercenaryUI:MonoBehaviour
  public static bool Close(){if(root==null)return false;root.SetActive(false);Destroy(root);root=null;return true;}
  static TMP_Text Text(Transform p,string s,float x,float y,float w,float h,int size=22){var t=CampaignHUD.Label(p,s,new Vector2(x,y),new Vector2(x+w,y+h),size);t.enableAutoSizing=true;t.fontSizeMax=size;t.fontSizeMin=16;return t;}
  static void Button(Transform p,string s,float x,float y,float w,float h,Action action,bool enabled=true){var b=CampaignHUD.MakeButton(p,s,new Vector2(x,y),new Vector2(x+w,y+h),()=>action());b.interactable=enabled;}
- static void Act(Func<string> action){notice=action();SaveGames.Checkpoint(SaveGames.Phase,null,"Mercenary contracts",notice);Draw();}
+ static void Act(Func<string> action){int gold=CouncilActions.Int("iMoney");notice=action();if(CouncilActions.Int("iMoney")<gold)ManagerUI.CommitImperialOrder();SaveGames.Checkpoint(SaveGames.Phase,null,"Mercenary contracts",notice);Draw();}
  static void Draw()
  {
  Close();root=new GameObject("Mercenary brokers",typeof(RectTransform),typeof(Canvas),typeof(CanvasScaler),typeof(GraphicRaycaster),typeof(MercenaryUI));root.GetComponent<Canvas>().renderMode=RenderMode.ScreenSpaceOverlay;root.GetComponent<Canvas>().sortingOrder=265;var scaler=root.GetComponent<CanvasScaler>();scaler.uiScaleMode=CanvasScaler.ScaleMode.ScaleWithScreenSize;scaler.referenceResolution=new Vector2(1600,900);scaler.matchWidthOrHeight=.5f;
  // All painted and interactive content stays below the shared campaign resource bar.
  var view=new GameObject("Broker safe area",typeof(RectTransform));view.transform.SetParent(root.transform,false);var safe=(RectTransform)view.transform;safe.anchorMin=Vector2.zero;safe.anchorMax=new Vector2(1,.875f);safe.offsetMin=safe.offsetMax=Vector2.zero;
  SceneBackdrop.Apply(view,"mercenary-brokers");
- var top=CampaignHUD.Panel(view.transform,"Broker heading",new Vector2(.015f,.885f),new Vector2(.985f,.985f));ImperialTheme.Panel(top,false);Text(top.transform,"Malta · The Mercenary Brokers",.025f,.46f,.72f,.50f,30);Text(top.transform,VariableSingleton.GetDate().ToString("MMMM yyyy"),.025f,.04f,.72f,.38f,20);Button(top.transform,"Return",.83f,.17f,.15f,.65f,()=>Close());
+ var top=CampaignHUD.Panel(view.transform,"Broker heading",new Vector2(.015f,.885f),new Vector2(.985f,.985f));ImperialTheme.Panel(top,false);Text(top.transform,"Malta · The Mercenary Brokers",.025f,.46f,.67f,.50f,30);Text(top.transform,VariableSingleton.GetDate().ToString("MMMM yyyy"),.025f,.04f,.67f,.38f,20);Button(top.transform,"War Beyond the Walls",.74f,.17f,.24f,.65f,()=>Close());
  var intro=CampaignHUD.Panel(view.transform,"Broker introduction",new Vector2(.025f,.09f),new Vector2(.32f,.33f));ImperialTheme.Panel(intro,false);Text(intro.transform,"Mercenaries serve throughout these seas. Malta is as good a place as any to meet their brokers; each company sails from its own muster port.\n\nA captain’s name is worth weighing beside his price.",.05f,.07f,.90f,.87f,22);
  var pane=CampaignHUD.Panel(view.transform,"Contract desk",new Vector2(.345f,.025f),new Vector2(.985f,.875f));ImperialTheme.Panel(pane,false);
  Button(pane.transform,"Offers this month",.025f,.925f,.46f,.06f,()=>{ledger=false;notice="";Draw();});Button(pane.transform,"Contracts · "+MercenaryContracts.Pending+" awaiting reply",.515f,.925f,.46f,.06f,()=>{ledger=true;notice="";Draw();});
@@ -48,5 +48,4 @@ public sealed class MercenaryUI:MonoBehaviour
  Text(pane.transform,notice,.025f,.005f,.39f,.13f,18);
  }
  static void Portrait(Transform p,int id,Vector2 min,Vector2 max){var go=new GameObject("Captain "+id,typeof(RectTransform),typeof(RawImage));go.transform.SetParent(p,false);var rect=(RectTransform)go.transform;rect.anchorMin=min;rect.anchorMax=max;rect.offsetMin=rect.offsetMax=Vector2.zero;var image=go.GetComponent<RawImage>();image.texture=Resources.Load<Texture2D>("UI/Mercenaries/captains");int artId=id<20?id:id==TheodoroDiplomacy.Company?14:0;image.uvRect=new Rect(artId%5*.2f,(3-artId/5)*.25f,.2f,.25f);image.raycastTarget=false;}
- void Update(){if(Input.GetKeyDown(KeyCode.Escape))Close();}
 }

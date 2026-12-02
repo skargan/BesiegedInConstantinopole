@@ -19,6 +19,7 @@ public partial class CouncilUI
  {
  Open("Copa · Review agreement","");ControlSingleton.Instance.ReturnAction=CircassianPort;BodyHeight(400);
  CampaignHUD.Explanation(body,action==0?"Pay 5,000 gold to establish a trading compound. Choose gold or food for future weekly convoys; deliveries take fourteen days and face sea hazards. Closed Bosphorus holds departures. Food comes from a finite export reserve.":"Pay half the mercenary contract now. The messenger has a "+(CircassianOutpost.Established?95:80)+"% chance of securing local agreement. Failure kills the messenger and loses the advance. On success, the company follows the ordinary saved-voyage rules; the remaining half is due on arrival.",new Vector2(.04f,.35f),new Vector2(.96f,.95f),25);
- CampaignHUD.MakeButton(body,"Confirm",new Vector2(.04f,.12f),new Vector2(.60f,.29f),()=>{string report=action==0?CircassianOutpost.Establish():CircassianOutpost.Recruit();SaveGames.Checkpoint();CircassianPort();CampaignHUD.Instance.ShowReport("Copa · Imperial dispatch",report,()=>CampaignHUD.Instance.DismissReport());});CampaignHUD.MakeButton(body,"Cancel",new Vector2(.65f,.12f),new Vector2(.96f,.29f),CircassianPort);
+ bool submitted=false;
+ CampaignHUD.MakeButton(body,"Confirm",new Vector2(.04f,.12f),new Vector2(.60f,.29f),()=>{if(submitted)return;int gold=CouncilActions.Int("iMoney");string report=action==0?CircassianOutpost.Establish():CircassianOutpost.Recruit();submitted=CouncilActions.Int("iMoney")<gold;if(submitted)ManagerUI.CommitImperialOrder();SaveGames.Checkpoint();CircassianPort();CampaignHUD.Instance.ShowReport("Copa · Imperial dispatch",report,()=>CampaignHUD.Instance.DismissReport());});CampaignHUD.MakeButton(body,"Cancel",new Vector2(.65f,.12f),new Vector2(.96f,.29f),CircassianPort);
  }
 }

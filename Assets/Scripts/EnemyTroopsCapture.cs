@@ -14,23 +14,23 @@ public class EnemyTroopsCapture:MonoBehaviour
  string Visible()=>string.Join("\n",FindObjectsOfType<TMPro.TMP_Text>().Select(t=>t.text));
  IEnumerator Start(){
   AudioListener.volume=0;Application.runInBackground=true;
-  output=Path.GetFullPath(Path.Combine(Application.dataPath,"../EnemyTroopsCaptures"));Directory.CreateDirectory(output);VariableSingleton.TestSavePath=Path.Combine(output,"test-save.json");
+  output=Path.GetFullPath(Path.Combine(Application.dataPath,"../EnemyTroopsCaptures"));SaveGames.TestRoot=Path.Combine(output,"Saves");Directory.CreateDirectory(SaveGames.TestRoot);VariableSingleton.TestSavePath=Path.Combine(SaveGames.TestRoot,"test-save.json");
   yield return null;FindObjectOfType<MainMenuUI>().NewGame();yield return new WaitForSeconds(.5f);
   var c=CouncilUI.For(FindObjectOfType<ManagerUI>());
   VariableSingleton.SetInt("iSpies",1);VariableSingleton.SetInt("iBalkans",12345);VariableSingleton.SetInt("iBazouks",23456);VariableSingleton.SetInt("iJanissaries",3456);
   int money=CouncilActions.Int("iMoney");int turn=VariableSingleton.Turn;
   c.Spies();yield return null;
-  var card=GameObject.Find("Intelligence report 1");Check(card!=null&&card.GetComponent<Button>()!=null,"Spy card not clickable");card.GetComponent<Button>().onClick.Invoke();yield return Capture("enemy-troops-known");
+  var card=GameObject.Find("Intelligence troop details");Check(card!=null&&card.GetComponent<Button>()!=null,"Troop details button unavailable");card.GetComponent<Button>().onClick.Invoke();yield return Capture("enemy-troops-known");
   Check(Visible().Contains("12,345")&&Visible().Contains("23,456")&&Visible().Contains("3,456"),"Current counts missing");
   Check(Visible().Contains("Janissaries")&&Visible().Contains("Bashi-bazouks"),"Types missing");
   Check(Visible().Contains(AI.Instance.TroopAssaultRating(2)+" points"),"Scene assault rating missing");
-  Check(Visible().Contains(AI.Instance.TroopLethality(2).ToString("0.###")+" per attacker"),"Scene lethality missing");
-  ControlSingleton.Instance.ReturnAction();yield return null;Check(GameObject.Find("Intelligence report 1")!=null,"Return to spies failed");
+  Check(GameObject.Find("Janissaries").GetComponentsInChildren<TMPro.TMP_Text>().Any(t=>t.text==AI.Instance.TroopLethality(2).ToString("0.###")),"Scene lethality missing");
+  ControlSingleton.Instance.ReturnAction();yield return null;Check(GameObject.Find("Intelligence troop details")!=null,"Return to spies failed");
   c.Overview();yield return null;card=GameObject.Find("Enemy report 0");Check(card!=null&&card.GetComponent<Button>()!=null,"Overview card not clickable");card.GetComponent<Button>().onClick.Invoke();yield return null;
   ControlSingleton.Instance.ReturnAction();yield return null;Check(GameObject.Find("Enemy report 0")!=null,"Return to overview failed");
   VariableSingleton.SetInt("iSpies",0);c.EnemyTroops(c.Overview);yield return Capture("enemy-troops-unknown");
-  Check(!Visible().Contains("12,345")&&!Visible().Contains("23,456"),"Hidden counts leaked");Check(Visible().Contains("Remaining: unknown"),"Unknown status missing");
-  VariableSingleton.SetInt("iSpies",1);VariableSingleton.SetInt("iJanissaries",0);c.EnemyTroops(c.Overview);yield return null;Check(Visible().Contains("Available wave: 0"),"Zero-force wave incorrect");
+  Check(!Visible().Contains("12,345")&&!Visible().Contains("23,456"),"Hidden counts leaked");Check(Visible().Contains("Unknown"),"Unknown status missing");
+  VariableSingleton.SetInt("iSpies",1);VariableSingleton.SetInt("iJanissaries",0);c.EnemyTroops(c.Overview);yield return null;Check(GameObject.Find("Janissaries").GetComponentsInChildren<TMPro.TMP_Text>().Count(t=>t.text=="0")==2,"Zero-force wave incorrect");
   Check(CouncilActions.Int("iMoney")==money&&VariableSingleton.Turn==turn,"Inspection changed campaign");
   File.WriteAllText(Path.Combine(output,"checks.txt"),passed+" exported-player checks passed.");Application.Quit();
  }

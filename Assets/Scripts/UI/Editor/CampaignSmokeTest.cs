@@ -348,7 +348,7 @@ public class CampaignSmokeProbe : MonoBehaviour
         council.Technologies();yield return Frames();
         Check(GameObject.Find("Council screen")!=null,"Technology screen opens");ControlSingleton.Instance.GoBack();
         council.Diplomacy();council.Court();ControlSingleton.Instance.GoBack();yield return Frames();
-        Check(FindObjectsByType<TMP_Text>(FindObjectsSortMode.None).Any(t=>t.text=="Diplomacy and court"),"Court returns to Diplomacy and court");
+        Check(FindObjectsByType<TMP_Text>(FindObjectsSortMode.None).Any(t=>t.text=="Diplomacy and Court"),"Court returns to Diplomacy and Court");
         ControlSingleton.Instance.GoBack();
         int reportContinues=0;
         CampaignHUD.Instance.ShowReport("Preserve this outcome","A decision has consequences.",()=>{reportContinues++;CampaignHUD.Instance.DismissReport();});

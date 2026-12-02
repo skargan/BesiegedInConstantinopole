@@ -12,12 +12,12 @@ public partial class CouncilUI
         var network=CampaignHUD.Panel(desk.transform,"Intelligence network",new Vector2(.025f,.72f),new Vector2(.975f,.98f));
         ImperialTheme.Panel(network,false);
         IntelligenceStat(network.transform,"Our agents in camp",agents.ToString("N0"),0,0,"Agents embedded in the Ottoman camp unlock reports and carry out operations.");
-        IntelligenceStat(network.transform,"Our agents abroad",ProvinceCampaign.Assigned.ToString("N0"),1,0,"Agents assigned to provincial networks beyond Constantinople.");
-        IntelligenceStat(network.transform,"Enemy operations delay",CouncilActions.Int("iEnemyDelay")+" days",0,1,"Days of delay secured against Ottoman operations.");
-        IntelligenceStat(network.transform,"Secrets",CouncilActions.Int("iSecrets").ToString("N0"),1,1,"Knowledge available for research and covert operations.");
+        IntelligenceStat(network.transform,"Our agents abroad",ProvinceCampaign.Assigned.ToString("N0"),0,1,"Agents assigned to provincial networks beyond Constantinople.");
+        IntelligenceStat(network.transform,"Enemy operations delay",CouncilActions.Int("iEnemyDelay")+" days",1,0,"Days of delay secured against Ottoman operations.");
+        IntelligenceStat(network.transform,"Secrets",CouncilActions.Int("iSecrets").ToString("N0"),0,2,"Knowledge available for research and covert operations.");
         // Do not read the hidden enemy count below intelligence level VIII.
         string enemySpies=agents>=8?CouncilActions.Int("iTurkSpies").ToString("N0"):"?";
-        var spies=IntelligenceStat(network.transform,"Enemy spies",enemySpies,0,2,"Ottoman infiltrators in the City. Revealed when you have 8 agents in the Ottoman camp.");spies.name="Enemy spies summary";
+        var spies=IntelligenceStat(network.transform,"Enemy spies in the City",enemySpies,1,1,"Ottoman infiltrators in the City. Revealed when you have 8 agents in the Ottoman camp.");spies.name="Enemy spies summary";
         string alertHint="Higher alert increases the risk of losing an agent on most camp operations. Alert falls by 1–10 percentage points per turn."+(EspionageSystem.AlertFloor>0?" It cannot fall below "+EspionageSystem.AlertFloor+"% after the failed assassination attempt.":"");
         var alert=IntelligenceStat(network.transform,"Ottoman camp alert",EspionageSystem.Alert+"%",1,2,alertHint);
         if(EspionageSystem.Alert>=50)alert.GetComponentInChildren<TMP_Text>().color=new Color(1f,.65f,.49f);
@@ -36,7 +36,7 @@ public partial class CouncilUI
         }else{
             IntelligenceLedger(desk.transform,agents);
         }
-        IntelligenceButton(desk,"War Beyond the Walls",new Vector2(.025f,.02f),new Vector2(.45f,.085f),WarTheatreUI.Show);
+        IntelligenceButton(desk,"War Beyond the Walls",new Vector2(.025f,.02f),new Vector2(.45f,.085f),()=>WarTheatreUI.Show("Spies and intelligence",Spies));
         IntelligenceButton(desk,"Specialists",new Vector2(.46f,.02f),new Vector2(.69f,.085f),Specialists);
         IntelligenceButton(desk,"Return",new Vector2(.70f,.02f),new Vector2(.975f,.085f),()=>ControlSingleton.Instance.GoBack());
         notice.rectTransform.anchorMin=new Vector2(.50f,.02f);notice.rectTransform.anchorMax=new Vector2(.77f,.09f);
@@ -46,6 +46,7 @@ public partial class CouncilUI
     {
         float left=.015f+column*.5f,top=.98f-row*.325f;
         var box=CampaignHUD.Panel(parent,title,new Vector2(left,top-.30f),new Vector2(left+.47f,top));ImperialTheme.Panel(box,false);
+        box.GetComponent<Image>().color = column == 0 ? new Color32(47, 83, 109, 255) : new Color32(72, 39, 49, 255);
         var label=IntelligenceText(box.transform,title+" · "+value,new Vector2(.035f,.05f),new Vector2(.965f,.95f),21);label.alignment=TextAlignmentOptions.Center;
         box.AddComponent<CampaignChoiceTooltip>().Hint=hint;return box;
     }

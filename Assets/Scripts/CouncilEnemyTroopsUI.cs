@@ -13,31 +13,41 @@ public partial class CouncilUI
     }
     public void EnemyTroops(UnityAction back)
     {
-        Open("The Ottoman field army","Troop types, remaining strength and assault values");
+        Open("The Ottoman field army","Reported strength and combat profile");
         ControlSingleton.Instance.ReturnAction=()=>back();
-        Canvas.ForceUpdateCanvases();BodyHeight(Mathf.Max(650,((RectTransform)body.parent).rect.height));
+        ControlSingleton.Instance.SuppressHudBack=true;
+        LabelCouncilReturn(back==Spies?"Spies and intelligence":"Siege overview");
+        Canvas.ForceUpdateCanvases();BodyHeight(((RectTransform)body.parent).rect.height);
         bool known=CouncilActions.Int("iSpies")>=1;
         var ai=AI.Instance;
         var names=EspionageSystem.ArmyNames;
         var keys=EspionageSystem.ArmyKeys;
-        string[] descriptions={"Troops drawn from the Sultan's Balkan subjects. Their assault pressure differs from that of the other formations.","Irregular troops used in mass attacks. They share the Balkan contingents' per-man lethality in the current battle rules.","The Sultan's elite infantry. Their assault pressure and per-man lethality are tracked separately.","Mounted troops intercept sallies outside the walls. Lethality: 1 outside; 0.15 at the walls."};
-        CampaignHUD.Label(body,known?"REPORTED TOTAL  ·  "+EspionageSystem.IntelligenceValue(0):"NUMBERS UNKNOWN  ·  Establish at least one agent to reveal enemy strength",new Vector2(.03f,.92f),new Vector2(.97f,.99f),24);
+        string[] descriptions={"Contingents drawn from the Sultan’s Balkan subjects.","Irregulars deployed in mass attacks.","The Sultan’s elite infantry.","Mounted troops that can intercept sallies."};
+        var totals=CampaignHUD.Label(body,known?"REPORTED STRENGTH  ·  "+EspionageSystem.IntelligenceValue(0):"STRENGTH UNKNOWN  ·  Requires one camp agent",new Vector2(.025f,.90f),new Vector2(.97f,.995f),25);
+        totals.color=ImperialTheme.Gold;
+        string[] columns={"Formation","Remaining","Assault pressure","Lethality","Available wave"};
+        float[] edges={.025f,.41f,.56f,.71f,.82f,.975f};
+        for(int j=0;j<columns.Length;j++) ArmyCell(body,columns[j],edges[j],edges[j+1],.79f,.89f,18,j>0);
         for(int i=0;i<4;i++)
         {
-            float top=.90f-i*.175f;
-            var row=CampaignHUD.Panel(body,names[i],new Vector2(.025f,top-.165f),new Vector2(.975f,top));
+            float top=.78f-i*.153f;
+            var row=CampaignHUD.Panel(body,names[i],new Vector2(0,top-.143f),new Vector2(1,top));
             row.GetComponent<Image>().color=ImperialTheme.Surface;
-            CampaignHUD.Label(row.transform,names[i],new Vector2(.025f,.72f),new Vector2(.97f,.98f),25);
             int count=CouncilActions.Int(keys[i]);
-            string numbers=known?"Remaining: "+count.ToString("N0"):"Remaining: unknown";
-            string stats=ai==null?"Combat values unavailable outside a campaign.":
-                "Assault pressure: "+ai.TroopAssaultRating(i)+" points  ·  Lethality: "+ai.TroopLethality(i).ToString("0.###")+" per attacker reaching the wall\n"+
-                "Standard wave: "+ai.TroopWaveSize(i).ToString("N0")+(known?"  ·  Available wave: "+Mathf.Min(count,ai.TroopWaveSize(i)).ToString("N0"):"");
-            CampaignHUD.Label(row.transform,numbers+"\n"+stats,new Vector2(.025f,.28f),new Vector2(.97f,.73f),19);
-            var detail=CampaignHUD.Explanation(row.transform,descriptions[i],new Vector2(.025f,.015f),new Vector2(.97f,.28f),19);detail.enableAutoSizing=true;detail.fontSizeMin=15;detail.fontSizeMax=17;
+            string[] values={names[i],known?count.ToString("N0"):"Unknown",ai==null?"—":ai.TroopAssaultRating(i)+" points",ai==null?"—":ai.TroopLethality(i).ToString("0.###"),ai==null||!known?"—":Mathf.Min(count,ai.TroopWaveSize(i)).ToString("N0")};
+            for(int j=0;j<values.Length;j++) ArmyCell(row.transform,values[j],edges[j],edges[j+1],j==0?.42f:.12f,.93f,23,j>0);
+            var detail=ArmyCell(row.transform,descriptions[i],edges[0],edges[1],.05f,.43f,17,false);
+            detail.fontStyle=TMPro.FontStyles.Italic;
         }
-        var explanation=CampaignHUD.Explanation(body,"<b>Reading the values</b>\nAssault pressure contributes to the breach test; it is not a success percentage. Lethality is the base casualty contribution of each attacker who reaches the wall. Wall protection and battle variation then modify losses. Standard waves are capped by the troops still available. These are the current campaign's combat rules.",new Vector2(.035f,.075f),new Vector2(.965f,.19f),20);explanation.enableAutoSizing=true;explanation.fontSizeMin=16;explanation.fontSizeMax=20;
-        CampaignHUD.MakeButton(body,"Return",new Vector2(.35f,.005f),new Vector2(.65f,.065f),back);
+        ArmyCell(body,"Assault pressure affects breaches. Lethality is the base casualty contribution per attacker reaching the wall. Waves are capped by remaining strength.",.025f,.975f,.01f,.16f,18,false);
+    }
+
+    static TMPro.TMP_Text ArmyCell(Transform parent,string text,float left,float right,float bottom,float top,int size,bool numeric)
+    {
+        var label=CampaignHUD.Label(parent,text,new Vector2(left,bottom),new Vector2(right-.01f,top),size);
+        label.enableAutoSizing=true;label.fontSizeMin=14;label.fontSizeMax=size;
+        label.alignment=numeric?TMPro.TextAlignmentOptions.MidlineRight:TMPro.TextAlignmentOptions.MidlineLeft;
+        return label;
     }
 }
 

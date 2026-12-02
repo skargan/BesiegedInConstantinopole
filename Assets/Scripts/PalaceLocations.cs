@@ -4,6 +4,21 @@ using UnityEngine;
 public static class PalaceLocations
 {
     private static int Token=>VariableSingleton.Turn+1;
+    public static int FountainDays=>Mathf.Max(0,DailyLifeEvents.I("iLifeGardenFountainReady")-TrainingPool.Day(VariableSingleton.GetDate()));
+
+    public static string DrinkFromFountain()
+    {
+        int days=FountainDays;
+        if(days>0)return "The fountain will refresh in "+days+(days==1?" day.":" days.");
+        float before=VariableSingleton.GetFloatVariable("fHealth");
+        if(before<=0 || SaveGames.Terminal)return "The fountain is unavailable.";
+        if(before>=1)return "Your health is already full.";
+        VariableSingleton.ChangePercentFloat("fHealth",.01f);
+        VariableSingleton.SetInt("iLifeGardenFountainReady",TrainingPool.Day(VariableSingleton.GetDate())+3);
+        SaveGames.Checkpoint();
+        float restored=(VariableSingleton.GetFloatVariable("fHealth")-before)*100f;
+        return "The water refreshes you. Health +"+restored.ToString("0.##")+"%.";
+    }
     public static bool VisitedSanctuary=>DailyLifeEvents.I("iLifeSanctuaryVisit")==Token;
     public static string VisitSanctuary()
     {

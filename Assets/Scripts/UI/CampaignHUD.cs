@@ -66,7 +66,11 @@ public partial class CampaignHUD : MonoBehaviour
         status = Label(bar.transform, "", new Vector2(.889f,.33f), new Vector2(.988f,.56f), 19);
         status.alignment=TextAlignmentOptions.Center;status.enableAutoSizing=true;status.fontSizeMin=15;status.fontSizeMax=19;status.enableWordWrapping=false;
         CampaignStatusStrip.Create(bar.transform);
-        back=MakeButton(bar.transform,"Return",new Vector2(.889f,.065f),new Vector2(.988f,.30f),()=>ControlSingleton.Instance.GoBack());
+        back=MakeButton(bar.transform,"Return",new Vector2(.889f,.065f),new Vector2(.988f,.30f),()=>{
+            var control=ControlSingleton.Instance;
+            if(control.ReturnAction!=null&&control.ImperialCouncilShortcut!=null)control.ImperialCouncilShortcut();
+            else control.GoBack();
+        });
         var menu=MakeButton(bar.transform,"Campaign menu",new Vector2(.889f,.60f),new Vector2(.988f,.95f),TogglePause);
         foreach(var control in new[]{back,menu}) {
             ImperialTheme.Button(control);
@@ -85,7 +89,12 @@ public partial class CampaignHUD : MonoBehaviour
 
         if (!VariableSingleton.IsInitialized) return;
 
-        back.gameObject.SetActive(ControlSingleton.Instance != null && ControlSingleton.Instance.CanGoBack && !HasModal);
+        back.gameObject.SetActive(ControlSingleton.Instance != null && ControlSingleton.Instance.CanGoBack && !ControlSingleton.Instance.SuppressHudBack && !HasModal);
+        if(back.gameObject.activeSelf)
+        {
+            var control=ControlSingleton.Instance;
+            back.GetComponentInChildren<TMP_Text>().text=control.ReturnAction!=null&&control.ImperialCouncilShortcut!=null?"Imperial Council":"Return";
+        }
 
         CheckCouncilGuide();
         status.text = VariableSingleton.GetDate().ToString("d MMM yyyy");

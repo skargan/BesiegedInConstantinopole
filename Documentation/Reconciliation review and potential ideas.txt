@@ -141,3 +141,7 @@ CHARACTER FOR FUTURE MOREA EVENTS — DIRECTOR REQUEST, 6 NOVEMBER 2026
 Konstantinos Graitzas Palaiologos.
 Status: approved for the character/development backlog; no gameplay implementation requested yet.
 Director's characterisation: brave. Consider him when developing the Morea event chains. His specific role, appearances, relationships and mechanical effects remain to be developed. Research historical context when drafting his content.
+
+IMPERIAL COUNCIL TUTORIAL FOLLOW-UP — 2 DECEMBER 2026
+Revisit the Fleet, Rest, and Defence of the Walls explanations when their mechanics change. Revisit Treasury and Market after any dynamic pricing redesign is approved and implemented. Check the rest of the tour against the final mechanics in the same pass.
+The About events illustration is a cropped in-game capture of the opening focus event from the EventPresentation player check. The Curiosities and discoveries example uses the Palace painting and actual library shelf hover contour.

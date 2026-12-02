@@ -5,7 +5,7 @@ using UnityEngine.UI;
 
 public partial class CouncilUI
 {
-    void ReturnToTheatre(){Hide();WarTheatreUI.Show();}
+    void ReturnToTheatre(){Hide();WarTheatreUI.Reopen();}
     Transform candarDesk;
     public void CandarCourt()=>CandarPage();
     void CandarPage()
@@ -42,7 +42,7 @@ public partial class CouncilUI
             CandarOrderButton(2,"Disrupt Ottoman preparations · 2,500",CandarDiplomacy.DisruptionReason,.27f);
         }
         CandarLabel(candarDesk,"No banners. No promises of friendship. Only business.",new Vector2(.04f,.105f),new Vector2(.96f,.245f),19);
-        CandarPlainButton(candarDesk,"Return",new Vector2(.20f,.025f),new Vector2(.80f,.09f),ReturnToTheatre);
+        CandarPlainButton(candarDesk,"War Beyond the Walls",new Vector2(.20f,.025f),new Vector2(.80f,.09f),ReturnToTheatre);
     }
     void CandarCharacter(Transform painting,bool hasCandarPainting)
     {
@@ -82,7 +82,7 @@ public partial class CouncilUI
         bool submitted=false;
         var confirm=CandarPlainButton(candarDesk,"Confirm payment",new Vector2(.04f,.09f),new Vector2(.96f,.16f),()=>{
             if(submitted)return;string report;bool ok=order==0?CandarDiplomacy.Ransom(out report):order==1?CandarDiplomacy.PurchaseSecret(out report):CandarDiplomacy.Disrupt(out report);
-            if(ok){submitted=true;VariableSingleton.Instance.Save();CandarReport(report);}else reasonLabel.text=report;
+            if(ok){submitted=true;ManagerUI.CommitImperialOrder();VariableSingleton.Instance.Save();CandarReport(report);}else reasonLabel.text=report;
         });confirm.interactable=reason==null;
         CandarPlainButton(candarDesk,"Cancel",new Vector2(.20f,.02f),new Vector2(.80f,.08f),CandarCourt);
         ControlSingleton.Instance.ReturnAction=CandarCourt;

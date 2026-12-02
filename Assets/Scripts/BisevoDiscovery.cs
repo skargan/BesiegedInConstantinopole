@@ -15,7 +15,7 @@ public static class BisevoDiscovery
         if(!CanEnter) return false;
         if(State != 0) return true;
         bool envoy = CountryDiplomacy.AvailableEnvoys > 0;
-        if(envoy) VariableSingleton.ChangeInt("iEnvoys", -1);
+        if(envoy) {EnvoyRoster.CaptureHostage();VariableSingleton.ChangeInt("iEnvoys", -1);}
         VariableSingleton.SetInt(EncounterKey, envoy ? 1 : 2);
         SaveGames.Checkpoint();
         return true;
@@ -26,8 +26,10 @@ public static class BisevoDiscovery
         bool envoy = State == 1;
         // Commit the terminal state before notifying presentation or saving.
         VariableSingleton.SetInt(EncounterKey, pay ? 3 : envoy ? 4 : 5);
+        if(envoy) EnvoyRoster.ResolveHostage(pay);
         if(pay) {
             VariableSingleton.ChangeInt("iMoney", -Ransom);
+            ManagerUI.CommitImperialOrder();
             if(envoy) VariableSingleton.ChangeInt("iEnvoys", 1);
         } else if(!envoy) {
             // Captured, not sunk: do not award the sinking system extra crew deaths.

@@ -5,6 +5,7 @@ using System.Linq;
 public static class TrainingPool
 {
     public const string Training="training", Construction="construction", Instruction="instruction", ShipRepair="shipRepair", Recuperation="recuperation";
+    const string EnvoyInstruction="envoyInstruction";
     [Serializable] public class Order
     {
         public string unit;
@@ -38,6 +39,7 @@ public static class TrainingPool
         if(order.kind==ShipRepair)return order.unit=="iShips"&&order.engineersReserved==quantity*SpecialistPersonnel.ShipRepairEngineers&&order.manpowerReserved==quantity*SpecialistPersonnel.ShipRepairManpower&&!order.instructorFree;
         if(order.kind==Construction)return (order.unit=="iShips"||order.unit=="iCannons")&&order.engineersReserved==quantity*SpecialistPersonnel.EngineersPerUnit(order.unit)&&order.manpowerReserved==quantity*SpecialistPersonnel.OrdinaryManpowerPerUnit(order.unit)&&!order.instructorFree;
         if(order.kind==Instruction)return order.unit=="iEngineers"&&order.manpowerReserved==quantity&&(order.instructorFree?quantity==1&&order.engineersReserved==0:order.engineersReserved==quantity);
+        if(order.kind==EnvoyInstruction)return order.unit=="iEnvoys"&&order.manpowerReserved==quantity&&order.engineersReserved==0&&!order.instructorFree;
         return order.kind==Training&&order.unit!="iShips"&&order.unit!="iCannons"&&order.unit!="iEngineers"&&!order.instructorFree&&order.engineersReserved==0&&order.manpowerReserved==quantity*SpecialistPersonnel.OrdinaryManpowerPerUnit(order.unit);
     }
     public static int UnitPrice(string unit,int offered)=>unit=="iEngineers"?SpecialistPersonnel.EngineerPrice:unit=="iEnvoys"?SpecialistPersonnel.EnvoyPrice:unit=="iHealers"?MedicalRecovery.MonkCost:offered;
@@ -46,7 +48,10 @@ public static class TrainingPool
         unitCost=UnitPrice(unit,unitCost);if(unitCost<=0||Duration(unit)==0)return 0;
         int affordable=Math.Max(0,DailyLifeEvents.I("iMoney"))/unitCost;
         if(unit=="iHealers")return MedicalRecovery.QueuedMonks>0?0:Math.Min(affordable,MedicalRecovery.MonkBatchSize);
-        return Math.Min(unit=="iVarangians"?CourtServiceBenefits.GuardRemaining:int.MaxValue,SpecialistPersonnel.MaximumOrder(unit,RecruitmentLogistics.MaximumOrder(unit,affordable)));
+        int maximum=SpecialistPersonnel.MaximumOrder(unit,RecruitmentLogistics.MaximumOrder(unit,affordable));
+        if(unit=="iVarangians")return Math.Min(maximum,CourtServiceBenefits.GuardRemaining);
+        if(unit=="iEnvoys")return Math.Min(maximum,CountryDiplomacy.AvailableEnvoys);
+        return maximum;
     }
     public static bool CanPlace(string unit,int quantity,int unitCost,out string reason)
     {
@@ -55,6 +60,7 @@ public static class TrainingPool
         if(unit=="iHealers"&&MedicalRecovery.QueuedMonks>0){reason="Wait for the summoned monks to arrive.";return false;}
         if(unit=="iHealers"&&quantity>MedicalRecovery.MonkBatchSize){reason="You can summon up to five monks at a time.";return false;}
         if(unit=="iVarangians"&&quantity>CourtServiceBenefits.GuardRemaining){reason=CourtServiceBenefits.GuardAvailability;return false;}
+        if(unit=="iEnvoys"&&quantity>CountryDiplomacy.AvailableEnvoys){reason="Each trainee requires an available envoy as a mentor.";return false;}
         if(cost>DailyLifeEvents.I("iMoney")){reason="Not enough gold.";return false;}
         if(RecruitmentLogistics.IsRegular(unit)&&!RecruitmentLogistics.CanRecruit(unit,quantity)){reason="Not enough uncommitted recruitment manpower.";return false;}
         return SpecialistPersonnel.CanStart(unit,quantity,out reason);
@@ -64,6 +70,11 @@ public static class TrainingPool
         string reason;if(!CanPlace(unit,quantity,unitCost,out reason))return false;
         unitCost=UnitPrice(unit,unitCost);
         var order=new Order {unit=unit,quantity=quantity,readyDay=Day(VariableSingleton.GetDate())+Duration(unit),kind=unit=="iShips"||unit=="iCannons"?Construction:unit=="iEngineers"?Instruction:Training};
+        if(unit=="iEnvoys")
+        {
+            order.kind=EnvoyInstruction;
+            EnvoyRoster.BeginTraining(quantity,order.readyDay);
+        }
         SpecialistPersonnel.ReserveForOrder(order);
         if(unit=="iVarangians")CourtServiceBenefits.RecordGuardRecruitment(quantity);
         VariableSingleton.ChangeInt("iMoney",-(quantity*unitCost));Orders.Add(order);
@@ -94,6 +105,7 @@ public static class TrainingPool
                 VariableSingleton.ChangeInt("iDamagedShips",-completed);
             }else if(order.kind==Construction&&order.accountingVersion>0)returned=Math.Max(0,returned-order.quantity);
             if(completed>0)VariableSingleton.SetInt(order.unit,DailyLifeEvents.I(order.unit)+completed);
+            if(order.kind==EnvoyInstruction) EnvoyRoster.CompleteTraining(completed,order.readyDay);
             if(returned>0)VariableSingleton.ChangeInt("iEngineers",returned);
             report.Add(OrderName(order)+": +"+completed.ToString("N0")+" ready for service. Total now "+DailyLifeEvents.I(order.unit).ToString("N0")+"."+(returned>0?" "+returned.ToString("N0")+" engineers return to available duty.":""));
             Orders.Remove(order);

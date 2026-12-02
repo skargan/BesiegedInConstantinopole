@@ -1,6 +1,8 @@
 using TMPro;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.Events;
 
 // A view over existing civic measures; selecting a delegation never spends resources.
 public partial class CouncilUI
@@ -39,13 +41,24 @@ public partial class CouncilUI
         for(int i=0;i<5;i++){
             int choice=i;
             bool ruler = i == 4 && autonomous;
-            var group = LocationHotspot.Create(painting.transform, ruler ? giovanni : SenateGroups[i],
-                ruler ? SenateHotspots.Giovanni : SenateHotspots.Groups[i], () => { senateSelection=choice; ShowSenate(); });
-            if (i == 4)
+            UnityAction select = () => { senateSelection=choice; ShowSenate(); };
+            var peers = new List<LocationHotspot>();
+            if (ruler)
             {
-                var flag = LocationHotspot.Create(painting.transform, SenateGroups[i], SenateHotspots.Flag, group.Action);
-                var peers = ruler ? new[]{group, flag, LocationHotspot.Create(painting.transform, SenateGroups[i], SenateHotspots.Guards, group.Action)} : new[]{group, flag};
-                foreach (var peer in peers) peer.OutlinePeers = peers;
+                peers.Add(LocationHotspot.Create(painting.transform, giovanni, SenateHotspots.Giovanni, select));
+                peers.Add(LocationHotspot.Create(painting.transform, SenateGroups[i], SenateHotspots.Guards, select));
+            }
+            else
+            {
+                foreach (var outline in SenateHotspots.Groups[i])
+                    peers.Add(LocationHotspot.Create(painting.transform, SenateGroups[i], outline, select));
+            }
+            if (i == 4)
+                peers.Add(LocationHotspot.Create(painting.transform, SenateGroups[i], SenateHotspots.Flag, select));
+            if (peers.Count > 1)
+            {
+                var outlines = peers.ToArray();
+                foreach (var peer in outlines) peer.OutlinePeers = outlines;
             }
         }
         LocationHotspot.Create(painting.transform,"Research tower",SenateHotspots.Tower,()=>{Technologies();ControlSingleton.Instance.ReturnAction=ShowSenate;});
@@ -60,7 +73,8 @@ public partial class CouncilUI
         });
         var header=CampaignHUD.Panel(screen.transform,"Senate heading",new Vector2(0,.885f),Vector2.one);header.GetComponent<Image>().color=new Color(.012f,.035f,.052f,.94f);
         var title=MedicalText(screen.transform,"THE SENATE",new Vector2(.20f,.94f),new Vector2(.80f,.995f),30,TextAlignmentOptions.Center);title.name="Senate title";
-        var back=CampaignHUD.MakeButton(screen.transform,"Return",new Vector2(.83f,.94f),new Vector2(.98f,.995f),()=>ControlSingleton.Instance.GoBack());ImperialTheme.Button(back);
+        ControlSingleton.Instance.SuppressHudBack=true;
+        var back=CampaignHUD.MakeButton(screen.transform,"Imperial Council",new Vector2(.83f,.94f),new Vector2(.98f,.995f),()=>ControlSingleton.Instance.GoBack());ImperialTheme.Button(back);
         for(int i=0;i<5;i++){
             int choice=i;float x=.02f+i*.194f;
             var button=CampaignHUD.MakeButton(screen.transform,(i==4?PreparationCampaign.GalataMeasure:CouncilActions.FactionNames[i])+" · "+VariableSingleton.GetPercentFloat(CouncilActions.FactionKeys[i]),new Vector2(x,.89f),new Vector2(x+.188f,.935f),()=>{senateSelection=choice;ShowSenate();});

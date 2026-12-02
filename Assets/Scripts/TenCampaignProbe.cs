@@ -25,7 +25,7 @@ public class TenCampaignProbe : MonoBehaviour
     int Get(string k)=>CouncilActions.Int(k);
     OptionButton Select(int focus,int variant) {
         var choices=FindObjectsOfType<OptionButton>().Where(o=>o.IsInteractable()).ToArray();if(choices.Length==0)return null;
-        var opening=choices.FirstOrDefault(o=>o.Option.Line.Text.Text.Contains("Our focus will be "+FocusIcon.Names[focus]));if(opening!=null)return opening;
+        var opening=choices.FirstOrDefault(o=>o.Option.Line.Metadata != null && o.Option.Line.Metadata.Contains("opening-focus") && o.Option.Line.Metadata.Contains("focus:"+focus));if(opening!=null)return opening;
         Func<OptionButton,int> score=o=> {
             string t=o.Option.Line.Text.Text;int value=0;
             if(t.Contains(FocusIcon.Names[focus]))value+=70;

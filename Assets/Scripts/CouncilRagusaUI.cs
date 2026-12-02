@@ -77,7 +77,7 @@ public partial class CouncilUI
         RagusaButton(root,page=="main"?"Return to War Beyond the Walls":page=="food"||page=="war"?"Cancel and return to Ragusa":"Return to Ragusa",new Vector2(.045f,.02f),new Vector2(.955f,.08f),()=>{if(page=="main")RagusaReturnToMap();else RagusanCourt();},20);
     }
 
-    void RagusaReturnToMap(){Hide();WarTheatreUI.Show();}
+    void RagusaReturnToMap(){Hide();WarTheatreUI.Reopen();}
 
     void RagusaMain(Transform root)
     {

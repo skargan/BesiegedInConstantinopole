@@ -7,6 +7,9 @@ using UnityEngine.UI;
 public class WarTheatreUI : MonoBehaviour
 {
     static GameObject root; RectTransform map; Transform overlays,detail; TMP_Text hover;
+    static UnityEngine.Events.UnityAction returnToOrigin;
+    static string originLabel;
+    static ControlSingleton originCampaign;
     readonly Dictionary<string,List<TerritoryGraphic>> powerShapes=new Dictionary<string,List<TerritoryGraphic>>();
     TerritoryGraphic hoveredShape;WarTheatre.Region hoveredRegion;DiplomaticNames.Style nameMode;
     void Register(TerritoryGraphic shape,WarTheatre.Region region) {
@@ -33,15 +36,23 @@ public class WarTheatreUI : MonoBehaviour
     bool provinces=true,allies=true; int viewMode; public int ViewMode=>viewMode; float zoom=1; Vector2 fit;
     const string HoverHint="";
     public static bool Close(){if(root==null)return false;root.SetActive(false);Destroy(root);root=null;return true;}
-    public static void Show(){
+    public static bool Back(){if(!Close())return false;returnToOrigin?.Invoke();return true;}
+    public static void Show()=>Show("Imperial Council",()=>FindObjectOfType<CouncilUI>(true).ReturnToImperialCouncil());
+    public static void Reopen()
+    {
+        if(returnToOrigin==null||originCampaign!=ControlSingleton.Instance) Show();
+        else Show(originLabel,returnToOrigin);
+    }
+    public static void Show(string returnLabel,UnityEngine.Events.UnityAction returnTo){
         Close();root=new GameObject("War Beyond the Walls map",typeof(RectTransform),typeof(Canvas),typeof(CanvasScaler),typeof(GraphicRaycaster),typeof(Image),typeof(WarTheatreUI));
+        returnToOrigin=returnTo;originLabel=returnLabel;originCampaign=ControlSingleton.Instance;
         var canvas=root.GetComponent<Canvas>();canvas.renderMode=RenderMode.ScreenSpaceOverlay;canvas.sortingOrder=220;
         var scaler=root.GetComponent<CanvasScaler>();scaler.uiScaleMode=CanvasScaler.ScaleMode.ScaleWithScreenSize;scaler.referenceResolution=new Vector2(1600,900);scaler.matchWidthOrHeight=.5f;
         ImperialTheme.Panel(root,true);var ui=root.GetComponent<WarTheatreUI>();
         var title=CampaignHUD.Label(root.transform,"WAR BEYOND THE WALLS",new Vector2(.025f,.935f),new Vector2(.975f,.995f),30);
         title.alignment=TextAlignmentOptions.Center;
-        CampaignHUD.MakeButton(root.transform,"Diplomacy",new Vector2(.025f,.94f),new Vector2(.15f,.99f),()=>{Close();FindObjectOfType<CouncilUI>(true).DiplomaticRelations();});
-        CampaignHUD.MakeButton(root.transform,"Return",new Vector2(.16f,.94f),new Vector2(.25f,.99f),()=>Close());
+        CampaignHUD.MakeButton(root.transform,returnLabel,new Vector2(.025f,.94f),new Vector2(.20f,.99f),()=>Back());
+        if(returnLabel!="Imperial Council")CampaignHUD.MakeButton(root.transform,"Imperial Council",new Vector2(.21f,.94f),new Vector2(.37f,.99f),()=>{Close();FindObjectOfType<CouncilUI>(true).ReturnToImperialCouncil();});
         CampaignHUD.MakeButton(root.transform,"Campaign menu",new Vector2(.84f,.955f),new Vector2(.975f,.995f),()=>{Close();CampaignHUD.Instance.TogglePause();});
         var date=CampaignHUD.Label(root.transform,VariableSingleton.GetDate().ToString("d MMM yyyy"),new Vector2(.84f,.929f),new Vector2(.975f,.955f),18);date.alignment=TextAlignmentOptions.Center;
         var selector=CampaignHUD.MakeButton(root.transform,"All territories",new Vector2(.025f,.875f),new Vector2(.235f,.925f),()=>{});selector.name="Map view selector";

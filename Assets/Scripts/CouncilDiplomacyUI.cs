@@ -47,7 +47,7 @@ public partial class CouncilUI
         back.GetComponentInChildren<TMP_Text>().text="Diplomacy and Court";
         back.GetComponent<RectTransform>().anchorMin=new Vector2(.69f,.02f);
         notice.gameObject.SetActive(false);
-        CampaignHUD.MakeButton(screen.transform,"War Beyond the Walls",new Vector2(.035f,.02f),new Vector2(.31f,.09f),WarTheatreUI.Show);
+        CampaignHUD.MakeButton(screen.transform,"War Beyond the Walls",new Vector2(.035f,.02f),new Vector2(.31f,.09f),()=>WarTheatreUI.Show("Relations Overview",DiplomaticRelations));
         for(int n=0;n<perPage&&diplomacyPage*perPage+n<total;n++) {
             int index=diplomacyPage*perPage+n;float left=(n%2)*.505f,top=1-(n/2)*.222f;
             if(index==CountryDiplomacy.Definitions.Length) {
