@@ -150,8 +150,8 @@ public class CampaignSmokeProbe : MonoBehaviour
         VariableSingleton.Instance.Load();
         string councilReport;
         Check(CouncilActions.SupportFaction(0,out councilReport), "Faction audience succeeds");
-        Check(VariableSingleton.GetIntVariable("iMoney")==99700, "Faction audience costs 300 gold");
-        Check(councilReport.Contains("now"), "Faction outcome gives new totals");
+        Check(VariableSingleton.GetIntVariable("iMoney")==100000, "Army inspection is free");
+        Check(councilReport.Contains("→"), "Faction outcome gives new totals");
         VariableSingleton.Instance.Load();
         int agents=CouncilActions.Int("iSpies");
         Check(CouncilActions.SpyMission(0,false,out councilReport), "Recruit agent succeeds");

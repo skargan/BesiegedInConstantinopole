@@ -153,8 +153,9 @@ public sealed class RetirementCapture : MonoBehaviour
         for(int i=0;i<5;i++){
             Restore();VariableSingleton.ChangeFloat(CouncilActions.FactionKeys[i],.4f-VariableSingleton.GetFloatVariable(CouncilActions.FactionKeys[i]));
             int gold=CouncilActions.Int("iMoney");
+            var session=ImperialAudiences.Open(i);int second=i==3?-1:i==4?0:session.order[1];int score=ImperialAudiences.Score(session,session.order[0],second);
             Check(CouncilActions.SupportFaction(i,out _),"Civic audience "+i+" available");
-            Check(CouncilActions.Int("iMoney")==gold-300&&Mathf.Abs(VariableSingleton.GetFloatVariable(CouncilActions.FactionKeys[i])-.43f)<.0001f,"Civic audience "+i+" retains cost and benefit");
+            Check(CouncilActions.Int("iMoney")==gold-ImperialAudiences.Cost(session,second)&&Mathf.Abs(VariableSingleton.GetFloatVariable(CouncilActions.FactionKeys[i])-(.4f+score/100f))<.0001f,"Civic audience "+i+" retains cost and benefit");
         }
         Restore();VariableSingleton.SetInt("iEngineers",2);VariableSingleton.SetInt("iInfantry",3000);DailyLifeEvents.Mentor();
         Check(CouncilActions.Int("iEngineers")==1&&CouncilActions.Int("iInfantry")==2999,"Apprentice event still reserves instructor and pupil");

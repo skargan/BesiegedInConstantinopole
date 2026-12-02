@@ -447,7 +447,7 @@ public class VariableSingleton : MonoBehaviour
         // New systems also reset when loading an older checkpoint in the same session.
         foreach(string key in new[]{"bTechVarangianDrills","bTechDismountedChampions"}) bDict[key]=false;
         foreach(string key in new System.Collections.Generic.List<string>(iDict.Keys))
-            if(key.StartsWith("iAchievement") || key.StartsWith("iHard") || key.StartsWith("iCombat") || key=="iEmperorAtWall" || key.StartsWith("iLife") || key.StartsWith("iLady") || (key.StartsWith("iPopulation") && key!="iPopulation") || key.StartsWith("iDrill") || key.StartsWith("iTerms") || key.StartsWith("iSurrender") || key.StartsWith("iSultanSeen") || key=="iSultanConversationDay") iDict[key]=0;
+            if(key.StartsWith("iAudience") || key.StartsWith("iAchievement") || key.StartsWith("iHard") || key.StartsWith("iCombat") || key=="iEmperorAtWall" || key.StartsWith("iLife") || key.StartsWith("iLady") || (key.StartsWith("iPopulation") && key!="iPopulation") || key.StartsWith("iDrill") || key.StartsWith("iTerms") || key.StartsWith("iSurrender") || key.StartsWith("iSultanSeen") || key=="iSultanConversationDay") iDict[key]=0;
         turn = data.turn;
         TrainingOrders = new List<TrainingPool.Order>();
         if(data.training!=null) foreach(var order in data.training) TrainingOrders.Add(order.Copy());

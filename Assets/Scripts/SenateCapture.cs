@@ -21,7 +21,7 @@ public sealed class SenateCapture:MonoBehaviour
     GameObject Hit(Vector2 point){var hits=new List<RaycastResult>();EventSystem.current.RaycastAll(new PointerEventData(EventSystem.current){position=point},hits);return hits.Count==0?null:hits[0].gameObject;}
     LocationHotspot Target(string name,float x,float y){var point=Point(x,y);var hit=Hit(point);Check(hit!=null&&hit.name=="Hotspot · "+name,"raycast reaches "+name+"; actual "+(hit==null?"none":hit.name));return hit.GetComponent<LocationHotspot>();}
     void Click(LocationHotspot target,float x,float y)=>target.OnPointerClick(new PointerEventData(EventSystem.current){position=Point(x,y),button=PointerEventData.InputButton.Left});
-    IEnumerator Run(){Application.runInBackground=true;yield return null;SaveMenu.StartCampaign(false);yield return new WaitForSecondsRealtime(2);CampaignHUD.Instance.DismissReport();var council=FindObjectOfType<CouncilUI>(true);Check(council!=null,"council exists");int gold=CouncilActions.Int("iMoney");
+    IEnumerator Run(){Application.runInBackground=true;yield return null;SaveMenu.StartCampaign(false);yield return new WaitForSecondsRealtime(2);CampaignHUD.Instance.DismissReport();var council=FindObjectOfType<CouncilUI>(true);Check(council!=null,"council exists");ImperialAudienceChecks.Run(Check,folder);int gold=CouncilActions.Int("iMoney");
         foreach(var size in new[]{new Vector2Int(1280,720),new Vector2Int(1600,900),new Vector2Int(1440,1080)}){
             Screen.SetResolution(size.x,size.y,false);yield return new WaitForSecondsRealtime(.4f);council.CivicRelations();yield return null;Canvas.ForceUpdateCanvases();
             Check(GameObject.Find("Senate title").GetComponent<TMP_Text>().alignment==TextAlignmentOptions.Center,"centred title");
@@ -36,7 +36,11 @@ public sealed class SenateCapture:MonoBehaviour
                 Click(target,px[i],py[i]);yield return null;Canvas.ForceUpdateCanvases();
                 var detail=GameObject.Find("Senate selected delegation");Check(detail.GetComponentsInChildren<TMP_Text>().Any(t=>t.text==names[i]),"correct delegation selected");foreach(var label in detail.GetComponentsInChildren<TMP_Text>())Check(!label.isTextOverflowing,"detail fits "+label.text);
                 Check(CouncilActions.Int("iMoney")==gold,"selection does not spend");
-                GameObject.Find("Senate review action").GetComponent<Button>().onClick.Invoke();yield return null;Check(GameObject.Find("Confirm society action")!=null,"existing confirmation reached");Check(CouncilActions.Int("iMoney")==gold,"review does not spend");council.CivicRelations();yield return null;
+                GameObject.Find("Senate review action").GetComponent<Button>().onClick.Invoke();yield return null;Check(GameObject.Find("Confirm society action")!=null,"existing confirmation reached");var audience=GameObject.Find("Imperial audience");Check(audience!=null && !GameObject.Find("Confirm society action").GetComponent<Button>().interactable,"confirmation awaits complete selections");foreach(var label in audience.GetComponentsInChildren<TMP_Text>()){label.ForceMeshUpdate();Check(!label.isTextOverflowing,"audience fits "+label.text);}var picks=audience.GetComponentsInChildren<Button>().Where(b=>b.name!="Confirm society action"&&b.name!="Return to Senate").ToArray();
+                picks[0].onClick.Invoke();
+                if(i==2)picks[3].onClick.Invoke();else if(i==4)picks[3].onClick.Invoke();else if(i!=3)picks[1].onClick.Invoke();
+                Check(GameObject.Find("Confirm society action").GetComponent<Button>().interactable,"actual choices enable a legal confirmation for "+i);
+                if(size.x==1600)EventPresentationCapture.CaptureCanvas(Path.Combine(folder,"audience-"+i+".png"));Check(CouncilActions.Int("iMoney")==gold,"review does not spend");council.CivicRelations();yield return null;
             }
             var flag=Target("Galata delegation",1560,365);Check(flag.OutlinePeers!=null&&flag.OutlinePeers.Length==2,"flag and delegation share outline highlight");
             string[] portals={"Research tower","Shipyard","Hagia Sophia","Bribe the podestà"};float[] x={465,620,1250,1355},y={300,398,303,523};

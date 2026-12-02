@@ -1,0 +1,566 @@
+{
+  "families": [
+    {
+      "group": 0,
+      "context": "The quartermasters bring their tallies to the inspection. The men want to know what can be done with the stores already on hand.",
+      "lines": [
+        "A corporal has kept the last issue slip. He wants someone to read it.",
+        "A file leader asks leave to speak for the cooks who stretch every ration.",
+        "The youngest soldiers look to the veterans who have been making the bread go round."
+      ],
+      "weights": [
+        0,
+        3,
+        1,
+        2
+      ]
+    },
+    {
+      "group": 0,
+      "context": "The infirmary is tending wounded defenders. Their companions have come to the inspection with the names of men who could not stand in the ranks today.",
+      "lines": [
+        "One officer reads the names aloud before he makes his report.",
+        "A soldier leaves a place beside him for the man who shared his watch.",
+        "A sergeant asks what he should say when he takes the watch back to the ward."
+      ],
+      "weights": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "group": 0,
+      "context": "The officers bring word of heavy losses among the attackers in the last assault. The men who stood the watch want to hear what the defence accomplished.",
+      "lines": [
+        "A standard bearer has brought his torn banner for the Emperor to see.",
+        "A young officer asks leave to name the men who held their posts.",
+        "The veterans turn to the younger soldiers when the Emperor asks who stood firm."
+      ],
+      "weights": [
+        1,
+        0,
+        3,
+        2
+      ]
+    },
+    {
+      "group": 0,
+      "context": "Men are in training for the garrison. The officers want the new soldiers to know their places and to trust the men beside them when their turn on watch comes.",
+      "lines": [
+        "The drillmaster asks the Emperor to watch a change of guard.",
+        "An officer pairs an old hand with a recruit for the Emperor’s inspection.",
+        "A sergeant asks to repeat the roll slowly so each man knows his file."
+      ],
+      "weights": [
+        3,
+        0,
+        2,
+        1
+      ]
+    },
+    {
+      "group": 0,
+      "context": "The men ask for a hearing about the daily watch. They know the roster by heart; what troubles them is keeping their feet and their spirits through the long hours.",
+      "lines": [
+        "A corporal has brought a pair of boots for the officers to inspect.",
+        "An older sentry asks the Emperor to hear the watchmen before he speaks.",
+        "A file leader asks who will thank the men posted far from the main gate."
+      ],
+      "weights": [
+        1,
+        3,
+        0,
+        2
+      ]
+    },
+    {
+      "group": 0,
+      "context": "At the inspection the captains ask who answers for a missed signal. The younger men want to hear a clear order from someone they trust before they take their posts.",
+      "lines": [
+        "Two officers consult different copies of the duty roster.",
+        "A standard bearer asks which signal the last file should follow.",
+        "A junior officer asks permission to repeat the orders before the men disperse."
+      ],
+      "weights": [
+        3,
+        1,
+        2,
+        0
+      ]
+    },
+    {
+      "group": 1,
+      "context": "Food supplies weigh on the gathering.",
+      "lines": [
+        "A baker asks what she should tell the people waiting outside her door.",
+        "A mother asks the Emperor to speak plainly about tomorrow’s bread.",
+        "The market porters want someone at court to hear what a household goes through."
+      ],
+      "weights": [
+        1,
+        2,
+        0,
+        3,
+        0
+      ]
+    },
+    {
+      "group": 1,
+      "context": "The prospect of an assault has frightened the neighbourhoods.",
+      "lines": [
+        "A boy asks if the bells will ring again at daybreak.",
+        "A parish elder asks for words the families can carry home tonight.",
+        "A woman asks the Emperor to remember those waiting behind closed doors."
+      ],
+      "weights": [
+        3,
+        1,
+        0,
+        0,
+        2
+      ]
+    },
+    {
+      "group": 1,
+      "context": "The gathering has heard of the losses the defenders inflicted in the last assault.",
+      "lines": [
+        "A boy hoists a scrap of cloth like a standard.",
+        "A veteran asks the crowd to remember what their city can endure.",
+        "The market women cheer at the mention of the men on the walls."
+      ],
+      "weights": [
+        3,
+        0,
+        2,
+        0,
+        1
+      ]
+    },
+    {
+      "group": 1,
+      "context": "Confidence in the court is low.",
+      "lines": [
+        "A leatherworker asks the Emperor to give a straight answer in front of witnesses.",
+        "The neighbourhood elders have heard enough fine assurances.",
+        "A woman near the front asks whether anyone at court hears what ordinary people say."
+      ],
+      "weights": [
+        1,
+        3,
+        0,
+        2,
+        0
+      ]
+    },
+    {
+      "group": 1,
+      "context": "The siege has given the gathering a common grievance.",
+      "lines": [
+        "A ferryman says he will not have the Sultan choose his future.",
+        "A carpenter asks whether the court shares his determination to hold the City.",
+        "A dockworker wants his children to hear that the Emperor means to stand firm."
+      ],
+      "weights": [
+        2,
+        0,
+        3,
+        1,
+        0
+      ]
+    },
+    {
+      "group": 1,
+      "context": "Several parishioners have come to speak about the place of faith in these uncertain days.",
+      "lines": [
+        "An old woman asks for words she can repeat after prayers.",
+        "A cantor says the congregation would welcome a reason to hope.",
+        "A candle seller asks what keeps the Emperor steadfast in private."
+      ],
+      "weights": [
+        2,
+        1,
+        0,
+        0,
+        3
+      ]
+    },
+    {
+      "group": 1,
+      "context": "Every neighbourhood has sent someone to listen. The waiting, they say, is a burden in itself.",
+      "lines": [
+        "A potter asks for plain words he can take back to his street.",
+        "A widow asks who at court has time to listen to a household’s worries.",
+        "A porter says his neighbours are tired of being told to cheer up."
+      ],
+      "weights": [
+        1,
+        2,
+        0,
+        3,
+        0
+      ]
+    },
+    {
+      "group": 2,
+      "context": "",
+      "lines": [
+        "My grandfather stood beside the throne. I hope the court remembers where he stood.",
+        "If my house has served well, let the hall hear of it.",
+        "The invitation gave us no place in the procession. Surely that was an oversight."
+      ],
+      "weights": [
+        2,
+        0
+      ]
+    },
+    {
+      "group": 2,
+      "context": "",
+      "lines": [
+        "The older houses have had their turn. Let the court hear what my generation can do.",
+        "Give me leave to speak where my elders can hear me.",
+        "I have waited a long time to stand in this company. A word from you would carry far."
+      ],
+      "weights": [
+        2,
+        1
+      ]
+    },
+    {
+      "group": 2,
+      "context": "",
+      "lines": [
+        "I would rather discuss this after the hall empties.",
+        "Half the room watches whom you call forward. May I come by the side door later?",
+        "There are names I would gladly give you, Majesty, in a smaller room."
+      ],
+      "weights": [
+        0,
+        2
+      ]
+    },
+    {
+      "group": 2,
+      "context": "",
+      "lines": [
+        "A word for my household, Majesty, just between us, would steady them.",
+        "My sons worry when the herald calls our name. Could I speak to you alone?",
+        "I should like to take your assurance home myself. A proclamation would only alarm them."
+      ],
+      "weights": [
+        0,
+        2
+      ]
+    },
+    {
+      "group": 2,
+      "context": "",
+      "lines": [
+        "Most of my companions are gone. Let their children hear that their service counted.",
+        "There is one honour I would welcome: a kind word where my grandchildren can hear.",
+        "If you mean to thank us, Majesty, do it while the old men are still in the hall."
+      ],
+      "weights": [
+        2,
+        1
+      ]
+    },
+    {
+      "group": 2,
+      "context": "",
+      "lines": [
+        "My oath stands. If you have a word for me, I would hear it quietly.",
+        "I do my best work away from the lamps. A moment of your time is honour enough.",
+        "There is no need to call my name. May I stay a little after the others go?"
+      ],
+      "weights": [
+        1,
+        2
+      ]
+    },
+    {
+      "group": 2,
+      "context": "",
+      "lines": [
+        "Could the herald speak my name clearly? The ambassadors are here.",
+        "My cousins are watching the high table. A seat in your sight would settle much.",
+        "I have no petition beyond this: let them see that you know me."
+      ],
+      "weights": [
+        2,
+        0
+      ]
+    },
+    {
+      "group": 2,
+      "context": "",
+      "lines": [
+        "A word here or a word in your chamber will do. I must get back to my accounts.",
+        "I can wait on the court or call later. Whichever leaves time to settle the business.",
+        "No dispute over seating on my account. I only ask for a hearing."
+      ],
+      "weights": [
+        1,
+        1
+      ]
+    },
+    {
+      "group": 3,
+      "context": "",
+      "lines": [
+        "We share a street, yet our congregations pass each other in silence. / Then let the Emperor remind them whose baptism they share.",
+        "My flock calls its neighbours strangers. / Mine have begun to answer in kind.",
+        "Both parishes ask for an audience. / Let them hear the same words in the same room."
+      ],
+      "weights": [
+        5,
+        1,
+        3,
+        4
+      ]
+    },
+    {
+      "group": 3,
+      "context": "",
+      "lines": [
+        "My people ask whether their fathers’ prayers are still welcome. / They want to hear those familiar words again.",
+        "The elders fear their customs will be forgotten. / A child should still know his grandmother’s prayers.",
+        "Our choir hesitates over the old hymns. / Tell them what they may carry forward from their fathers."
+      ],
+      "weights": [
+        1,
+        5,
+        3,
+        2
+      ]
+    },
+    {
+      "group": 3,
+      "context": "",
+      "lines": [
+        "People ask for bread after the liturgy. / We have hands enough to help if someone calls us to the work.",
+        "The queues at the kitchens grow anxious. / I came to ask what a parish can do today.",
+        "A sermon will not fill a bowl. / Give our deacons work among those in want."
+      ],
+      "weights": [
+        3,
+        1,
+        5,
+        2
+      ]
+    },
+    {
+      "group": 3,
+      "context": "",
+      "lines": [
+        "A sermon can turn an argument into a street quarrel. / I ask for time before anyone answers from the pulpit.",
+        "Each preacher wants the last word. / Could the answer wait until tempers cool?",
+        "One sharp phrase travels farther than a homily. / Let neither side add another tonight."
+      ],
+      "weights": [
+        3,
+        1,
+        2,
+        5
+      ]
+    },
+    {
+      "group": 3,
+      "context": "",
+      "lines": [
+        "My choir sings so softly now. / The old responses once gave them courage.",
+        "What shall I read to a frightened congregation? / Let them hear the prayers they learned as children.",
+        "My flock has lost heart. / Their grandparents left them words for days like these."
+      ],
+      "weights": [
+        3,
+        5,
+        4,
+        1
+      ]
+    },
+    {
+      "group": 3,
+      "context": "",
+      "lines": [
+        "We spent yesterday drafting a reply. / Who among us visited the sick?",
+        "Another hour on the wording of a sermon. / A widow has waited all morning outside.",
+        "We have plenty to say in council. / Which of us will carry broth to the infirmary?"
+      ],
+      "weights": [
+        2,
+        3,
+        5,
+        1
+      ]
+    },
+    {
+      "group": 3,
+      "context": "",
+      "lines": [
+        "They think we will bar the church door. / Our people believe the same of them.",
+        "Neither parish will visit the other first. / They would meet if you called them together.",
+        "My neighbour doubts my good faith. / We could at least begin with the prayer we both know."
+      ],
+      "weights": [
+        5,
+        1,
+        3,
+        4
+      ]
+    },
+    {
+      "group": 3,
+      "context": "",
+      "lines": [
+        "Must a man answer for every word of his neighbour’s creed? / I fear where an examination like that would lead.",
+        "Some ask you to compel assent. / A forced answer will satisfy neither side.",
+        "They want the names of those who disagree. / Majesty, leave consciences some breathing room."
+      ],
+      "weights": [
+        3,
+        2,
+        1,
+        5
+      ]
+    },
+    {
+      "group": 4,
+      "context": "",
+      "lines": [
+        "Our captains need a dependable crossing. A respectable gift would reassure the guild.",
+        "Let us talk about safe cargoes. We would expect something more than a token.",
+        "Safe passage is what my partners ask about. A middle-sized gift would carry weight."
+      ],
+      "weights": [
+        0,
+        200
+      ]
+    },
+    {
+      "group": 4,
+      "context": "",
+      "lines": [
+        "Our investments are exposed. The guild expects your most generous gesture and a word about the shipping.",
+        "The underwriters want to hear how trade can continue. They sent me to ask for your largest gift.",
+        "Nothing worries the countinghouses like a broken route. They expect an exceptional gesture."
+      ],
+      "weights": [
+        0,
+        300
+      ]
+    },
+    {
+      "group": 4,
+      "context": "",
+      "lines": [
+        "Our charters matter to us. A gift of middling size would also show proper regard.",
+        "Respect our arrangements across the water. My council would welcome a substantial courtesy.",
+        "Let Galata mind its affairs. A respectable gift would help me carry that assurance home."
+      ],
+      "weights": [
+        1,
+        200
+      ]
+    },
+    {
+      "group": 4,
+      "context": "",
+      "lines": [
+        "The council fears a new demand on our liberties. It expects your most generous courtesy.",
+        "Our own magistrates must be heard. They look for the largest gift custom permits.",
+        "Before I return I need a word on autonomy, and an exceptional token for those who doubt you."
+      ],
+      "weights": [
+        1,
+        300
+      ]
+    },
+    {
+      "group": 4,
+      "context": "",
+      "lines": [
+        "Old friends need little ceremony. A small token and a kind word will do.",
+        "I remember a warmer welcome between our shores. Even a modest gift will be understood.",
+        "Speak to me as a neighbour. I shall gladly take a small courtesy back with me."
+      ],
+      "weights": [
+        2,
+        100
+      ]
+    },
+    {
+      "group": 4,
+      "context": "",
+      "lines": [
+        "The senior houses have come in friendship. They expect your most generous welcome.",
+        "All Galata will hear how its delegation was received. Give our friendship the highest honours.",
+        "My colleagues prize the name of friend. An exceptional gift would mark the occasion."
+      ],
+      "weights": [
+        2,
+        300
+      ]
+    }
+  ],
+  "themes": [
+    {
+      "name": "Hope",
+      "lines": [
+        "The City has seen darker days and lived to tell of them.",
+        "Our children will have their own stories of this City.",
+        "We inherited a city that others kept through hard times."
+      ]
+    },
+    {
+      "name": "Honesty",
+      "lines": [
+        "I shall tell you what we know, and where we are still in doubt.",
+        "You deserve a straight answer from the palace.",
+        "I will not dress hard news in fine words."
+      ]
+    },
+    {
+      "name": "Defiance",
+      "lines": [
+        "Those who threaten our homes will find us standing together.",
+        "The Sultan may speak for his army. He cannot speak for this City.",
+        "These streets belong to the people who keep them."
+      ]
+    },
+    {
+      "name": "Solidarity",
+      "lines": [
+        "Your hardships have a place in my council.",
+        "Tell me what a day costs your household. I am here to listen.",
+        "When I speak of the City, I mean the people standing here."
+      ]
+    },
+    {
+      "name": "Divine providence",
+      "lines": [
+        "May God give us constancy in the work before us.",
+        "Let us keep faith with God and with one another.",
+        "Our fathers prayed in these streets. We can draw courage from their faith."
+      ]
+    }
+  ],
+  "negotiationPreferred": [5, 2, 1],
+  "negotiationOther": [4, 1, 0],
+  "patronagePairBonus": 1,
+  "cooldown": 10,
+  "maxReward": 5,
+  "highThreshold": 80,
+  "veryHighThreshold": 90,
+  "highCap": 3,
+  "veryHighCap": 1,
+  "patronageCost": 100,
+  "giftStep": 100,
+  "urgentFoodDays": 3,
+  "lowFoodDays": 10,
+  "lowSupport": 40,
+  "poorTreasury": 300,
+  "recencyDays": 5
+}

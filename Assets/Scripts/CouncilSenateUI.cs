@@ -86,12 +86,12 @@ public partial class CouncilUI
         var panel=CampaignHUD.Panel(screen.transform,"Senate selected delegation",new Vector2(.02f,.015f),new Vector2(.98f,.16f));ImperialTheme.Panel(panel,false);
         int selected=Mathf.Clamp(senateSelection,0,4);
         MedicalText(panel.transform,selected==4 && autonomous ? giovanni : SenateGroups[selected],new Vector2(.02f,.67f),new Vector2(.61f,.96f),25);
-        MedicalText(panel.transform,CouncilActions.FactionDescriptions[selected],new Vector2(.02f,.08f),new Vector2(.60f,.65f),21);
-        float support=VariableSingleton.GetFloatVariable(CouncilActions.FactionKeys[selected]);
-        string gain=Mathf.Max(0,Mathf.Min(3,(1-support)*100)).ToString("0.#");
-        var action=CampaignHUD.MakeButton(panel.transform,(selected==4?"Send a gift":CouncilActions.FactionOrders[selected])+"\n300 gold · +"+gain+" points",new Vector2(.63f,selected==4?.46f:.17f),new Vector2(.98f,.93f),()=>ReviewFaction(selected));
-        if(selected==4){var giftLabel=action.GetComponentInChildren<TMP_Text>();giftLabel.text="Send gift · 300 gold · +"+gain+" points";giftLabel.enableAutoSizing=true;giftLabel.fontSizeMax=21;giftLabel.fontSizeMin=15;giftLabel.enableWordWrapping=false;}
-        action.name="Senate review action";action.interactable=CouncilActions.Int("iMoney")>=300&&support<1;ImperialTheme.Button(action);
+        var audience=ImperialAudiences.Open(selected);
+        string reason=ImperialAudiences.Unavailable(selected);
+        string summary=selected==2?"Three households seek imperial recognition.":audience.briefing.Split(new[]{(char)10},2)[0];
+        MedicalText(panel.transform,summary,new Vector2(.02f,.06f),new Vector2(.60f,.65f),19);
+        var action=CampaignHUD.MakeButton(panel.transform,ImperialAudiences.Titles[selected]+"\n"+(reason??"Available now"),new Vector2(.63f,selected==4?.46f:.17f),new Vector2(.98f,.95f),()=>ReviewFaction(selected));
+        action.name="Senate review action";action.interactable=reason==null;ImperialTheme.Button(action);
         if(selected==4){var diplomacy=CampaignHUD.MakeButton(panel.transform,"Galata relations",new Vector2(.63f,.06f),new Vector2(.98f,.40f),Galata);ImperialTheme.Button(diplomacy);}
     }
 }

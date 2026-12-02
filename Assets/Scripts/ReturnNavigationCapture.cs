@@ -35,7 +35,7 @@ public sealed class ReturnNavigationCapture : MonoBehaviour
                 back.onClick.Invoke();yield return null;Check(manager.gameObject.activeInHierarchy,"Return restores council");Check(!root.activeSelf,"Return closes child");
             }
             council.CivicRelations();council.ReviewFaction(0);yield return null;ControlSingleton.Instance.GoBack();yield return null;
-            Check(GameObject.Find("Council screen").GetComponentsInChildren<TMP_Text>().Any(t=>t.text=="Society and politics"),"Audience returns to Society");ControlSingleton.Instance.GoBack();yield return null;Check(manager.gameObject.activeInHierarchy,"Nested Society returns to council");
+            Check(GameObject.Find("Council screen").GetComponentsInChildren<TMP_Text>().Any(t=>t.text=="THE SENATE"),"Audience returns to Senate");ControlSingleton.Instance.GoBack();yield return null;Check(manager.gameObject.activeInHierarchy,"Nested Society returns to council");
             council.ProvincialOperationsFor("macedonia");yield return null;var operations=GameObject.Find("Council screen");
             operations.GetComponentsInChildren<Button>().First(b=>b.GetComponentsInChildren<TMP_Text>().Any(t=>t.text=="Return")).onClick.Invoke();yield return null;
             Check(!operations.activeSelf&&ProvincialConflictUI.Open,"Province Return closes operations and opens command");

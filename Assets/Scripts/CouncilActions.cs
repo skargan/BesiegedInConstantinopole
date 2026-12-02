@@ -67,7 +67,6 @@ public static class CouncilActions
 
     };
 
-    public static readonly string[] FactionOrders = {"Visit the walls and reward courage","Distribute relief to the people","Host the noble households","Commission icons for Hagia Sophia","Send a gift to Galata's podestà"};
 
     public static readonly string[] SpyOrders = {"Recruit an agent in the enemy camp","Sabotage Ottoman cannons","Burn enemy food stores","Hunt spies in Constantinople","Gather secrets","Disrupt Ottoman preparations"};
 
@@ -85,30 +84,14 @@ public static class CouncilActions
 
 
 
+    // Legacy automated campaign policies take the first legal choices shown to a player.
     public static bool SupportFaction(int index, out string report)
-
     {
-
-        report="";
-
-        if(index<0 || index>=FactionKeys.Length) return false;
-
-        if(Int("iMoney")<300) { report="You need 300 gold."; return false; }
-
-        if(VariableSingleton.GetFloatVariable(FactionKeys[index])>=1) {report="Support is already at its maximum.";return false;}
-
-        var before=VariableSingleton.Instance.CaptureState();
-
-        VariableSingleton.ChangeInt("iMoney",-300);
-
-        VariableSingleton.ChangePercentFloat(FactionKeys[index],.03f);
-
-        report=Report(before,FactionOrders[index]+". Your personal attention improves relations.");
-
-        return true;
-
+        if(index<0 || index>=FactionKeys.Length){report="Unknown constituency.";return false;}
+        var s=ImperialAudiences.Open(index);
+        int second=index==3?-1:index==4?0:s.order[1];
+        return ImperialAudiences.Confirm(s,s.order[0],second,out report);
     }
-
     public static bool SpyMission(int index, bool paySecret, out string report)
 
     {

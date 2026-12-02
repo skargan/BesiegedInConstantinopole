@@ -68,7 +68,7 @@ public partial class CampaignHUD
          + "<b>Ottoman siege engines</b>\nSiege ramps and towers help assault troops reach the defenders. Battering rams threaten the gates, and arrow shields protect troops on the approach. Check the progress of the works before deciding where to reinforce.\n\n"
          + "<b>Cannons</b>\nYour guns help break up assaults. Keep ammunition in reserve, and use counter-battery fire when you have unlocked it to destroy Ottoman guns. Ottoman bombardment damages the walls, so track their batteries and repair the line while you have time."),
         ("The Senate",
-         "The Senate is where you manage relations with the city’s four factions and with Galata. Check whose support is slipping, speak with its delegation and weigh what its demands will cost. A collapse in domestic support can end the campaign before the walls give way.",
+         "The Senate is where you manage relations with the city’s four factions and with Galata. Each delegation can attend one Imperial Audience every ten days. Hear its concerns before choosing your response. A collapse in domestic support can end the campaign before the walls give way.",
          "• <b>The army.</b> Soldiers respond to pay, morale and the choices you make when committing them to battle.\n"
          + "• <b>The townspeople.</b> Food, civilian hardship and how you share the burden of the siege affect public support.\n"
          + "• <b>The nobility.</b> The great families take an interest in their privileges, appointments and demands on their wealth.\n"

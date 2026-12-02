@@ -273,6 +273,7 @@ public class PlaytestCapture : MonoBehaviour
             CouncilUI.For(manager).ReviewFaction(3);yield return Capture("review-clergy");
             ControlSingleton.Instance.GoBack();yield return Capture("review-return");
             CouncilUI.For(manager).ReviewFaction(3);
+            GameObject.Find("Imperial audience").GetComponentsInChildren<Button>().First(b=>b.name.StartsWith("Concord")).onClick.Invoke();
             GameObject.Find("Confirm society action").GetComponent<Button>().onClick.Invoke();yield return Capture("review-completed");
             Application.Quit();yield break;
         }

@@ -1,0 +1,170 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using UnityEngine;
+
+public static class ImperialAudiences
+{
+    [Serializable] public class Family { public int group; public string context; public string[] lines; public int[] weights; }
+    [Serializable] public class Theme { public string name; public string[] lines; }
+    [Serializable] public class Catalogue {
+        public Family[] families; public Theme[] themes;
+        public int cooldown, maxReward, highThreshold, veryHighThreshold, highCap, veryHighCap, patronageCost, giftStep;
+        public int[] negotiationPreferred, negotiationOther;
+        public int patronagePairBonus;
+        public int urgentFoodDays, lowFoodDays, lowSupport, poorTreasury, recencyDays;
+    }
+    static Catalogue data;
+    public static Catalogue Rules => data ?? (data=JsonUtility.FromJson<Catalogue>(Resources.Load<TextAsset>("ImperialAudiences").text));
+    public static readonly string[] Titles = {"Imperial inspection","Imperial address","Imperial patronage","Theological audience","Commercial negotiation"};
+    public static readonly string[] Directions = {"Choose two priorities.","Choose two passages for your address.","Choose a representative for each gesture.","Choose your reply to the two clerics.","Choose an approach and a gift."};
+    static readonly string[][] choices = {
+        new[]{"Discipline","Provisions","Courage","Recognition"}, null, null,
+        new[]{"Concord","Tradition","Pastoral duty","Restraint"},new[]{"Commercial security","Neutrality and autonomy","Mutual goodwill"} };
+    static readonly string[][] words = {
+        new[]{"Have the files repeat their orders together.","Hear the watchmen’s concerns about rations and equipment.","Speak to the men about standing firm.","Ask the officers to name those who deserve the City’s thanks."},
+        new[]{"Review the signals with the officers.","Hear what the men carry and what they lack.","Remind the files why their posts matter.","Let a soldier speak for the comrades beside him."},
+        new[]{"Inspect the watch roster.","Ask the quartermaster to hear the ranks.","Commend steadfastness before the companies.","Call the men forward to be recognised."} };
+    static readonly string[][] clergyWords = {
+        new[]{"Begin with the faith you share.","Keep the prayers handed down to you.","Go where your people need you.","Give both parties time to be heard."},
+        new[]{"Invite both parishes to pray together.","Let the congregation hear its familiar responses.","Attend to the sick and those in want.","Let tempers cool before the next sermon."} };
+    static readonly string[][] merchantWords = {
+        new[]{"Speak of keeping trade moving.","Acknowledge Galata’s established arrangements.","Receive the delegation as old friends."},
+        new[]{"Hear the concerns of shipowners.","Respect the council’s freedom to deliberate.","Recall the ties between the two shores."} };
+    static readonly string[][] reactions = {
+        new[]{"The listeners take their leave quietly.","A few heads nod. The chief concern goes unanswered.","The formalities end with little change of mood."},
+        new[]{"The exchange wins measured approval.","Several listeners stay to thank the Emperor.","The representatives depart with something useful to take home."},
+        new[]{"The delegation warmly receives the Emperor’s answer.","The listeners recognise their own concerns in the Emperor’s response.","The audience ends with genuine confidence in the palace."} };
+    public sealed class Session {
+        public int group, family, serial, seed, variant;
+        public int[] delegates, order;
+        public Family[] pool;
+        public string briefing;
+        public string Option(int i) {
+            if(group==2)return "Representative "+(i+1);
+            if(group==1){var theme=Rules.themes[i];return theme.name+" — "+theme.lines[(variant+i)%theme.lines.Length];}
+            string[] phrases=group==0?words[variant%words.Length]:group==3?clergyWords[variant%clergyWords.Length]:merchantWords[variant%merchantWords.Length];
+            return choices[group][i]+" — "+phrases[i];
+        }
+    }
+    static int Read(int g,string field)=>DailyLifeEvents.I("iAudience"+g+field);
+    static void Write(int g,string field,int value)=>VariableSingleton.SetInt("iAudience"+g+field,value);
+    static int Today=>TrainingPool.Day(VariableSingleton.GetDate());
+    public static int Wait(int g)=>Math.Max(0,Read(g,"Due")-Today);
+    public static float Support(int g)=>100f*VariableSingleton.GetFloatVariable(CouncilActions.FactionKeys[g]);
+    public static float Ceiling(float support) {
+        float s=(float)Math.Round(support,4);
+        return Mathf.Clamp(Mathf.Min(100-s,s>=Rules.veryHighThreshold?Rules.veryHighCap:s>=Rules.highThreshold?Rules.highCap:Rules.maxReward),0,Rules.maxReward);
+    }
+    public static string Metric(int g)=>g==4?PreparationCampaign.GalataMeasure:CouncilActions.FactionNames[g];
+    public static string Unavailable(int g) {
+        if(g==4 && PreparationCampaign.GalataState==3)return "Galata is under Ottoman control.";
+        if(Wait(g)>0)return "Available in "+Wait(g)+(Wait(g)==1?" day.":" days.");
+        if(Ceiling(Support(g))<=0)return Metric(g)+" is at its maximum.";
+        if(g==2 && DailyLifeEvents.I("iMoney")<Rules.patronageCost)return Rules.patronageCost+" gold required.";
+        return null;
+    }
+    static int[] Priorities(int g) {
+        var r=Rules;
+        bool siege=VariableSingleton.HasSiegeStarted(), hardship=SharedProvisions.CityDays<=r.urgentFoodDays;
+        bool shortage=SharedProvisions.CityDays<=r.lowFoodDays, wounded=MedicalRecovery.Total>0;
+        int committed=DailyLifeEvents.I("iOttLastAssaultCommitted");
+        bool recent=siege && committed>0 && VariableSingleton.CompletedSiegeDays-DailyLifeEvents.I("iOttLastLandAssault")<=r.recencyDays;
+        bool repelled=recent && DailyLifeEvents.I("iOttLastAssaultDead")>committed*.6;
+        var planned=(OttomanDirector.Operation)DailyLifeEvents.I("iOttPlan");
+        bool imminent=siege && DailyLifeEvents.I("iOttPlanTurn",-1)==VariableSingleton.Turn &&
+            (planned==OttomanDirector.Operation.BalkanAssault || planned==OttomanDirector.Operation.IrregularAssault || planned==OttomanDirector.Operation.JanissaryAssault || planned==OttomanDirector.Operation.NavalAssault);
+        bool training=TrainingPool.Orders.Any(o=>o.quantity>0 && (o.unit=="iInfantry"||o.unit=="iArchers"||o.unit=="iCavalry"||o.unit=="iVarangians"));
+        bool publicLow=Support(1)<r.lowSupport, clergyLow=Support(3)<r.lowSupport;
+        bool policy=DailyLifeEvents.I("iReligion")!=0;
+        bool interrupted=!VariableSingleton.GetBoolVariable("bStraitsOpen");
+        switch(g){
+        case 0:return new[]{hardship?3:shortage?2:0,wounded?2:0,repelled?2:0,training?2:0,Support(0)<r.lowSupport?2:1,1};
+        case 1:return new[]{hardship?3:shortage?2:0,imminent?2:0,repelled?2:0,publicLow?2:0,siege?1:0,clergyLow?2:1,1};
+        case 2:return new[]{1,repelled?2:1,Support(2)<r.lowSupport?2:1,publicLow||DailyLifeEvents.I("iMoney")<r.poorTreasury?2:1,1,1,repelled?2:1,1};
+        case 3:return new[]{policy&&clergyLow?3:1,policy?2:1,hardship?3:wounded?2:0,policy?2:1,clergyLow?2:0,1,policy&&clergyLow?3:1,policy?2:1};
+        default:return new[]{interrupted?3:1,interrupted?3:1,Support(4)<r.lowSupport?2:1,Support(4)<r.lowSupport?2:1,Support(4)>=r.highThreshold?2:1,1};
+        }
+    }
+    static int Hash(string text) {unchecked{int h=17;foreach(char c in text)h=h*31+c;return h;}}
+    static int[] Shuffle(int count,System.Random random) {
+        var ids=Enumerable.Range(0,count).ToArray();
+        for(int i=count-1;i>0;i--){int j=random.Next(i+1);int tmp=ids[i];ids[i]=ids[j];ids[j]=tmp;}
+        return ids;
+    }
+    public static Session Open(int g) {
+        var pool=Rules.families.Where(f=>f.group==g).ToArray();
+        var priorities=Priorities(g);
+        int serial=Read(g,"Count"), older=Read(g,"Older")-1,last=Read(g,"Last")-1;
+        int seed=Hash(SaveGames.CampaignId+"/"+g+"/"+serial+"/"+string.Join(",",priorities));
+        var rng=new System.Random(seed);
+        var s=new Session {group=g,pool=pool,serial=serial,seed=seed};
+        var candidates=new List<int>();
+        if(g==2){
+            int best=-1;
+            for(int i=0;i<pool.Length;i++)for(int j=i+1;j<pool.Length;j++)for(int k=j+1;k<pool.Length;k++){
+                int[] trio={i,j,k};
+                if(!trio.Any(a=>trio.Any(b=>a!=b && pool[a].weights[0]==2 && pool[b].weights[1]==2)))continue;
+                int priority=trio.Sum(a=>priorities[a]);
+                if(priority>best){candidates.Clear();best=priority;}
+                if(priority==best)candidates.Add(i*100+j*10+k);
+            }
+        }else for(int i=0;i<pool.Length;i++){if(priorities[i]==priorities.Max())candidates.Add(i);}
+        var fresh=candidates.Where(id=>id!=last&&id!=older).ToList();
+        var shortlist=fresh.Count>0?fresh:candidates;
+        s.family=shortlist[rng.Next(shortlist.Count)];
+        s.variant=(int)((uint)(Hash(SaveGames.CampaignId+"/"+g+"/"+s.family)+serial)%3);
+        if(g==2){
+            int[] trio={s.family/100,s.family/10%10,s.family%10};
+            s.delegates=Shuffle(3,rng).Select(i=>trio[i]).ToArray();
+            s.briefing=string.Join("\n",s.delegates.Select((id,pos)=>(pos+1)+". “"+pool[id].lines[(id+s.variant)%3]+"”"));
+        }else{
+            var f=pool[s.family];string line=f.lines[s.variant];
+            s.briefing=g==3?"“"+line.Replace(" / ","”\n“")+"”":g==4?"“"+line+"”":f.context+" "+line;
+        }
+        s.order=Shuffle(g==1?5:g==2||g==4?3:4,rng);
+        return s;
+    }
+    public static bool Valid(Session s,int a,int b) {
+        if(a<0 || a>=s.order.Length)return false;
+        if(s.group==3)return b==-1;
+        if(s.group==4)return b>=0 && b<=3;
+        return b>=0 && b<s.order.Length && a!=b;
+    }
+    public static int Cost(Session s,int b)=>s.group==2?Rules.patronageCost:s.group==4?Math.Max(0,b)*Rules.giftStep:0;
+    public static int Score(Session s,int a,int b) {
+        if(s.group==2){int points=s.pool[s.delegates[a]].weights[0]+s.pool[s.delegates[b]].weights[1];return points==4?points+Rules.patronagePairBonus:points;}
+        var w=s.pool[s.family].weights;
+        if(s.group==4){bool right=a==w[0];int expected=Math.Max(1,w[1]/100-(right?1:0));
+            int shortfall=Mathf.Clamp(expected-b,0,2);return (right?Rules.negotiationPreferred:Rules.negotiationOther)[shortfall];}
+        return s.group==3?w[a]:w[a]+w[b];
+    }
+    public static bool Confirm(Session s,int a,int b,out string result) {
+        result=Unavailable(s.group);
+        if(result!=null)return false;
+        if(!Valid(s,a,b)){result=Directions[s.group];return false;}
+        var live=Open(s.group);
+        if(live.seed!=s.seed || live.family!=s.family || live.serial!=s.serial){result="Circumstances have changed. Hear the delegation again.";return false;}
+        int cost=Cost(s,b);
+        if(DailyLifeEvents.I("iMoney")<cost){result="The treasury cannot cover this audience.";return false;}
+        int score=Score(s,a,b);float before=Support(s.group),gain=Mathf.Min(score,Ceiling(before));
+        if(cost>0)VariableSingleton.ChangeInt("iMoney",-cost);
+        if(gain>0)VariableSingleton.ChangePercentFloat(CouncilActions.FactionKeys[s.group],gain/100f);
+        Write(s.group,"Older",Read(s.group,"Last"));Write(s.group,"Last",s.family+1);
+        Write(s.group,"Count",s.serial+1);Write(s.group,"Due",Today+Rules.cooldown);
+        string explanation;
+        if(s.group==2)explanation="Public distinction went to representative "+(a+1)+" and private favour to representative "+(b+1)+". "+(score==5?"Both received the kind of recognition they sought.":score>=2?"At least one gesture found a receptive ear.":"Neither representative welcomed the gesture offered.");
+        else if(s.group==4){bool right=a==s.pool[s.family].weights[0];explanation=(right?"Your assurance addressed the delegation’s chief concern.":"The delegation had hoped to hear about "+choices[4][s.pool[s.family].weights[0]].ToLowerInvariant()+".")+" "+(score>=4?"The gift met its expectations.":"The gift fell short of its expectations.");}
+        else {
+            var f=s.pool[s.family];int best=Array.IndexOf(f.weights,f.weights.Max());
+            string priority=s.group==1?Rules.themes[best].name:choices[s.group][best];
+            explanation=(s.group==1?"“"+Rules.themes[a].lines[(a+s.variant)%3]+" "+Rules.themes[b].lines[(b+s.variant)%3]+"”\n\n":"")+
+                "The concern that mattered most was "+priority.ToLowerInvariant()+". "+reactions[score<=1?0:score<=3?1:2][s.variant];
+        }
+        if(s.group==2 || s.group==4)explanation+=" "+reactions[score<=1?0:score<=3?1:2][s.variant];
+        result=Titles[s.group]+" · "+(score>=4?"Excellent audience":score>=2?"Measured approval":"Little response")+"\n"+
+            Metric(s.group)+"  "+before.ToString("0.#")+"% → "+Support(s.group).ToString("0.#")+"%"+(cost>0?" · "+cost+" gold spent":"")+
+            "\n\n"+explanation+"\n\nNext audience in "+Rules.cooldown+" days.";
+        return true;
+    }
+}
