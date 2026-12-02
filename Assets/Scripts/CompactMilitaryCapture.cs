@@ -105,6 +105,7 @@ public sealed class CompactMilitaryCapture : MonoBehaviour
     {
         Button FindButton(Transform root,string label)=>root.GetComponentsInChildren<Button>().Single(b=>b.GetComponentInChildren<TMP_Text>()?.text==label);
         VariableSingleton.SetInt("iShips",6);
+        VariableSingleton.SetInt("iTurkShips",2);
         VariableSingleton.SetInt("iFleet",5);
         VariableSingleton.ChangeBool("bStraitsOpen",true);
         council.Fleet();
@@ -145,7 +146,8 @@ public sealed class CompactMilitaryCapture : MonoBehaviour
     }
     IEnumerator ReleaseCouncilChecks(CouncilUI council)
     {
-        Check(Application.version=="47"&&CouncilUI.BuildLabel.StartsWith("Version 47"),"Windows player and menu both identify Version 47");
+        Check(Application.version=="48"&&CouncilUI.BuildLabel.StartsWith("Version 48"),"Windows player and menu both identify Version 48");
+        Check(Resources.Load<Texture2D>("UI/CouncilGuide/opening-focus")!=null,"Rest guide opening illustration is packaged");
         foreach(var open in new Action[]{council.Infirmary,council.MonasticResearchView}){
             open();
             yield return null;

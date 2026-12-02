@@ -30,7 +30,7 @@ public partial class CouncilUI : MonoBehaviour
 
 
 
-    public const string BuildLabel="Version 47 · Saving Constantinople";
+    public static string BuildLabel => "Version "+Application.version+" · Saving Constantinople";
 
 
 
