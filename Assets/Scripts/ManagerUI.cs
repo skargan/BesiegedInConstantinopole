@@ -13,6 +13,7 @@ public class ManagerUI : UIWindowFam
     [SerializeField] GameObject peopleUI;
 
     [SerializeField] GameObject restPhaseUI;
+    internal GameObject ActionReportSurface => restPhaseUI;
 
     [SerializeField] TMP_Text date;
 

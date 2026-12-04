@@ -88,7 +88,7 @@ public class Save29Capture:MonoBehaviour {
         var prepRoot=manager.transform.Find("Monthly preparation");var prepScroll=prepRoot.GetComponentInChildren<ScrollRect>();
         var prepRows=prepScroll.content.Cast<Transform>().ToArray();
         bool metUnavailable=false;foreach(var row in prepRows){bool enabled=row.GetComponentInChildren<Button>()!=null&&row.GetComponentInChildren<Button>().interactable;if(!enabled)metUnavailable=true;Check(!metUnavailable||!enabled,"available preparation precedes every unavailable row");}
-        Check(prepRows.Length==PreparationCampaign.Nodes.Length,"all preparation options retained");
+        Check(prepRows.Length==Enumerable.Range(0,PreparationCampaign.Nodes.Length).Count(PreparationCampaign.Listed) && !prepRows.Any(row=>row.name=="Preparation "+System.Array.IndexOf(PreparationCampaign.Nodes,"story18")),"only listed preparations shown");
         Vector3[] viewportCorners=new Vector3[4];prepScroll.viewport.GetWorldCorners(viewportCorners);
         for(int i=0;i<7;i++){var corners=new Vector3[4];((RectTransform)prepRows[i]).GetWorldCorners(corners);Check(corners[0].y>=viewportCorners[0].y-.1f&&corners[1].y<=viewportCorners[1].y+.1f,"seven preparation rows visible "+i);}
         yield return Shot("16-preparations");

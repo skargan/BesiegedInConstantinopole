@@ -1,4 +1,4 @@
-﻿title: story0
+title: story0
 ---
 <<declare $chance = 100>>
 <b>Messenger arrives</b>: <br> A dusty messenger stumbles into your courtroom, clearly after riding many miles. Loukas Notaras, your megas doux and chief minister, takes the scroll from the messenger's shaking hand and unfolds it. You can see how the colour drains from the face of your trusted adviser. He reads it and you realise that peace has come to an end. Sultan Mehmed the Second, Lord of the Turks, Master of the Ottoman Empire, is gathering armies in the city of Adrianople. His criers are spreading the call of Jihad across Anatolia and the Balkans, his engineers are improving roads and bridges leading to Constantinople and there are rumours of massive cannons being forged. A massive army is being gathered and there can be only one target for it - the last piece of the Eastern Roman Empire, the Holy City of Constantinople, your home. Although you have suspected that this attack will come, you hoped for more time. But now, you realise that you have mere months to prepare. Notaras asks: 'Imperator, what shall be your orders? How do we prepare for this?' <br><br> <color=\#B8CFDA><i>\[This is an extremely important decision that will shape the rest of our preparations. Your Siege Focus unlocks special choices marked with its emblem. Choose carefully: this commitment will guide the campaign.\]</i></color>
@@ -36,7 +36,7 @@ title: story1
     <<Change fNobleRep -0.2>>
     <<Change fPriestRep -0.3>>
 -> The Emperor shall embrace Union of Florence, but will not enforce it. <color=\#B8CFDA><i>\[Isidore remains available as adviser and commander.\]</i></color>
-    We need the Catholic aid, but also we need to maintain our priests happy. Let us adopt Catholic faith by symbolically accepting the Union of Florence, but without enforcing it. Your decision will still somewhat annoy the priesthood and the nobility will grumble, but the Catholics will aid us, although less than they would with a full conversion. <br> <color=\#B8CFDA><i>\[Noble Support -5\]</i></color> <br> <color=\#B8CFDA><i>\[Priest Support -10\]</i></color> <br> <color=\#B8CFDA><i>\[Religion - the Great Schism is partially mended\]</i></color>
+    We need Catholic aid, but we must also keep our priests on our side. Let us adopt Catholic faith by symbolically accepting the Union of Florence, but without enforcing it. Your decision will still somewhat annoy the priesthood and the nobility will grumble, but the Catholics will aid us, although less than they would with a full conversion. <br> <color=\#B8CFDA><i>\[Noble Support -5\]</i></color> <br> <color=\#B8CFDA><i>\[Priest Support -10\]</i></color> <br> <color=\#B8CFDA><i>\[Religion - the Great Schism is partially mended\]</i></color>
     <<SetInt iReligion 2>>
     <<Change bCharCardinal7 TRUE>>
     <<Change fNobleRep -0.05>>
@@ -53,24 +53,29 @@ title: story2
 ---
 
 <b>Siege Preparation - Walls</b>: <br> The main defences of your City are the walls separating the enemy scimitars from your throat. As everyone knows, the outer walls of the city, built by the Emperor Theodosius in the 5th century, are the greatest, most impressive piece of defensive architecture in the whole of Christendom, and possibly the whole world. The only time these walls have been breached was during the sack of the City in 1204 by the Frankish crusaders. If these walls fall, the second line of defence would be the Constantinian walls, which have been abandoned for a long time and in their current condition could not stop even a determined beggar. Finally, the core of the city is defended by the final line of Severan walls, which are also crumbling and haven't been properly maintained for centuries. In order to prepare for the siege, we need to restore our once glorious fortifications. How shall we focus on their reconstruction? <br> <br> <color=\#B8CFDA><i>\[Enemy will attempt to tear down your walls. When the integrity of the current wall closest to the enemy is low enough, they will assault them. After they take the outer wall, they will start attacking the next one in line. The walls are not identical and have different defence bonuses. If the enemy successfully breaches all the three walls - Theodosian, Constantinian and Severan, after the final assault you will lose the game. Do not let this happen, Empire must not be allowed to perish!\]</i></color>
--> The Theodosian Wall is the first and strongest line of defence, it needs to be repaired - this is the highest priority. <color=\#B8CFDA><i>\[Materials -60\]</i></color> 
+-> Restore the Theodosian Wall · {GetPercent("fOuterWall")} → 100% <<if GetInt("iMaterials") >= 60>> #terms:60_materials__First_and_strongest_line #need:iMaterials:60
     Theodosian Wall is the longest and strongest of City's fortifications, stretching for 3.5 miles from the North to the South. The battle for our lives will be won or lost on its battlements, so you order its full reconstruction. <br> <color=\#B8CFDA><i>\[Materials -60\]</i></color>  <br> <color=\#B8CFDA><i>\[Theodosian Wall will be restored to 100%\]</i></color>
     <<ChangeFraction fOuterWall 1>>   
     <<Change iMaterials -60>> 
--> The Constantinian Wall hasn't seen combat for a thousand years and is in really bad shape. However, it will be vital if the outer wall is breached. It must be rebuilt. <color=\#B8CFDA><i>\[Materials -160\]</i></color> 
+-> Restore the Constantinian Wall · {GetPercent("fMiddleWall")} → 100% <<if GetInt("iMaterials") >= 160>> #terms:160_materials__Second_defensive_line #need:iMaterials:160
     Constantinian Wall is barely more than a ruin and for the past few centuries has mostly served as a source of bricks for the town people. However, with our efforts, it will now be restored and we will have a secondary line of defence to fall back on. <br> <color=\#B8CFDA><i>\[Materials -160\]</i></color> <br> <color=\#B8CFDA><i>\[Constantinian Wall will be restored to 100%\]</i></color>
     <<ChangeFraction fMiddleWall 1>>   
     <<Change iMaterials -160>> 
--> The Severan Wall is the weakest of the three, but it protects the Great Palace and the heart of the city. It must be rebuilt. <color=\#B8CFDA><i>\[Materials -80\]</i></color> 
+-> Restore the Severan Wall · {GetPercent("fInnerWall")} → 100% <<if GetInt("iMaterials") >= 80>> #terms:80_materials__Last_line_before_the_palace #need:iMaterials:80
     The core of the city is now once more protected and Severan wall will be restored for the first time in over a millennium! While this wall is unlikely to stop a determined Turkish assault, it will definitely protect you from your own angry population or any infiltrators lurking in the city. <br> <color=\#B8CFDA><i>\[Materials -80\]</i></color> <br> <color=\#B8CFDA><i>\[Severan Wall will be restored to 100%\]</i></color>
     <<ChangeFraction fInnerWall 1>>   
     <<Change iMaterials -80>> 
--> <color=\#B8CFDA><i>\[Focus - Fortifications and Artillery\]</i></color> All the three Walls must be restored before the siege begins - the siege will be long and hard. <color=\#B8CFDA><i>\[Materials -250\]</i></color> <<if GetInt("iFocus") == 0>> #focus:0 #needfocus:0
+-> Restore all three walls to 100%. Theodosian {GetPercent("fOuterWall")} · Constantinian {GetPercent("fMiddleWall")} · Severan {GetPercent("fInnerWall")} <<if GetInt("iFocus") == 0 && GetInt("iMaterials") >= 250>> #focus:0 #needfocus:0 #terms:250_materials__Rebuild_every_defensive_line #need:iMaterials:250
     You initiate the greatest reconstruction effort in Constantinople since the times of Emperor Justinian the Great. Thousands of citizens are used for the massive labour projects. Decision to repair all the Walls at once also helps to use materials more efficiently and save some of the costs. Soon, all three Walls will be restored fully - Constantinople has never been so well fortified as it is now. <br> <color=\#B8CFDA><i>\[Materials -250\]</i></color> <br> <color=\#B8CFDA><i>\[Theodosian Wall will be restored to 100%\]</i></color> <br> <color=\#B8CFDA><i>\[Constantinian Wall will be restored to 100%\]</i></color> <br> <color=\#B8CFDA><i>\[Severan Wall will be restored to 100%\]</i></color>
     <<ChangeFraction fOuterWall 1>> 
     <<ChangeFraction fMiddleWall 1>>  
     <<ChangeFraction fInnerWall 1>> 
     <<Change iMaterials -250>> 
+-> Deconstruct the ruins of the Constantinian and Severan walls to gather materials for the upcoming siege. Every stone will be used! <<if GetInt("iFocus") == 2>> #focus:2 #needfocus:2 #terms:+150_materials__Permanently_surrender_both_fallback_lines
+    The masons sort the sound blocks and cart them to the imperial stores. You gain 150 materials. Both inner walls fall to 0% and can never be repaired. The Theodosian Wall is now your last fortified line.
+    <<SalvageInnerWalls>>
+-> Defer reconstruction. <<if GetInt("iMaterials") < 60 && GetInt("iFocus") != 2>>
+    The masons must wait until the City has more stone.
 ===
 title: story3
 ---
@@ -320,32 +325,32 @@ title: story9
 title: story10
 ---
 <b>Siege Preparation — Recruitment</b>: <br> The people of Constantinople have grown used to peace and our military has for a long time been underfunded and the troops we have are too weak to withstand Ottoman might. The answer is clear - we need more men. There are many ways to recruit more soldiers, but which one is the best?
--> Raise 3,000 infantry. Infantry is the backbone of our army. They will hold the walls during enemy assaults. <<if GetInt("iMoney") >= 30000>> #need:iMoney:30000 #cost:30000_gold
+-> Raise infantry. The spearmen will hold the walls during assaults. <<if GetInt("iMoney") >= 30000>> #need:iMoney:30000 #cost:30,000_gold #reward:3,000_infantry
     We quickly recruit more spearmen from the citizens of Constantinople. Some have never held a weapon in their lives. They will learn quickly or they will die. <br> <color=\#B8CFDA><i>\[Money -30000\]</i></color> <br> <color=\#B8CFDA><i>\[Infantry +3000\]</i></color> 
     <<Change iInfantry 3000>>
     <<Change iMoney -30000>>
--> Nothing is more dangerous when approaching the walls than a well-aimed arrow. Ranged troops are most effective at killing attackers - raise 1500 archers.<color=\#B8CFDA><i>\[Cost - 30 000 gold\]</i></color> <<if GetInt("iMoney") >= 30000>> #need:iMoney:30000
+-> Muster archers. Give the men room to train in the Hippodrome. <<if GetInt("iMoney") >= 30000>> #need:iMoney:30000 #cost:30,000_gold #reward:1,500_archers
     You order the ancient Hippodrome to be converted into three archery ranges, where hundreds of archers train daily. By the time the siege comes, they should be ready. <br> <color=\#B8CFDA><i>\[Money -30000\]</i></color> <br> <color=\#B8CFDA><i>\[Archers +1500\]</i></color> 
     <<Change iArchers 1500>>
     <<Change iMoney -30000>>
--> Cavalry allows us to sally out and strike at our enemy directly, but also the knights can dismount and fight on the walls, so let us raise 300 cavalry.<color=\#B8CFDA><i>\[Cost - 30 000 gold\]</i></color> <<if GetInt("iMoney") >= 30000>> #need:iMoney:30000
+-> Raise cavalry. The riders can sally out or dismount to defend the walls. <<if GetInt("iMoney") >= 30000>> #need:iMoney:30000 #cost:30,000_gold #reward:300_cavalry
     One does not become a knight overnight, but you hurry to ennoble promising candidates. This new force will train day and night to prepare for the war. <br> <color=\#B8CFDA><i>\[Money -30000\]</i></color> <br> <color=\#B8CFDA><i>\[Cavalry +300\]</i></color> 
     <<Change iCavalry 300>>
     <<Change iMoney -30000>>
--> <color=\#B8CFDA><i>\[Focus - Mobilisation\]</i></color> Return to tradition and raise a Legion of 5000 infantry and 1000 archers, in honour of our Roman ancestors. <color=\#B8CFDA><i>\[Cost - 50 000 gold\]</i></color> <<if GetInt("iFocus") == 1 && GetInt("iMoney") >= 50000 >> #focus:1 #need:iMoney:50000 #needfocus:1
+-> Raise a Roman legion. Give the new companies an eagle in honour of their forebears. <<if GetInt("iFocus") == 1 && GetInt("iMoney") >= 50000 >> #focus:1 #need:iMoney:50000 #needfocus:1 #cost:50,000_gold #reward:5,000_infantry,_1,000_archers,_+10_army_morale
     On your orders, the whole city is turned into a massive training encampment. As per ancient tradition, a legionary Aquila is forged from gold, perched atop an Orthodox Cross, joining the Roman heritage with our Christian faith. Freshly minted legionaries are motivated, but only time will tell if they deserve the name of their forebears. <br> <color=\#B8CFDA><i>\[Money -50000\]</i></color> <br> <color=\#B8CFDA><i>\[Infantry +5000\]</i></color> <br> <color=\#B8CFDA><i>\[Archers +1000\]</i></color> <br> <color=\#B8CFDA><i>\[Troop Morale +10\]</i></color>
     <<Change iInfantry 5000>>
     <<Change iArchers 1000>>
     <<Change fTroopRep 0.1>> 
     <<Change iMoney -50000>>
--> <color=\#B8CFDA><i>\[Focus - Faith and Unity\]</i></color> We call upon the religious fanatics, forming their mobs into military units. They will be poorly trained, but cheap to raise. <color=\#B8CFDA><i>\[Cost - 3000 gold\]</i></color> <<if GetInt("iFocus") == 3 && GetInt("iMoney") >= 3000 >> #focus:3 #need:iMoney:3000 #needfocus:3
+-> Arm the faithful. Issue weapons to volunteers who have little training. <<if GetInt("iFocus") == 3 && GetInt("iMoney") >= 3000 >> #focus:3 #need:iMoney:3000 #needfocus:3 #cost:3,000_gold,_−5_noble_support,_−0.2_infantry_quality #reward:3,000_infantry,_+30_army_morale
     While the nobles don't like our decision, these new fanatical troops are very motivated and numerous, numbering around 3000. But the best thing about them is that they are cheap - all we need to do is to pay for their weapons. However, they are not trained, don't like taking orders from your officers and the overall quality of your infantry suffers. <br> <color=\#B8CFDA><i>\[Money -3000\]</i></color> <br> <color=\#B8CFDA><i>\[Infantry +3000\]</i></color> <br> <color=\#B8CFDA><i>\[Noble Support -5\]</i></color> <br> <color=\#B8CFDA><i>\[Troop Morale +30\]</i></color> <br> <color=\#B8CFDA><i>\[Infantry Quality is decreased\]</i></color> 
     <<Change iInfantry 3000>>
     <<Change fNobleRep -0.05>> 
     <<Change fTroopRep 0.3>>  
     <<Change fInfantryQuality -0.2>> //PROBLEM: quality steps
     <<Change iMoney -3000>>
--> <color=\#B8CFDA><i>\[Focus - Diplomacy and Spycraft\]</i></color> Summon foreign mercenaries, promising them land and titles after the war if we are victorious. <color=\#B8CFDA><i>\[Loss of support\]</i></color> <<if GetInt("iFocus") == 4>> #focus:4 #needfocus:4
+-> Summon foreign mercenaries. Promise the veterans land and titles after the war. <<if GetInt("iFocus") == 4>> #focus:4 #needfocus:4 #cost:−5_to_all_four_support_and_morale_scores #reward:750_infantry,_750_archers,_100_cavalry,_+0.2_quality_for_each
     Soon brigands and mercenaries of all kinds flock to our banner. Primarily they are Italians from various states, but Cumans also come, Bulgars and even some Turks. They are not very numerous, but they are hardened killers, veterans of many wars, so their presence raises the quality of your troops across the board. However, their presence, unfamiliar tongues and strange customs unnerve your people, priests, nobles and even other troops. In total, 750 infantry, 750 archers and 100 cavalry join your ranks. <br> <color=\#B8CFDA><i>\[Infantry +750\]</i></color> <br> <color=\#B8CFDA><i>\[Archers +750\]</i></color> <br> <color=\#B8CFDA><i>\[Cavalry +100\]</i></color>  <br> <color=\#B8CFDA><i>\[Noble Support -5\]</i></color> <br> <color=\#B8CFDA><i>\[Priest Support -5\]</i></color> <br> <color=\#B8CFDA><i>\[Troop Morale -5\]</i></color> <br> <color=\#B8CFDA><i>\[Public Morale -5\]</i></color> <br> <color=\#B8CFDA><i>\[Infantry Quality is increased\]</i></color> <br> <color=\#B8CFDA><i>\[Archers Quality is increased\]</i></color> <br> <color=\#B8CFDA><i>\[Cavalry Quality is increased\]</i></color> 
     <<Change iInfantry 750>>
     <<Change iArchers 750>>
@@ -401,19 +406,43 @@ title: story11
 ===
 title: story12
 ---
-<b>Siege Preparation — Should We Trust the Venetians?</b>: <br> Alvise Diedo stands beneath mosaics that survived the sack of 1204. The council needs no account of what the crusaders carried away, nor of the Venetian ships that brought them. The wound has passed from fathers to sons; even men who were not born into the ruin know its shape.<br>Yet the harbour needs captains, and Diedo has brought an offer rather than an apology: two ships, two hundred armed volunteers, wages and provisions guaranteed by the Emperor. “Judge the men who stand before you,” he says. “There will be time enough to judge the dead.”<br>Accepting his service will strengthen the harbour. It will also put Venetian officers beside men whose families still count Venice among the City's enemies.
--> Guarantee their service. <color=\#B8CFDA><i>\[Gold -2,500; ships +2; infantry +200; Diedo available.\]</i></color> <<if GetInt("iMoney") >= 2500>> #need:iMoney:2500 #cost:2500_gold
+<b>Will the Venetian Galleys Stay?</b><br>Constantinople, December 1452. Aboard Alvise Diedo’s galley, a merchant points down at the quay. His wool is there, his son is there, and the captain means to sail before either can come aboard.<br>Three great merchant galleys and two light galleys lie in the Golden Horn. Diedo commands the merchant convoy. Girolamo Minotto, the Venetian bailo, wants all five kept for the defence of the City. Cardinal Isidore has come aboard to lend his voice.<br>Diedo unfolds his orders. “Ten days after the Trebizond galley comes in. There it is, under seal. Whose name shall I give them in Venice if I stay?”<br>Minotto looks to your envoy. The captains can find two hundred and fifty men for the walls, half with bows. Before he calls the vote, the bailo wants to know what the Emperor will put behind it.
+-> Back the bailo’s motion. Guarantee the crews’ pay and bread for all five galleys. <<if GetInt("iMoney") >= 2500 && GetInt("iProvisions") >= 250>> #need:iMoney:2500 #need:iProvisions:250 #cost:2500_gold_and_250_provisions #intel:public #inspect:Five_galleys__125_infantry__125_archers__Diedo_enters_service
     <<Change iMoney -2500>>
-    <<Change iShips 2>>
-    <<Change iInfantry 200>>
+    <<Change iProvisions -250>>
+    <<Change iShips 5>>
+    <<Change iInfantry 125>>
+    <<Change iArchers 125>>
     <<Change bCharAdmiral1 TRUE>>
-    Diedo accepts the agreement. His ships enter your naval service, his volunteers join the garrison, and he becomes available as a commander.
--> Receive Diedo as an adviser, without hiring his contingent.
+    All five galleys stay. Diedo reports for service at the harbour. On the quay the imperial clerk opens two rolls. By evening he has entered 125 infantry on the first and 125 archers on the second.
+-> Ask only for the harbour watch. Leave ships and crews under their captains and give Diedo a seat at your council.
     <<Change bCharAdmiral1 TRUE>>
-    Diedo accepts a place at your council. His ships remain outside the imperial muster, but his knowledge of the harbour is now at your disposal. He will have to earn the trust of the men beside him.
--> Decline the offer. We will preserve the treasury.
+    At dusk a lantern goes up on Diedo’s stern. The other captains answer in turn. He will advise you on the harbour. His crews take their orders aboard their own ships, and no men come ashore for the imperial muster.
+-> Give the captains leave to sail. Open the quay and let the merchants load.
     <<Change bCharAdmiral1 FALSE>>
-    Diedo departs with his contingent. No ships or troops are added to your forces.
+    Your order reaches the quay before dark. The last bales go aboard by torchlight. At first light the galleys pull away, and the ships still at anchor swing into the space they leave.
+-> Ask Isidore to speak for the City. Offer bread from the imperial stores if the crews agree to stay. <<if GetInt("iFocus") == 3 && GetInt("iProvisions") >= 250>> #focus:3 #needfocus:3 #need:iProvisions:250 #cost:250_provisions #odds:75 #intel:camp #inspect:Success__five_galleys__125_infantry__125_archers__Diedo_enters_service
+    <<Change iProvisions -250>>
+    <<if dice(100) <= 75>>
+        <<EventVerdict success>>
+        Isidore calls up a sailor from the quay. The man’s wife lives by the sea wall. Once he has spoken, three more men ask to be heard. By the time Minotto puts his motion, Diedo is ready to sign.
+        <<Change iShips 5>>
+        <<Change iInfantry 125>>
+        <<Change iArchers 125>>
+        <<Change bCharAdmiral1 TRUE>>
+        All five galleys stay. Diedo reports for service at the harbour. On the quay the imperial clerk opens two rolls. By evening he has entered 125 infantry on the first and 125 archers on the second.
+    <<else>>
+        <<EventVerdict failure>>
+        The crews accept the bread. Diedo hears Isidore out, then folds the orders from Venice and puts them back inside his coat. Your envoy goes ashore alone.
+    <<endif>>
+-> Countersign Diedo’s orders. Hire a dispatch vessel to carry the Emperor’s seal and the council’s vote to Venice. <<if GetInt("iFocus") == 4 && GetInt("iMoney") >= 500>> #focus:4 #needfocus:4 #need:iMoney:500 #cost:500_gold #intel:public #inspect:Five_galleys__125_infantry__125_archers__Diedo_enters_service
+    <<Change iMoney -500>>
+    The bailo signs first. Your envoy presses the imperial seal beside his name. Diedo keeps one copy and watches the other go over the side into the dispatch boat. Then he sends for his officers.
+    <<Change iShips 5>>
+    <<Change iInfantry 125>>
+    <<Change iArchers 125>>
+    <<Change bCharAdmiral1 TRUE>>
+    All five galleys stay. Diedo reports for service at the harbour. On the quay the imperial clerk opens two rolls. By evening he has entered 125 infantry on the first and 125 archers on the second.
 
 ===
 title: story13
@@ -481,7 +510,7 @@ title: story15
     You extend an offer of alliance to Angelo Lomellini. A well-placed bribe persuades an ambitious podestà to covertly support your cause, ensuring Galata becomes an invaluable ally in your defence against the Ottoman threat.
     <<Change fGalataRep 0.3>> 
     <<Change iMoney -7500>>
--> Send the Varangian Guard to seize Galata. Take the gates by night. <<if GetInt("iVarangians") >= 50>> #cost:Varangian_losses__warship_losses__one_Secret #odds:65 #intel:galata #inspect:On_either_outcome__lose_5_to_20_Varangians__7_warships_and_1_Secret__Success__take_control_of_Galata #need:iVarangians:50
+-> Send the Varangian Guard to seize Galata. Take the gates by night. <<if GetInt("iVarangians") >= 50 && GetInt("iShips") >= 7 && GetInt("iSecrets") >= 1>> #cost:Varangian_losses__warship_losses__one_Secret #odds:65 #intel:galata #inspect:On_either_outcome__lose_5_to_20_Varangians__7_warships_and_1_Secret__Success__take_control_of_Galata #need:iVarangians:50 #need:iShips:7 #need:iSecrets:1
     <<RndChange iVarangians -20 -5>>
     <<Change iShips -7>>
     <<Change iSecrets -1>>
@@ -549,7 +578,7 @@ title: story16
     <<EventVerdict failure>>
     There is no need to take over the whole fortress – the most important thing is to render it toothless by disabling the artillery. You order a sabotage mission and your spies bribe a Levantine sentry to set the gunpowder storage on fire.  Unfortunately, Ottoman guards keenly guard the armoury and detect the sabotage attempt. Despite best efforts, the mission fails and our saboteur is executed. The artillery remains operational, maintaining the blockade of the Strait. Fortunately, the only thing we lost is a bit of money.  <br> <color=\#B8CFDA><i>\[Money -3000\]</i></color>
     <<endif>>
--> Storm Rumeli Fortress. Take the castle and reopen the passage to the Black Sea. #cost:Heavy_infantry_and_archer_losses #odds:100 #intel:camp #inspect:Lose_300_infantry_and_50_archers
+-> Storm Rumeli Fortress. Take the castle and reopen the passage to the Black Sea. <<if GetInt("iInfantry") >= 300 && GetInt("iArchers") >= 50>> #need:iInfantry:300 #need:iArchers:50 #cost:Heavy_infantry_and_archer_losses #odds:100 #intel:camp #inspect:Lose_300_infantry_and_50_archers
     You realise that taking this fortress is critical for the survival of your City. The sudden assault catches Rumeli’s defenders off guard, and the well-equipped contingent led by the seasoned commander overwhelms the defences. The fortress falls under your control, securing the Bosphorus Strait, but the price for this is great, as direct assault is always costly. 
     <<Change iInfantry -300>>
     <<Change iArchers -50>>
@@ -574,8 +603,12 @@ title: story16
 ===
 title: story17
 ---
+<<if GetBool("bTechGreekFire")>>
+<b>Siege Preparation — Greek Fire</b><br>The City’s artificers already know the secret of Greek Fire. The council turns to the other work still before it.
+<<else>>
 <b>Siege Preparation — Greek Fire</b> <br> As the looming threat of the Ottoman siege casts its shadow over Constantinople, the question arises – should the Empire embark on the quest to rediscover the ancient knowledge of Greek Fire and prepare to use it during the siege? This legendary incendiary weapon, a closely guarded state secret, could potentially tip the scales in the impending conflict. It was known for its exceptional effectiveness in setting targets ablaze, even on water. Greek Fire was typically deployed using specialised siphon-like devices mounted on ships, allowing the Byzantines to unleash devastating fire upon their enemies. The weapon played a significant role in the defence of Constantinople and maybe it could do so again. However, it has been centuries since the last time it was used in battle. Although we have some clues, rediscovering the secret will be a complicated and expensive process. Shall we try to embark on it?
--> Have the scholars search the Blachernae archives for recipes and accounts of Greek Fire. <color=\#B8CFDA><i>\[Cost - 4000 gold\]</i></color> <<if GetInt("iMoney") >= 4000 >> #need:iMoney:4000 #odds:75 #intel:public #inspect:Success__rediscover_Greek_Fire
+<<endif>>
+-> Have the scholars search the Blachernae archives for recipes and accounts of Greek Fire. <color=\#B8CFDA><i>\[Cost - 4000 gold\]</i></color> <<if not GetBool("bTechGreekFire") && GetInt("iMoney") >= 4000 >> #need:iMoney:4000 #odds:75 #intel:public #inspect:Success__rediscover_Greek_Fire #alreadyknown:bTechGreekFire
     <<set $chance = dice(100)>>
     <<if $chance <= 75>>  
     <<EventVerdict success>>
@@ -588,10 +621,10 @@ title: story17
     <<Change iMoney -4000>>
     <<Change iSecrets 1>>
     <<endif>>
--> <color=\#B8CFDA><i>\[Focus - Faith and Unity\]</i></color> Send an expedition to Mount Athos monasteries, where ancient manuscripts and forgotten wisdom are hidden. The monks most likely know the secret of the Greek Fire. <<if GetInt("iFocus") == 3 >> #focus:3 #needfocus:3
+-> <color=\#B8CFDA><i>\[Focus - Faith and Unity\]</i></color> Send an expedition to Mount Athos monasteries, where ancient manuscripts and forgotten wisdom are hidden. The monks most likely know the secret of the Greek Fire. <<if not GetBool("bTechGreekFire") && GetInt("iFocus") == 3 >> #focus:3 #needfocus:3 #alreadyknown:bTechGreekFire
     A daring expedition sets forth to the sacred Mount Athos, seeking the wisdom preserved by devout monks. The journey proves fruitful, as the monks, bound by faith and a sense of duty, share ancient manuscripts that hold the elusive formula for Greek Fire. We now have a powerful weapon in our hands against the Turks!
     <<Change bTechGreekFire TRUE>>
--> Set the alchemists to work. A breakthrough could arm the City. An accident could damage the palace. <<if GetInt("iMoney") >= 3000 >> #need:iMoney:3000 #cost:3000_gold #odds:30 #intel:public #inspect:Rediscover_Greek_Fire_30_percent__develop_grenades_30_percent
+-> Set the alchemists to work. A breakthrough could arm the City. An accident could damage the palace. <<if not GetBool("bTechGreekFire") && GetInt("iMoney") >= 3000 >> #need:iMoney:3000 #cost:3000_gold #odds:30 #intel:public #inspect:Rediscover_Greek_Fire_30_percent__develop_grenades_30_percent #alreadyknown:bTechGreekFire
     <<Change iMoney -3000>>
     <<set $chance = dice(100)>>
     <<if $chance <= 30>>  
@@ -601,18 +634,21 @@ title: story17
     While the alchemists cannot recreate Greek Fire, their experiments with explosive substances lead to an unexpected breakthrough - the creation of small, throwable devices that explode upon impact. These rudimentary hand grenades are not as destructive as Greek Fire but can be used as an effective weapon in close combat situations. We now have unlocked a new technology - Grenades! <br> <color=\#B8CFDA><i>\[Technology Unlocked - Grenades\]</i></color> <br> <color=\#B8CFDA><i>\[Money -3000\]</i></color>
     <<Change bTechGrenades TRUE>>
     <<elseif $chance <= 90>>
-    Despite the best efforts of the alchemists, the process of recreating Greek Fire ends in failure. Their attempts at various combinations of chemicals and alchemical processes result in only smoke and minor explosions. Nothing close to the feared weapon is produced and your troops and nobles are disappointed. <br> <color=\#B8CFDA><i>\[Noble Support -3\]</i></color> <br> <color=\#B8CFDA><i>\[Troop Morale -3\]</i></color> <br> <color=\#B8CFDA><i>\[Money -3000\]</i></color>
+    Despite the best efforts of the alchemists, the process of recreating Greek Fire ends in failure. Their attempts at various combinations of chemicals and alchemical processes result in only smoke and minor explosions. Nothing close to the feared weapon is produced and your troops and nobles are disappointed.
+    <<ChangeFraction fNobleRep -0.03>>
+    <<ChangeFraction fTroopRep -0.03>>
     <<else>>
     The alchemists' reckless experiments take a disastrous turn. A chemical reaction goes horribly wrong, causing an explosion that destroys part of the palace. The explosion spreads fires across the lower levels, and several buildings are damaged - we will need to cover the costs of their reconstruction. <br> <color=\#B8CFDA><i>\[Money -1000\]</i></color> <br> <color=\#B8CFDA><i>\[Money -3000\]</i></color> <br> <color=\#B8CFDA><i>\[Materials -25\]</i></color>
     <<Change iMoney -1000>>
     <<Change iMaterials -25>>
     <<endif>>
--> <color=\#B8CFDA><i>\[Focus - Fortifications and Artillery\]</i></color> We should not rely on legends for our defence. Battles of this modern age will be decided by steel and cannon, not some esoteric alchemy. (3,000 gold) <<if GetInt("iFocus") == 0 && GetInt("iMoney") >= 3000 >> #focus:0 #need:iMoney:3000 #needfocus:0
+-> <color=\#B8CFDA><i>\[Focus - Fortifications and Artillery\]</i></color> We should not rely on legends for our defence. Battles of this modern age will be decided by steel and cannon, not some esoteric alchemy. (3,000 gold) <<if not GetBool("bTechCounterCannons") && GetInt("iFocus") == 0 && GetInt("iMoney") >= 3000 >> #focus:0 #need:iMoney:3000 #needfocus:0 #alreadyknown:bTechCounterCannons
     <<Change iMoney -3000>>
     You put the engineers to work on steel and powder. They choose firing positions along the walls and train the gunners to aim at the Ottoman batteries. Our cannon will answer theirs. Counter-battery fire is now available.
     <<Change bTechCounterCannons TRUE>>
--> We have other matters to deal with, leave these fairytales for someone else.
-    We decided that Greek Fire is not necessary for our plans on how to defend the City during the siege. Time will show if our decision was wise.
+-> Turn to other preparations.
+    The council takes up the next order of business.
+
 ===
 title: story18
 ---
@@ -763,7 +799,7 @@ title: story22
 ===
 title: story23
 ---
-<b>Siege Begins</b>: <br> So the time has come. You can see Mehmed's army marching in the distance, sky in their direction is marked by plumes of black smoke from the villages they set on fire while coming here. The siege of Constantinople has begun. <br> <br> <color=\#B8CFDA><i>\[You have now entered siege phase. Please note that while in the early game turns marked passing weeks, currently each turn marks a passing day. Furthermore, as food will now stop coming into the city, your provisions will start decreasing at a rate based on your population size. Enemy will be attacking your walls daily and when they will be reduced enough, they will launch an assault, trying to take your head. Good luck.\]</i></color> 
+<b>The Siege Begins</b><br>From the land walls you see black smoke rising from the villages. Below it, the road is dark with men. Mehmed’s army has reached Constantinople.<br><br><i>From now on, each turn is one day. The City draws on its stores. Watch the harbour for supplies and your scouts for news of Mehmed’s next move.</i>
 -> Greet our guests - send the cavalry to harass their forward formations, but avoid serious engagements.
     <<set $chance = dice(100)>>
     <<if $chance <= (GetInt("iCavalry")/10+10)>> 

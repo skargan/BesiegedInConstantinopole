@@ -4,6 +4,20 @@ using UnityEngine;
 // Moat and sea-wall actions retain their own rules.
 public static class WallRepairRules
 {
+    const string SalvageKey = "iInnerWallsSalvaged";
+    public static bool InnerWallsSalvaged => DailyLifeEvents.I(SalvageKey) != 0;
+    public static bool Dismantled(string wall) => (wall == "fMiddleWall" || wall == "fInnerWall") && InnerWallsSalvaged;
+
+    [Yarn.Unity.YarnCommand("SalvageInnerWalls")]
+    public static void SalvageInnerWalls()
+    {
+        if (InnerWallsSalvaged || CouncilActions.Int("iFocus") != 2) return;
+        VariableSingleton.ChangePercentFloat("fMiddleWall", -1f);
+        VariableSingleton.ChangePercentFloat("fInnerWall", -1f);
+        VariableSingleton.SetInt(SalvageKey, 1);
+        VariableSingleton.ChangeInt("iMaterials", 150);
+    }
+
     public const int GoldPerEngineer = 50;
     public const int RecoveryDays = 2;
     public const int DefaultAssignment = 10;
@@ -67,6 +81,7 @@ public static class WallRepairRules
 
     public static RepairPlan Preview(string wall, int engineers)
     {
+        if (Dismantled(wall)) return new RepairPlan { Unavailable = "This wall was dismantled for stone and cannot be rebuilt." };
         float integrity = MaterialsPerEngineer(wall) == 0 ? 1f : VariableSingleton.GetFloatVariable(wall);
         return Calculate(wall, engineers, integrity, SpecialistPersonnel.AvailableEngineers,
             CouncilActions.Int("iMoney"), CouncilActions.Int("iMaterials"), TechnologySystem.WallRepairEngineerCap, LabourDiscount);

@@ -152,6 +152,7 @@ public partial class CouncilUI : MonoBehaviour
 
 
 
+        RectTransform restControl = null;
         for(int i=0;i<labels.Length;i++)
 
 
@@ -172,7 +173,11 @@ public partial class CouncilUI : MonoBehaviour
 
             var caption=button.GetComponentInChildren<TMP_Text>();caption.rectTransform.anchorMin=new Vector2(.23f,.03f);caption.rectTransform.anchorMax=new Vector2(.96f,.97f);
 
-            if(i==5) {button.name="ButtonToContinue";TurnActionButton.Mark(button);}
+            if(i==5) {
+                button.name="ButtonToContinue";
+                TurnActionButton.Mark(button);
+                restControl = (RectTransform)button.transform;
+            }
 
 
 
@@ -184,7 +189,7 @@ public partial class CouncilUI : MonoBehaviour
         CouncilEmblems.Add(journalButton.transform,11);
         var journalCaption=journalButton.GetComponentInChildren<TMP_Text>();
         journalCaption.rectTransform.anchorMin=new Vector2(.23f,.03f);journalCaption.rectTransform.anchorMax=new Vector2(.96f,.97f);
-        CampaignHUD.Instance.ObserveCouncilForGuide(manager);
+        CampaignHUD.Instance.ObserveCouncilForGuide(manager, restControl);
     }
 
 
@@ -625,8 +630,11 @@ public partial class CouncilUI : MonoBehaviour
 
     public void AssaultPracticeMenu(){
         Open("Development Options","Practice leaves your campaign unchanged. Choose a system to test.");ControlSingleton.Instance.ReturnAction=AssaultPractice.Exit;BodyHeight(650);
+        bool available=AI.PracticeFormation()>=0 && FindObjectOfType<AI>(true)!=null;
+        var launch=CampaignHUD.MakeButton(body,available?"Launch Ottoman assault · current campaign":"No Ottoman infantry available",new Vector2(.012f,.795f),new Vector2(.988f,.985f),AssaultPractice.LaunchCurrent);
+        launch.interactable=available;
         string[] names={"Ladder assault","Ram and siege tower","Janissary breach","Command a cannon","Mouse-sword duel","24 assault incidents"};
-        for(int i=0;i<6;i++){int n=i;float x=i%2*.5f,y=1-i/2*.245f;var tile=CampaignHUD.Panel(body,names[i],new Vector2(x+.012f,y-.225f),new Vector2(x+.488f,y-.015f));ImperialTheme.Panel(tile,false);CampaignHUD.Label(tile.transform,names[i],new Vector2(.04f,.55f),new Vector2(.96f,.94f),25);CampaignHUD.MakeButton(tile.transform,i==5?"Choose an incident":"Launch practice",new Vector2(.04f,.07f),new Vector2(.96f,.48f),()=>{if(n==4)AssaultPractice.Duel();else if(n==5)AssaultIncidentPractice();else {AssaultPractice.ForcedIncident=-1;AssaultPractice.Launch(n);}});}
+        for(int i=0;i<6;i++){int n=i;float x=i%2*.5f,y=.78f-i/2*.245f;var tile=CampaignHUD.Panel(body,names[i],new Vector2(x+.012f,y-.225f),new Vector2(x+.488f,y-.015f));ImperialTheme.Panel(tile,false);CampaignHUD.Label(tile.transform,names[i],new Vector2(.04f,.55f),new Vector2(.96f,.94f),25);CampaignHUD.MakeButton(tile.transform,i==5?"Choose an incident":"Launch practice",new Vector2(.04f,.07f),new Vector2(.96f,.48f),()=>{if(n==4)AssaultPractice.Duel();else if(n==5)AssaultIncidentPractice();else {AssaultPractice.ForcedIncident=-1;AssaultPractice.Launch(n);}});}
     }
     public void AssaultIncidentPractice(){
         Open("Assault incident catalogue","Choose one of the 24 situations to force it into a practice assault. Campaign encounters still check actual equipment, troops and circumstances.");ControlSingleton.Instance.ReturnAction=AssaultPracticeMenu;BodyHeight(24*130);

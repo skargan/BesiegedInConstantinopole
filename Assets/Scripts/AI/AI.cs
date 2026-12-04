@@ -45,19 +45,44 @@ public class AI: MonoBehaviour
 
     public PhasedAssault PendingPhased { get; private set; }
     public bool HasPendingPhased=>PendingPhased!=null&&!PendingPhased.Committed;
-    void BeginPhased(int type) {
+    public bool TryMethodicalColumn(int type){
+        if(!PhasedAssaultUI.Enabled || !OttomanDirector.MixedColumnAvailable)return false;
+        BeginPhased(type,true);return true;
+    }
+    void BeginPhased(int type,bool plannedColumn=false) {
         WasAssault=true;AwaitingBreachDecision=false;assaultType=(AssaultType)type;
+        var b=CreateAssault(type,plannedColumn,Random.Range(1,int.MaxValue),false);
+        if(b==null){WasAssault=false;PendingPhased=null;LastReport="No troops remain to mount this assault.";return;}
+        PendingPhased=b;LastReport=(type==2?"Janissaries":type==1?"Bashi-bazouks":"Ottoman Balkan troops")+" assemble for an assault: "+b.Attackers.ToString("N0")+" committed attackers. Prepare to command the defence.";
+        if(b.Mixed)LastReport="A methodical assault approaches. "+b.FormationReport;
+        assaultUI.SetAssaultResultButton(true);
+    }
+    public static int PracticeFormation(){
+        if(OttomanDirector.Active){
+            if(OttomanDirector.Plan==OttomanDirector.Operation.JanissaryAssault && CouncilActions.Int("iJanissaries")>0)return 2;
+            if(OttomanDirector.Plan==OttomanDirector.Operation.BalkanAssault && CouncilActions.Int("iBalkans")>0)return 0;
+        }
+        if(CouncilActions.Int("iBazouks")>0)return 1;
+        if(CouncilActions.Int("iBalkans")>0)return 0;
+        return CouncilActions.Int("iJanissaries")>0?2:-1;
+    }
+    public PhasedAssault CurrentPractice(){
+        int type=PracticeFormation();
+        return type<0?null:CreateAssault(type,OttomanDirector.MixedColumnAvailable,new System.Random().Next(),true);
+    }
+    PhasedAssault CreateAssault(int type,bool plannedColumn,int seed,bool practice){
         string key=type==0?"iBalkans":type==1?"iBazouks":type==3?"iOttLightCavalry":"iJanissaries";
-        var b=new PhasedAssault(Random.Range(1,int.MaxValue));
+        var b=new PhasedAssault(seed){Practice=practice,CurrentCampaignPractice=practice};
         b.Type=type;b.Attackers=b.EnemyLeft=Mathf.Min(TroopWaveSize(type),VariableSingleton.GetIntVariable(key));
-        if(b.Attackers==0){WasAssault=false;PendingPhased=null;LastReport="No troops remain to mount this assault.";return;}
-        EmperorCombat.PrepareAssault(b);
+        if(plannedColumn && b.FormColumn(TroopWaveSize(type),CouncilActions.Int("iBazouks"),CouncilActions.Int("iBalkans"),CouncilActions.Int("iJanissaries"),TroopLethality(2)))b.Type=0;
+        if(b.Attackers==0)return null;
+        if(practice)b.PersonalBudget=EmperorCombat.PersonalContribution;
+        else EmperorCombat.PrepareAssault(b);
         b.ArrowScreens=DailyLifeEvents.I("iOttArrowScreens")>0;
         b.InitialHealth=b.Health=Mathf.RoundToInt(VariableSingleton.GetFloatVariable("fHealth")*100);
         PopulateDisposition(b);
         b.Tower=VariableSingleton.GetBoolVariable("bSiegeTower");b.Ram=VariableSingleton.GetBoolVariable("bBatteringRam");
-        PendingPhased=b;LastReport=(type==2?"Janissaries":type==1?"Bashi-bazouks":"Ottoman Balkan troops")+" assemble for an assault: "+b.Attackers.ToString("N0")+" committed attackers. Prepare to command the defence.";
-        assaultUI.SetAssaultResultButton(true);
+        return b;
     }
     // Recalculate allocation without creating another encounter or rerolling its random stream.
     void PopulateDisposition(PhasedAssault b) {
@@ -84,7 +109,10 @@ public class AI: MonoBehaviour
         VariableSingleton.SetInt("iEmperorAtWall",0);
         OttomanDirector.AfterAssault(b.Attackers,r.EnemyDead,!r.Held);
         VariableSingleton.SetInt("iOttArrowScreens",r.ArrowScreens?1:0);
-        RecordEnemyLosses(r.EnemyDead,b.Type);VariableSingleton.ChangeFloat("fMoat",-.1f);
+        if(b.Mixed){
+            RecordEnemyLosses(b.RoleLoss(0),1);RecordEnemyLosses(b.RoleLoss(1),0);RecordEnemyLosses(b.RoleLoss(2),2);
+            enemyLossDisplay.SetMixedLosses(b.LossReport);
+        }else RecordEnemyLosses(r.EnemyDead,b.Type);VariableSingleton.ChangeFloat("fMoat",-.1f);
         VariableSingleton.ChangeBool("bSiegeTower",r.Tower);VariableSingleton.ChangeBool("bBatteringRam",r.Ram);
         if(!r.Held&&r.Health>0){VariableSingleton.Instance.EnduringWall.Abandon();VariableSingleton.ChangeFloat("fSiegeRamp",-VariableSingleton.GetFloatVariable("fSiegeRamp"));}
         SaveGames.Checkpoint("advance",null,"Assault aftermath",r.Ledger+"\n\n"+medical);

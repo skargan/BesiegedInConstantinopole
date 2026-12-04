@@ -9,8 +9,8 @@ public partial class CouncilUI {
   "Break through Mehmed’s escort. Reaching him can end the siege. Leading the charge puts the Emperor at risk."
  };
  void FinishSally(bool ok,string report){
-  if(ok&&SallyOut.LastInterception!=null){CampaignHUD.Instance.ShowReport("Cut off from the gates",SallyOut.LastInterception+"\n\n"+report,()=>{CampaignHUD.Instance.DismissReport();Finish(true,report);});}
-  else Finish(ok,report);
+  if(ok&&SallyOut.LastInterception!=null){CampaignHUD.Instance.ShowReport("Cut off from the gates",SallyOut.LastInterception+"\n\n"+report,()=>{CampaignHUD.Instance.DismissReport();Finish(true,report);});CampaignHUD.Instance.MarkConflictReport();}
+  else { Finish(ok,report); if(ok)CouncilMusic.Conflict(manager.ActionReportSurface); }
  }
 
  void SallyOrders(int count=1,bool lead=false){

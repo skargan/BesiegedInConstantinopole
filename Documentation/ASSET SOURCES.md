@@ -186,3 +186,7 @@ Palace Library, Sunset of an Empire. Local chessboard and cannon vignette edits 
 Sunset of an Empire chess revision. OpenAI image generation selected 14e29296-d977-45ba-848a-98ca3925c578 after board and piece-count revisions. The chess region was composited into the 1536 by 1024 page. The cannon vignette and right text area retain their preceding pixels.
 
 Sally out menu, 2 December 2026. `UI/MidnightMosaic/Scenes/sally-out.png` is a 1536 × 1024 OpenAI built-in image generation, `exec-0a36a43f-2c57-4087-be05-710cb0f40a2e`. A landscape revision of `exec-24c4cdb1-411f-4cf6-bd72-c7c796605c0a` shows a Byzantine officer directing mounted troops through a gate of the Theodosian walls toward distant Ottoman batteries. The composition keeps all three elements inside the left-hand menu pane.
+
+### Campaign score additions, 4 December 2026
+
+The Director supplied the desktop MP3 masters of The Unbroken Tread (main rotation) and The Walls Answer (conflict). The Unity source copies match the supplied bytes. SHA-256 respectively 37B9205DE0EDB84AC4E7D94D0E1BE20998590E57D50C6ECB0A90E66D32582C35 and 2E1B5362005DD1AF95FD31ED3359ECFE337F6B29959230D3D0D38911218C7E04. Commercial-use documentation was not supplied with these files. Playlist and effects authoring is described in SAVES-AND-CUSTOM-SOUNDTRACK.md.

@@ -98,9 +98,12 @@ public partial class CampaignHUD
          null)
     };
 
-    public void ObserveCouncilForGuide(ManagerUI council)
+    RectTransform guideRestControl;
+
+    public void ObserveCouncilForGuide(ManagerUI council, RectTransform restControl)
     {
         guideCouncil = council;
+        guideRestControl = restControl;
     }
 
     void CheckCouncilGuide()
@@ -145,7 +148,7 @@ public partial class CampaignHUD
             : step == -1 ? "Tour the council to see what each room is for."
             : detail ? GuideDetails(step) : CouncilGuide[step].Brief;
 
-        var heading = Label(card.transform,title,new Vector2(.06f,.85f),new Vector2(.94f,.96f),34);
+        var heading = Label(card.transform,title,new Vector2(.12f,.85f),new Vector2(.88f,.96f),34);
         heading.alignment = TextAlignmentOptions.Center;
         heading.enableAutoSizing = true;
         heading.fontSizeMin = 21;
@@ -182,6 +185,15 @@ public partial class CampaignHUD
             else
                 AddGuideButton(card.transform,"Done",.75f,.94f,FinishCouncilGuide);
         }
+        var close = MakeButton(card.transform, "×", Vector2.one, Vector2.one, FinishCouncilGuide);
+        close.name = "Close tutorial";
+        var closeRect = (RectTransform)close.transform;
+        closeRect.pivot = Vector2.one;
+        closeRect.sizeDelta = new Vector2(38, 38);
+        closeRect.anchoredPosition = new Vector2(-9, -9);
+        ImperialTheme.Button(close);
+        close.GetComponentInChildren<TMP_Text>().color = ImperialTheme.Gold;
+        CampaignChoiceTooltip.Attach(close, "Close tutorial and return to the Imperial Council");
     }
 
     static string GuideDetailLabel(int step)
@@ -286,8 +298,10 @@ public partial class CampaignHUD
             target = canvas.transform.Find("Campaign Status") as RectTransform;
         else if (step == CouncilGuide.Length-1)
             target = guideCouncil.transform.Find("The Palace") as RectTransform;
+        else if (CouncilGuide[step].Title == "Rest")
+            target = guideRestControl;
         else
-            target = guideCouncil.transform.Find(CouncilGuide[step].Title == "Rest" ? "ButtonToContinue" : CouncilGuide[step].Title) as RectTransform;
+            target = guideCouncil.transform.Find(CouncilGuide[step].Title) as RectTransform;
         if (target == null) return;
 
         Canvas.ForceUpdateCanvases();
@@ -349,6 +363,8 @@ public partial class CampaignHUD
     void FinishCouncilGuide()
     {
         guideOpen = false;
+        guideShowsStatus = false;
+        if (modal != null) modal.SetActive(false);
         VariableSingleton.SetInt(CouncilGuideSeen,1);
         DismissReport();
         SaveGames.Checkpoint();

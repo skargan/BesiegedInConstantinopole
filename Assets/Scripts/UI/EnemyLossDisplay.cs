@@ -7,6 +7,8 @@ public class EnemyLossDisplay : MonoBehaviour
 {
     [SerializeField] TMP_Text enemyLossInfo;
 
+    public void SetMixedLosses(string report)=>enemyLossInfo.text=report;
+
     public void SetLossesInfo(int AssaultType, int casualities) 
     {
         switch (AssaultType) 

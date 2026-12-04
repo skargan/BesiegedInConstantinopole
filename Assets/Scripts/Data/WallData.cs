@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
@@ -43,7 +43,8 @@ public class WallData
 
     public void Abandon() 
     {
-        if (enduringWallName == "OuterWall") enduringWallName = "MiddleWall";
+        if (WallRepairRules.InnerWallsSalvaged) CityLost = true;
+        else if (enduringWallName == "OuterWall") enduringWallName = "MiddleWall";
         else if (enduringWallName == "MiddleWall") enduringWallName = "InnerWall";
         else CityLost = true;
     }

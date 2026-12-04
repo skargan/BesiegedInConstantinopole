@@ -22,7 +22,7 @@ public sealed class CouncilChamber : MonoBehaviour
         if(painting.texture==null)painting.texture=Resources.Load<Texture2D>("UI/MidnightMosaic/Scenes/council-chamber");bool dedicated=painting.texture!=null;
         if(!dedicated)painting.texture=Resources.Load<Texture2D>("UI/MidnightMosaic/Locations/palace-interior");
         var fit=image.GetComponent<AspectRatioFitter>();fit.aspectMode=AspectRatioFitter.AspectMode.FitInParent;fit.aspectRatio=painting.texture==null?1:(float)painting.texture.width/painting.texture.height;
-        image.AddComponent<RectMask2D>();var component=image.AddComponent<CouncilChamber>();image.AddComponent<CouncilMusic>();
+        image.AddComponent<RectMask2D>();var component=image.AddComponent<CouncilChamber>();
         var config=Resources.Load<TextAsset>("Content/CouncilChamber");if(config!=null)component.settings=JsonUtility.FromJson<Settings>(config.text);
         component.EffectsAvailable=dedicated;component.Initialise();return component;
     }

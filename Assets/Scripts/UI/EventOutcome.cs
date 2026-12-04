@@ -94,6 +94,10 @@ public static class EventOutcome
                 report.AppendLine(CountryDiplomacy.Definitions[country].Name + " goodwill: " + Delta(v.key,difference,difference.ToString("+0.##;-0.##;0")) + " → now " + (v.value / 100f).ToString("0.##"));
                 continue;
             }
+            if(v.key=="iRumeliRecon" && v.value==1){report.AppendLine("Fortress plans secured");continue;}
+            if(v.key=="iRumeliLandmark" && v.value>=1 && v.value<=4){
+                report.AppendLine(new[]{"","Rumeli Fortress located","Rumeli Fortress in ruins","Rumeli Fortress captured","Rumeli guns silenced"}[v.value]);continue;
+            }
             if(v.key=="iFocus") {report.AppendLine("Siege Focus: "+FocusIcon.Names[Mathf.Clamp(v.value,0,4)]);continue;}
 
             if(v.key=="iGrandCannon") {report.AppendLine("Grand Cannon: "+new[]{"None in service","Ottoman possession","City possession"}[Mathf.Clamp(v.value,0,2)]);continue;}

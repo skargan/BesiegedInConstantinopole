@@ -1,23 +1,140 @@
+using System;
+using System.Collections.Generic;
 using UnityEngine;
 
-// Starts the council theme on the existing music source; navigation does not stop it.
+// Persistent presentation state. Combat panels own their score for their visible lifetime.
 public sealed class CouncilMusic : MonoBehaviour
 {
-    private void LateUpdate()
+    [Serializable] class Effect { public string id, path; }
+    [Serializable] class Catalogue { public string[] main, conflict; public Effect[] effects; }
+    const float Fade = 1.5f;
+    static CouncilMusic instance;
+    readonly List<GameObject> encounters = new List<GameObject>();
+    readonly Dictionary<string, AudioClip> clips = new Dictionary<string, AudioClip>();
+    readonly int[] next = new int[2];
+    Catalogue catalogue;
+    AudioSource current, tail, effects;
+    int group = -1;
+    float blend, tailLevel, quietUntil;
+    bool held;
+
+    void Awake()
     {
-        var source = Settings.Instance.audioSource;
-        if (source == null) return;
-        if(SoundtrackLibrary.Enabled&&SoundtrackLibrary.Instance.Count>0){enabled=false;return;}
-        var track = Resources.Load<AudioClip>("Audio/Music/The Last Ison");
-        if (track == null) { enabled = false; return; }
-        if (source.clip != track)
+        instance = this;
+        catalogue = JsonUtility.FromJson<Catalogue>(Resources.Load<TextAsset>("Audio/Music/Score").text);
+        tail = gameObject.AddComponent<AudioSource>();
+        effects = gameObject.AddComponent<AudioSource>();
+        tail.playOnAwake = effects.playOnAwake = false;
+    }
+
+    public static void Conflict(GameObject owner)
+    {
+        if (instance != null && owner != null && !instance.encounters.Contains(owner))
+            instance.encounters.Add(owner);
+    }
+
+    public static void Silence(float seconds)
+    {
+        if (instance != null)
+            instance.quietUntil = Mathf.Max(instance.quietUntil, Time.unscaledTime + seconds);
+    }
+
+    AudioClip Clip(string path)
+    {
+        if (!clips.TryGetValue(path, out var clip))
         {
-            source.Stop();
-            source.clip = track;
-            source.loop = true;
-            source.Play();
+            clip = Resources.Load<AudioClip>(path);
+            clips[path] = clip;
+            if (clip == null) Debug.LogWarning("Missing score clip " + path);
         }
-        // Music mute/volume remain owned by Settings. No exit handler: keep playing.
-        enabled = false;
+        return clip;
+    }
+
+    public static void PlayEffect(string id, AudioSource localSource = null)
+    {
+        if (instance == null || !Settings.Instance.SfxEnabled) return;
+        var entry = Array.Find(instance.catalogue.effects, e => e.id == id);
+        if (entry == null) return;
+        var clip = instance.Clip(entry.path);
+        if (clip == null) return;
+        if (localSource == null) { instance.effects.PlayOneShot(clip); return; }
+        localSource.volume = Settings.Instance.MasterVolume * Settings.Instance.SfxVolume;
+        localSource.clip = clip;
+        localSource.Play();
+    }
+
+    void ChangeTrack(int target)
+    {
+        var list = target == 0 ? catalogue.main : catalogue.conflict;
+        if (list.Length == 0) return;
+        var clip = Clip("Audio/Music/" + list[next[target]]);
+        next[target] = (next[target] + 1) % list.Length;
+        if (clip == null) return;
+        // Adopt the scene's opening theme at its existing playback position.
+        if (group == -1 && current.isPlaying && current.clip == clip)
+        {
+            blend = 1;
+        }
+        else
+        {
+            tail.Stop();
+            if (current.isPlaying && current.clip != null)
+            {
+                tail.clip = current.clip;
+                tail.timeSamples = current.timeSamples;
+                tailLevel = blend;
+                tail.Play();
+            }
+            current.clip = clip;
+            current.volume = 0;
+            current.Play();
+            blend = 0;
+        }
+        current.loop = false;
+        group = target;
+    }
+
+    void LateUpdate()
+    {
+        var settings = Settings.Instance;
+        effects.mute = !settings.SfxEnabled;
+        effects.volume = settings.MasterVolume * settings.SfxVolume;
+        if (SoundtrackLibrary.Enabled && SoundtrackLibrary.Instance.Count > 0)
+        {
+            if (group >= 0 && current != null) current.volume = settings.MasterVolume * settings.MusicVolume;
+            tail.Stop();
+            group = -1;
+            held = false;
+            return;
+        }
+        if (settings.audioSource == null) return;
+        if (current != settings.audioSource)
+        {
+            current = settings.audioSource;
+            tail.Stop();
+            next[0] = 0;
+            group = -1;
+            blend = 1;
+            held = false;
+        }
+        encounters.RemoveAll(obj => obj == null || !obj.activeInHierarchy);
+        int target = encounters.Count > 0 ? 1 : 0;
+        float volume = settings.MasterVolume * settings.MusicVolume;
+        current.mute = tail.mute = !settings.MusicEnabled;
+        if (Time.unscaledTime < quietUntil)
+        {
+            tail.Stop();
+            blend = Mathf.MoveTowards(blend, 0, Time.unscaledDeltaTime / .5f);
+            current.volume = volume * blend;
+            if (blend == 0 && current.isPlaying) { current.Pause(); held = true; }
+            return;
+        }
+        if (held) { current.UnPause(); held = false; }
+        if (target != group || !current.isPlaying || (current.clip != null && current.clip.length - current.time <= Fade && blend >= 1))
+            ChangeTrack(target);
+        blend = Mathf.MoveTowards(blend, 1, Time.unscaledDeltaTime / Fade);
+        current.volume = volume * blend;
+        tail.volume = volume * tailLevel * (1 - blend);
+        if (blend >= 1 && tail.isPlaying) tail.Stop();
     }
 }

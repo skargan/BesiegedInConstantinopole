@@ -16,6 +16,16 @@ public static class SaveGameTests {
         var a=Sample();SaveGames.Validate(a);Check(true,"valid envelope");
         string path=Path.Combine(root,"normal.besieged.json");SaveGames.AtomicWrite(path,JsonUtility.ToJson(a,true));Check(SaveGames.Read(path).campaign.turn==3,"portable roundtrip");
         a.sequence=2;a.campaign.turn=4;a.payloadHash=SaveGames.Integrity(a);SaveGames.AtomicWrite(path,JsonUtility.ToJson(a,true));Check(SaveGames.Read(path).campaign.turn==4&&SaveGames.Read(path+".bak").campaign.turn==3,"atomic replacement keeps last good backup");
+        if(Environment.OSVersion.Platform==PlatformID.Win32NT){
+            using(File.Open(path,FileMode.Open,FileAccess.Read,FileShare.Read)){
+                bool refused=false;
+                try{SaveGames.AtomicWrite(path,"uncommitted");}catch(IOException){refused=true;}
+                Check(refused&&SaveGames.Read(path).campaign.turn==4,"locked checkpoint remains loadable");
+            }
+            a.sequence=3;a.campaign.turn=5;a.payloadHash=SaveGames.Integrity(a);
+            SaveGames.AtomicWrite(path,JsonUtility.ToJson(a,true));
+            Check(SaveGames.Read(path).campaign.turn==5&&SaveGames.Read(path+".bak").campaign.turn==4,"checkpoint resumes after lock release");
+        }
         a=Sample();a.saveFormat=999;Invalid(a,"future save format rejected");
         a=Sample();a.campaign.ints.Add(a.campaign.ints[0]);a.payloadHash=SaveGames.Integrity(a);Invalid(a,"duplicate key rejected");
         a=Sample();a.campaign.floats[0].value=float.NaN;a.payloadHash=SaveGames.Integrity(a);Invalid(a,"nonfinite value rejected");

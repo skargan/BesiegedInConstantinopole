@@ -4,7 +4,7 @@ using UnityEngine.UI;
 using TMPro;
 public class AssaultDuelUI:MonoBehaviour {
  public static AssaultDuelUI Current;public SwordDuel Duel=new SwordDuel();GameObject panel;RectTransform field,enemy,blade,weapon;TMP_Text status,feedback;Action<bool,int> done;bool started,settled;float recoil,fall;Vector2 previous;bool havePrevious;
- public static void Open(Transform parent,Action<bool,int> callback){var go=new GameObject("Sword duel");var ui=go.AddComponent<AssaultDuelUI>();Current=ui;ui.done=callback;ui.Build(parent);}
+ public static void Open(Transform parent,Action<bool,int> callback){var go=new GameObject("Sword duel");var ui=go.AddComponent<AssaultDuelUI>();Current=ui;CouncilMusic.Conflict(go);ui.done=callback;ui.Build(parent);}
  void Build(Transform parent){
   panel=CampaignHUD.Panel(parent,"Hold the passage",new Vector2(.015f,.015f),new Vector2(.985f,.865f));ImperialTheme.Panel(panel);panel.transform.SetAsLastSibling();
   CampaignHUD.Label(panel.transform,"Hold the passage · mouse-sword prototype",new Vector2(.035f,.9f),new Vector2(.96f,.98f),30);

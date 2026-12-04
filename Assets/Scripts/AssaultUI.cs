@@ -77,6 +77,7 @@ public class AssaultUI : UIWindowFam
         if(activityView!=null)activityView.Hide();
         if (!AI.Instance.WasAssault) { ContinueToEmperorAction(); return; }
         wallsOverwhelmedChoice.SetActive(true);
+        CouncilMusic.Conflict(wallsOverwhelmedChoice);
         foreach (var button in wallsOverwhelmedChoice.GetComponentsInChildren<Button>(true))
             if (button.name == "ButtonToVarangians") button.interactable = AI.Instance.CanDeployGuards;
         if (enemyActionText != null) enemyActionText.text = AI.Instance.LastReport +
@@ -89,6 +90,7 @@ public class AssaultUI : UIWindowFam
         wallsHeldMessage.SetActive(false);
         wallsOverwhelmedChoice.SetActive(false);
         assaultAftermathMessage.SetActive(true);
+        CouncilMusic.Silence(2.5f);
         BuildBattleReport();
         var battle=FindObjectOfType<AssaultSystem>();stages.text=battle.StageReport;losses.text=battle.LossReport;
         RefreshReport();

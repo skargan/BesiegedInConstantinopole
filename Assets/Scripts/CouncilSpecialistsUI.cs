@@ -12,46 +12,59 @@ public partial class CouncilUI
     {
         var label=CampaignHUD.Label(parent,text,from,to,size);label.enableAutoSizing=true;label.fontSizeMin=18;label.fontSizeMax=size;return label;
     }
-    GameObject SpecialistCard(string title,int column,int row)
+    GameObject SpecialistCard(string title,string role,int column,int row)
     {
         var card=SpyPanel(title,row*304,290);var r=card.GetComponent<RectTransform>();
         r.anchorMin=new Vector2(column*.5f,1);r.anchorMax=new Vector2((column+1)*.5f,1);
-        SpecialistText(card.transform,title,new Vector2(.04f,.83f),new Vector2(.96f,.98f),28);return card;
+        var texture=Resources.Load<Texture2D>("UI/MidnightMosaic/Scenes/roster-"+role);
+        if(texture!=null){
+            var slot=new GameObject(role+" portrait",typeof(RectTransform)).GetComponent<RectTransform>();
+            slot.SetParent(card.transform,false);
+            slot.anchorMin=new Vector2(.73f,.29f);slot.anchorMax=new Vector2(.975f,.96f);
+            slot.offsetMin=slot.offsetMax=Vector2.zero;
+            var image=new GameObject("Painting",typeof(RectTransform),typeof(RawImage)).GetComponent<RawImage>();
+            image.transform.SetParent(slot,false);
+            image.texture=texture;image.raycastTarget=false;
+            var fit=image.gameObject.AddComponent<AspectRatioFitter>();
+            fit.aspectRatio=(float)texture.width/texture.height;
+            fit.aspectMode=AspectRatioFitter.AspectMode.FitInParent;
+        }
+        SpecialistText(card.transform,title,new Vector2(.04f,.83f),new Vector2(.71f,.98f),28);return card;
     }
     public void SpecialistRoster()
     {
         SpecialistPersonnel.EnsureInitialized();CountryDiplomacy.Ensure();
-        Open("Specialists","Assign skilled people with care. An engineer cannot build, teach and repair at the same time.");
+        Open("Specialists","Recruit specialists and review their assignments.");
         ControlSingleton.Instance.ReturnAction=()=>{Hide();manager.BringUpTroopsUI();};BodyHeight(600);
-        var engineers=SpecialistCard("ENGINEERS · "+SpecialistPersonnel.AvailableEngineers+" available",0,0);
+        var engineers=SpecialistCard("ENGINEERS · "+SpecialistPersonnel.AvailableEngineers+" available","engineer",0,0);
         SpecialistText(engineers.transform,
             "Construction "+SpecialistPersonnel.ConstructionEngineers+" · Ship repairs "+SpecialistPersonnel.RepairingEngineers+
             "\nInstructors "+SpecialistPersonnel.Instructors+" · Recuperating "+SpecialistPersonnel.RecuperatingEngineers+
             "\nWounded "+SpecialistPersonnel.WoundedEngineers+" · Permanent crews "+SpecialistPersonnel.OperationalEngineers+
-            "\nTrainees "+PendingSpecialists("iEngineers")+" · 250 gold, 10 days each",new Vector2(.04f,.29f),new Vector2(.96f,.81f),23);
+            "\nTrainees "+PendingSpecialists("iEngineers")+" · 250 gold, 10 days each",new Vector2(.04f,.29f),new Vector2(.71f,.81f),23);
         CampaignHUD.MakeButton(engineers.transform,"Train engineers",new Vector2(.04f,.05f),new Vector2(.96f,.25f),()=>SpecialistRecruitment("iEngineers"));
-        var monks=SpecialistCard("MONKS · "+MedicalRecovery.Monks+" in service",1,0);
+        var monks=SpecialistCard("MONKS · "+MedicalRecovery.Monks+" in service","monk",0,1);
         SpecialistText(monks.transform,MonasticResearch.InfirmaryMonks+" tending the wounded · "+Math.Max(0,MedicalRecovery.Monks-MonasticResearch.InfirmaryMonks)+" researching"+
             "\n"+MedicalRecovery.Total+" patients · "+MedicalRecovery.FreePlaces+" free care places"+
             "\n"+MedicalRecovery.QueuedMonks+" recruits expected · five arrive in five days"+
-            "\nFive monks cost 1,000 gold.",new Vector2(.04f,.29f),new Vector2(.96f,.81f),23);
-        CampaignHUD.MakeButton(monks.transform,"Infirmary & monasteries",new Vector2(.04f,.05f),new Vector2(.59f,.25f),Infirmary);
-        var recruitMonks=CampaignHUD.MakeButton(monks.transform,"Call five monks",new Vector2(.61f,.05f),new Vector2(.96f,.25f),()=>{
+            "\nFive monks cost 1,000 gold.",new Vector2(.04f,.29f),new Vector2(.71f,.81f),23);
+        CampaignHUD.MakeButton(monks.transform,"Infirmary & monasteries",new Vector2(.52f,.05f),new Vector2(.96f,.25f),Infirmary);
+        var recruitMonks=CampaignHUD.MakeButton(monks.transform,"Summon monks",new Vector2(.04f,.05f),new Vector2(.50f,.25f),()=>{
             if(MedicalRecovery.RecruitMonks(out var text)){SpecialistRoster();CampaignHUD.Instance.ShowReport("Monks summoned",text,()=>CampaignHUD.Instance.DismissReport());}else notice.text=text;
-        });recruitMonks.interactable=CouncilActions.Int("iMoney")>=1000;
-        var agents=SpecialistCard("AGENTS · "+CouncilActions.Int("iSpies")+" in the enemy camp",0,1);
+        });recruitMonks.interactable=CouncilActions.Int("iMoney")>=1000&&MedicalRecovery.QueuedMonks==0;
+        var agents=SpecialistCard("AGENTS · "+CouncilActions.Int("iSpies")+" in the enemy camp","agent",1,1);
         SpecialistText(agents.transform,ProvinceCampaign.Assigned+" assigned to provincial networks"+
             "\nRecruit a new camp contact for 1,000 gold."+
-            "\nThis is an intelligence operation: it uses your major action and carries the current camp risk.",new Vector2(.04f,.29f),new Vector2(.96f,.81f),23);
-        CampaignHUD.MakeButton(agents.transform,"Recruit camp agent",new Vector2(.04f,.05f),new Vector2(.58f,.25f),ReviewSpecialistAgent);
-        CampaignHUD.MakeButton(agents.transform,"Intelligence",new Vector2(.61f,.05f),new Vector2(.96f,.25f),Spies);
-        var envoys=SpecialistCard("ENVOYS · "+CountryDiplomacy.AvailableEnvoys+" available / "+CountryDiplomacy.TotalEnvoys+" total",1,1);
+            "\nUses your major action. Camp agents risk discovery.",new Vector2(.04f,.29f),new Vector2(.71f,.81f),23);
+        CampaignHUD.MakeButton(agents.transform,"Recruit camp agent",new Vector2(.04f,.05f),new Vector2(.50f,.25f),ReviewSpecialistAgent);
+        CampaignHUD.MakeButton(agents.transform,"Intelligence",new Vector2(.52f,.05f),new Vector2(.96f,.25f),Spies);
+        var envoys=SpecialistCard("ENVOYS · "+CountryDiplomacy.AvailableEnvoys+" available / "+CountryDiplomacy.TotalEnvoys+" total","envoy",1,0);
         SpecialistText(envoys.transform,CountryDiplomacy.AssignedEnvoys+" travelling or serving abroad"+
             "\n"+PendingSpecialists("iEnvoys")+" new envoys in training"+
             "\n750 gold · one manpower · ten days each"+
-            "\nResident envoys open deeper negotiations.",new Vector2(.04f,.29f),new Vector2(.96f,.81f),23);
-        CampaignHUD.MakeButton(envoys.transform,"Train envoys",new Vector2(.04f,.05f),new Vector2(.58f,.25f),()=>SpecialistRecruitment("iEnvoys"));
-        CampaignHUD.MakeButton(envoys.transform,"Diplomacy",new Vector2(.61f,.05f),new Vector2(.96f,.25f),DiplomaticRelations);
+            "\nResident envoys open deeper negotiations.",new Vector2(.04f,.29f),new Vector2(.71f,.81f),23);
+        CampaignHUD.MakeButton(envoys.transform,"Train envoys",new Vector2(.04f,.05f),new Vector2(.50f,.25f),()=>SpecialistRecruitment("iEnvoys"));
+        CampaignHUD.MakeButton(envoys.transform,"Diplomacy",new Vector2(.52f,.05f),new Vector2(.96f,.25f),DiplomaticRelations);
         StyleSpecialistButtons();
     }
     Transform SpecialistOrderCanvas(string title,string art,string subtitle)

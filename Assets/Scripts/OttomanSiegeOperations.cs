@@ -17,11 +17,9 @@ public static class OttomanSiegeOperations
             case OttomanDirector.Operation.Ramp:ai.AIBuildRamp();break;
             case OttomanDirector.Operation.Tower:ai.AIBuildTower();break;
             case OttomanDirector.Operation.Ram:ai.AIBuildRam();break;
-            case OttomanDirector.Operation.BalkanAssault:OttomanDirector.MarkAssault();ai.AIBalkanSubjectAssault();break;
-            case OttomanDirector.Operation.IrregularAssault:OttomanDirector.MarkAssault();ai.AIBashiBazoukAssault();break;
-            case OttomanDirector.Operation.JanissaryAssault:OttomanDirector.MarkAssault();ai.AIJanissaryAssault();break;
-            case OttomanDirector.Operation.Reinforce:
-                return "The siege command organises its scheduled reinforcements. Provincial shipments arrive according to their existing timetable.";
+            case OttomanDirector.Operation.BalkanAssault:OttomanDirector.MarkAssault();if(!ai.TryMethodicalColumn(0))ai.AIBalkanSubjectAssault();break;
+            case OttomanDirector.Operation.IrregularAssault:OttomanDirector.MarkAssault();if(!ai.TryMethodicalColumn(1))ai.AIBashiBazoukAssault();break;
+            case OttomanDirector.Operation.JanissaryAssault:OttomanDirector.MarkAssault();if(!ai.TryMethodicalColumn(2))ai.AIJanissaryAssault();break;
             case OttomanDirector.Operation.ArrowScreens:VariableSingleton.SetInt("iOttArrowScreens",1);return "Ottoman carpenters assemble mantlets: movable timber arrow shields. Protected ranks suffer25% less arrow damage until your artillery breaks the screens.";
             case OttomanDirector.Operation.OverlandShips:
                 VariableSingleton.ChangeInt("iOttHornWorks",UnityEngine.Random.Range(20,36));if(I("iOttHornWorks")>=100){DefencePosture.SetHornAccess();VariableSingleton.SetInt("iOttHornShips",Mathf.Min(I("iTurkShips"),10));return "Overland slipways are complete. Ottoman vessels enter the Golden Horn behind the chain; review the sea-wall garrison.";}return "Ottoman crews extend the overland slipways. Progress "+I("iOttHornWorks")+"%.";

@@ -1,0 +1,13 @@
+Generated with OpenAI built-in image generation, 2 December 2026.
+Shared prompt: One standalone 16:9 horizontal museum-quality narrative oil painting for Against Fate: Saving Constantinople, c.1453. Warm ochres, muted lapis and vermilion, salt haze, natural anatomy, authentic low long lateen galleys, coherent oars and rigging, lived-in period costume, cinematic painterly realism. Anchor essential action in LEFT 43 percent; right continues environment behind UI. No typography, no borders, no montage, no modern flags.
+naval-expedition.png — Departure: through a galley's stern arch at dawn a Byzantine captain half turns to hear the lookout while three laden galleys push off from the seawall.
+naval-bosphorus.png — Bosphorus exchange: low view along a banking galley as two rival flotillas cross wakes in a narrow blue strait; the shore and walls crowd the water.
+naval-marmara.png — Marmara exchange: high oblique view from a heeling mast with a lookout in foreground left; two full lines of galleys converge over deep open water.
+naval-smyrna.png — Smyrna exchange: an imperial galley plunges through spray; beyond its raised bow a merchant convoy shelters below two squat stone towers on the Aegean coast.
+naval-fire.png — Greek Fire: at dusk a narrow band of burning water curls between diverging galleys, bronze light reflected on startled oarsmen turning in their seats. No apparatus diagram.
+naval-victory.png — Victory: aboard a battered but floating Byzantine flagship, an exhausted sailor hoists a small imperial pennant as the captain watches enemy galleys withdrawing into sunlight.
+naval-defeat.png — Defeat: a snapped mast drags its triangular sail into slate water; from a low skiff a soaked sailor reaches to take a survivor's hand, scattered ships vanish in rain.
+naval-withdrawal.png — Covered withdrawal: stern view of two isolated rearguard galleys wheeling in copper evening light as friendly ships disappear into the Bosphorus mist.
+naval-smugglers.png — Blockade lifted: clandestine grain boat arriving below the Constantinople sea walls by lantern light, a docker catching a tossed mooring line midair.
+naval-prize.png — Smyrna prize: wind lifts the corner of a merchantman's awning over bound cargo as a Byzantine prize crew steps aboard, relief on both crews' faces.
+naval-refusal.png — Marmara unchallenged: lone imperial lookout shields his eyes in late sun, a distant Ottoman line turns away across open sea; a confident quiet moment.

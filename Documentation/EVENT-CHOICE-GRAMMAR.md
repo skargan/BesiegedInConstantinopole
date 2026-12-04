@@ -27,3 +27,5 @@ Annotations follow the existing choice conditions and focus tags. Use underscore
 - Add `<<EventVerdict success>>` and `<<EventVerdict failure>>` inside the existing branches of a clear attempt. Use the event account for ambiguous or mixed outcomes. The verdict never calculates or repeats the roll.
 
 The outcome preserves the chosen order and the account, then lists what changed. Author changes through the existing campaign commands so the report reads the actual state deltas, including any caps.
+
+Give each cost or gain one home on the choice. Put fixed transactions in #cost and #reward and reserve the main sentence for the order and its purpose. Use #cost:None for an explicitly free alternative. Use #terms for a single concise consequence line such as a wall restoration price and defensive role. Outcomes may confirm the actual transaction after selection.

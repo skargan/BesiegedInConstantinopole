@@ -48,6 +48,7 @@ public class Settings : MonoBehaviour
         DontDestroyOnLoad(gameObject);
         SceneManager.sceneLoaded += ConnectSettings;
         var soundtrack=SoundtrackLibrary.Instance;
+        gameObject.AddComponent<CouncilMusic>();
     }
     System.Collections.IEnumerator InitialDisplay()
     {

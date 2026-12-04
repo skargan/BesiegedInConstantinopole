@@ -1,0 +1,43 @@
+{
+  "main": [
+    "The Last Ison",
+    "The Unbroken Tread"
+  ],
+  "conflict": [
+    "The Walls Answer"
+  ],
+  "effects": [
+    {
+      "id": "discovery.grind",
+      "path": "Audio/Discoveries/grind"
+    },
+    {
+      "id": "discovery.pour",
+      "path": "Audio/Discoveries/pour"
+    },
+    {
+      "id": "discovery.fire",
+      "path": "Audio/Discoveries/fire"
+    },
+    {
+      "id": "discovery.bell",
+      "path": "Audio/Discoveries/bell"
+    },
+    {
+      "id": "discovery.boil",
+      "path": "Audio/Discoveries/boil"
+    },
+    {
+      "id": "discovery.choir",
+      "path": "Audio/Discoveries/choir"
+    },
+    {
+      "id": "discovery.growl",
+      "path": "Audio/Discoveries/growl"
+    },
+    {
+      "id": "discovery.coins",
+      "path": "Audio/Discoveries/coins"
+    }
+  ]
+}

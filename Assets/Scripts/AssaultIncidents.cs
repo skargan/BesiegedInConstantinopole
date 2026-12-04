@@ -34,7 +34,7 @@ public static class AssaultIncidents {
   int best=weighted[b.NextRandom(weighted.Count)];if(!b.Practice){VariableSingleton.SetInt("iPriorAssaultIncident"+phase,old);VariableSingleton.SetInt("iLastAssaultIncident"+phase,best);}return best;
  }
 
- public static string Unavailable(Choice c,PhasedAssault b){if(c.RequiredCharacter>=0&&!b.Practice&&!CourtRoster.InService(c.RequiredCharacter))return "Requires Johannes Grant";if(c.Ammo>0&&(b.Cannons==0||b.Ammo+c.Ammo>(b.Practice?50:CouncilActions.Int("iAmmunition"))))return "Insufficient gun ammunition";if(c.Materials+b.MaterialsSpent>(b.Practice?500:CouncilActions.Int("iMaterials")))return "Insufficient materials";return null;}
+ public static string Unavailable(Choice c,PhasedAssault b){if(c.RequiredCharacter>=0&&(!b.Practice||b.CurrentCampaignPractice)&&!CourtRoster.InService(c.RequiredCharacter))return "Requires Johannes Grant";if(c.Ammo>0&&(b.Cannons==0||b.Ammo+c.Ammo>(b.Practice&&!b.CurrentCampaignPractice?50:CouncilActions.Int("iAmmunition"))))return "Insufficient gun ammunition";if(c.Materials+b.MaterialsSpent>(b.Practice&&!b.CurrentCampaignPractice?500:CouncilActions.Int("iMaterials")))return "Insufficient materials";return null;}
  public static bool Choose(int incident,int choice,PhasedAssault b){
   if(b==null||b.Finished||incident<0||incident>=All.Length)return false;
   var e=All[incident];if(choice<0||choice>=e.Choices.Length||b.HasIncident(e.Id))return false;

@@ -41,6 +41,7 @@ public sealed class EventPresentationCapture : MonoBehaviour
             if(FindObjectOfType<ManagerUI>()==null){UnityEngine.SceneManagement.SceneManager.LoadScene("Continue Game");yield return new WaitForSecondsRealtime(.6f);CampaignHUD.Instance.DismissReport();}
             foreach(var input in FindObjectsOfType<BaseInputModule>())input.enabled=false;
             var council=CouncilUI.For(FindObjectOfType<ManagerUI>(true));
+            CheckCouncilGuide(size.x);
             foreach(bool war in new[]{false,true}){
                 Fixture(war);VariableSingleton.ChangeBool("bGoldenHornChain",true);council.Fleet();yield return new WaitForSecondsRealtime(.3f);
                 var chain=FindObjectOfType<FleetChainBackdrop>();Check(chain!=null,"chain behaviour exists");var spot=chain.GetComponent<LocationHotspot>();var art=chain.transform.parent.GetComponent<RawImage>();
@@ -81,6 +82,42 @@ public sealed class EventPresentationCapture : MonoBehaviour
             UnityEngine.SceneManagement.SceneManager.LoadScene("Continue Game");yield return new WaitForSecondsRealtime(.6f);CampaignHUD.Instance.DismissReport();
         }
     }
+    void CheckCouncilGuide(int width)
+    {
+        var hud=CampaignHUD.Instance;
+        var manager=FindObjectOfType<ManagerUI>();
+        const System.Reflection.BindingFlags flags=System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic;
+        var draw=typeof(CampaignHUD).GetMethod("DrawCouncilGuide",flags);
+        var open=typeof(CampaignHUD).GetField("guideOpen",flags);
+        var rest=(RectTransform)manager.GetComponentsInChildren<Button>()
+            .Single(button=>button.name=="ButtonToContinue").transform;
+        int turn=VariableSingleton.Turn;
+        foreach (bool detail in new[]{false,true})
+        {
+            for(int step=detail?0:-2;step<14;step++)
+            {
+                open.SetValue(hud,true);
+                draw.Invoke(hud,new object[]{step,detail});
+                var guide=GameObject.Find("Imperial Council guide");
+                var close=guide.transform.Find("Guide card/Close tutorial").GetComponent<Button>();
+                Check(close.IsInteractable()&&((RectTransform)close.transform).anchorMax==Vector2.one,"Tutorial close at top right");
+                if(step==6)
+                {
+                    Canvas.ForceUpdateCanvases();
+                    var target=new Vector3[4];
+                    var frame=new Vector3[4];
+                    rest.GetWorldCorners(target);
+                    ((RectTransform)guide.transform.Find("Highlight bottom")).GetWorldCorners(frame);
+                    Check(Vector3.Distance(frame[0],target[0])<.1f&&Mathf.Abs(frame[3].x-target[3].x)<.1f,"Rest highlight follows visible button");
+                    if(!detail)Capture("guide-rest-"+width+".png");
+                }
+                close.onClick.Invoke();
+                Check(!guide.activeSelf&&manager.isActiveAndEnabled&&VariableSingleton.Turn==turn,"Tutorial closes to council without advancing time");
+            }
+        }
+        VariableSingleton.SetInt("iCouncilGuideSeen",0);
+    }
+
     void Capture(string filename)=>CaptureCanvas(Path.Combine(output,filename));
     public static void CaptureCanvas(string filename)
     {

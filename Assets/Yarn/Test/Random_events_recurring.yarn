@@ -551,7 +551,7 @@ title: random22
 ---
 <<LifeSeen random22>>
 <b> Rising tensions among the soldiers</b>: <br> Quarrels break out in the barracks. Men complain about the rations, their cramped quarters and the officers who always seem to eat better. Yesterday two sentries traded blows over a blanket. Your captains ask for something to distract the men before the next quarrel becomes a mutiny.
--> Increase food rations - hungry soldiers are angry soldiers. — -50 provisions; +5 army morale points <<if GetInt("iProvisions") >= 50>> #need:iProvisions:50 #cost:50_provisions
+-> Increase food rations - hungry soldiers are angry soldiers. +5 army morale points <<if GetInt("iProvisions") >= 50>> #need:iProvisions:50 #cost:50_provisions
     You decide to allocate additional provisions to the barracks to alleviate food shortages and ensure soldiers are adequately nourished for the challenges ahead. Boosting rations improves morale among soldiers, as it is always easier to concentrate on the defence of the city when your stomach is not growling.
     <<Change iProvisions -50>>
     <<ChangeFraction fTroopRep 0.05>>
@@ -561,7 +561,7 @@ title: random22
     <<Change iArchers -12>>
     <<Change iCavalry -3>>
     <<ChangeFraction fTroopRep 0.05>>
--> Organise more recreation and entertainment. — -500 gold; +4 army morale points <<if GetInt("iMoney") >= 500>> #need:iMoney:500 #cost:500_gold
+-> Organise more recreation and entertainment. +4 army morale points <<if GetInt("iMoney") >= 500>> #need:iMoney:500 #cost:500_gold
     You order your commanders to ensure adequate entertainment activities within the barracks to offer soldiers a much-needed respite from the rigours of military life. Soon, one of the detachments organises a drinking competition, while another one throws a comedy play. These activities improve morale and camaraderie among soldiers, serving as a valuable outlet for stress, although they cost some money.
     <<Change iMoney -500>>
     <<ChangeFraction fTroopRep 0.04>>

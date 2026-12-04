@@ -31,7 +31,7 @@ title: courtLadyLetters
 ---
 <<SetInt iLadyFollowup 1>>
 <b>A Letter Left Unburned</b>: <br> A letter in your hand has escaped Helena's apartments. Its description of an evening without imperial robes would entertain the taverns for weeks. A chamberlain offers to recover it. Helena offers to find whoever stole it; her anger, at least, appears entirely sincere.
--> Pay for its discreet recovery. Lose 1,000 gold; noble support -2. <<if GetInt("iMoney") >= 1000>> #need:iMoney:1000 #cost:1000_gold
+-> Pay for its discreet recovery. Noble support -2. <<if GetInt("iMoney") >= 1000>> #need:iMoney:1000 #cost:1000_gold
     <<Change iMoney -1000>>
     <<ChangeFraction fNobleRep -0.02>>
     The letter returns with a faint smell of another man's perfume. You burn it yourself. The chamberlain leaves richer; discretion, it seems, is a taxable commodity.

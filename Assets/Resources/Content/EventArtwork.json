@@ -2,6 +2,13 @@
   "schemaVersion": 1,
   "entries": [
     {
+      "node": "story2",
+      "path": "EventArt/Covers/story2",
+      "source": "OpenAI image generation, 3 December 2026. Constantinople in 1452: masons guide a limestone block into a scaffolded Theodosian tower while an artisan spreads mortar.",
+      "fit": "contain",
+      "focusY": 0.5
+    },
+    {
       "node": "story7",
       "path": "EventArt/Covers/story7",
       "source": "Inventories of the Imperial Wardrobe-1.png",
@@ -25,7 +32,7 @@
     {
       "node": "story12",
       "path": "EventArt/Covers/story12",
-      "source": "A Wary Venetian Proposal-4.png",
+      "source": "Venetian galley council, December 1452 (ArtSources/Venetian galley council.txt)",
       "fit": "contain",
       "focusY": 0.5
     },
@@ -326,7 +333,7 @@
     {
       "node": "story23",
       "path": "EventArt/Covers/story23",
-      "source": "The Siege Begins at Constantinople-8.png",
+      "source": "OpenAI ImageGen, 4 December 2026. A Roman sentry watches the Ottoman army arrive beyond the land walls. Generation exec-540b6897-f6df-4ef8-b78f-213788e7e91d.",
       "fit": "contain",
       "focusY": 0.5
     },

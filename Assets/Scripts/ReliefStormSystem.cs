@@ -24,11 +24,17 @@ public static class ReliefStormSystem {
         } else lines.Add("For once, an empty horizon is a mercy: no relief fleet was on its way to us. No promised expedition is lost or delayed.");
         int enemyLoss=Mathf.Min(CouncilActions.Int("iTurkShips"),Mathf.Clamp(enemyRoll,1,10));
         VariableSingleton.ChangeInt("iTurkShips",-enemyLoss);NavalState.Sync();
-        lines.Add(enemyLoss>0?"Ottoman losses: "+enemyLoss+" ships sunk.":"No Ottoman ships remain at sea to be lost.");
+        lines.Add(enemyLoss>0?"Ottoman losses: "+enemyLoss+(enemyLoss==1?" ship sunk.":" ships sunk."):"No Ottoman ships remain at sea to be lost.");
         int ours=CouncilActions.Int("iShips");
         if(Exposed(CouncilActions.Int("iFleet")) && ours>0) {
             int loss=NavalState.SinkShips(Mathf.Clamp(ourRoll,0,5));
-            lines.Add(loss>0?"Our ships were operating in open waters: "+loss+" lost, "+CouncilActions.Int("iShips")+" remain. Their "+(loss*SpecialistPersonnel.ShipCrew)+" crew are lost, including "+loss+" ship engineers.":"Our captains ride out the storm in open waters. Every ship returns.");
+            if(loss>0){
+                int remaining=CouncilActions.Int("iShips");
+                lines.Add("We lost "+loss+(loss==1?" ship":" ships")+" in open water. "+
+                    remaining+(remaining==1?" ship remains. ":" ships remain. ")+
+                    "We lost "+(loss*SpecialistPersonnel.ShipCrew)+" crew members, including "+
+                    loss+(loss==1?" ship engineer.":" ship engineers."));
+            }else lines.Add("Our captains ride out the storm in open waters. Every ship returns.");
         } else lines.Add(ours>0?"Our fleet is sheltered in the Golden Horn. None of our ships are lost.":"We have no ships at sea to lose.");
         lastReport=string.Join("\n\n",lines);
     }

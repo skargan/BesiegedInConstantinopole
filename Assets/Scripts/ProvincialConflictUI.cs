@@ -105,6 +105,7 @@ public sealed class ProvincialConflictUI : MonoBehaviour
     static void Battle()
     {
         var p=P;int stage=p.Get("BattleStage");
+        CouncilMusic.Conflict(root);
         SceneBackdrop.Apply(root,"ProvincialBattles/"+ProvincialBattleArt.Key(p));
         var panel=new GameObject("Battle dispatch",typeof(RectTransform),typeof(Image));
         panel.transform.SetParent(Surface,false);

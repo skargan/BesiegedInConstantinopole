@@ -23,7 +23,7 @@ public static class PreparationMenu
         Action<string> choose=node=>{if(chosen)return;chosen=true;panel.SetActive(false);UnityEngine.Object.Destroy(panel);select(node);};
         var reasons=Enumerable.Range(0,PreparationCampaign.Nodes.Length).Select(i=>PreparationCampaign.Unavailable(i)).ToArray();
         // Catalogue index remains the identity; ordering changes only the presentation.
-        var order=Enumerable.Range(0,reasons.Length).OrderBy(i=>reasons[i]==null?0:1).ThenBy(i=>i).ToArray();
+        var order=Enumerable.Range(0,reasons.Length).Where(PreparationCampaign.Listed).OrderBy(i=>reasons[i]==null?0:1).ThenBy(i=>i).ToArray();
         var rows=new RectTransform[order.Length];
         for(int position=0;position<order.Length;position++){
             int index=order[position];string reason=reasons[index];

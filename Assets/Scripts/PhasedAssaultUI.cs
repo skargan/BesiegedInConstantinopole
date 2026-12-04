@@ -24,7 +24,7 @@ public class PhasedAssaultUI : MonoBehaviour
     BattleCrowdView crowd;TMP_Text cue;RectTransform aim;Vector2 aimPoint=new Vector2(.5f,.45f);bool loaded,drawn;float drawAge,feedbackUntil;int firedWindow=-1;Button loadButton,drawButton,fireButton;bool contactsRunning,approachIncident,contactIncident,cannonOffered;
     public static void Open(PhasedAssault battle,Transform parent) {
         if(Current!=null)return;
-        var go=new GameObject("Phased assault controller");var ui=go.AddComponent<PhasedAssaultUI>();Current=ui;ui.Battle=battle;ui.active=ActiveMode;ui.Build(parent);ui.Briefing();
+        var go=new GameObject("Phased assault controller");var ui=go.AddComponent<PhasedAssaultUI>();Current=ui;CouncilMusic.Conflict(go);ui.Battle=battle;ui.active=ActiveMode;ui.Build(parent);ui.Briefing();
     }
     void Build(Transform parent) {
         ControlSingleton.Instance.ClearHistory();
@@ -69,7 +69,7 @@ public class PhasedAssaultUI : MonoBehaviour
         ledger.text="<b>THIS ASSAULT</b>\nCommitted attackers: "+Battle.Attackers.ToString("N0")+"\nEnemy survivors: "+Battle.EnemyLeft.ToString("N0")+"\nEnemy dead: "+Battle.Dead.ToString("N0")+"\nOur casualties: "+Battle.OurDead+"\n\nArchers ×"+Battle.VolleyMultiplier.ToString("0.00")+"\nReserve guards: "+Battle.Guards+"\nBreach pressure: "+(Battle.Finished?0:Battle.GuardsNeeded)+"\nEmperor health: "+Battle.Health+"%\n\n"+(Battle.Journal.Count>0?Battle.Journal[Battle.Journal.Count-1]:"No casualties yet. Orders below affect only this assault.");
     }
     public void Briefing() {
-        Screen("The Ottoman assault","Choose where you command. Frontline leadership adds 8% to melee output but increases exposure and can bring a personal emergency. Safe command has no personal combat risk. Timed play is optional."+(!Battle.Practice?"\n"+DefencePosture.Summary:""),0);
+        Screen("The Ottoman assault",(Battle.Mixed?Battle.FormationReport+"\n":"")+"Choose where you command. Frontline leadership adds 8% to melee output but increases exposure and can bring a personal emergency. Safe command has no personal combat risk. Timed play is optional."+(!Battle.Practice?"\n"+DefencePosture.Summary:""),0);
         if(!Battle.Practice)Order("Review land / sea dispositions",3,4,()=>DefencePosture.Show(FindObjectOfType<ManagerUI>(true),()=>{AI.Instance.RefreshDisposition(Battle);Briefing();}));
         Order(active?"Minigames: ON\nSwitch off":"Minigames: OFF\nSwitch on",0,Battle.Practice?3:4,()=>{active=!active;ActiveMode=active;Briefing();});
         Order("Command from shelter",1,Battle.Practice?3:4,()=>{Battle.Frontline=false;PrepareApproach();});
@@ -98,7 +98,7 @@ public class PhasedAssaultUI : MonoBehaviour
         });
     }
     public void Volley() {
-        if(!cannonOffered&&Battle.Cannons>0&&Battle.Ammo>0&&(active||Battle.ArrowScreens)){cannonOffered=true;Cannon();return;}
+        if(!cannonOffered&&Battle.Cannons>0&&Battle.Ammo>0&&(active||Battle.ArrowScreens||Battle.Mixed)){cannonOffered=true;Cannon();return;}
         Screen("Archers to the parapet",active?"Three volleys over seven seconds. A: load. W: draw. D: fire. Move the mouse over the battlefield to place your landing area. Loose when the fresh rank enters effective range. Instructions are untimed; start when ready.":"Minigames are off: the captains manage cover and range at ordinary strength. No timing bonus, penalty or cover casualties apply.",1);
         if(Battle.Archers==0){AfterVolley();return;}
         if(active)Order("Start volleys · 7 seconds",0,1,StartVolleys);
@@ -130,6 +130,14 @@ public class PhasedAssaultUI : MonoBehaviour
         if(Battle.Tower||Battle.Ram)SortieMenu();else Contact();
     }
     void Cannon(){
+        if(Battle.Mixed){
+            Screen("Give the gunners their orders","The irregulars are crossing first. Fire now, or keep the guns loaded until the Balkan troops advance.",1);
+            int options=Battle.ArrowScreens?3:2;
+            Order("Fire on the vanguard",0,options,()=>{Battle.FireGun(0);Volley();});
+            Order("Hold fire for the main body",1,options,()=>{Battle.HoldShot();Volley();});
+            if(Battle.ArrowScreens)Order("Shatter the arrow shields",2,3,()=>{Battle.FireAtScreens();Volley();});
+            return;
+        }
         if(!active){Screen("Choose the gunners' target","Timber mantlets protect the advancing ranks from arrows. Fire into the ranks for ordinary cannon damage, or shatter the screens: half cannon damage now, full arrow effect afterwards. This choice is untimed.",1);Order("Fire into the ranks",0,2,()=>{Battle.FireGun(0);Volley();});Order("Shatter the arrow shields",1,2,()=>{Battle.FireAtScreens();Volley();});return;}
         Screen("Command the wall gun","Move the mouse over the ground to aim. Fire once into the approaching ranks: D or the fire button. Your shot uses this assault's gun allocation; it cannot create unlimited extra damage. This aiming encounter is untimed.",1);
         Order("Take the gun · aim and fire",0,Battle.ArrowScreens?3:2,()=>{foreach(Transform t in choices.transform)Destroy(t.gameObject);Order("Fire the cannon [D]",0,1,CannonShot);activity="cannon";waiting=true;elapsed=0;aim.gameObject.SetActive(true);cue.text="AIM INTO THE DENSEST RANKS · D: FIRE";crowd.Advance(.5f,true);});
@@ -158,7 +166,7 @@ public class PhasedAssaultUI : MonoBehaviour
     }
     System.Collections.IEnumerator ContactWaves(){
         while(Battle.Round<3&&Battle.EnemyLeft>0){
-            Screen("Contact · wave "+(Battle.Round+1)+" of 3","Ladders strike stone. The enemy meets your companies on the wall. Losses appear over the fighting ranks; the right-hand ledger retains the totals.",3);
+            Screen(Battle.Mixed?new[]{"Irregular vanguard","Balkan main body","Janissary reserve"}[Battle.Round]:"Contact · wave "+(Battle.Round+1)+" of 3","Ladders strike stone. The enemy meets your companies on the wall. Losses appear over the fighting ranks; the right-hand ledger retains the totals.",3);
             Order("Resolve remaining contact",0,1,()=>{while(Battle.Round<3&&Battle.EnemyLeft>0)Battle.Clash();});
             float t=0;while(t<1.1f){if(CanAnimate)t+=Time.unscaledDeltaTime;yield return null;}
             Battle.Clash();RefreshLedger();crowd.Advance(.8f+Battle.Round*.06f);
@@ -187,7 +195,7 @@ public class PhasedAssaultUI : MonoBehaviour
         if(Battle.Health<=0)guards=false;
         Battle.Resolve(guards);if(!Battle.Finished)return;
         AI.Instance.CommitPhased(Battle);
-        Screen("Assault aftermath",Battle.Result+"\nEnemy losses: "+Battle.Dead+". Our losses: "+Battle.OurDead+". Read the ledger or return to the siege report; the next siege day awaits your orders.",5);
+        Screen("Assault aftermath",Battle.Result+(Battle.Mixed?"\n"+Battle.LossReport:"")+"\nEnemy losses: "+Battle.Dead+". Our losses: "+Battle.OurDead+". Read the ledger or return to the siege report; the next siege day awaits your orders.",5);
         Order("Read phase ledger",0,2,()=>CampaignHUD.Instance.ShowReport("Assault ledger",string.Join("\n\n",Battle.Journal),()=>CampaignHUD.Instance.DismissReport()));
         Order(Battle.Practice?"Return to assault practice":"Continue to siege report",1,2,()=>{Destroy(panel);Current=null;if(Battle.Practice)AssaultPractice.Return();else FindObjectOfType<AssaultUI>(true).AssaultAftermathUI();Destroy(gameObject);});
     }

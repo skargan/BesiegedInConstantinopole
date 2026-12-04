@@ -22,6 +22,19 @@ namespace Yarn.Unity
 
         bool hasSubmittedOptionSelection = false;
         string selectedOrder;
+        static Material choiceInk;
+
+        static Material ChoiceInk(TMP_FontAsset font)
+        {
+            if (choiceInk != null) return choiceInk;
+            choiceInk = new Material(font.material) { name = "Event choice ink", hideFlags = HideFlags.HideAndDontSave };
+            choiceInk.EnableKeyword("UNDERLAY_ON");
+            choiceInk.SetColor(ShaderUtilities.ID_UnderlayColor, new Color(.015f, .022f, .035f, .85f));
+            choiceInk.SetFloat(ShaderUtilities.ID_UnderlayOffsetX, .12f);
+            choiceInk.SetFloat(ShaderUtilities.ID_UnderlayOffsetY, -.28f);
+            choiceInk.SetFloat(ShaderUtilities.ID_UnderlaySoftness, .12f);
+            return choiceInk;
+        }
 
         public DialogueOption Option
         {
@@ -56,6 +69,8 @@ namespace Yarn.Unity
                 if(tooltip==null)tooltip=gameObject.AddComponent<CampaignChoiceTooltip>();
                 tooltip.Hint=choice.detail;
                 text.font = ImperialTheme.Font;
+                text.fontSharedMaterial = ChoiceInk(text.font);
+                text.UpdateMeshPadding();
                 text.fontSize = 24;text.fontStyle=FontStyles.Normal;
                 text.enableAutoSizing = true;
                 text.fontSizeMin = 20; text.fontSizeMax = 26;
@@ -180,6 +195,12 @@ namespace Yarn.Unity
                 }
                 return "";
             }).Trim();
+            // Remove standalone payment clauses that repeat the structured price.
+            if(cost!=null && Regex.IsMatch(cost,@"^[\d, ]+ [\p{L} ]+$")){
+                string price=Regex.Escape(cost);
+                price=Regex.Replace(price,@"[\d,]+",m=>string.Join(",?",m.Value.Replace(",","").ToCharArray()));
+                body=Regex.Replace(body,@"(?<=[.!?])\s+(?:(?:lose|pay|spend)\s+)?"+price+@"\s*[;.]\s*"," ",RegexOptions.IgnoreCase).Trim();
+            }
             string order=Tag("order");
             string context=body;
             if(order==null)
@@ -203,15 +224,25 @@ namespace Yarn.Unity
             var commitments=new List<string>();
             if(available)
             {
+                if(cost!=null)cost=string.Join(" · ",cost.Split(new[]{" · "},StringSplitOptions.RemoveEmptyEntries).Where(term=>!MentionsTerm(body,term)));
                 if(!string.IsNullOrEmpty(cost))commitments.Add("<b>Cost</b> · "+Regex.Replace(cost,@"(?<![\d,])\d{4,}(?![\d,])",m=>long.TryParse(m.Value,out long amount)?amount.ToString("N0"):m.Value));
+                string reward=Tag("reward");
+                if(reward!=null && !MentionsTerm(body,reward))commitments.Add("<b>Gain</b> · "+reward);
                 if(chance!=null)commitments.Add("<b>Chance</b> · "+chance);
                 if(notes.Count>0 && detail==null && (cost==null || chance==null))
                     commitments.Add(string.Join(" · ",notes));
             }
             else commitments.Add(UnavailableReason(tags));
+            if(Tag("terms") is string terms)commitments.Insert(0,terms);
             string caption="<b>"+order+"</b>"+(context.Length==0?"":"  "+context);
             if(commitments.Count>0)caption+="\n<color="+(available?"#B8CFDA":"#9A9D98")+">"+string.Join("  ·  ",commitments)+"</color>";
             return (caption,EventDecisionHistory.Plain(order),detail);
+        }
+
+        static bool MentionsTerm(string body,string term)
+        {
+            string Normalize(string s)=>Regex.Replace(s.Replace(",",""),@"\s+"," ").Trim();
+            return Regex.IsMatch(Normalize(body),@"(?<![\w])"+Regex.Escape(Normalize(term))+@"(?![\w])",RegexOptions.IgnoreCase);
         }
 
         static string DescribeDirection(string text)=>StatDelta.Replace(text,m=>{
@@ -235,6 +266,7 @@ namespace Yarn.Unity
         {
             foreach(string tag in tags)
             {
+                if(tag.StartsWith("alreadyknown:",StringComparison.Ordinal) && VariableSingleton.GetBoolVariable(tag.Substring(13)))return "Technology already known";
                 if(tag.StartsWith("locked:",StringComparison.Ordinal))return tag.Substring(7).Replace('_',' ');
                 if(tag.StartsWith("needfocus:",StringComparison.Ordinal)&&int.TryParse(tag.Substring(10),out int focus)&&focus>=0&&focus<FocusIcon.Names.Length&&DailyLifeEvents.I("iFocus")!=focus)
                     return "Requires "+FocusIcon.Names[focus];

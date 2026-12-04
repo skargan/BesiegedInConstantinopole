@@ -5,10 +5,6 @@
       "strategy": "RapidAssault",
       "buildup": [
         {
-          "action": "Reinforce",
-          "weight": 35
-        },
-        {
           "action": "Bombard",
           "weight": 35
         },
@@ -47,10 +43,6 @@
           "weight": 5
         },
         {
-          "action": "Reinforce",
-          "weight": 7
-        },
-        {
           "action": "Reconnaissance",
           "weight": 3
         }
@@ -59,10 +51,6 @@
     {
       "strategy": "MethodicalAssault",
       "buildup": [
-        {
-          "action": "Reinforce",
-          "weight": 20
-        },
         {
           "action": "Ramp",
           "weight": 25
@@ -128,16 +116,16 @@
         {
           "action": "Infiltrate",
           "weight": 4
+        },
+        {
+          "action": "FillMoat",
+          "weight": 10
         }
       ]
     },
     {
       "strategy": "GoldenHorn",
       "buildup": [
-        {
-          "action": "Reinforce",
-          "weight": 25
-        },
         {
           "action": "OverlandShips",
           "weight": 40
@@ -167,20 +155,12 @@
         {
           "action": "Bombard",
           "weight": 10
-        },
-        {
-          "action": "Reinforce",
-          "weight": 5
         }
       ]
     },
     {
       "strategy": "Strangulation",
       "buildup": [
-        {
-          "action": "Reinforce",
-          "weight": 30
-        },
         {
           "action": "Reconnaissance",
           "weight": 25
@@ -217,10 +197,6 @@
         },
         {
           "action": "Bombard",
-          "weight": 10
-        },
-        {
-          "action": "Reinforce",
           "weight": 10
         },
         {

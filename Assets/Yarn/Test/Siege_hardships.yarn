@@ -1,14 +1,18 @@
-﻿title: hardCistern
+title: hardCistern
 ---
 <<LifeSeen hardCistern>>
 <b>Filth in the Cistern</b>: <br> A woman draws a bucket of water and finds a greasy skin upon it. The keeper insists it is harmless. Then a second bucket brings up something which ends the argument. Somewhere above the cistern, a drain has failed.
--> Close the inlet and repair the drain. Lose 20 materials; public morale +1. <<if GetInt("iMaterials") >= 20>> #need:iMaterials:20 #cost:20_materials
+-> Close the inlet and repair the drain. Public morale +1. <<if GetInt("iMaterials") >= 20>> #need:iMaterials:20 #cost:20_materials
     <<Change iMaterials -20>>
     <<ChangeFraction fPeopleRep 0.01>>
     Workmen trace the leak and divert it. The water must be drawn elsewhere while the cistern is cleaned, but the neighbourhood accepts the inconvenience.
--> Organise rationed water from another district. Lose 50 provisions to support the carriers. #cost:50_provisions
-    <<Change iProvisions -50>>
-    Carriers form a slow procession through the streets. The clean water arrives with complaints from the district supplying it. If the stores are short, they receive what remains.
+-> Bring clean water from another district. #cost:Up_to_50_provisions
+    <<set $carrierRations = GetInt("iProvisions")>>
+    <<if $carrierRations > 50>>
+        <<set $carrierRations = 50>>
+    <<endif>>
+    <<Change iProvisions {-$carrierRations}>>
+    Carriers form a slow procession through the streets. The clean water arrives with complaints from the district supplying it. The quartermaster’s tally records {$carrierRations} provisions issued to the carriers.
 -> Keep drawing water and hope the filth settles. Risk an outbreak.
     <<set $chance = dice(100)>>
     <<if $chance <= 40>>
@@ -24,7 +28,7 @@ title: hardHorse
 ---
 <<LifeSeen hardHorse>>
 <b>Dead Horse in the Alley</b>: <br> A dead cart horse blocks a narrow street. The owner has disappeared; the flies have not. Neighbours argue whether the carcass is a nuisance, a danger or several days of dinners.
--> Pay labourers to remove it. Lose 50 gold; public morale +1. <<if GetInt("iMoney") >= 50>> #need:iMoney:50 #cost:50_gold
+-> Pay labourers to remove it. Public morale +1. <<if GetInt("iMoney") >= 50>> #need:iMoney:50 #cost:50_gold
     <<Change iMoney -50>>
     <<ChangeFraction fPeopleRep 0.01>>
     Ropes, a cart and several inventive curses clear the street before evening.
@@ -67,7 +71,7 @@ title: hardDead
 ---
 <<LifeSeen hardDead>>
 <b>A Cart of Unburied Dead</b>: <br> A burial cart waits outside a church. The men pulling it have worked since dawn, and the priest has run out of clean cloth. A little girl asks which of the covered shapes is her father. Nobody answers quickly enough.
--> Supply cloth and pay relief workers. Lose 100 gold; public morale +2. <<if GetInt("iMoney") >= 100>> #need:iMoney:100 #cost:100_gold
+-> Supply cloth and pay relief workers. Public morale +2. <<if GetInt("iMoney") >= 100>> #need:iMoney:100 #cost:100_gold
     <<Change iMoney -100>>
     <<ChangeFraction fPeopleRep 0.02>>
     Fresh hands take the ropes. Names are recorded before the bodies leave, so that their families have somewhere to bring their grief.
@@ -87,7 +91,7 @@ title: hardGrave
     <<Change iMoney -100>>
     <<HardNext Grave 1 3>>
     Quiet questions begin among shroud sellers, porters and those who work after the church doors close.
--> Pay for a guarded reburial. Lose 50 gold; public morale +1. <<if GetInt("iMoney") >= 50>> #need:iMoney:50 #cost:50_gold
+-> Pay for a guarded reburial. Public morale +1. <<if GetInt("iMoney") >= 50>> #need:iMoney:50 #cost:50_gold
     <<Change iMoney -50>>
     <<ChangeFraction fPeopleRep 0.01>>
     The widow accepts your help. The man cutting grave-ropes remains unknown.
@@ -135,7 +139,7 @@ title: hardItch
 ---
 <<LifeSeen hardItch>>
 <b>The Itch after Leave</b>: <br> Several soldiers arrive at the infirmary with burning, sores and identical claims never to have visited the same tavern. The physician requests privacy, clean linen and fewer jokes from the guards outside his door.
--> Fund discreet treatment. Lose 100 gold; army morale +1. <<if GetInt("iMoney") >= 100>> #need:iMoney:100 #cost:100_gold
+-> Fund discreet treatment. Army morale +1. <<if GetInt("iMoney") >= 100>> #need:iMoney:100 #cost:100_gold
     <<Change iMoney -100>>
     <<ChangeFraction fTroopRep 0.01>>
     The physician treats what he can. The men learn that reporting illness need not mean becoming the company's entertainment.
@@ -155,7 +159,7 @@ title: hardBrothel
     <<ChangeFraction fPeopleRep 0.02>>
     <<ChangeFraction fTroopRep -0.01>>
     Officers collect the debts. The offenders discover that carrying a weapon does not place every civilian account beneath them.
--> Pay the debts from the treasury. Lose 100 gold; public morale +1. <<if GetInt("iMoney") >= 100>> #need:iMoney:100 #cost:100_gold
+-> Pay the debts from the treasury. Public morale +1. <<if GetInt("iMoney") >= 100>> #need:iMoney:100 #cost:100_gold
     <<Change iMoney -100>>
     <<ChangeFraction fPeopleRep 0.01>>
     The keeper is paid. She asks whether she should send the next bill directly to the palace.
@@ -172,7 +176,7 @@ title: hardWoman
     <<ChangeFraction fTroopRep -0.01>>
     <<HardNext Woman 1 3>>
     A clerk records each account separately. Theodora gives dates and names without once asking what you think of her profession.
--> Put her under civilian protection while local magistrates hear the case. Lose 50 gold. <<if GetInt("iMoney") >= 50>> #need:iMoney:50 #cost:50_gold
+-> Put her under civilian protection while local magistrates hear the case. <<if GetInt("iMoney") >= 50>> #need:iMoney:50 #cost:50_gold
     <<Change iMoney -50>>
     <<HardNext Woman 1 5>>
     She receives safe lodgings and a hearing beyond the accused men's barracks. The investigation will take longer, but it can proceed.
@@ -203,7 +207,7 @@ title: hardFavourite
     <<ChangeFraction fTroopRep 0.02>>
     <<ChangeFraction fNobleRep -0.01>>
     The trunks leave by the back stair. The captain salutes with the exact amount of enthusiasm regulations require.
--> Pay for separate lodgings. Lose 100 gold; army morale +1. <<if GetInt("iMoney") >= 100>> #need:iMoney:100 #cost:100_gold
+-> Pay for separate lodgings. Army morale +1. <<if GetInt("iMoney") >= 100>> #need:iMoney:100 #cost:100_gold
     <<Change iMoney -100>>
     <<ChangeFraction fTroopRep 0.01>>
     Everyone sleeps indoors. The treasury has subsidised a romance it was never consulted about.
@@ -215,7 +219,7 @@ title: hardChild
 ---
 <<LifeSeen hardChild>>
 <b>A Child Left at the Tavern</b>: <br> A baby has been left in a basket beside a tavern hearth. The keeper knows who the mother might be; three men loudly explain why they cannot be the father. The child ignores all four and cries.
--> Pay a household to provide care. Lose 50 gold; public morale +2. <<if GetInt("iMoney") >= 50>> #need:iMoney:50 #cost:50_gold
+-> Pay a household to provide care. Public morale +2. <<if GetInt("iMoney") >= 50>> #need:iMoney:50 #cost:50_gold
     <<Change iMoney -50>>
     <<ChangeFraction fPeopleRep 0.02>>
     A woman with milk and space takes the basket. Your clerk records the arrangement so the payment does not vanish into somebody else's account.
@@ -230,11 +234,11 @@ title: hardCoin
 ---
 <<LifeSeen hardCoin>>
 <b>Pay in Clipped Coin</b>: <br> Mercenaries lay their wages on a table beside a balance. Too many coins have lost silver from their edges. Their captain asks whether imperial loyalty is also to be measured at less than its stated weight.
--> Replace the shortfall. Lose 250 gold; army morale +2. <<if GetInt("iMoney") >= 250>> #need:iMoney:250 #cost:250_gold
+-> Replace the shortfall. Army morale +2. <<if GetInt("iMoney") >= 250>> #need:iMoney:250 #cost:250_gold
     <<Change iMoney -250>>
     <<ChangeFraction fTroopRep 0.02>>
     Good coin settles the immediate dispute. The treasury clerk is told to find out where the bad money entered the pay chest.
--> Offer rations instead. Lose 100 provisions; army morale -1. <<if GetInt("iProvisions") >= 100>> #need:iProvisions:100 #cost:100_provisions
+-> Offer rations instead. Army morale -1. <<if GetInt("iProvisions") >= 100>> #need:iProvisions:100 #cost:100_provisions
     <<Change iProvisions -100>>
     <<ChangeFraction fTroopRep -0.01>>
     They accept food they can weigh, though the captain makes clear that supper is not the same as wages.

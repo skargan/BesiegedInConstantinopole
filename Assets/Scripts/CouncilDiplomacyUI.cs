@@ -40,7 +40,7 @@ public partial class CouncilUI
     }
     void UnifiedDiplomaticRelations()
     {
-        CountryDiplomacy.Ensure();int total=CountryDiplomacy.Definitions.Length+1,perPage=8,pages=(total+perPage-1)/perPage;
+        CountryDiplomacy.Ensure();int total=CountryDiplomacy.Definitions.Length,perPage=8,pages=(total+perPage-1)/perPage;
         diplomacyPage=Mathf.Clamp(diplomacyPage,0,pages-1);
         var stage=DiplomacyPage("Relations Overview","Choose a court. Aid appeals need no envoy; resident envoys open deeper negotiations.",Diplomacy);
         var back=screen.transform.Find("Return").GetComponent<Button>();
@@ -50,10 +50,6 @@ public partial class CouncilUI
         CampaignHUD.MakeButton(screen.transform,"War Beyond the Walls",new Vector2(.035f,.02f),new Vector2(.31f,.09f),()=>WarTheatreUI.Show("Relations Overview",DiplomaticRelations));
         for(int n=0;n<perPage&&diplomacyPage*perPage+n<total;n++) {
             int index=diplomacyPage*perPage+n;float left=(n%2)*.505f,top=1-(n/2)*.222f;
-            if(index==CountryDiplomacy.Definitions.Length) {
-                var special=CandarPlainButton(stage,"Candar · İsmail Bey\n"+(CandarDiplomacy.Unlocked?"Secret negotiations":"Hostile · a guarded door"),new Vector2(left,top-.207f),new Vector2(left+.495f,top),CandarCourt);
-                special.gameObject.name="Diplomatic court candar";continue;
-            }
             var tile=CampaignHUD.MakeButton(stage,"",new Vector2(left,top-.207f),new Vector2(left+.495f,top),()=>DiplomaticPower(index));
             tile.GetComponentInChildren<TMP_Text>().gameObject.SetActive(false);ImperialTheme.Button(tile);
             tile.gameObject.name="Diplomatic court "+CountryDiplomacy.Definitions[index].Id;

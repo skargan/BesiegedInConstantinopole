@@ -59,8 +59,7 @@ public sealed class TechnologyDiscoveryRoom:MonoBehaviour
     public bool Activate(int index){if(index<0||index>=spots.Count||!CanUse(index))return false;StartCoroutine(Interact(index));return true;}
     IEnumerator Interact(int index){
         Busy=true;hover=-1;Refresh();spots[index].SetHighlighted(true);ShowCaption(Notes[index],true);
-        var clip=Resources.Load<AudioClip>("Audio/Discoveries/"+Sounds[index]);
-        if(clip!=null&&Settings.Instance.SfxEnabled){sound.clip=clip;sound.volume=Settings.Instance.MasterVolume*Settings.Instance.SfxVolume;sound.Play();}
+        CouncilMusic.PlayEffect("discovery."+Sounds[index],sound);
         // A click is committed immediately. Leaving during the sound cannot lose a collected reward.
         TechnologyDiscoveries.Kind? kind=index==5?TechnologyDiscoveries.Kind.Alchemy:index==6?TechnologyDiscoveries.Kind.Letter:index==7?TechnologyDiscoveries.Kind.Skull:index==8?TechnologyDiscoveries.Kind.Treasure:(TechnologyDiscoveries.Kind?)null;
         if(index<6)Experiment.Advance(index,Time.unscaledTime);

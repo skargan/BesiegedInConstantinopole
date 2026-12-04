@@ -13,7 +13,7 @@ public sealed class PhasedAssault
     public int Type, Round, Breach, MainFront, SignalFront, Reserve=50, Shots, TimedMoments;
     public float Wall, ArcherBudget, GunBudget, FootBudget, CavalryBudget, GuardPower, EnemyLethality;
     public float VolleySum, Cover=1, SortieBonus, PressureRelief;
-    public bool Practice;
+    public bool Practice,CurrentCampaignPractice;
     public enum Phase { Approach, Contact, Aftermath }
     public Phase Stage { get; private set; } = Phase.Approach;
     public bool Finished => Stage == Phase.Aftermath;
@@ -33,6 +33,35 @@ public sealed class PhasedAssault
     public bool HasIncident(string id)=>appliedIncidents.Contains(id);
     public bool RecordIncident(string id)=>!Finished&&appliedIncidents.Add(id);
     public PhasedAssault(int seed){Journal.Add("Assault seed: "+seed);Seed=seed;random=new System.Random(seed);MainFront=random.Next(2);SignalFront=random.NextDouble()<.75?MainFront:1-MainFront;}
+    // Role order follows exposure: irregulars cross first, then Balkan troops, then the reserve.
+    int[] assigned, remaining;
+    int exposedRole;
+    bool heldShot, reserveJoined;
+    float reserveLethality;
+    public bool Mixed=>assigned!=null;
+    public string FormationReport=>Mixed ? $"Vanguard: {assigned[0]:N0} irregulars · Main body: {assigned[1]:N0} Balkan troops · Reserve: {assigned[2]:N0} Janissaries" : "";
+    public string LossReport=>$"Irregulars lost: {RoleLoss(0):N0} · Balkan troops lost: {RoleLoss(1):N0} · Janissaries lost: {RoleLoss(2):N0}";
+    public int RoleLoss(int role)=>assigned[role]-remaining[role];
+    public bool FormColumn(int budget,int irregulars,int balkans,int janissaries,float eliteLethality){
+        int fifth=budget/5;
+        int lead=Mathf.Min(irregulars,2*fifth),body=Mathf.Min(balkans,2*fifth),reserve=Mathf.Min(janissaries,fifth);
+        if(lead<=0 || body<=0 || reserve<=0)return false;
+        assigned=new[]{lead,body,reserve};remaining=(int[])assigned.Clone();
+        Attackers=EnemyLeft=lead+body+reserve;reserveLethality=eliteLethality;
+        Journal.Add(FormationReport);return true;
+    }
+    public void HoldShot(){if(Mixed && Stage==Phase.Approach && !GunResolved){heldShot=true;GunResolved=true;}}
+    int Exposed=>Mixed ? remaining[0]+(exposedRole>=1?remaining[1]:0)+(reserveJoined?remaining[2]:0) : EnemyLeft;
+    int Hit(int damage){
+        int killed=Mathf.Clamp(damage,0,Exposed);
+        if(Mixed){
+            int left=killed;
+            for(int role=exposedRole;role>=0 && left>0;role--){
+                int hit=Mathf.Min(remaining[role],left);remaining[role]-=hit;left-=hit;
+            }
+        }
+        EnemyLeft-=killed;return killed;
+    }
     public int Dead=>Attackers-EnemyLeft;
     public int OurDead=>InitialInfantry+InitialArchers+InitialCavalry+InitialGuards-Infantry-Archers-Cavalry-Guards;
     public float VolleyMultiplier=>1+(Shots==0?0:VolleySum/Shots);
@@ -41,7 +70,7 @@ public sealed class PhasedAssault
     public void Volley(float score){
         if(Stage!=Phase.Approach||Shots>=3)return;score=Mathf.Clamp(score,-.25f,.25f);VolleySum+=score;Shots++;FightSeconds(3);
         ArcherAccrued+=ArcherBudget/3f*(ArrowScreens?.75f:1)*Mathf.Clamp((1+score)*Cover*ArcherFactor,.75f,1.25f)*(InitialArchers==0?0:(float)Archers/InitialArchers);
-        int killed=Mathf.Clamp(Mathf.RoundToInt(ArcherAccrued)-ArcherApplied,0,EnemyLeft);EnemyLeft-=killed;ArcherApplied+=killed;
+        int killed=Hit(Mathf.RoundToInt(ArcherAccrued)-ArcherApplied);ArcherApplied+=killed;
         Journal.Add("Volley "+Shots+": "+killed+" enemy losses; timing "+score.ToString("+0%;-0%;0%")+".");
     }
     public void Shelter(float timing) {
@@ -55,15 +84,15 @@ public sealed class PhasedAssault
         if(Stage!=Phase.Approach)return;Stage=Phase.Contact;
         float arrows=ArcherBudget*(ArrowScreens?.75f:1)*Mathf.Clamp(VolleyMultiplier*Cover*ArcherFactor,.75f,1.25f)*(InitialArchers==0?0:(float)Archers/InitialArchers);
         float guns=GunResolved?0:GunBudget*GunFactor;
-        int killed=Mathf.Clamp(Mathf.RoundToInt((Shots>0?0:arrows)+guns+Attackers*(moat>0?.1f:0)+fire),0,EnemyLeft);EnemyLeft-=killed;ContactBudget=EnemyLeft;
-        Journal.Add("Approach: "+(killed+ArcherApplied)+" enemy losses. Archers "+arrows.ToString("0")+" (volley ×"+VolleyMultiplier.ToString("0.00")+"), guns "+guns.ToString("0")+"; "+EnemyLeft+" reach the walls.");
+        int killed=Hit(Mathf.RoundToInt((Shots>0?0:arrows)+guns+Attackers*(moat>0?.1f:0)+fire));ContactBudget=EnemyLeft;
+        Journal.Add("Final approach: "+killed+" additional enemy losses. Total lost before contact: "+Dead+". "+Exposed+" reach the walls.");
     }
     public void FireGun(float quality) {
         if(Stage!=Phase.Approach||GunResolved)return;GunResolved=true;
-        float multiplier=Mathf.Clamp(GunFactor*(1+quality),.75f,1.25f);int killed=Mathf.Min(EnemyLeft,Mathf.RoundToInt(GunBudget*multiplier));EnemyLeft-=killed;
+        float multiplier=Mathf.Clamp(GunFactor*(1+quality),.75f,1.25f);int killed=Hit(Mathf.RoundToInt(GunBudget*multiplier));
         Journal.Add("Cannon shot: "+killed+" enemy losses; gun output ×"+multiplier.ToString("0.00")+". This spends the assault's existing gun allocation.");
     }
-    public void FireAtScreens(){if(Stage!=Phase.Approach||GunResolved||!ArrowScreens||Cannons<=0||Ammo<=0)return;ArrowScreens=false;GunResolved=true;int killed=Mathf.Min(EnemyLeft,Mathf.RoundToInt(GunBudget*.5f));EnemyLeft-=killed;Journal.Add("Cannons shatter the arrow shields: "+killed+" enemy losses; full archer effect restored. The assault gun allocation is spent.");}
+    public void FireAtScreens(){if(Stage!=Phase.Approach||GunResolved||!ArrowScreens||Cannons<=0||Ammo<=0)return;ArrowScreens=false;GunResolved=true;int killed=Hit(Mathf.RoundToInt(GunBudget*.5f));Journal.Add("Cannons shatter the arrow shields: "+killed+" enemy losses; full archer effect restored. The assault gun allocation is spent.");}
     public void Sortie(int strength,float exposure) {
         if(Stage!=Phase.Contact||Round>0||SortieResolved)return;SortieResolved=true;if(strength==0){Journal.Add("The gates remain shut. The reserve stays within the walls.");return;}
         int committed=Mathf.Min(Infantry,strength==1?100:300);SortieSent=committed;
@@ -75,10 +104,22 @@ public sealed class PhasedAssault
     }
     public void Clash() {
         if(Stage!=Phase.Contact||Round>=3||EnemyLeft<=0)return;
+        if(Mixed && Round==1){
+            exposedRole=1;
+            if(heldShot)Journal.Add("The guns open on the main body. Balkan losses: "+Hit(Mathf.Min(remaining[1],Mathf.RoundToInt(GunBudget*GunFactor)))+".");
+        }
+        if(Mixed && Round==2){
+            reserveJoined=(Tower || Ram) && remaining[1]>0 && Exposed*4>=assigned[0]+assigned[1];
+            if(reserveJoined)exposedRole=2;
+            Journal.Add(reserveJoined?"The main body holds a foothold. The Janissaries advance.":"The attack has stalled. The Janissaries withdraw intact.");
+        }
+        if(Mixed && (Exposed==0 || (Round==2 && !reserveJoined))){Round++;return;}
         FightSeconds(5);
         int engaged=Mathf.Min(EnemyLeft,ContactBudget/3+(Round<ContactBudget%3?1:0));
+        float lethality=EnemyLethality;
+        if(Mixed){engaged=remaining[exposedRole];if(reserveJoined)lethality=reserveLethality;}
         float exposure=Mathf.Clamp01((.25f+.75f*(1-Wall)+(Frontline?.05f:0))*ExposureFactor);
-        int loss=Mathf.Min(Infantry+Archers+Cavalry,Mathf.Max(0,Mathf.RoundToInt(engaged*EnemyLethality*exposure)));
+        int loss=Mathf.Min(Infantry+Archers+Cavalry,Mathf.Max(0,Mathf.RoundToInt(engaged*lethality*exposure)));
         int before=Infantry+Archers+Cavalry;
         int foot=Mathf.Min(Infantry,Mathf.CeilToInt(loss*.75f));Infantry-=foot;
         int bow=Mathf.Min(Archers,loss-foot);Archers-=bow;int horse=Mathf.Min(Cavalry,Mathf.Max(0,loss-foot-bow));Cavalry-=horse;
@@ -87,8 +128,8 @@ public sealed class PhasedAssault
         float strength=InitialInfantry==0?0:(float)Infantry/InitialInfantry;
         float damage=(FootBudget*FootFactor*strength+CavalryBudget*(InitialCavalry==0?0:(float)Cavalry/InitialCavalry)+SortieBonus)/3f*(Frontline?1.08f:1);
         int personal=Frontline?PersonalBudget/3+(Round<PersonalBudget%3?1:0):0;
-        int slain=Mathf.Clamp(Mathf.RoundToInt(damage)+personal,0,EnemyLeft);EnemyLeft-=slain;Round++;
-        Journal.Add("Contact "+Round+": "+slain+" enemy dead; "+loss+" defenders lost. Personal contribution "+personal+"; melee output "+damage.ToString("0")+"; "+engaged+" attackers engaged at lethality "+EnemyLethality.ToString("0.##")+", exposure "+(exposure*100).ToString("0")+"%; "+EnemyLeft+" attackers still fighting.");
+        int slain=Hit(Mathf.RoundToInt(damage)+personal);Round++;
+        Journal.Add("Contact "+Round+": "+slain+" enemy dead; "+loss+" defenders lost in the clash. "+engaged+" attackers engaged at lethality "+lethality.ToString("0.##")+", exposure "+(exposure*100).ToString("0")+"%; "+EnemyLeft+" attackers remain.");
     }
     public void AssignReserve(int left) {
         if(Stage!=Phase.Contact||ReserveAssigned)return;ReserveAssigned=true;Reserve=Mathf.Clamp(left,0,100);
@@ -96,26 +137,27 @@ public sealed class PhasedAssault
         PressureRelief+=(match-50)*.24f;
         Journal.Add("Reserve: "+Reserve+"% to the gate, "+(100-Reserve)+"% to the curtain. Main effort: "+(MainFront==0?"gate":"curtain")+". Pressure adjustment "+((50-match)*.24f).ToString("+0;-0;0")+".");
     }
-    public int GuardsNeeded=>EnemyLeft<=0?0:Mathf.Max(0,Mathf.CeilToInt(Breach-PressureRelief));
+    public int GuardsNeeded=>Exposed<=0?0:Mathf.Max(0,Mathf.CeilToInt(Breach-PressureRelief));
     public void Emergency(bool reckless) {
         if(Stage!=Phase.Contact||EmergencyResolved||Health<=0)return;EmergencyResolved=true;
         int damage=reckless?random.Next(15,41):random.Next(3,11);
-        Health=reckless?Mathf.Max(0,Health-damage):Mathf.Max(1,Health-damage);
+        damage=Mathf.Min(damage, reckless?Health:Health-1);Health-=damage;
         if(reckless)PressureRelief+=8;
         Journal.Add(reckless?"You lead the countercharge: health −"+damage+", pressure −8. This was a potentially fatal choice.":"The guard escorts you out: health −"+damage+". You survive.");
     }
     public void CompleteDuel(bool won,int wounds) {
         if(Stage!=Phase.Contact||EmergencyResolved||Health<=0)return;EmergencyResolved=true;
-        int loss=Mathf.Clamp(wounds,0,20);Health=Mathf.Max(1,Health-loss);if(won)PressureRelief+=8;
+        int loss=Mathf.Min(Health-1,Mathf.Clamp(wounds,0,20));Health-=loss;if(won)PressureRelief+=8;
         Journal.Add("Personal duel: "+(won?"passage held":"guard intervened")+", health lost "+loss+".");
     }
     public void Resolve(bool deploy) {
         if(Finished || (EnemyLeft>0 && (Stage!=Phase.Contact || Round<3)))return;
         int needed=GuardsNeeded;if(needed>0&&deploy&&Guards<needed)return;
         Held=needed==0||deploy;
-        if(needed>0&&deploy){Guards-=needed;int kills=Mathf.Min(EnemyLeft,Mathf.RoundToInt(needed*GuardPower));EnemyLeft-=kills;Journal.Add("Guard holds the breach: "+needed+" guards lost; "+kills+" attackers killed.");}
+        if(needed>0&&deploy){Guards-=needed;int kills=Hit(Mathf.RoundToInt(needed*GuardPower));Journal.Add("Guard holds the breach: "+needed+" guards lost; "+kills+" attackers killed.");}
         Stage=Phase.Aftermath;Result=Health<=0?"The Emperor falls at the breach.":Held?"The assault is repulsed. The siege continues.":"This defensive line is abandoned. The siege continues if another line remains.";
         Journal.Add(Result+" Surviving attackers withdraw: "+EnemyLeft+".");
+        if(Mixed){Result+="\n"+(reserveJoined?"The Janissary reserve joined the assault.":"The Janissary reserve withdrew intact.");Journal.Add(LossReport);}
         Outcome=new AssaultResult(this);
         Resolved?.Invoke(this);
     }

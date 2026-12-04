@@ -1,0 +1,6 @@
+Will the Venetian Galleys Stay? — story12
+Generated 4 December 2026 using OpenAI ImageGen for Against Fate: Saving Constantinople.
+Source image: exec-86697cc2-516a-4056-bd80-040db7414186.png (1672 × 941).
+Game texture: Assets/Resources/EventArt/Covers/story12.png. Existing Unity asset GUID retained.
+Brief: Interior of the open stern of a Venetian merchant galley in Constantinople's Golden Horn, December 1452. Diedo holds his commission while Minotto points towards merchants and bales on the quay. Cardinal Isidore and an imperial envoy attend. Winter light, furled lateen sails and the pre-conquest city skyline.
+Historical basis: Nicolò Barbaro, journal, 14 December 1452, https://vec.wikisource.org/wiki/Giornale_dell%27assedio_di_Costantinopoli_1453/05 and subsequent dispatch, /06. Faces and staging are imagined. The five vessels and dispute over orders are documented. Dialogue, game currency, troop allotments, appeal odds and alternate settlements are game design.

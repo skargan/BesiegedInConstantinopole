@@ -4,6 +4,7 @@ using System.Linq;
 using System.Collections.Generic;
 using System.Security.Cryptography;
 using System.Text;
+using System.Runtime.InteropServices;
 using UnityEngine;
 
 // Portable archive format wraps the existing campaign schema; UI never writes files itself.
@@ -102,10 +103,54 @@ public static class SaveGames {
         }
         Validate(a);return a;
     }
+    static readonly object writeLock = new object();
+    [DllImport("kernel32.dll", EntryPoint="MoveFileExW", CharSet=CharSet.Unicode, ExactSpelling=true, SetLastError=true)]
+    static extern bool MoveFileEx(string source, string destination, uint flags);
+
+    static void PublishWindowsFile(string source, string destination){
+        const uint replaceExisting = 1, writeThrough = 8;
+        for(int attempt = 0; ; attempt++){
+            if(MoveFileEx(source, destination, replaceExisting | writeThrough)) return;
+            int error = Marshal.GetLastWin32Error();
+            // A reader or scanner may briefly deny delete sharing on the old file.
+            if((error != 32 && error != 33 && error != 5) || attempt == 4)
+                throw new IOException("Cannot publish " + Path.GetFileName(destination) + " (Windows error " + error + ").");
+            System.Threading.Thread.Sleep(10 << attempt);
+        }
+    }
+
     public static void AtomicWrite(string path,string content){
-        Directory.CreateDirectory(Path.GetDirectoryName(path));string temp=path+".tmp";
-        using(var stream=new FileStream(temp,FileMode.Create,FileAccess.Write,FileShare.None))using(var writer=new StreamWriter(stream,new UTF8Encoding(false))){writer.Write(content);writer.Flush();stream.Flush(true);}
-        if(File.Exists(path))File.Replace(temp,path,path+".bak");else File.Move(temp,path);
+        Directory.CreateDirectory(Path.GetDirectoryName(path));
+        lock(writeLock){
+            string temp = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
+            string previous = temp + ".previous";
+            try{
+                using(var stream = new FileStream(temp, FileMode.CreateNew, FileAccess.Write, FileShare.None))
+                using(var writer = new StreamWriter(stream, new UTF8Encoding(false))){
+                    writer.Write(content);
+                    writer.Flush();
+                    stream.Flush(true);
+                }
+                if(Environment.OSVersion.Platform == PlatformID.Win32NT){
+                    // Stage the backup separately. The live checkpoint stays in place until the final rename.
+                    if(File.Exists(path)){
+                        File.Copy(path, previous);
+                        PublishWindowsFile(previous, path + ".bak");
+                    }
+                    PublishWindowsFile(temp, path);
+                }else if(File.Exists(path)) File.Replace(temp, path, path + ".bak");
+                else File.Move(temp, path);
+            }finally{
+                RemoveStagingFile(temp);
+                RemoveStagingFile(previous);
+            }
+        }
+    }
+
+    static void RemoveStagingFile(string path){
+        try{ File.Delete(path); }
+        catch(IOException e){ Debug.LogWarning("Save staging cleanup: " + e.Message); }
+        catch(UnauthorizedAccessException e){ Debug.LogWarning("Save staging cleanup: " + e.Message); }
     }
     public static Archive Snapshot(string name,string phase="council",string node=null,string title=null,string report=null){
         var data=VariableSingleton.Instance.CaptureState();var a=new Archive{build=CouncilUI.BuildLabel,campaignId=CampaignId,name=name,savedUtc=DateTime.UtcNow.ToString("o"),calendar=VariableSingleton.GetDate().ToString("d MMM yyyy"),ironman=Ironman,terminal=Terminal,sequence=Sequence+1,campaign=data,phase=phase,node=node,title=title,report=report,notice=VariableSingleton.ArrivalNotice};a.payloadHash=Integrity(a);Validate(a);return a;
@@ -115,7 +160,7 @@ public static class SaveGames {
         if(restoring||AssaultPractice.Active||!VariableSingleton.IsInitialized||string.IsNullOrEmpty(CampaignId))return false;
         try {PalaceAdministration.Checkpoint();var a=Snapshot(Ironman?"Ironman campaign":"Automatic checkpoint",phase,node,title,report);
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
-            if(Automated){AtomicWrite(VariableSingleton.SavePath,JsonUtility.ToJson(a,true));Written(a,VariableSingleton.SavePath);VariableSingleton.LastCheckpointTurn=VariableSingleton.Turn;return true;}
+            if(Automated){AtomicWrite(VariableSingleton.SavePath,JsonUtility.ToJson(a,true));Written(a,VariableSingleton.SavePath);VariableSingleton.LastCheckpointTurn=VariableSingleton.Turn;LastError="";return true;}
 #endif
             AtomicWrite(CurrentPath,JsonUtility.ToJson(a,true));Written(a,CurrentPath);VariableSingleton.LastCheckpointTurn=VariableSingleton.Turn;LastError="";AchievementPlatform.Sync();return true;
         }catch(Exception e)when(e is IOException||e is UnauthorizedAccessException||e is InvalidDataException||e is ArgumentException){LastError="Could not save: "+e.Message;Debug.LogError(LastError);return false;}

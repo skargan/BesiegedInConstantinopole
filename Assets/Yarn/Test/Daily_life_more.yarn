@@ -5,7 +5,7 @@ title: lifeStones
 -> Thank her before the workers. Public morale +1.
     <<ChangeFraction fPeopleRep 0.01>>
     You take one handle and help her carry it. Nobody cheers until the stones are safely down.
--> Organise a working party around her. Lose 10 provisions; gain 10 materials. <<if GetInt("iProvisions") >= 10>> #need:iProvisions:10 #cost:10_provisions
+-> Organise a working party around her. Gain 10 materials. <<if GetInt("iProvisions") >= 10>> #need:iProvisions:10 #cost:10_provisions
     <<Change iProvisions -10>>
     <<Change iMaterials 10>>
     By noon there are twenty baskets moving through the street. She refuses a lighter one, but accepts someone to carry the other handle.
@@ -51,7 +51,7 @@ title: lifeRoof
 ---
 <<LifeSeen lifeRoof>>
 <b>Rain through the Roof</b>: <br> Water drips through the roof of a crowded shelter. A woman holds a bowl above a sleeping child while her husband moves their bedding towards a patch of floor which is merely damp.
--> Send materials to repair it. Lose 10 materials; public morale +1. <<if GetInt("iMaterials") >= 10>> #need:iMaterials:10 #cost:10_materials
+-> Send materials to repair it. Public morale +1. <<if GetInt("iMaterials") >= 10>> #need:iMaterials:10 #cost:10_materials
     <<Change iMaterials -10>>
     <<ChangeFraction fPeopleRep 0.01>>
     The carpenters complain about the old beams, then set to work. By nightfall the bowls can return to the kitchen.
@@ -67,7 +67,7 @@ title: lifeSong
 ---
 <<LifeSeen lifeSong>>
 <b>A Song from Home</b>: <br> After sunset, foreign soldiers sing softly beside their cooking fire. You understand none of the words, but recognise the way one man stops before a verse the others know. Local defenders gather at the edge of the light.
--> Send wine to the fire. Lose 50 gold; army morale +2. <<if GetInt("iMoney") >= 50>> #need:iMoney:50 #cost:50_gold
+-> Send wine to the fire. Army morale +2. <<if GetInt("iMoney") >= 50>> #need:iMoney:50 #cost:50_gold
     <<Change iMoney -50>>
     <<ChangeFraction fTroopRep 0.02>>
     The cups pass between men who share few words. Someone begins a Greek song, and this time the foreigners listen.

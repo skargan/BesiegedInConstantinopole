@@ -145,3 +145,6 @@ Director's characterisation: brave. Consider him when developing the Morea event
 IMPERIAL COUNCIL TUTORIAL FOLLOW-UP — 2 DECEMBER 2026
 Revisit the Fleet, Rest, and Defence of the Walls explanations when their mechanics change. Revisit Treasury and Market after any dynamic pricing redesign is approved and implemented. Check the rest of the tour against the final mechanics in the same pass.
 The About events illustration is a cropped in-game capture of the opening focus event from the EventPresentation player check. The Curiosities and discoveries example uses the Palace painting and actual library shelf hover contour.
+
+NAVAL PREPARATIONS — DIRECTOR REVIEW, 4 DECEMBER 2026
+Orders for the Fleet is withdrawn from the monthly choices. Its standing missions duplicate the Fleet desk. Retain the event ID for old saves and journal records. Review alongside Naval Warfare, already unavailable. Recommended direction: keep standing orders at the desk and develop a single monthly investment in convoy capacity or repair facilities only if it creates a lasting, distinct choice. No replacement or new bonus approved.

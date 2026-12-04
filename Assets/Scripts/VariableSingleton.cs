@@ -208,6 +208,7 @@ public class VariableSingleton : MonoBehaviour
             return;
         }
         // Equipment quality is a lethality multiplier; other campaign floats are fractions.
+        if (delta > 0 && WallRepairRules.Dismantled(varName)) return;
         float value=fDict[varName]+delta;
         Achievements.WallChanged(varName,fDict[varName],Mathf.Clamp01(value));
         fDict[varName]=varName.EndsWith("Quality")?Mathf.Max(0,value):Mathf.Clamp01(value);
@@ -216,6 +217,7 @@ public class VariableSingleton : MonoBehaviour
     [YarnCommand("ChangeFraction")]
     static public void ChangePercentFloat(string varName, float delta) 
     {
+        if (delta > 0 && WallRepairRules.Dismantled(varName)) return;
         if (varName != "fGalataRep" && fDict[varName] + delta > 1)
         {
             Achievements.WallChanged(varName,fDict[varName],1);

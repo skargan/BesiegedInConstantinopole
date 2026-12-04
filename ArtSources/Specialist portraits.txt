@@ -1,0 +1,7 @@
+OpenAI image generation, 3 December 2026. Shared direction:
+Single vertical half-length portrait, Constantinople 1452. For a small strategy game roster thumbnail, a richly painted realistic historical oil portrait with restrained Byzantine ochre, ultramarine, warm sidelight and deep charcoal backdrop. Distinct clear face and one identifying object in central two thirds, natural hands, no text, no frame or border.
+roster-engineer.png: Weathered Greek master mason with grizzled beard, linen cap and ochre leather apron, holding a wooden carpenter's square.
+roster-monk.png: Balding Orthodox monk with short silver beard in plain dark habit, carefully binding a clean linen bandage in an infirmary.
+roster-agent.png: Alert young clean-shaven Greek-speaking merchant informant in plain rust wool and linen headwrap, looking sideways over his shoulder with a folded note, no fantasy assassin costume.
+roster-envoy.png: Dignified middle-aged imperial diplomat in a lapis brocade robe and soft dark cap, carrying a tied scroll with red wax seal; poised to speak.
+Agent revision, 3 December 2026: OpenAI image edit to remove Ottoman minarets, restore dark sky and low roofs, and give the Byzantine church a small cross.

@@ -25,6 +25,7 @@ public partial class CampaignHUD : MonoBehaviour
     private Button back;
 
     public bool HasModal => modal != null;
+    internal void MarkConflictReport(){ if(modal!=null)CouncilMusic.Conflict(modal); }
 
     private GameObject modal;
 
@@ -150,6 +151,7 @@ public partial class CampaignHUD : MonoBehaviour
         string title=FinalStand.Stage>=4?FinalStand.Title:"Campaign ended";
         if(!SaveGames.Terminal)SaveGames.End(title,reason+"\n\nSiege days survived: "+VariableSingleton.CompletedSiegeDays);
         ended = true;
+        CouncilMusic.Silence(6f);
 
         ShowModal(title, reason + "\n\nSiege days survived: " + VariableSingleton.CompletedSiegeDays +
 
@@ -240,7 +242,12 @@ public partial class CampaignHUD : MonoBehaviour
         Label(modal.transform,title,new Vector2(.075f,.87f),new Vector2(.925f,.98f),34);
         if(!string.IsNullOrEmpty(outcome.verdict))
         {
-            var verdict=Label(modal.transform,outcome.verdict,new Vector2(.075f,.805f),new Vector2(.925f,.87f),27);
+            var plaque=Panel(modal.transform,"Outcome seal",new Vector2(.36f,.802f),new Vector2(.64f,.888f));
+            ImperialTheme.Panel(plaque,false);
+            var verdict=Label(plaque.transform,outcome.verdict=="Succeeded"?"Success":outcome.verdict,Vector2.zero,Vector2.one,42);
+            verdict.alignment=TextAlignmentOptions.Center;
+            verdict.fontStyle=FontStyles.Bold;
+            verdict.characterSpacing=3;
             verdict.color=outcome.verdict=="Succeeded"?new Color(.65f,.82f,.66f):new Color(.94f,.65f,.60f);
         }
 
@@ -306,6 +313,12 @@ public partial class CampaignHUD : MonoBehaviour
         {
             string line=raw.Trim();
             if(line.Length==0)continue;
+            if(line.StartsWith("Rumeli Recon:") && line.EndsWith("1")){AddRow("Fortress plans secured",null,null);continue;}
+            if(line.StartsWith("Rumeli Landmark:")){
+                string[] states={"","Rumeli Fortress located","Rumeli Fortress in ruins","Rumeli Fortress captured","Rumeli guns silenced"};
+                int end=line.LastIndexOf(' ');
+                if(end>=0 && int.TryParse(line.Substring(end+1),out int state) && state>0 && state<states.Length){AddRow(states[state],null,null);continue;}
+            }
             int colon=line.IndexOf(':');
             int arrow=line.IndexOf("→",System.StringComparison.Ordinal);
             if(colon<0||arrow<=colon){AddRow(line,null,null);continue;}
@@ -347,6 +360,7 @@ public partial class CampaignHUD : MonoBehaviour
         if(modal!=null && modal.name==name)return;
         if(modal!=null){modal.SetActive(false);Destroy(modal);}
         modal=Panel(canvas.transform,name,Vector2.zero,Vector2.one);
+        CouncilMusic.Conflict(modal);
         ImperialTheme.Panel(modal);
         var frame=Panel(modal.transform,"The square",new Vector2(.025f,.08f),new Vector2(.52f,.92f));
         var image=new GameObject("Wave illustration",typeof(RectTransform),typeof(RawImage));
