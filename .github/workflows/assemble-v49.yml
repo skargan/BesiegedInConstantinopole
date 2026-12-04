@@ -1,0 +1,39 @@
+name: Assemble the verified Version 49 download
+on:
+  push:
+    branches: [codex/assemble-v49]
+permissions:
+  contents: write
+jobs:
+  assemble:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: skargan/BesiegedInConstantinopole
+      RELEASE_ID: 469221742
+      ZIP: Saving-Constantinople-Version-49-Windows.zip
+      SHA: eafbc3fdfd03dfdaf0196e314f4bc7e3c1d5a5edbcc2ff7ab246b311aebc33a7
+    steps:
+      - name: Reassemble and verify the signed-off ZIP in the private draft
+        shell: bash
+        run: |
+          set -euo pipefail
+          base="repos/$REPO/releases"
+          gh api "$base/$RELEASE_ID" | jq -e '.draft and .tag_name=="v49" and .target_commitish=="567b99b1aee64a755098141dd50763366bd72c60"' >/dev/null
+          gh api "$base/$RELEASE_ID/assets?per_page=100" > assets.json
+          for n in $(seq -w 1 15); do
+            name="v49-transfer-$n.part"
+            asset=$(jq -er --arg name "$name" '.[] | select(.name==$name and .state=="uploaded") | .id' assets.json)
+            gh api -H 'Accept: application/octet-stream' "$base/assets/$asset" > "$name"
+          done
+          cat v49-transfer-*.part > "$ZIP"
+          echo "$SHA  $ZIP" | sha256sum --check
+          asset=$(jq -r --arg name "$ZIP" '.[] | select(.name==$name) | .id' assets.json)
+          if [[ -n "$asset" ]]; then
+            jq -e --arg name "$ZIP" '.[] | select(.name==$name and .state=="starter")' assets.json >/dev/null
+            gh api -X DELETE "$base/assets/$asset"
+          fi
+          curl --silent --show-error --fail --request POST -H "Authorization: Bearer $GH_TOKEN" -H 'Content-Type: application/zip' --upload-file "$ZIP" "https://uploads.github.com/repos/$REPO/releases/$RELEASE_ID/assets?name=$ZIP" > uploaded.json
+          jq -e --arg digest "sha256:$SHA" '.state=="uploaded" and .digest==$digest and .size==1458683409' uploaded.json >/dev/null
+
