@@ -16,7 +16,7 @@ public static class NavalState
         Sync();}
     public static void Sync()=>VariableSingleton.ChangeBool("bTurkFleet",EnemyShips>0);
     public static int VictoryChance=>Mathf.Clamp(10+CouncilActions.Int("iShips")+Mathf.RoundToInt((StartingShips-EnemyShips)*.5f),5,95);
-    public static string LastReport=>"Our ships lost: "+CouncilActions.Int("iNavalOurLoss")+" Â· Ottoman ships lost: "+CouncilActions.Int("iNavalEnemyLoss")+"\nCrews lost: "+(CouncilActions.Int("iNavalOurLoss")*SpecialistPersonnel.ShipCrew)+" (including "+CouncilActions.Int("iNavalOurLoss")+" ship engineers).\nSurviving ships: "+CouncilActions.Int("iShips")+" ours Â· "+EnemyShips+" Ottoman Â· "+SeaControl+(DailyLifeEvents.I("iNavalDiplomacyReward")>0?"\nVenice, Genoa, the Hospitallers, Cyprus and Naples gain +10 goodwill after this major victory.":"");
+    public static string LastReport=>"Our ships lost: "+CouncilActions.Int("iNavalOurLoss")+" · Ottoman ships lost: "+CouncilActions.Int("iNavalEnemyLoss")+"\nCrews lost: "+(CouncilActions.Int("iNavalOurLoss")*SpecialistPersonnel.ShipCrew)+" (including "+CouncilActions.Int("iNavalOurLoss")+" ship engineers).\nSurviving ships: "+CouncilActions.Int("iShips")+" ours · "+EnemyShips+" Ottoman · "+SeaControl+(DailyLifeEvents.I("iNavalDiplomacyReward")>0?"\nVenice, Genoa, the Hospitallers, Cyprus and Naples gain +10 goodwill after this major victory.":"");
     // Only destroyed operational hulls use this adapter. Withdrawals and transfers
     // to the damaged-ship pool keep their distinct accounting.
     public static int SinkShips(int requested)

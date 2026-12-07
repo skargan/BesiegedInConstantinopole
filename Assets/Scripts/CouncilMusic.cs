@@ -6,7 +6,9 @@ using UnityEngine;
 public sealed class CouncilMusic : MonoBehaviour
 {
     [Serializable] class Effect { public string id, path; }
-    [Serializable] class Catalogue { public string[] main, conflict, intrigue; public Effect[] effects; }
+    [Serializable] class Catalogue { public string[] main, conflict, intrigue; public string finale; public Effect[] effects; }
+    const int FinaleGroup = 3;
+    readonly List<GameObject> finales = new List<GameObject>();
     const float Fade = 1.5f;
     static CouncilMusic instance;
     readonly List<GameObject> encounters = new List<GameObject>();
@@ -47,6 +49,12 @@ public sealed class CouncilMusic : MonoBehaviour
             instance.quietUntil = Mathf.Max(instance.quietUntil, Time.unscaledTime + seconds);
     }
 
+    public static void Finale(GameObject owner)
+    {
+        if (instance != null && owner != null && !instance.finales.Contains(owner))
+            instance.finales.Add(owner);
+    }
+
     AudioClip Clip(string path)
     {
         if (!clips.TryGetValue(path, out var clip))
@@ -73,10 +81,15 @@ public sealed class CouncilMusic : MonoBehaviour
 
     void ChangeTrack(int target)
     {
-        var list = target == 0 ? catalogue.main : target == 1 ? catalogue.conflict : catalogue.intrigue;
-        if (list.Length == 0) return;
-        var clip = Clip("Audio/Music/" + list[next[target]]);
-        next[target] = (next[target] + 1) % list.Length;
+        string title = catalogue.finale;
+        if (target != FinaleGroup)
+        {
+            var list = target == 0 ? catalogue.main : target == 1 ? catalogue.conflict : catalogue.intrigue;
+            if (list.Length == 0) return;
+            title = list[next[target]];
+            next[target] = (next[target] + 1) % list.Length;
+        }
+        var clip = Clip("Audio/Music/" + title);
         if (clip == null) return;
         // Adopt the scene's opening theme at its existing playback position.
         if (group == -1 && current.isPlaying && current.clip == clip)
@@ -127,8 +140,10 @@ public sealed class CouncilMusic : MonoBehaviour
         }
         encounters.RemoveAll(obj => obj == null || !obj.activeInHierarchy);
         intrigues.RemoveAll(obj => obj == null || !obj.activeInHierarchy);
+        finales.RemoveAll(obj => obj == null || !obj.activeInHierarchy);
         int target = encounters.Count > 0 ? 1 : intrigues.Count > 0 && catalogue.intrigue?.Length > 0 ? 2 : 0;
         float volume = settings.MasterVolume * settings.MusicVolume;
+        if (finales.Count > 0) target = FinaleGroup;
         current.mute = tail.mute = !settings.MusicEnabled;
         if (Time.unscaledTime < quietUntil)
         {
@@ -139,7 +154,8 @@ public sealed class CouncilMusic : MonoBehaviour
             return;
         }
         if (held) { current.UnPause(); held = false; }
-        if (target != group || !current.isPlaying || (current.clip != null && current.clip.length - current.time <= Fade && blend >= 1))
+        bool advance = target != FinaleGroup && (!current.isPlaying || (current.clip != null && current.clip.length - current.time <= Fade && blend >= 1));
+        if (target != group || advance)
             ChangeTrack(target);
         blend = Mathf.MoveTowards(blend, 1, Time.unscaledDeltaTime / Fade);
         current.volume = volume * blend;

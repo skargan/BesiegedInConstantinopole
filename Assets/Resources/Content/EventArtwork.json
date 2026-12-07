@@ -137,7 +137,7 @@
     {
       "node": "random10",
       "path": "EventArt/Covers/random10",
-      "source": "Citizens Repair Constantinopleâ€™s Wall-9.png",
+      "source": "Citizens Repair Constantinople’s Wall-9.png",
       "fit": "contain",
       "focusY": 0.5
     },
@@ -186,7 +186,7 @@
     {
       "node": "lifeDrawing",
       "path": "EventArt/Covers/lifeDrawing",
-      "source": "Guards Study a Childâ€™s Siege Sketch-5.png",
+      "source": "Guards Study a Child’s Siege Sketch-5.png",
       "fit": "contain",
       "focusY": 0.5
     },
@@ -207,7 +207,7 @@
     {
       "node": "random14",
       "path": "EventArt/Covers/random14",
-      "source": "Inspecting the Cracks in Constantinopleâ€™s Wall-10.png",
+      "source": "Inspecting the Cracks in Constantinople’s Wall-10.png",
       "fit": "contain",
       "focusY": 0.5
     },
@@ -410,7 +410,7 @@
     {
       "node": "random9",
       "path": "EventArt/Covers/random9",
-      "source": "Wit in Constantinopleâ€™s Grand Market-6.png",
+      "source": "Wit in Constantinople’s Grand Market-6.png",
       "fit": "contain",
       "focusY": 0.5
     },

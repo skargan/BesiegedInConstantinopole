@@ -38,6 +38,7 @@ public class MainMenuUI : UIWindowFam
         var archives=CampaignHUD.MakeButton(transform,"Saved campaigns",Vector2.zero,Vector2.one,()=>SaveMenu.Show(transform.root));
         var ordered=new System.Collections.Generic.List<UnityEngine.UI.Button>();foreach(var item in original)if(item.transform.parent==transform)ordered.Add(item);
         ordered.Insert(Mathf.Min(2,ordered.Count),archives);ordered.Insert(Mathf.Max(0,ordered.Count-1),achievement);ordered.Insert(Mathf.Max(0,ordered.Count-1),settingsButton);
+        ordered.Insert(Mathf.Max(0,ordered.Count-1),CampaignHUD.MakeButton(transform,"Credits",Vector2.zero,Vector2.one,()=>ShowCredits(transform.root)));
         for(int i=0;i<ordered.Count;i++) {
             var button=ordered[i];float step=.56f/Mathf.Max(1,ordered.Count);float top=.66f-i*step;var rect=button.GetComponent<RectTransform>();rect.anchorMin=new Vector2(.09f,top-step*.80f);rect.anchorMax=new Vector2(.91f,top);rect.offsetMin=rect.offsetMax=Vector2.zero;
             var background=button.GetComponent<UnityEngine.UI.Image>();if(background!=null){ImperialTheme.Button(button);}
@@ -50,6 +51,20 @@ public class MainMenuUI : UIWindowFam
     }
 
     public void QuickStart(){SaveMenu.StartAtSiege(transform.root);}
+
+    internal static void ShowCredits(Transform parent)
+    {
+        var page=CampaignHUD.Panel(parent,"Credits",Vector2.zero,Vector2.one);
+        ImperialTheme.Panel(page);
+        CouncilMusic.Finale(page);
+        var title=CampaignHUD.Label(page.transform,GameIdentity.Title,new Vector2(.06f,.78f),new Vector2(.94f,.92f),42);
+        title.alignment=TMPro.TextAlignmentOptions.Center;
+        var names=CampaignHUD.Label(page.transform,
+            "Soundtrack\n\nThe Last Ison\nThe Unbroken Tread\nThe Walls Answer\nA Thousand Daggers in the Night\nKyrie Eleison\n\nDiscovery sound artists\nqubodup · erxer1 · spookymodem · Brandon75689\nTinyWorlds · Zodik · Michael Klier · Jesús Lastra",
+            new Vector2(.08f,.19f),new Vector2(.92f,.77f),25);
+        names.alignment=TMPro.TextAlignmentOptions.Center;
+        ImperialTheme.Button(CampaignHUD.MakeButton(page.transform,"Back",new Vector2(.35f,.06f),new Vector2(.65f,.14f),()=>Destroy(page)));
+    }
 
     public void NewGame(){if(SaveGames.Automated){SaveMenu.StartCampaign(false);return;}SaveMenu.NewCampaign(transform.root);}
 

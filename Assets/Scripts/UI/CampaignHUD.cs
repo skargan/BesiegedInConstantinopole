@@ -161,7 +161,8 @@ public partial class CampaignHUD : MonoBehaviour
         string title=FinalStand.Stage>=4?FinalStand.Title:"Campaign ended";
         if(!SaveGames.Terminal)SaveGames.End(title,reason+"\n\nSiege days survived: "+VariableSingleton.CompletedSiegeDays);
         ended = true;
-        CouncilMusic.Silence(6f);
+        if (FinalStand.Stage < 4) CouncilMusic.Silence(6f);
+        CouncilMusic.Finale(gameObject);
 
         ShowModal(title, reason + "\n\nSiege days survived: " + VariableSingleton.CompletedSiegeDays +
 
@@ -371,7 +372,7 @@ public partial class CampaignHUD : MonoBehaviour
         if(modal!=null && modal.name==name)return;
         if(modal!=null){modal.SetActive(false);Destroy(modal);}
         modal=Panel(canvas.transform,name,Vector2.zero,Vector2.one);
-        CouncilMusic.Conflict(modal);
+        CouncilMusic.Finale(gameObject);
         ImperialTheme.Panel(modal);
         var frame=Panel(modal.transform,"The square",new Vector2(.025f,.08f),new Vector2(.52f,.92f));
         var image=new GameObject("Wave illustration",typeof(RectTransform),typeof(RawImage));
@@ -437,6 +438,7 @@ public partial class CampaignHUD : MonoBehaviour
             MakeButton(modal.transform,"Save / load",new Vector2(.08f,.04f),new Vector2(.48f,.13f),()=>SaveMenu.Show(canvas.transform));
             MakeButton(modal.transform,"Settings",new Vector2(.52f,.04f),new Vector2(.92f,.13f),()=>AudioSettingsUI.Show(canvas.transform));
         }
+        else ImperialTheme.Button(MakeButton(modal.transform,"Credits",new Vector2(illustrated?.55f:.3f,.04f),new Vector2(illustrated?.94f:.7f,.13f),()=>MainMenuUI.ShowCredits(canvas.transform)));
         MakeButton(modal.transform, "Return to main menu", new Vector2(illustrated?.55f:.3f,.17f), new Vector2(illustrated?.94f:.7f,.26f), () => {if(SaveGames.CanCheckpointCouncil)VariableSingleton.Instance.Save();SceneManager.LoadScene("Menu");});
 
     }
