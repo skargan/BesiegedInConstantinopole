@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 using Yarn.Unity;
 
 public static class SultanGifts
@@ -46,7 +46,7 @@ public static class SultanGifts
         if(roll<0 || roll>=35) return "";
         if(roll<10 && !Known) {
             Set("Stage",1);Set("Due",Today);Set("Identity",Random.Range(0,2));Set("Status",1);
-            return "\n\nThe returning envoy brings a young woman named Shaherezade, a slave from the Sultan's household. She carries a book bound in green leather. Mehmed's letter describes her as an accomplished storyteller: ‘You have sent me pleasant things. Here is someone who may make your evenings bearable.’ She waits with the chamberlain for your decision.";
+            return "\n\nYour envoy returns with Shaherezade, an enslaved storyteller from Mehmed's household. She carries her own green book. The envoy carries a letter in the Sultan's hand. ‘She used to read to me in the evenings,’ Mehmed writes. ‘I thought you might enjoy her company.’";
         }
         if(roll<18) {VariableSingleton.ChangeInt("iProvisions",40);return "\n\nMehmed returns baskets of figs, rice and preserved fruit. ‘Your cooks may appreciate a change.’ Provisions +40.";}
         if(roll<27) {VariableSingleton.ChangeInt("iSecrets",1);return "\n\nA manuscript arrives with the Sultan's compliments. Between its pages your secretary finds a discarded quartermaster's account. Whether it was left there deliberately is unclear. Secrets +1.";}
@@ -55,7 +55,18 @@ public static class SultanGifts
     public static string Status {
         get {string[] names={"Unknown","Awaiting an audience","Under palace guard","Guest in the palace","Court storyteller","Departed","Prisoner","Working with your spies"};return names[Mathf.Clamp(Get("Status"),0,7)];}
     }
-    public static string Note=>Get("Stage")==4 ? (Get("Status")==7?"She has disclosed her Ottoman contact. Your agents have taken over the correspondence.":Get("Status")==4?"Cleared of suspicion. She reads and tells stories to the palace household.":"Her audience and its consequences are recorded in the palace ledger.") : "Sent from Mehmed's household with a book of tales. The chamberlain is responsible for her quarters.";
+    public static string Note=>Get("Stage")==4 ? (Get("Status")==7?"She writes to her Ottoman contact under your agents’ supervision.":Get("Status")==4?"She reads to you in the evenings and tells stories to the household.":"Her audience and its consequences are recorded in the palace ledger.") : "Sent from Mehmed's household with a book of tales. The chamberlain is responsible for her quarters.";
+    public const string VitalityBonus="The Emperor recovers 1% vitality per day.";
+    public static void RestoreVitality(System.DateTime date)
+    {
+        if(!KjoldCourtOrders.IsServing(KjoldCourtOrders.Storyteller))return;
+        int day=TrainingPool.Day(date);
+        if(DailyLifeEvents.I("iLifeShahVitalityDay")>=day)return;
+        VariableSingleton.SetInt("iLifeShahVitalityDay",day);
+        float vitality=VariableSingleton.GetFloatVariable("fHealth");
+        if(vitality>0 && vitality<1)VariableSingleton.ChangePercentFloat("fHealth",.01f);
+    }
+
     static void Next(int stage) {Set("Stage",stage);Set("Due",Today+2);}
     [YarnCommand("ShahChoose")]
     public static void Choose(string choice)
@@ -79,6 +90,12 @@ public static class SultanGifts
     public static void Attempt() {
         if(Get("Stage")!=3 || Get("Attempted")==1) return;
         Set("Attempted",1);
-        if(Get("Identity")==1 && Get("Access")==1 && Get("Evidence")==0) VariableSingleton.ChangePercentFloat("fHealth",-.35f);
+        if(Get("Identity")!=1 || Get("Access")!=1 || Get("Evidence")!=0)return;
+        int damage=Random.Range(35,136);
+        VariableSingleton.ChangePercentFloat("fHealth",-damage/100f);
+        if(VariableSingleton.GetFloatVariable("fHealth")<=0){
+            VariableSingleton.SetInt("iLifeShahPoisonFatal",1);
+            Set("Stage",4);
+        }
     }
 }

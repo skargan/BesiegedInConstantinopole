@@ -14,7 +14,7 @@ public partial class CampaignHUD
 
     static readonly (string Title, string Brief, string Detail)[] CouncilGuide = {
         ("Campaign status",
-         "At the top of the screen you can see the Emperor’s health, gold, population, materials, provisions and Secrets, along with your troops and the support of the city’s factions. Hover over any icon or number for more information.",
+         "At the top of the screen you can see the Emperor’s vitality, gold, population, materials, provisions and Secrets, along with your troops and the support of the city’s factions. Hover over any icon or number for more information.",
          null),
         ("Siege overview",
          "See the state of the siege in one place. Compare your defences, supplies, reinforcements and support to decide what needs attention first. Open the relevant council screen for a fuller report or to issue orders.",
@@ -36,7 +36,7 @@ public partial class CampaignHUD
          + "<b>Fleet reports</b>\nReporting missions deliver results after 14–21 active siege days. Changing orders restarts that interval. Defending the Golden Horn produces no routine reports.\n\n"
          + "<b>Land defence and sea dominance</b>\nSet the fleet to defend the Golden Horn to support the walls with arrows and cannon fire. Either side dominates at sea when it has more than one and a half times the other side’s operational ships. Otherwise the waters are contested."),
         ("Spies and intelligence",
-         "The Roman Empire has long relied on spies. So have its enemies. Keep track of three groups.\n\n"
+         "Reports from the camp. Orders from the shadows.\n\nThe Roman Empire has long relied on spies. So have its enemies. Keep track of three groups.\n\n"
          + "• <b>Our agents in the Ottoman camp.</b> Each agent reveals more about the army and its plans. An attempt on Mehmed’s life requires deep infiltration and can fail with serious consequences.\n"
          + "• <b>Our agents in Ottoman provinces.</b> In former imperial lands, Greek-speaking communities and people loyal to the Emperor can be sources of information. Agents track what the provinces send to the siege, disrupt preparations and can help raise a rebellion.\n"
          + "• <b>Enemy spies in Constantinople.</b> The Ottomans may send new infiltrators during the siege to sabotage the city. Their numbers are initially hidden. Use counter-espionage to hunt them.",
@@ -76,7 +76,7 @@ public partial class CampaignHUD
          + "• <b>Galata.</b> The Genoese colony across the Golden Horn has its own interests. Your treatment of its trade and autonomy can change its goodwill. If Giovanni takes control, his personal loyalty takes the place of Galata’s goodwill."),
         ("Diplomacy and Court",
          "Diplomacy had long been central to Roman government. By the mid-fifteenth century, Constantinople’s rulers knew the isolated city could scarcely withstand Ottoman power alone. As Emperor, you can bargain for grain, troops or allies. Allow time for help to arrive. An agreement made early may decide whether the city survives.",
-         "<b>Agreements and delivery</b>\nA promise of aid is the first step. Check when an envoy will reach the court, what concessions the agreement requires, and when any troops or cargo are due. Advance orders leave time for distance and delays.\n\n"
+         "<b>Foreign aid delivery</b>\nA promise of aid is the first step. Check when an envoy will reach the court, what concessions the agreement requires, and when any troops or cargo are due. At sea, transports unload their cargo and return home. Only warships pledged as aid join your fleet.\n\n"
          + "<b>Mercenaries</b>\nHire troops through brokers. Review the price, the size of the company and when it can enter service before you commit the treasury.\n\n"
          + "<b>Diplomatic attitude</b>\nAttitude ranges from Hostile to Allied. It affects how quickly a resident envoy can build goodwill and whether a court can be asked to enter the war.\n\n"
          + "<b>Goodwill</b>\nGoodwill is the numerical starting point for the odds of securing aid. Church policy, your focus, advisers and events can modify the final chance. Read the breakdown before making a request.\n\n"
@@ -94,7 +94,7 @@ public partial class CampaignHUD
          + "• <b>Emperor’s Decisions.</b> Find events by date and title. Review the original choices, see what you selected and open its recorded outcome.",
          null),
         ("Curiosities and discoveries",
-         "Look beyond the menus. Hover over the scenery for objects you can inspect, such as the shelves in the palace library. Try speaking to people you meet along the way. A careful look or a conversation can uncover stories, opportunities or Secrets.",
+         "Hover over figures, emblems and orders to see costs, requirements and current status. Look beyond the menus. Hover over the scenery for objects you can inspect, such as the shelves in the palace library. Try speaking to people you meet along the way. A careful look or a conversation can uncover stories, opportunities or Secrets.",
          null)
     };
 
@@ -210,6 +210,16 @@ public partial class CampaignHUD
         }
     }
 
+    internal static System.Collections.Generic.IEnumerable<(string Title,string Body)> MechanicsArticles()
+    {
+        for (int step=0; step<CouncilGuide.Length; step++)
+        {
+            if (CouncilGuide[step].Detail == null) continue;
+            string title=CouncilGuide[step].Title=="Rest" ? "Events" : CouncilGuide[step].Title;
+            yield return (title,GuideDetails(step));
+        }
+    }
+
     static string GuideDetails(int step)
     {
         string copy = CouncilGuide[step].Detail;
@@ -317,10 +327,20 @@ public partial class CampaignHUD
         }
 
         const float thicknessX = .0015f, thicknessY = .0026f;
-        GuideMark("Highlight bottom",min,new Vector2(max.x,min.y+thicknessY));
-        GuideMark("Highlight top",new Vector2(min.x,max.y-thicknessY),max);
-        GuideMark("Highlight left",min,new Vector2(min.x+thicknessX,max.y));
-        GuideMark("Highlight right",new Vector2(max.x-thicknessX,min.y),max);
+        var pixel = new Vector2(1f / overlay.rect.width, 1f / overlay.rect.height);
+        void Frame(string name, Vector2 lower, Vector2 upper, float width, Color color)
+        {
+            var stroke = pixel * width;
+            GuideMark(name+" bottom",lower,new Vector2(upper.x,lower.y+stroke.y),color);
+            GuideMark(name+" top",new Vector2(lower.x,upper.y-stroke.y),upper,color);
+            GuideMark(name+" left",lower,new Vector2(lower.x+stroke.x,upper.y),color);
+            GuideMark(name+" right",new Vector2(upper.x-stroke.x,lower.y),upper,color);
+        }
+        // Keep both strokes visible where the status strip meets the screen edge.
+        var lower = Vector2.Max(Vector2.zero,min-pixel*5f);
+        var upper = Vector2.Min(Vector2.one,max+pixel*5f);
+        Frame("Outer highlight",lower,upper,2f,new Color(1f,.83f,.34f));
+        Frame("Highlight",lower+pixel*5f,upper-pixel*5f,3f,new Color(1f,.94f,.66f));
 
         if (step == 0) {
             const float pointerX = .65f;
@@ -344,10 +364,10 @@ public partial class CampaignHUD
             new Vector2(Mathf.Max(cardX,elbowX),cardY+thicknessY*.5f));
     }
 
-    void GuideMark(string name,Vector2 min,Vector2 max)
+    void GuideMark(string name,Vector2 min,Vector2 max,Color? color=null)
     {
         var mark = Panel(modal.transform,name,min,max).GetComponent<Image>();
-        mark.color = new Color(1f,.79f,.38f);
+        mark.color = color ?? new Color(1f,.79f,.38f);
         mark.raycastTarget = false;
     }
 

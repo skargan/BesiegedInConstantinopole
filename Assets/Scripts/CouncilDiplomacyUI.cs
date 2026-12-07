@@ -17,8 +17,11 @@ public partial class CouncilUI
         body.parent.gameObject.SetActive(false);
         foreach(var label in screen.GetComponentsInChildren<TMP_Text>())if(label.transform.parent==screen.transform&&label.text==title){label.rectTransform.anchorMax=new Vector2(.52f,.98f);if(realm!=null)DiplomaticNames.Bind(label,realm,suffix);}
         DiplomaticNames.Selector(screen.transform,new Vector2(.54f,.91f),new Vector2(.72f,.975f));
-        var count=CampaignHUD.Label(screen.transform,"Envoys: "+CountryDiplomacy.AvailableEnvoys+" / "+CountryDiplomacy.TotalEnvoys,new Vector2(.74f,.91f),new Vector2(.965f,.975f),24);
-        count.alignment=TextAlignmentOptions.Right;
+        var pool=CampaignHUD.Panel(screen.transform,"Envoy availability",new Vector2(.745f,.9f),new Vector2(.965f,.98f));
+        ImperialTheme.Panel(pool,false);
+        var count=DiplomacyText(pool.transform,"Envoys ready   <b>"+CountryDiplomacy.AvailableEnvoys+" / "+CountryDiplomacy.TotalEnvoys+"</b>",new Vector2(.035f,.04f),new Vector2(.965f,.96f),28);
+        count.alignment=TextAlignmentOptions.Center;
+        pool.AddComponent<CampaignChoiceTooltip>().Hint="Envoys available for orders / total envoys in service.";
         var page=CampaignHUD.Panel(screen.transform,"Diplomatic page",new Vector2(.035f,.115f),new Vector2(.965f,.795f));
         page.GetComponent<Image>().color=Color.clear;page.GetComponent<Image>().raycastTarget=false;return page.transform;
     }
@@ -30,13 +33,13 @@ public partial class CouncilUI
     void DiplomacyAttitude(Transform parent,int index,Vector2 min,Vector2 max)=>DiplomaticArtwork.DrawAttitude(parent,CountryDiplomacy.Attitude(index).ToString(),min,max);
     string AidStanding(int index)
     {
-        if(CountryDiplomacy.Definitions[index].Id=="ragusa")return RagusaDiplomacy.FoodStatus+"\n"+RagusaDiplomacy.ContractStatus;
-        if(IonianDiplomacy.IsCountry(index))return IonianDiplomacy.Standing;
-        int state=DailyLifeEvents.I("iAidState"+index);
-        if(state==1)return "Aid due in "+DailyLifeEvents.I("iAidDays"+index)+" days";
-        if(CountryDiplomacy.RenewalReady(index,false))return "Renewed aid request available";
-        if(CountryDiplomacy.RenewalDays(index,false)>0)return "Aid renewal: "+CountryDiplomacy.RenewalDays(index,false)+" resident days remain";
-        return state==2?"Aid delivered":state==3?"Aid appeal declined":state==4?"Relief expedition lost":"Initial aid request available";
+        if(CountryDiplomacy.Definitions[index].Id=="ragusa"){
+            if(RagusaDiplomacy.FoodAtSea && RagusaDiplomacy.ContractActive)return "Provision shipment at sea · Troops abroad";
+            if(RagusaDiplomacy.FoodAtSea)return "Private provision shipment at sea";
+            if(RagusaDiplomacy.ContractActive)return "Troops abroad on contract";
+        }
+        if(IonianDiplomacy.IsCountry(index))return IonianDiplomacy.Shelter||IonianDiplomacy.Exile?IonianDiplomacy.Standing:"";
+        return DailyLifeEvents.I("iAidState"+index)==0?"":AidRouting.Status(index);
     }
     void UnifiedDiplomaticRelations()
     {
@@ -53,11 +56,16 @@ public partial class CouncilUI
             var tile=CampaignHUD.MakeButton(stage,"",new Vector2(left,top-.207f),new Vector2(left+.495f,top),()=>DiplomaticPower(index));
             tile.GetComponentInChildren<TMP_Text>().gameObject.SetActive(false);ImperialTheme.Button(tile);
             tile.gameObject.name="Diplomatic court "+CountryDiplomacy.Definitions[index].Id;
-            DiplomacyFlag(tile.transform,index,new Vector2(.025f,.50f),new Vector2(.145f,.94f));
-            var courtName=DiplomacyText(tile.transform,CountryDiplomacy.Definitions[index].Name,new Vector2(.175f,.65f),new Vector2(.96f,.95f),25);courtName.gameObject.name="Court name";
+            string standing=AidStanding(index);
+            bool hasUpdate=standing.Length>0;
+            DiplomacyFlag(tile.transform,index,new Vector2(.025f,.12f),new Vector2(.205f,.88f));
+            var courtName=DiplomacyText(tile.transform,CountryDiplomacy.Definitions[index].Name,new Vector2(.23f,hasUpdate?.65f:.53f),new Vector2(.975f,.96f),26);courtName.gameObject.name="Court name";
             DiplomaticNames.Bind(courtName,CountryDiplomacy.Definitions[index].Id);
-            DiplomaticSummary.Draw(tile.transform,index,new Vector2(.175f,.39f),new Vector2(.965f,.65f),18);
-            var standing=DiplomacyText(tile.transform,AidStanding(index),new Vector2(.175f,.03f),new Vector2(.96f,.36f),18);standing.gameObject.name="Court commitments";
+            DiplomaticSummary.Draw(tile.transform,index,new Vector2(.23f,hasUpdate?.28f:.07f),new Vector2(.975f,hasUpdate?.66f:.55f),24);
+            if(hasUpdate){
+                var status=DiplomacyText(tile.transform,standing,new Vector2(.23f,.025f),new Vector2(.975f,.285f),18);
+                status.gameObject.name="Court commitments";
+            }
         }
         var previous=CampaignHUD.MakeButton(stage,"‹ Previous courts",new Vector2(0,0),new Vector2(.27f,.09f),()=>{diplomacyPage--;UnifiedDiplomaticRelations();});previous.interactable=diplomacyPage>0;
         var pageLabel=DiplomacyText(stage,"Courts "+(diplomacyPage*perPage+1)+"–"+Mathf.Min(total,(diplomacyPage+1)*perPage)+" of "+total,new Vector2(.3f,0),new Vector2(.7f,.09f),20);pageLabel.alignment=TextAlignmentOptions.Center;
@@ -71,15 +79,24 @@ public partial class CouncilUI
         if(index<0||index>=CountryDiplomacy.Definitions.Length){DiplomaticRelations();return;}
         if(IonianDiplomacy.IsCountry(index)){IonianCourt();return;}
         var d=CountryDiplomacy.Definitions[index];var ally=CouncilActions.Allies[index];
-        var stage=DiplomacyPage(d.Name,DiplomaticChronicles.All[index].Religion+" · "+CountryDiplomacy.EnvoyStatus(index),DiplomaticRelations,d.Id);
+        var stage=DiplomacyPage(d.Name,DiplomaticChronicles.All[index].Religion,DiplomaticRelations,d.Id);
         var heading=CampaignHUD.Panel(stage,"Relationship",new Vector2(0,.73f),Vector2.one);ImperialTheme.Panel(heading,false);
         DiplomacyFlag(heading.transform,index,new Vector2(.02f,.17f),new Vector2(.17f,.90f));
-        DiplomaticSummary.Draw(heading.transform,index,new Vector2(.19f,.57f),new Vector2(.97f,.94f),25);
-        var breakdown=DiplomacyText(heading.transform,CountryDiplomacy.ChanceBreakdown(index),new Vector2(.19f,.08f),new Vector2(.97f,.56f),19);breakdown.gameObject.name="Court acceptance breakdown";
+        DiplomaticSummary.Draw(heading.transform,index,new Vector2(.19f,.13f),new Vector2(.97f,.87f),25);
         var cargo=CampaignHUD.Panel(stage,"Aid and commitments",new Vector2(0,.40f),new Vector2(1,.705f));ImperialTheme.Panel(cargo,false);
-        DiplomacyText(cargo.transform,AidStanding(index)+" · "+CountryDiplomacy.WarStatus(index),new Vector2(.025f,.72f),new Vector2(.975f,.96f),24);
-        string delivery=DiplomaticStoryAid.DeliveredCargo(index)!=null?"Preparation aid received. A renewed appeal uses the ordinary package in its confirmation.":"Delivery: "+ally.Days+" calendar days. Transport vessels return home.";
-        DiplomacyText(cargo.transform,d.Description+"\n\n"+AidRouting.Route(index)+" · "+AidRouting.Cargo(index)+"\n"+delivery,new Vector2(.025f,.06f),new Vector2(.975f,.71f),22);
+        DiplomacyText(cargo.transform,"Military Aid Potential",new Vector2(.025f,.72f),new Vector2(.975f,.96f),26);
+        string standing=AidStanding(index);
+        string war=CountryDiplomacy.WarStatus(index);
+        if(war!="No war commitment")standing=standing.Length==0?war:standing+" · "+war;
+        var statusLine=DiplomacyText(cargo.transform,standing,new Vector2(.025f,.47f),new Vector2(.975f,.72f),22);
+        var delivered=DiplomaticStoryAid.DeliveredCargo(index);
+        if(delivered!=null){
+            statusLine.raycastTarget=true;
+            statusLine.gameObject.AddComponent<CampaignChoiceTooltip>().Hint="Preparation aid received: "+delivered;
+        }
+        string shipment=AidRouting.Route(index)+" · "+ally.Days+" calendar days";
+        string package=DailyLifeEvents.I("iAidState"+index)==1?AidRouting.Cargo(index):ally.Cargo;
+        DiplomacyText(cargo.transform,package+"\n"+shipment,new Vector2(.025f,.04f),new Vector2(.975f,.47f),21);
         DiplomaticOrder aid=DailyLifeEvents.I("iAidState"+index)==1?DiplomaticOrder.Expedite:DiplomaticOrder.RequestAid;
         DiplomacyOrderButton(stage,index,aid,new Vector2(0,.18f),new Vector2(.48f,.36f));
         bool assigned=CountryDiplomacy.EnvoyState(index)!=CountryDiplomacy.EnvoyAssignment.None;
@@ -92,15 +109,15 @@ public partial class CouncilUI
     void AdvancedDiplomacy(int index)
     {
         var d=CountryDiplomacy.Definitions[index];
-        var stage=DiplomacyPage(d.Name+" · Advanced diplomacy",CountryDiplomacy.Attitude(index)+" · "+CountryDiplomacy.FinalChance(index).ToString("0.##")+"% acceptance · "+CountryDiplomacy.EnvoyStatus(index),()=>DiplomaticPower(index),d.Id," · Advanced diplomacy");
+        var stage=DiplomacyPage(d.Name+" · Advanced diplomacy",CountryDiplomacy.Attitude(index)+" · "+CountryDiplomacy.FinalChance(index).ToString("0")+"% acceptance · "+CountryDiplomacy.EnvoyStatus(index),()=>DiplomaticPower(index),d.Id," · Advanced diplomacy");
         DiplomaticOrder[] orders={DiplomaticOrder.Gift,DiplomaticOrder.RenewAid,DiplomaticOrder.War,DiplomaticOrder.RenewWar};
         for(int n=0;n<orders.Length;n++) {
             int item=n;var order=orders[n];bool trakai=TrakaiIconGift.IsCountry(index);float x=n%2*.51f,top=1-n/2*(trakai?.44f:.505f);
             var card=CampaignHUD.Panel(stage,OrderTitle(order),new Vector2(x,top-(trakai?.42f:.485f)),new Vector2(x+.49f,top));ImperialTheme.Panel(card,false);
             DiplomacyText(card.transform,OrderTitle(order),new Vector2(.04f,.78f),new Vector2(.96f,.96f),27);
-            DiplomacyText(card.transform,OrderTerms(index,order),new Vector2(.04f,.25f),new Vector2(.96f,.76f),21);
+            DiplomacyText(card.transform,order==DiplomaticOrder.Gift?"Improve goodwill at this court.":order==DiplomaticOrder.War?"Ask this power to fight the Ottomans.":order==DiplomaticOrder.RenewWar?"Reopen negotiations for military intervention.":"Petition this court for fresh aid.",new Vector2(.04f,.25f),new Vector2(.96f,.76f),21);
             string reason=OrderReason(index,order);
-            var review=CampaignHUD.MakeButton(card.transform,reason??"Review this action",new Vector2(.04f,.04f),new Vector2(.96f,.23f),()=>ReviewDiplomaticOrder(index,orders[item]));review.interactable=reason==null;
+            var review=CampaignHUD.MakeButton(card.transform,reason??"View terms",new Vector2(.04f,.04f),new Vector2(.96f,.23f),()=>ReviewDiplomaticOrder(index,orders[item]));review.interactable=reason==null;
             var label=review.GetComponentInChildren<TMP_Text>();label.enableAutoSizing=true;label.fontSizeMin=16;label.fontSizeMax=21;
         }
         if(TrakaiIconGift.IsCountry(index))CampaignHUD.MakeButton(stage,"Send an icon of the Mother of God to Trakai · 1,750 gold",new Vector2(0,0),new Vector2(1,.11f),()=>ReviewTrakaiGift(index));
@@ -128,29 +145,29 @@ public partial class CouncilUI
     {
         var d=CountryDiplomacy.Definitions[i];
         switch(order) {
-            case DiplomaticOrder.RequestAid:return "1,000 gold · "+CountryDiplomacy.FinalChance(i).ToString("0.##")+"% acceptance\n"+CouncilActions.Allies[i].Cargo+"\nArrival in "+d.AidDays+" calendar days. "+(d.AidBySea?"An available ship is required, but is not consumed.":"Land route.")+"\nA refusal spends the appeal cost.";
+            case DiplomaticOrder.RequestAid:return "1,000 gold to request · "+CountryDiplomacy.FinalChance(i).ToString("0")+"% acceptance\n"+CouncilActions.Allies[i].Cargo+"\nArrival in "+d.AidDays+" calendar days. "+(d.AidBySea?"An available ship is required, but is not consumed.":"Land route.");
             case DiplomaticOrder.Expedite:return "1,000 gold · Bring the committed expedition up to five calendar days closer. Earliest arrival: tomorrow.";
             case DiplomaticOrder.Dispatch:return "Assign one available envoy. Outward journey: "+d.EnvoyDays+" calendar days. Goodwill improves only while resident; gifts and deeper negotiations then become available.";
             case DiplomaticOrder.Recall:return "Return journey: "+d.EnvoyDays+" calendar days. Aid and war commitments remain. Resident work and unfinished renewal progress pause until an envoy returns to this court.";
-            case DiplomaticOrder.Gift:return "3,000 gold · Goodwill +"+Mathf.Min(10,95-CountryDiplomacy.Goodwill(i)).ToString("0.##")+" (maximum 95).\n50% chance to improve attitude by one level, up to Friendly. Gifts cannot create an alliance.";
+            case DiplomaticOrder.Gift:return "3,000 gold · Goodwill +"+Mathf.Min(10,95-CountryDiplomacy.Goodwill(i)).ToString("0")+" (maximum 95).\n50% chance to improve attitude by one level, up to Friendly. Gifts cannot create an alliance.";
             case DiplomaticOrder.RenewAid:case DiplomaticOrder.RenewWar:
                 bool war=order==DiplomaticOrder.RenewWar;int days=CountryDiplomacy.RenewalDays(i,war);
                 return "1,000 gold · Ten resident days to unlock one further "+(war?"war negotiation":"aid request at its normal 1,000-gold cost")+".\nProgress pauses while the envoy is absent. "+(days>0?days+" resident days remain.":CountryDiplomacy.RenewalReady(i,war)?"Your renewed request is ready.":"This permission applies only to "+(war?"war":"aid")+".");
             default:
                 if(CountryDiplomacy.WarState(i)>=CountryDiplomacy.WarCommitment.Mobilising)return CountryDiplomacy.WarStatus(i)+"\n\n"+WarInterventions.Summary(i);
-                return d.WarEligible?CountryDiplomacy.FinalChance(i).ToString("0.##")+"% acceptance · No additional gold charge.\nRequires Friendly relations and at least 75% acceptance. Success creates Allied status, then "+d.MobilisationDays+" days of mobilisation. "+WarInterventions.Terms(i):d.Id=="morea"?"The brothers' decisions determine Morean cooperation. Ordinary aid and resident diplomacy remain available here.":"This power offers relief and specialised agreements rather than a generic regional war commitment.";
+                return d.WarEligible?CountryDiplomacy.FinalChance(i).ToString("0")+"% acceptance · No additional gold charge.\nRequires Friendly relations and at least 75% acceptance. Success creates Allied status, then "+d.MobilisationDays+" days of mobilisation. "+WarInterventions.Terms(i):d.Id=="morea"?"The brothers' decisions determine Morean cooperation. Ordinary aid and resident diplomacy remain available here.":"This court can send aid. It will not enter the war.";
         }
     }
     void DiplomacyOrderButton(Transform parent,int i,DiplomaticOrder order,Vector2 min,Vector2 max)
     {
         string reason=OrderReason(i,order);
-        var b=CampaignHUD.MakeButton(parent,OrderTitle(order)+(reason!=null?"\n"+reason:" · review"),min,max,()=>ReviewDiplomaticOrder(i,order));b.interactable=reason==null;
+        var b=CampaignHUD.MakeButton(parent,OrderTitle(order)+(reason!=null?"\n"+reason:""),min,max,()=>ReviewDiplomaticOrder(i,order));b.interactable=reason==null;
         var text=b.GetComponentInChildren<TMP_Text>();text.enableAutoSizing=true;text.fontSizeMin=17;text.fontSizeMax=24;
     }
     void ReviewDiplomaticOrder(int i,DiplomaticOrder order)
     {
         Action back=()=>{if(order>=DiplomaticOrder.Gift)AdvancedDiplomacy(i);else DiplomaticPower(i);};
-        var stage=DiplomacyPage(OrderTitle(order),CountryDiplomacy.Definitions[i].Name+" · Review before committing",back);
+        var stage=DiplomacyPage(OrderTitle(order),CountryDiplomacy.Definitions[i].Name,back);
         DiplomacyText(stage,OrderTerms(i,order)+"\n\nThis uses your major action and advances the turn.",new Vector2(.04f,.28f),new Vector2(.96f,.94f),28);
         string reason=OrderReason(i,order);bool submitted=false;
         var confirm=CampaignHUD.MakeTurnButton(stage,reason??"Confirm · "+OrderTitle(order),new Vector2(.04f,.06f),new Vector2(.65f,.22f),()=>{

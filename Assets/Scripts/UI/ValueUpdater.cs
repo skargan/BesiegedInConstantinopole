@@ -17,7 +17,7 @@ public class ValueUpdater : MonoBehaviour
         if(variableName=="fInfantryQuality" || variableName=="fArchersQuality" || variableName=="fCavalryQuality")
         {
             string unit=variableName.Substring(1).Replace("Quality","");
-            targetText.text="Lethality\n×"+TroopTraining.Lethality(System.Array.IndexOf(TroopTraining.Units,unit)).ToString("0.##");
+            targetText.text="Lethality\n"+TroopTraining.Lethality(System.Array.IndexOf(TroopTraining.Units,unit)).ToString("0%");
             targetText.fontSize=20;
             var tooltip=targetText.GetComponent<LethalityTooltip>()??targetText.gameObject.AddComponent<LethalityTooltip>();tooltip.Unit=System.Array.IndexOf(TroopTraining.Units,unit);targetText.raycastTarget=true;
             return;

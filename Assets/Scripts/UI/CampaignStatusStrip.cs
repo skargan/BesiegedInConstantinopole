@@ -30,7 +30,7 @@ public sealed class CampaignStatusStrip : MonoBehaviour
         line.GetComponent<Image>().color=GroupColours[group];line.GetComponent<Image>().raycastTarget=false;
         var title=CampaignHUD.Label(panel.transform,name,new Vector2(.014f,.77f),new Vector2(.986f,.97f),12);
         title.color=GroupColours[group];title.characterSpacing=.8f;title.alignment=TextAlignmentOptions.Center;title.fontStyle=FontStyles.Normal;
-        // Food needs room for a fractional stock; percentages need less than population.
+        // Food needs room for the stock and days remaining; percentages need less than population.
         float[] widths=group==0?new[]{.85f,1.15f,1.18f,1f,2.1f,.8f}:null;
         float total=0,cursor=0;for(int n=0;n<count;n++)total+=widths==null?1:widths[n];
         for(int n=0;n<count;n++) {

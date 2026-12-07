@@ -35,7 +35,7 @@ public static class TroopTraining
             float target=CouncilActions.Int("iDrillTarget"+i)/1000f;
             VariableSingleton.ChangeFloat("f"+Units[i]+"Quality",Mathf.Max(0,target-Base(i)));
             VariableSingleton.SetInt("iDrillDue"+i,0);VariableSingleton.SetInt("iDrillTarget"+i,0);
-            report+="\n"+Units[i]+" complete their drills: "+Ranks[Rank(i)]+" (training lethality ×"+Base(i).ToString("0.##")+").";
+            report+="\n"+Units[i]+" complete their drills: "+Ranks[Rank(i)]+" (training lethality "+Base(i).ToString("0%")+").";
         }
         return report;
     }
@@ -50,8 +50,8 @@ public static class TroopTraining
     public static string Breakdown(int unit)
     {
         float training=Base(unit),technology=Lethality(unit)-training;
-        string text="Training ×"+training.ToString("0.##")+" + technology ×"+technology.ToString("0.##")+" = lethality ×"+Lethality(unit).ToString("0.##");
-        if(unit==2) text+="\nAt the walls: ×"+WallCavalry.ToString("0.##")+(TechnologySystem.Has("DismountedChampions")?" · Dismounted Champions":" · half lethality when dismounted");
+        string text="Training "+training.ToString("0%")+" + technology "+technology.ToString("0%")+" = lethality "+Lethality(unit).ToString("0%");
+        if(unit==2) text+="\nAt the walls: "+WallCavalry.ToString("0%")+(TechnologySystem.Has("DismountedChampions")?" · Dismounted Champions":" · half lethality when dismounted");
         if(unit==0) text+="\nInfantry advisers: +"+(CourtRoster.Bonus(0,.05f,.15f)*100).ToString("0")+"% in melee";
         if(unit==1) text+="\nAdmiral: +"+((CouncilActions.Int("iFleet")==3&&CouncilActions.Int("iShips")>0?CourtRoster.Bonus(1,.05f,.15f):0)*100).ToString("0")+"% while the fleet defends";
         return text;

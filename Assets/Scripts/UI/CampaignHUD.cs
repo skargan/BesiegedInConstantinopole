@@ -30,6 +30,16 @@ public partial class CampaignHUD : MonoBehaviour
     private GameObject modal;
 
     private GameObject pausedReport;
+    private GameObject pausedMap;
+
+    public void PauseMap(GameObject map)
+    {
+        if (ended || FinalStand.Active || guideOpen || pausedMap != null) return;
+        TogglePause();
+        if (modal == null || modal.name != "Campaign Modal") return;
+        pausedMap = map;
+        map.SetActive(false);
+    }
 
     private bool ended;
     public bool HasEnded => ended;
@@ -125,7 +135,7 @@ public partial class CampaignHUD : MonoBehaviour
             }
         }
 
-        else if (VariableSingleton.GetFloatVariable("fHealth") <= 0) reason = DailyLifeEvents.I("iCombatAssassinationFatal")==1 ? "Assassinated in the palace. The Emperor dies of wounds sustained fighting his attacker." : DailyLifeEvents.I("iLifePoisonEnding")==1 ? "Assassinated by poison. The Emperor dies after eating a poisoned loaf." : "The Emperor has died.";
+        else if (VariableSingleton.GetFloatVariable("fHealth") <= 0) reason = DailyLifeEvents.I("iLifeShahPoisonFatal")==1 ? "The Emperor dies after Shaherezade poisons his evening wine." : DailyLifeEvents.I("iCombatAssassinationFatal")==1 ? "Assassinated in the palace. The Emperor dies of wounds sustained fighting his attacker." : DailyLifeEvents.I("iLifePoisonEnding")==1 ? "Assassinated by poison. The Emperor dies after eating a poisoned loaf." : "The Emperor has died.";
 
         else if (VariableSingleton.GetFloatVariable("fTroopRep") <= 0) reason = "Your army has lost the will to defend the city.";
 
@@ -174,6 +184,7 @@ public partial class CampaignHUD : MonoBehaviour
             Destroy(modal); modal = pausedReport; pausedReport = null;
 
             if (modal != null) modal.SetActive(true);
+            if (pausedMap != null) { pausedMap.SetActive(true); pausedMap = null; }
 
             return;
 

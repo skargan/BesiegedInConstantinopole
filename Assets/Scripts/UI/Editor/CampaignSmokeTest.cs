@@ -382,8 +382,9 @@ public class CampaignSmokeProbe : MonoBehaviour
         VariableSingleton.ChangeBool("bTechRomanTaxation",true);int treasuryBefore=CouncilActions.Int("iMoney");
         VariableSingleton.IncrementTurn();
         Check(CouncilActions.Int("iMoney")==treasuryBefore+CouncilActions.Int("iPopulation")*3/1000,"Taxation adds one daily siege income");
+        Check(CourtRoster.InService(4),"Sphrantzes serves before the wardrobe audience");
         yield return EventChoice("story7","Sell the collection");
-        Check(VariableSingleton.GetBoolVariable("bCharDiplomat4"),"Wardrobe audience introduces Sphrantzes to court");
+        Check(VariableSingleton.GetBoolVariable("bCharDiplomat4"),"Sphrantzes remains in service after the wardrobe audience");
 
         yield return EventChoice("story5","Turn them away");
         Check(CourtRoster.Status(0).Contains("Departed"),"Declining Giustiniani records his departure");
@@ -496,9 +497,17 @@ public class CampaignSmokeProbe : MonoBehaviour
         Check(SultanGifts.Status=="Court storyteller" && SultanGifts.PendingNode==null,"Innocent can join court and chain resolves");
         yield return EventChoice("shah3","Offer protection",()=>{VariableSingleton.SetInt("iShahStage",3);VariableSingleton.SetInt("iShahIdentity",1);VariableSingleton.SetInt("iShahEvidence",1);});
         Check(SultanGifts.Status=="Working with your spies" && VariableSingleton.GetFloatVariable("fHealth")==1,"Investigated assassin can be turned without injury");
-        yield return EventChoice("shah3","Keep her alive",()=>{VariableSingleton.SetInt("iShahStage",3);VariableSingleton.SetInt("iShahIdentity",1);VariableSingleton.SetInt("iShahAccess",1);});
-        Check(Mathf.Abs(VariableSingleton.GetFloatVariable("fHealth")-.65f)<.001f,"Unsupervised assassin inflicts 35 health points");
-        SultanGifts.Attempt();Check(Mathf.Abs(VariableSingleton.GetFloatVariable("fHealth")-.65f)<.001f,"Attack cannot repeat");
+        yield return EventChoice("shah3","Keep her alive",()=>{
+            VariableSingleton.SetInt("iShahStage",3);VariableSingleton.SetInt("iShahIdentity",1);VariableSingleton.SetInt("iShahAccess",1);
+            // Exercise the survivor choices even when the campaign's next roll would be lethal.
+            var rng=UnityEngine.Random.state;
+            while(UnityEngine.Random.Range(35,136)>=100)rng=UnityEngine.Random.state;
+            UnityEngine.Random.state=rng;
+            SultanGifts.Attempt();
+        });
+        float remainingVitality=VariableSingleton.GetFloatVariable("fHealth");
+        Check(remainingVitality>0 && remainingVitality<=.65001f,"Surviving the poison costs at least 35 vitality points");
+        SultanGifts.Attempt();Check(VariableSingleton.GetFloatVariable("fHealth")==remainingVitality,"Attack cannot repeat");
         yield return EventChoice("shah1","Send her back",()=>SultanGifts.ReturnGift(0));
         Check(SultanGifts.Status=="Departed" && SultanGifts.PendingNode==null,"Returning gift closes chain");
         var giftBefore=VariableSingleton.Instance.CaptureState();int food=CouncilActions.Int("iProvisions");SultanGifts.ReturnGift(10);

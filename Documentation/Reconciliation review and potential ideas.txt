@@ -148,3 +148,6 @@ The About events illustration is a cropped in-game capture of the opening focus 
 
 NAVAL PREPARATIONS — DIRECTOR REVIEW, 4 DECEMBER 2026
 Orders for the Fleet is withdrawn from the monthly choices. Its standing missions duplicate the Fleet desk. Retain the event ID for old saves and journal records. Review alongside Naval Warfare, already unavailable. Recommended direction: keep standing orders at the desk and develop a single monthly investment in convoy capacity or repair facilities only if it creates a lasting, distinct choice. No replacement or new bonus approved.
+
+DIRECTOR TO FINISH — 5 DECEMBER 2026
+Design one major naval preparation event for the 1452 preparation months. The previous Naval Warfare placeholder is hidden. The new decision, its costs and its effects await the Director’s design.

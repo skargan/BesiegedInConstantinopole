@@ -115,7 +115,7 @@ public static class CandarDiplomacy
         report=DisruptionReason; if(report!=null) return false;
         VariableSingleton.ChangeInt("iMoney",-DisruptionCost);
         Put("DisruptionDue",Day+ReplenishmentDays); Put("DelayCredit",1);
-        report="Paid: 2,500 gold. Misplaced instructions will postpone the next eligible Ottoman operation by one calendar day. Resolved attacks, provincial supply schedules and the calendar are unchanged.\nNext available: "+DisruptionAvailableDate.ToString("d MMM yyyy")+".";
+        report="Paid: 2,500 gold. Misplaced instructions will postpone the next eligible Ottoman operation by one calendar day.\nNext available: "+DisruptionAvailableDate.ToString("d MMM yyyy")+".";
         return true;
     }
 

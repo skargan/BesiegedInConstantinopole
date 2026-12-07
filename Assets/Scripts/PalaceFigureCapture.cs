@@ -34,7 +34,7 @@ public sealed class PalaceFigureCapture : MonoBehaviour
         if(person>=100&&person<106){VariableSingleton.SetInt("iAdventurerChoice",person-99);VariableSingleton.SetInt("iAdventurerArrived",1);}
         if(person==200)VariableSingleton.SetInt("iKjoldState",1);
         VariableSingleton.SetInt("iHardOfficerReturn"+person,0);
-        VariableSingleton.SetInt("iLifeLocationTurn",VariableSingleton.Turn+1);for(int p=0;p<3;p++)VariableSingleton.SetInt("iLifeLocationVisitor"+p,p==place?person:-1);
+        council.CaptureRoomVisitor=p=>p==place?person:-1;
         // Sanctuary recovery is an existing first-visit action; isolate presentation checks from it.
         VariableSingleton.SetInt("iLifeSanctuaryVisit",VariableSingleton.Turn+1);}
     void OpenLocation(int place){if(place==0)council.Palace();else if(place==1)council.Garden();else council.HagiaSophia();}

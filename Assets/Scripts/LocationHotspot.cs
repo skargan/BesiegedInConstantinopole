@@ -7,6 +7,8 @@ using UnityEngine.Events;
 public class LocationHotspot:MaskableGraphic,ICanvasRaycastFilter,IPointerEnterHandler,IPointerExitHandler,IPointerMoveHandler,IPointerClickHandler
 {
     public Vector2[] Shape;
+    public Vector2[] Opening;
+    public Vector2[] ReservedTarget;
     public UnityAction Action;
     public LocationHotspot[] OutlinePeers;
     private bool highlighted;
@@ -34,10 +36,13 @@ public class LocationHotspot:MaskableGraphic,ICanvasRaycastFilter,IPointerEnterH
         box.SetActive(false);hotspot.SetVerticesDirty();return hotspot;
     }
     public bool Contains(Vector2 p)
+        => Inside(Shape,p) && !Inside(Opening,p) && !Inside(ReservedTarget,p);
+
+    static bool Inside(Vector2[] shape,Vector2 p)
     {
-        bool inside=false;if(Shape==null||Shape.Length<3)return false;
-        for(int i=0,j=Shape.Length-1;i<Shape.Length;j=i++){
-            Vector2 a=Shape[i],b=Shape[j];
+        bool inside=false;if(shape==null||shape.Length<3)return false;
+        for(int i=0,j=shape.Length-1;i<shape.Length;j=i++){
+            Vector2 a=shape[i],b=shape[j];
             if((a.y>p.y)!=(b.y>p.y)&&p.x<(b.x-a.x)*(p.y-a.y)/(b.y-a.y)+a.x)inside=!inside;
         }return inside;
     }
@@ -70,8 +75,14 @@ public class LocationHotspot:MaskableGraphic,ICanvasRaycastFilter,IPointerEnterH
     }
     private void Stroke(VertexHelper vh,Rect r,float width,Color tint)
     {
-        for(int i=0;i<Shape.Length;i++){
-            Vector2 a=new Vector2(r.xMin+Shape[i].x*r.width,r.yMin+Shape[i].y*r.height),b=new Vector2(r.xMin+Shape[(i+1)%Shape.Length].x*r.width,r.yMin+Shape[(i+1)%Shape.Length].y*r.height);
+        StrokeContour(vh,r,width,tint,Shape);
+        if(Opening!=null)StrokeContour(vh,r,width,tint,Opening);
+    }
+
+    static void StrokeContour(VertexHelper vh,Rect r,float width,Color tint,Vector2[] shape)
+    {
+        for(int i=0;i<shape.Length;i++){
+            Vector2 a=new Vector2(r.xMin+shape[i].x*r.width,r.yMin+shape[i].y*r.height),b=new Vector2(r.xMin+shape[(i+1)%shape.Length].x*r.width,r.yMin+shape[(i+1)%shape.Length].y*r.height);
             Vector2 delta=b-a,normal=new Vector2(-delta.y,delta.x).normalized*width*.5f;int n=vh.currentVertCount;
             vh.AddVert(a-normal,tint,Vector2.zero);vh.AddVert(a+normal,tint,Vector2.zero);vh.AddVert(b+normal,tint,Vector2.zero);vh.AddVert(b-normal,tint,Vector2.zero);vh.AddTriangle(n,n+1,n+2);vh.AddTriangle(n,n+2,n+3);
         }

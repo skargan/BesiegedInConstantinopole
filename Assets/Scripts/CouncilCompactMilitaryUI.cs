@@ -37,7 +37,7 @@ public partial class CouncilUI
     }
     void CompactTroopUpgrades(int selected)
     {
-        var pane=MilitaryCanvas("Training and equipment","troop-upgrades","A steadier hand. A better edge. A stronger line.");
+        var pane=MilitaryCanvas("Training and equipment","troop-upgrades","");
         // Keep the full three-man ensemble beside the desk, rather than cropping the third man under it.
         screen.transform.Find("Scene artwork").GetComponent<RectTransform>().anchorMax=new Vector2(.88f,1);
         ControlSingleton.Instance.ReturnAction=()=>{Hide();manager.BringUpTroopsUI();};
@@ -50,7 +50,7 @@ public partial class CouncilUI
             int unit=i,rank=TroopTraining.Rank(i);float top=.88f-i*.22f;
             var row=CompactCard(pane,"Upgrade "+TroopTraining.Units[i],top-.21f,top);
             CompactText(row,TroopTraining.Units[i]+" · "+TroopTraining.Ranks[rank],.025f,.78f,.69f,.99f,26);
-            CompactText(row,"×"+TroopTraining.Lethality(i).ToString("0.##")+" lethality",.70f,.78f,.975f,.99f,23).alignment=TextAlignmentOptions.MidlineRight;
+            CompactText(row,TroopTraining.Lethality(i).ToString("0%")+" lethality",.70f,.78f,.975f,.99f,23).alignment=TextAlignmentOptions.MidlineRight;
             for(int j=0;j<5;j++)
             {
                 var pip=CampaignHUD.Panel(row,"Rank "+j,new Vector2(.025f+j*.19f,.63f),new Vector2(.205f+j*.19f,.76f));

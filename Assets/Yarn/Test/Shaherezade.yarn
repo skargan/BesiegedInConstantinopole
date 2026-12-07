@@ -1,36 +1,37 @@
-﻿title: shah1
+title: shah1
 ---
-<b>The Sultan's Return Gift</b>: Shaherezade enters with the chamberlain. She is a young woman, plainly dressed, with ink on the side of one finger. The chamberlain reads Mehmed's letter aloud. She watches your face when he reaches the word ‘gift’.
+<b>The Sultan's Return Gift</b>: The chamberlain reads Mehmed's letter aloud. At the word ‘gift’, the young woman looks up. She has a green book under one arm and ink on the side of her finger.
 ‘Do you read Greek?’ you ask.
 ‘Yes, Majesty. Slowly, when someone is watching.’
-Her book contains stories, notes on medicines and several pages sewn shut. The chamberlain asks where she should be lodged.
+She lets you leaf through the book. There are stories in several hands and a recipe for a fever draught. A few pages have been sewn together. When you reach them, she holds out her hand for the book. The chamberlain waits for your orders.
 -> Receive her into the household under guard.
     <<ShahChoose guard>>
-    She is given a room beside the servants' court. Visitors and letters must pass through the chamberlain. That evening she begins a story about a king who made every guest surrender their shoes. Nobody slept better for it.
+    The chamberlain gives her a room beside the servants' court and takes charge of her letters. She asks him for a lamp. ‘There's a window,’ he says. ‘I read in the evenings,’ she replies.
 -> Give her freedom and a place as a guest in the palace.
     <<ShahChoose free>>
-    Your secretary writes a deed of freedom. Shaherezade asks him to read it twice, then folds it into the cover of her book. ‘May I keep this even if you change your mind?’ The chamberlain assigns her a room in the outer household.
+    Your secretary draws up her deed of freedom. Shaherezade follows his finger as he reads it aloud. ‘Show me my name again.’ She waits for the ink to dry before folding the deed into her book.
 -> Send her back with the envoy.
     <<ShahChoose return>>
-    She closes her book. ‘What shall I tell him?’ You tell her that the Emperor already has enough people to protect. She leaves with the envoy before sunset.
+    ‘Will you give me a letter for him?’ she asks. ‘He'll want to know whose idea this was.’ You have your secretary put your refusal in writing. She leaves with the envoy that afternoon.
 ===
 
 title: shah2
 ---
-<b>A Page Sewn Shut</b>: A servant finds Shaherezade near the passage used by the cupbearers. She says she was looking for the library. Later, a guard intercepts a scrap of paper addressed to someone beyond the walls: ‘The bird drinks after the third bell.’
-Shaherezade says the line belongs to a story. She can recite the passage around it. The guard points out that your evening wine is brought after the third bell.
--> Have your agents trace the letter and examine the book. (1 secret) <<if GetInt("iSecrets") >= 1>> #need:iSecrets:1
+<b>A Page Sewn Shut</b>: A guard lays a scrap of paper beside your cup. ‘The bird drinks after the third bell.’ A kitchen boy was paid to carry it outside the walls. He says he found it tucked into Shaherezade's green book.
+‘That's one of my stories,’ she says. ‘A prisoner gives his bird water whenever the bell rings. One day the bird hears a bell from the street. Shall I tell you what it does?’
+The guard waits until she has gone. ‘Anyone in the kitchens could have heard her tell it, Majesty. They also know when we bring your wine.’
+-> Have your agents trace the letter and examine the book. <<if GetInt("iSecrets") >= 1>> #need:iSecrets:1 #cost:1_secret
     <<ShahChoose investigate>>
-    Your agents copy the handwriting and follow the servant who carried the scrap. The book returns to its shelf with its stitches carefully replaced. Someone in the palace will discover that the Emperor can keep a secret too.
--> Ask her to tell you the story in private. (Unsupervised access; risk of an attack.)
+    Your agents let the boy deliver the scrap and follow him. While Shaherezade is at supper, a clerk copies the names from the sewn pages and closes them again with green thread.
+-> Ask her to tell you the story in private. #terms:If_poisoned:_lose_35–135_vitality_points._Can_be_fatal.
     <<ShahChoose trust>>
-    ‘It is about a prisoner who taught a bird to carry water,’ she says. ‘The jailer mistook the bird for an omen. Everything that followed came from that mistake.’ You arrange an evening audience. The chamberlain's guards will wait outside.
+    ‘Must I begin at the beginning? You've heard rather a lot about the bird already.’ You ask her to bring the book when the evening wine is served. The guards are to wait outside.
 -> Keep her under guard and change the cupbearers' routine.
     <<ShahChoose watch>>
-    The evening wine arrives at a different hour, carried by a different servant. Shaherezade remains in the outer household. From her room comes the scratch of a pen, stopping whenever a guard passes.
+    You put a different servant in charge of the evening wine and have it brought before the bell. The chamberlain posts a guard outside Shaherezade's room.
 -> Send her away before this goes further.
     <<ShahChoose return>>
-    She asks for her book and the clothes in her room. The chamberlain supplies an escort to the Ottoman lines. Neither the letter's author nor its intended recipient is found.
+    Shaherezade packs her clothes herself. The kitchen boy watches from the steps as she leaves under escort. The guard keeps the scrap of paper.
 ===
 
 title: shah3
@@ -38,34 +39,38 @@ title: shah3
 <<ShahAttempt>>
 <<if GetInt("iShahIdentity") == 1>>
 <b>The Third Bell</b>
-<<if GetInt("iShahAccess") == 1 && GetInt("iShahEvidence") == 0>>
-The cup is already empty when you taste the bitterness beneath the wine. Your hands shake. Shaherezade reaches towards you; the chamberlain's men drag her back before you can decide whether she means to help. You spend the night vomiting, slipping in and out of consciousness while your physician works. Beneath her sleeve the guards find a narrow vial.
-<<elseif GetInt("iShahEvidence") == 1>>
-Your agents let the courier complete his journey. His reply gives the dose and the hour. When Shaherezade reaches for the cup, the chamberlain quietly takes it from her. She looks at the untouched wine, then at you. ‘How long have you known?’
+<<if GetInt("iShahStage") == 4>>
+You put down the cup. When you try to speak, the chamberlain has to bend close to hear you. He calls for the physician. By the time the man reaches your rooms, the guards have seized Shaherezade and the palace bell is tolling for the Emperor.
 <<else>>
-The changed routine defeats her. A guard sees Shaherezade slip a vial to a servant beside the kitchen door. The servant talks before dawn. She listens to his confession without lifting her eyes.
+<<if GetInt("iShahAccess") == 1 && GetInt("iShahEvidence") == 0>>
+You set down the cup. Your hand goes on shaking. When the chamberlain runs in, Shaherezade is beside your chair and the wine has soaked through the open book. The physician stays with you until morning. By the time you can sit up, the guards have found the vial in her sleeve.
+<<elseif GetInt("iShahEvidence") == 1>>
+The kitchen boy brings back a reply. It gives the dose and tells Shaherezade when to pour it. That evening the chamberlain catches her wrist above your cup. She looks at the letter on the table. ‘Did the boy get home?’
+<<else>>
+The third bell rings. Your cup has already been cleared. At the kitchen door Shaherezade tries to press a vial into a servant's hand. He calls for the guard.
 <<endif>>
-She admits that an Ottoman household officer sent her to poison you. She says Mehmed knew. You have only her word for that, and every reason to wonder what she hopes those words will buy.
+Under questioning, she gives the name of the officer who supplied the poison. ‘Did Mehmed order it?’ you ask. ‘The officer said he did.’ She heard the order from him alone.
 -> Keep her alive in custody. Have the agents question her.
     <<ShahChoose prison>>
-    The chamberlain takes her away. Her book remains on your desk, open at a story whose final page has been cut out. She will have time to explain who removed it.
--> Offer protection in exchange for her contact and continued false reports. (+2 secrets) <<if GetInt("iShahEvidence") == 1 || GetInt("iShahMercy") == 1>>
+    Your secretary writes down the officer's name and asks where his letters are delivered. The chamberlain brings a second stool. By dusk the two of them are still at work, with a guard at the door.
+-> Offer protection in exchange for her contact and continued false reports. <<if GetInt("iShahEvidence") == 1 || GetInt("iShahMercy") == 1>> #reward:+2_secrets #terms:In_court:_+1%_vitality_per_day
     <<ShahChoose recruit>>
-    ‘He expects a message in my hand,’ she says. You give her paper. The first letter reports a fever. The second asks for instructions. Your agents collect the reply, and Shaherezade earns another evening alive. Secrets +2.
--> Send her back, carrying the empty vial.
+    ‘He'll want to know whether you kept the wine down,’ she says. ‘What would you like me to tell him?’ Your secretary gives her a pen. By the following evening your agents have the officer's reply and the name of the man who carried it.
+-> Send her back with the envoy.
     <<ShahChoose return>>
-    You send no letter. The envoy understands the message when he sees what she carries. At the gate she turns once, as though trying to remember the City from this side of the walls.
+    You have the vial wrapped in a copy of the Sultan's letter and sent back with her. At the gate the envoy asks whether there is an answer for the Sultan. ‘You've got it,’ she says.
+<<endif>>
 <<else>>
-<b>The Story's Missing Page</b>: The cupbearer's assistant is caught copying your movements for an Ottoman courier. He admits planting the scrap among Shaherezade's belongings. The sewn pages in her book contain names and places: people she has been trying to find since her household was broken up.
-Shaherezade listens while the chamberlain explains. ‘May I have my book back?’ she asks. ‘There are people in it I haven’t found yet.’
--> Restore her book and offer her a free place as the court storyteller. (+1 secret)
+<b>The Story's Missing Page</b>: The cupbearer's assistant is caught selling a copy of your household rounds. The kitchen boy recognises him as the man who paid him. He admits slipping the scrap into Shaherezade's book.
+The chamberlain unpicks the green thread. Inside are names, ages and scraps of addresses. Shaherezade touches one entry. ‘My sister lived by the dyers' gate. If any of your people go through there, would you ask?’
+-> Restore her book and offer her a free place as the court storyteller. #reward:+1_secret #terms:In_court:_+1%_vitality_per_day
     <<ShahChoose storyteller>>
-    She accepts a room, a stipend and the right to leave. In the evenings she reads to the household. One story includes a gatekeeper's name your agents have been trying to learn. When asked how she knows it, she smiles. ‘Servants listen while important men are speaking.’ Secrets +1.
+    She accepts a stipend and a room of her own. One evening, as she reads to you, you recognise the name of a gatekeeper your agents have been trying to trace. ‘I knew his wife,’ she says. ‘Here, give me a little room in the margin. I'll write down where they lived.’
 -> Keep her under guard while the remaining letters are examined.
     <<ShahChoose prison>>
-    She receives her book, but her door remains watched. The household has heard that she was cleared. It will also remember that she was kept a prisoner afterwards.
+    You return her book. At her door she steps aside to let the guard pass. He stays where he is. After a moment she goes in and closes the door herself.
 -> Give her safe passage and let her leave.
     <<ShahChoose return>>
-    The chamberlain returns her possessions and obtains an escort. Before leaving she places one loose page on your desk: the ending of the story about the bird. The prisoner survives. The jailer never understands why.
+    The chamberlain gives her a pass bearing your seal. Before she leaves she asks for a clean sheet of paper. In the morning you find it beside your cup, covered on both sides. She has left you the rest of the bird's story.
 <<endif>>
 ===

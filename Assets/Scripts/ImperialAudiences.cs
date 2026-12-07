@@ -23,18 +23,18 @@ public static class ImperialAudiences
         new[]{"Concord","Tradition","Pastoral duty","Restraint"},new[]{"Commercial security","Neutrality and autonomy","Mutual goodwill"} };
     static readonly string[][] words = {
         new[]{"Have the files repeat their orders together.","Hear the watchmen’s concerns about rations and equipment.","Speak to the men about standing firm.","Ask the officers to name those who deserve the City’s thanks."},
-        new[]{"Review the signals with the officers.","Hear what the men carry and what they lack.","Remind the files why their posts matter.","Let a soldier speak for the comrades beside him."},
-        new[]{"Inspect the watch roster.","Ask the quartermaster to hear the ranks.","Commend steadfastness before the companies.","Call the men forward to be recognised."} };
+        new[]{"Review the signals with the officers.","Ask each file what it still needs.","Speak to the recruits before their first watch.","Let a soldier name the comrades who helped him."},
+        new[]{"Inspect the watch roster.","Have the quartermaster hear the men’s complaints.","Praise the men who stood their ground.","Call the men forward and thank them by name."} };
     static readonly string[][] clergyWords = {
         new[]{"Begin with the faith you share.","Keep the prayers handed down to you.","Go where your people need you.","Give both parties time to be heard."},
         new[]{"Invite both parishes to pray together.","Let the congregation hear its familiar responses.","Attend to the sick and those in want.","Let tempers cool before the next sermon."} };
     static readonly string[][] merchantWords = {
-        new[]{"Speak of keeping trade moving.","Acknowledge Galata’s established arrangements.","Receive the delegation as old friends."},
+        new[]{"Ask which cargoes the shipowners fear to send.","Give your word that Galata may govern its own affairs.","Receive the delegation as old friends."},
         new[]{"Hear the concerns of shipowners.","Respect the council’s freedom to deliberate.","Recall the ties between the two shores."} };
     static readonly string[][] reactions = {
-        new[]{"The listeners take their leave quietly.","A few heads nod. The chief concern goes unanswered.","The formalities end with little change of mood."},
-        new[]{"The exchange wins measured approval.","Several listeners stay to thank the Emperor.","The representatives depart with something useful to take home."},
-        new[]{"The delegation warmly receives the Emperor’s answer.","The listeners recognise their own concerns in the Emperor’s response.","The audience ends with genuine confidence in the palace."} };
+        new[]{"The listeners take their leave quietly.","A few heads nod. No one asks to stay.","The doors open. The first to leave are already talking among themselves."},
+        new[]{"A murmur of assent reaches the back of the room.","Several listeners stay to thank you.","One of the visitors repeats your words to a neighbour."},
+        new[]{"The visitors thank you before the herald can dismiss them.","Word of your answer reaches the doorway before the audience ends.","Those at the back ask to hear your answer again."} };
     public sealed class Session {
         public int group, family, serial, seed, variant;
         public int[] delegates, order;
@@ -42,9 +42,9 @@ public static class ImperialAudiences
         public string briefing;
         public string Option(int i) {
             if(group==2)return "Representative "+(i+1);
-            if(group==1){var theme=Rules.themes[i];return theme.name+" — "+theme.lines[(variant+i)%theme.lines.Length];}
+            if(group==1){var theme=Rules.themes[i];return "“"+theme.lines[(variant+i)%theme.lines.Length]+"”";}
             string[] phrases=group==0?words[variant%words.Length]:group==3?clergyWords[variant%clergyWords.Length]:merchantWords[variant%merchantWords.Length];
-            return choices[group][i]+" — "+phrases[i];
+            return phrases[i];
         }
     }
     static int Read(int g,string field)=>DailyLifeEvents.I("iAudience"+g+field);
@@ -163,7 +163,7 @@ public static class ImperialAudiences
         }
         if(s.group==2 || s.group==4)explanation+=" "+reactions[score<=1?0:score<=3?1:2][s.variant];
         result=Titles[s.group]+" · "+(score>=4?"Excellent audience":score>=2?"Measured approval":"Little response")+"\n"+
-            Metric(s.group)+"  "+before.ToString("0.#")+"% → "+Support(s.group).ToString("0.#")+"%"+(cost>0?" · "+cost+" gold spent":"")+
+            Metric(s.group)+"  "+before.ToString("0")+"% → "+Support(s.group).ToString("0")+"%"+(cost>0?" · "+cost+" gold spent":"")+
             "\n\n"+explanation+"\n\nNext audience in "+Rules.cooldown+" days.";
         return true;
     }

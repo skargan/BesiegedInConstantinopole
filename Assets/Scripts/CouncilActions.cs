@@ -185,7 +185,7 @@ public static class CouncilActions
 
         VariableSingleton.SetInt("iAidDays"+index,accepted?Allies[index].Days:0);
 
-        report=Report(before,accepted?$"{Allies[index].Name} commits aid. Expected in {Allies[index].Days} calendar days.\nPromised: {Allies[index].Cargo}. {AidRouting.Route(index)}; transports do not join our fleet.":$"{Allies[index].Name} declines your appeal. No reinforcements are promised.");
+        report=Report(before,accepted?$"{Allies[index].Name} commits aid. Expected in {Allies[index].Days} calendar days.\nPromised: {Allies[index].Cargo}. {AidRouting.Route(index)}.":$"{Allies[index].Name} declines your appeal. No reinforcements are promised.");
         report+=DiplomaticReplies.Format(Allies[index].Name,accepted,Int("iReligion"),index+VariableSingleton.Turn);
 
         return true;

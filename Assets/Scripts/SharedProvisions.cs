@@ -20,7 +20,8 @@ public static class SharedProvisions
     public static double CityDemand=>Math.Max(0,CityPeople-RagusaDiplomacy.PeopleAbroad)/1000d;
     public static double OttomanDemand=>OttomanPeople/1000d;
     public static double ReferenceDemand {get {Ensure();return I("iProvisionReferencePeople")/1000d;}}
-    public static string Format(double amount)=>amount.ToString("N3",CultureInfo.InvariantCulture).TrimEnd('0').TrimEnd('.');
+    public static long WholeShown(double amount)=>(long)Math.Round(amount,MidpointRounding.AwayFromZero);
+    public static string Format(double amount)=>WholeShown(amount).ToString("N0",CultureInfo.InvariantCulture);
     public static void Ensure()
     {
         if(!VariableSingleton.IsInitialized||I("iProvisionModel")>0)return;
@@ -101,6 +102,6 @@ public static class SharedProvisions
         return "Ottoman food shortage, day "+days+". "+losses.ToString("N0")+" soldiers desert. Demand before desertions: "+Format(need)+" provisions; unmet: "+Format(missing)+".";
     }
     public static string CityReport=>Format(Stock(City))+" provisions · "+Format(CityDemand)+" / day · shortage "+I("iHungerDays")+" days";
-    public static string CampStockReport=>Format(Stock(Camp))+" provisions"+(I("iSpies")>=4?" · "+Format(CampDays)+" days at current strength":"");
+    public static string CampStockReport=>Format(Stock(Camp))+" provisions"+(I("iSpies")>=4?" · "+Format(Math.Floor(CampDays))+" days at current strength":"");
     public static string CampConsumptionReport=>Format(OttomanDemand)+" provisions / day · shortage "+I("iProvisionOttomanHungerDays")+" days · deserters today "+I("iProvisionDeserters").ToString("N0");
 }

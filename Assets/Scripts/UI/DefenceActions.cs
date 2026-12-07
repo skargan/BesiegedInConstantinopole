@@ -60,7 +60,7 @@ public class DefenseActions : MonoBehaviour
             string bonus = plan.BonusCapped ? " · capped at full integrity" : "";
             string discount = WallRepairRules.LabourDiscount > 0 ? " (Notaras −" + Mathf.RoundToInt(WallRepairRules.LabourDiscount * 100) + "%)" : "";
             repairCostDisplay.text = plan.Gold.ToString("N0") + " gold" + discount + " · " + plan.Materials + " materials\n"
-                + "Restore " + plan.MinimumRestored.ToString("0.#") + "–" + plan.MaximumRestored.ToString("0.#") + " points" + bonus;
+                + "Restore " + plan.MinimumRestored.ToString("0") + "–" + plan.MaximumRestored.ToString("0") + " points" + bonus;
         }
         else repairCostDisplay.text = plan.Unavailable ?? "Choose the engineers to assign.";
         repairCostDisplay.fontStyle = FontStyles.Normal;
@@ -86,7 +86,14 @@ public class DefenseActions : MonoBehaviour
 
     public void AbandonSelected()
     {
-        if (Committed || !abandonable) return;
+        if (abandonable) AbandonCurrentWall();
+    }
+
+    public bool CanAbandonCurrentWall => !Committed && !VariableSingleton.Instance.EnduringWall.CityLost;
+
+    public void AbandonCurrentWall()
+    {
+        if (!CanAbandonCurrentWall) return;
         committedTurn = VariableSingleton.Turn;
         repairButton.interactable = abandonButton.interactable = false;
         if (engineerSlider != null) engineerSlider.interactable = false;

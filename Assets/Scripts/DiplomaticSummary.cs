@@ -19,28 +19,43 @@ public static class DiplomaticSummary
         var badge=CampaignHUD.Panel(row.transform,"Court attitude badge",new Vector2(0,.12f),new Vector2(.065f,.88f));
         ImperialTheme.Panel(badge,false);badge.GetComponent<Image>().raycastTarget=false;
         DiplomaticArtwork.DrawAttitude(badge.transform,CountryDiplomacy.Attitude(country).ToString(),new Vector2(.09f,.09f),new Vector2(.91f,.91f));
-        string acceptance=IonianDiplomacy.IsCountry(country)?"Private agreements":CountryDiplomacy.FinalChance(country).ToString("0.##")+"% acceptance";
+        string acceptance=IonianDiplomacy.IsCountry(country)?"Private agreements":CountryDiplomacy.FinalChance(country).ToString("0")+"% acceptance";
         var text=CampaignHUD.Label(row.transform,CountryDiplomacy.Attitude(country)+" \u00b7 "+acceptance,new Vector2(.08f,0),new Vector2(.65f,1),size);
-        Fit(text,size);text.gameObject.name="Court attitude text";
-        var envoy=CampaignHUD.Label(row.transform,"\u00b7 "+EnvoyLabel(country)+suffix,new Vector2(.66f,0),Vector2.one,size);
-        Fit(envoy,size);envoy.gameObject.name="Envoy standing";envoy.raycastTarget=true;
-        envoy.gameObject.AddComponent<CampaignChoiceTooltip>().Hint=CountryDiplomacy.EnvoyStatus(country);
-        var layout=row.AddComponent<DiplomaticStandingLayout>();layout.Badge=badge.GetComponent<RectTransform>();layout.Main=text;layout.Envoy=envoy;layout.Size=size;
+        Fit(text,size);
+        if(!IonianDiplomacy.IsCountry(country)){text.raycastTarget=true;text.gameObject.AddComponent<CampaignChoiceTooltip>().Hint=CountryDiplomacy.ChanceBreakdown(country);}text.gameObject.name="Court attitude text";
+        var seal=CampaignHUD.Panel(row.transform,"Envoy standing",Vector2.zero,Vector2.one);
+        var image=seal.GetComponent<Image>();
+        image.sprite=Resources.Load<Sprite>("UI/Diplomacy/envoy-seal");
+        image.type=Image.Type.Simple;
+        image.preserveAspect=true;
+        image.color=CountryDiplomacy.EnvoyState(country)==CountryDiplomacy.EnvoyAssignment.None
+            ? new Color(.54f,.56f,.59f,.78f) : Color.white;
+        image.raycastTarget=true;
+        if(image.sprite==null){
+            image.color=Color.clear;
+            var fallback=CampaignHUD.Label(seal.transform,EnvoyLabel(country),Vector2.zero,Vector2.one,16);
+            fallback.alignment=TextAlignmentOptions.Center;fallback.enableAutoSizing=true;fallback.fontSizeMin=12;
+        }
+        seal.AddComponent<CampaignChoiceTooltip>().Hint=CountryDiplomacy.EnvoyStatus(country);
+        text.text+=suffix;
+        var layout=row.AddComponent<DiplomaticStandingLayout>();
+        layout.Badge=badge.GetComponent<RectTransform>();layout.Main=text;
+        layout.Envoy=seal.GetComponent<RectTransform>();
+
     }
     static void Fit(TMP_Text text,float size){text.alignment=TextAlignmentOptions.MidlineLeft;text.enableWordWrapping=false;text.enableAutoSizing=true;text.fontSizeMax=size;text.fontSizeMin=Mathf.Max(14,size-3);}
 }
 public sealed class DiplomaticStandingLayout:MonoBehaviour
 {
-    public RectTransform Badge;public TMP_Text Main,Envoy;public float Size;
+    public RectTransform Badge,Envoy;public TMP_Text Main;
     Vector2 previous;
     void LateUpdate(){
         var bounds=((RectTransform)transform).rect.size;if(bounds==previous||bounds.x<=0)return;previous=bounds;
-        float icon=Mathf.Min(34,bounds.y*.8f),gap=10;
-        Main.enableAutoSizing=Envoy.enableAutoSizing=false;Main.fontSize=Envoy.fontSize=Size;
-        float mainWidth=Main.GetPreferredValues().x,envoyWidth=Envoy.GetPreferredValues().x;
-        float scale=Mathf.Min(1,(bounds.x-icon-gap*3)/(mainWidth+envoyWidth));
-        if(scale<1){Main.fontSize=Envoy.fontSize=Mathf.Max(14,Size*scale);mainWidth=Main.GetPreferredValues().x;envoyWidth=Envoy.GetPreferredValues().x;}
-        Place(Badge,0,icon,icon);Place(Main.rectTransform,icon+gap,mainWidth+2,bounds.y);Place(Envoy.rectTransform,icon+gap*2+mainWidth,envoyWidth+2,bounds.y);
+        float badge=Mathf.Min(34,bounds.y*.8f),gap=8;
+        float seal=Mathf.Min(76,bounds.y);
+        Place(Badge,0,badge,badge);
+        Place(Main.rectTransform,badge+gap,Mathf.Max(1,bounds.x-badge-seal-2*gap),bounds.y);
+        Place(Envoy,bounds.x-seal,seal,seal);
     }
     static void Place(RectTransform rect,float left,float width,float height){rect.anchorMin=rect.anchorMax=new Vector2(0,.5f);rect.pivot=new Vector2(0,.5f);rect.anchoredPosition=new Vector2(left,0);rect.sizeDelta=new Vector2(width,height);}
 }

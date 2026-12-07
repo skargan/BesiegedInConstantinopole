@@ -10,17 +10,17 @@ public static class SaveMenu {
     static GameObject panel,overlay;
     static Transform Surface(){overlay=new GameObject("Archive overlay",typeof(RectTransform),typeof(Canvas),typeof(CanvasScaler),typeof(GraphicRaycaster));var c=overlay.GetComponent<Canvas>();c.renderMode=RenderMode.ScreenSpaceOverlay;c.sortingOrder=250;var scale=overlay.GetComponent<CanvasScaler>();scale.uiScaleMode=CanvasScaler.ScaleMode.ScaleWithScreenSize;scale.referenceResolution=new Vector2(1600,900);scale.matchWidthOrHeight=.5f;var shade=CampaignHUD.Panel(overlay.transform,"Archive shade",Vector2.zero,Vector2.one);shade.GetComponent<Image>().color=new Color(0,0,0,.65f);overlay.AddComponent<ArchiveHotkeys>();return overlay.transform;}
 
-    public static bool Close(){if(overlay==null)return false;UnityEngine.Object.Destroy(overlay);overlay=null;panel=null;return true;}
+    public static bool Close(){if(overlay==null)return false;overlay.SetActive(false);UnityEngine.Object.Destroy(overlay);overlay=null;panel=null;return true;}
     public static void StartCampaign(bool ironman){Close();SaveGames.PrepareNew(ironman);VariableSingleton.ContinueRequested=false;VariableSingleton.QuickStartRequested=false;SceneManager.LoadScene("Continue Game");}
     public static void NewCampaign(Transform parent){
         Close();parent=Surface();panel=CampaignHUD.Panel(parent,"Choose campaign mode",new Vector2(.20f,.12f),new Vector2(.80f,.88f));ImperialTheme.Panel(panel);panel.transform.SetAsLastSibling();
         var title=CampaignHUD.Label(panel.transform,"Begin your reign",new Vector2(.06f,.84f),new Vector2(.94f,.96f),38);title.alignment=TextAlignmentOptions.Center;
-        var normal=CampaignHUD.MakeButton(panel.transform,"Normal campaign",new Vector2(.20f,.66f),new Vector2(.80f,.77f),()=>StartCampaign(false));
-        CampaignChoiceTooltip.Attach(normal,"Normal campaign starts in 1452 giving you time to prepare the city as you see fit before the siege itself starts. Achievements disabled.");
+        var normal=CampaignHUD.MakeButton(panel.transform,"Standard campaign",new Vector2(.20f,.66f),new Vector2(.80f,.77f),()=>ChooseDifficulty(false,false));
+        CampaignChoiceTooltip.Attach(normal,"Begin in 1452 and prepare the City for the siege. Named saves are available.");
         var siege=CampaignHUD.MakeButton(panel.transform,"Start at the Siege",new Vector2(.20f,.49f),new Vector2(.80f,.60f),()=>StartAtSiege(parent));
         siege.interactable=VariableSingleton.HasPreparationPreset;
         CampaignChoiceTooltip.Attach(siege,SiegeStartExplanation());
-        var ironman=CampaignHUD.MakeButton(panel.transform,"Ironman · achievements",new Vector2(.20f,.32f),new Vector2(.80f,.43f),()=>StartCampaign(true));
+        var ironman=CampaignHUD.MakeButton(panel.transform,"Ironman · achievements",new Vector2(.20f,.32f),new Vector2(.80f,.43f),()=>ChooseDifficulty(false,true));
         CampaignChoiceTooltip.Attach(ironman,"Ironman: one rolling autosave, no manual slots or earlier checkpoints. Achievements enabled. Good luck!");
         CampaignHUD.MakeButton(panel.transform,"Cancel",new Vector2(.35f,.08f),new Vector2(.65f,.18f),()=>Close());
     }
@@ -30,56 +30,205 @@ public static class SaveMenu {
     public static void StartAtSiege(Transform parent){
         Close();parent=Surface();panel=CampaignHUD.Panel(parent,"Start at the Siege",new Vector2(.20f,.17f),new Vector2(.80f,.83f));ImperialTheme.Panel(panel);panel.transform.SetAsLastSibling();
         var title=CampaignHUD.Label(panel.transform,"Start at the Siege",new Vector2(.06f,.82f),new Vector2(.94f,.96f),38);title.alignment=TextAlignmentOptions.Center;
-        var normal=CampaignHUD.MakeButton(panel.transform,"Normal campaign",new Vector2(.20f,.63f),new Vector2(.80f,.75f),()=>StartSiegeCampaign(false));
-        var ironman=CampaignHUD.MakeButton(panel.transform,"Ironman · achievements",new Vector2(.20f,.46f),new Vector2(.80f,.58f),()=>StartSiegeCampaign(true));
+        var normal=CampaignHUD.MakeButton(panel.transform,"Standard campaign",new Vector2(.20f,.63f),new Vector2(.80f,.75f),()=>ChooseDifficulty(true,false));
+        var ironman=CampaignHUD.MakeButton(panel.transform,"Ironman · achievements",new Vector2(.20f,.46f),new Vector2(.80f,.58f),()=>ChooseDifficulty(true,true));
         normal.interactable=ironman.interactable=VariableSingleton.HasPreparationPreset;
         CampaignChoiceTooltip.Attach(normal,SiegeStartExplanation());CampaignChoiceTooltip.Attach(ironman,SiegeStartExplanation());
-        var explanation=CampaignHUD.Explanation(panel.transform,"Normal allows named saves. Ironman uses one rolling save and enables achievements.",new Vector2(.12f,.21f),new Vector2(.88f,.39f),24);explanation.alignment=TextAlignmentOptions.Center;
+        var explanation=CampaignHUD.Explanation(panel.transform,"Standard campaigns allow named saves. Ironman uses one rolling save and enables achievements.",new Vector2(.12f,.21f),new Vector2(.88f,.39f),24);explanation.alignment=TextAlignmentOptions.Center;
         CampaignHUD.MakeButton(panel.transform,"Back",new Vector2(.35f,.045f),new Vector2(.65f,.13f),()=>NewCampaign(parent));
     }
     public static void StartSiegeCampaign(bool ironman){
         if(!VariableSingleton.HasPreparationPreset)return;
         Close();SaveGames.PrepareNew(ironman);VariableSingleton.ContinueRequested=false;VariableSingleton.QuickStartRequested=true;SceneManager.LoadScene("Continue Game");
     }
+
+    static readonly (string Name,string Description,string Art,Action<bool,bool> Start)[] Difficulties =
+    {
+        ("Bard","Explore the City and its stories with more room to recover.","senate-landmarks",null),
+        ("Normal","Prepare the City, choose your allies and withstand the siege.","council-chamber-clean",StartNormalDifficulty),
+        ("Historical","Hold out against a stronger siege with less dependable relief.","walls-war",null),
+        ("Against Fate","Endure the siege with tight reserves and few chances to recover.","assault-battlefield",null)
+    };
+
+    static void StartNormalDifficulty(bool siege,bool ironman)
+    {
+        if(siege)StartSiegeCampaign(ironman);
+        else StartCampaign(ironman);
+    }
+
+    static void ChooseDifficulty(bool siege,bool ironman)
+    {
+        if(siege&&!VariableSingleton.HasPreparationPreset)return;
+        Close();
+        var parent=Surface();
+        panel=CampaignHUD.Panel(parent,"Campaign difficulty",new Vector2(.055f,.065f),new Vector2(.945f,.935f));
+        ImperialTheme.Panel(panel);
+        var title=CampaignHUD.Label(panel.transform,"Choose your difficulty",new Vector2(.08f,.855f),new Vector2(.92f,.975f),43);
+        title.alignment=TextAlignmentOptions.Center;
+        var context=CampaignHUD.Label(panel.transform,(siege?"Start at the Siege":"Begin in 1452")+"  ·  "+(ironman?"Ironman":"Standard campaign"),
+            new Vector2(.08f,.79f),new Vector2(.92f,.855f),21);
+        context.alignment=TextAlignmentOptions.Center;
+
+        var artwork=CampaignHUD.Panel(panel.transform,"Difficulty illustration",new Vector2(.555f,.305f),new Vector2(.96f,.75f));
+        ImperialTheme.Panel(artwork,false);
+        var caption=CampaignHUD.Label(panel.transform,"",new Vector2(.565f,.17f),new Vector2(.95f,.30f),21);
+        caption.alignment=TextAlignmentOptions.TopLeft;
+        var defaultDifficulty=Array.FindIndex(Difficulties,d=>d.Start!=null);
+        void Preview(int index){
+            var difficulty=Difficulties[index];
+            SceneBackdrop.Apply(artwork,difficulty.Art);
+            caption.text="<b>"+difficulty.Name+"</b>  "+difficulty.Description;
+        }
+
+        Button launch=null;
+        int selected=defaultDifficulty;
+        var labels=new TMP_Text[Difficulties.Length];
+        void Select(int index){
+            selected=index;
+            for(int i=0;i<labels.Length;i++)
+                labels[i].text=Difficulties[i].Name+(i==selected?"  ·  Selected":Difficulties[i].Start!=null?"":"  ·  Unavailable");
+            Preview(index);
+        }
+        for(int i=0;i<Difficulties.Length;i++){
+            int index=i;
+            var difficulty=Difficulties[i];
+            float top=.75f-i*.145f;
+            var button=CampaignHUD.MakeButton(panel.transform,difficulty.Name,
+                new Vector2(.10f,top-.119f),new Vector2(.515f,top),()=>{
+                    if(difficulty.Start==null)return;
+                    Select(index);
+                    launch.interactable=true;
+                });
+            button.name="Difficulty "+difficulty.Name;
+            ImperialTheme.Button(button);
+            button.interactable=difficulty.Start!=null;
+            labels[i]=button.GetComponentInChildren<TMP_Text>();
+            if(!button.interactable)labels[i].color=new Color(.58f,.61f,.65f);
+            var events=button.gameObject.AddComponent<EventTrigger>();
+            var enter=new EventTrigger.Entry{eventID=EventTriggerType.PointerEnter};
+            enter.callback.AddListener(_=>Preview(index));
+            var exit=new EventTrigger.Entry{eventID=EventTriggerType.PointerExit};
+            exit.callback.AddListener(_=>Preview(selected));
+            events.triggers.Add(enter);
+            events.triggers.Add(exit);
+        }
+
+        CampaignHUD.MakeButton(panel.transform,"Back",new Vector2(.10f,.055f),new Vector2(.25f,.125f),
+            ()=>{if(siege)StartAtSiege(parent);else NewCampaign(parent);});
+        launch=CampaignHUD.MakeButton(panel.transform,siege?"Begin the siege":"Begin campaign",new Vector2(.32f,.055f),new Vector2(.68f,.125f),()=>{
+            if(selected>=0)Difficulties[selected].Start?.Invoke(siege,ironman);
+        });
+        launch.interactable=selected>=0;
+        if(selected>=0)Select(selected);
+    }
     public static void Show(Transform parent){
         Close();parent=Surface();panel=CampaignHUD.Panel(parent,"Campaign archives",new Vector2(.025f,.025f),new Vector2(.975f,.975f));ImperialTheme.Panel(panel);panel.transform.SetAsLastSibling();
         CampaignHUD.Label(panel.transform,"Campaign archives",new Vector2(.04f,.91f),new Vector2(.96f,.985f),35);
         string mode=VariableSingleton.IsInitialized?(SaveGames.Ironman?"Ironman · rolling autosave · achievements enabled":"Normal campaign · achievements disabled"):"Select a campaign to continue";
-        CampaignHUD.Explanation(panel.transform,mode+"\nSave format "+SaveGames.Format+" · "+CouncilUI.BuildLabel,new Vector2(.04f,.80f),new Vector2(.96f,.91f),20);
+        CampaignHUD.Explanation(panel.transform,mode,new Vector2(.04f,.80f),new Vector2(.96f,.91f),20);
         var viewport=CampaignHUD.Panel(panel.transform,"Saved campaigns",new Vector2(.04f,.27f),new Vector2(.93f,.79f));viewport.AddComponent<RectMask2D>();
         var entries=SaveGames.Entries();var content=CampaignHUD.Panel(viewport.transform,"Archive rows",Vector2.zero,Vector2.one);content.GetComponent<Image>().color=Color.clear;
         var cr=content.GetComponent<RectTransform>();cr.anchorMin=new Vector2(0,1);cr.anchorMax=Vector2.one;cr.pivot=new Vector2(.5f,1);cr.sizeDelta=new Vector2(0,Mathf.Max(300,entries.Count*135));
         if(entries.Count==0)CampaignHUD.Label(content.transform,"No campaigns saved here yet.",new Vector2(.04f,.5f),new Vector2(.96f,.95f),27);
+        var hint=CampaignHUD.Label(panel.transform,"",new Vector2(.04f,.074f),new Vector2(.95f,.125f),18);
         for(int i=0;i<entries.Count;i++){
             var entry=entries[i];float top=1-i*135f/cr.sizeDelta.y,bottom=1-(i+1)*135f/cr.sizeDelta.y;
-            var row=CampaignHUD.Panel(content.transform,"Save "+i,new Vector2(.01f,bottom+.01f),new Vector2(.99f,top-.01f));ImperialTheme.Panel(row,false);
-            var a=entry.archive;string desc=a==null?Path.GetFileName(entry.path):a.name+" · "+(a.ironman?"IRONMAN":"Normal")+" · "+(a.calendar??("Turn "+a.campaign.turn))+"\n"+a.build+" · format "+a.saveFormat+" · population schema "+a.campaign.version+"\n"+a.savedUtc;
-            if(entry.error!=null)desc+="\n"+entry.error;else if(a.build!=CouncilUI.BuildLabel)desc+="\nDifferent game build; save format supported.";
-            var text=CampaignHUD.Label(row.transform,desc,new Vector2(.025f,.06f),new Vector2(.76f,.96f),21);text.enableAutoSizing=true;text.fontSizeMin=16;
+            var row=CampaignHUD.Panel(content.transform,"Save "+i,new Vector2(.01f,bottom+5f/cr.sizeDelta.y),new Vector2(.99f,top-5f/cr.sizeDelta.y));ImperialTheme.Panel(row,false);
+            var a=entry.archive;
+            string name=a?.name??Path.GetFileName(entry.path);
+            if(SaveGames.CanRename(entry)){
+                var field=NameField(row.transform,"Rename saved campaign",new Vector2(.025f,.48f),new Vector2(.68f,.94f),name);
+                field.onEndEdit.AddListener(value=>{
+                    if(field.wasCanceled||value.Trim()==entry.archive.name)return;
+                    if(!SaveGames.Rename(entry,value,out var error))hint.text=error;
+                    field.SetTextWithoutNotify(entry.archive.name);
+                });
+                CampaignChoiceTooltip.Attach(field,"Click the campaign name to rename it. Press Enter to keep it.");
+            }else{
+                var heading=CampaignHUD.Label(row.transform,name,new Vector2(.025f,.48f),new Vector2(.68f,.94f),25);
+                heading.richText=false;
+            }
+            string when=SaveGames.SavedTime(entry).ToString("d MMM yyyy · HH:mm");
+            string details=a==null?when:(a.ironman?"Ironman":"Normal")+"  ·  "+(a.calendar??("Turn "+a.campaign.turn))+"     |     Saved "+when;
+            if(entry.error!=null)details+="\n"+entry.error;
+            else if(a.build!=CouncilUI.BuildLabel)details+="\n"+a.build;
+            var meta=CampaignHUD.Label(row.transform,details,new Vector2(.025f,.06f),new Vector2(.70f,.47f),20);
+            meta.color=new Color(.79f,.79f,.74f);meta.richText=false;
+            if(entry.Compatible){
+                var crown=CampaignHUD.MakeButton(row.transform,"Campaign briefing",new Vector2(.715f,.25f),new Vector2(.77f,.76f),()=>{});
+                crown.GetComponentInChildren<TMP_Text>().text="";
+                var seal=new GameObject("Imperial crown",typeof(RectTransform),typeof(ArchiveCrown));
+                seal.transform.SetParent(crown.transform,false);var icon=seal.GetComponent<ArchiveCrown>();
+                icon.raycastTarget=false;icon.rectTransform.sizeDelta=new Vector2(38,38);
+                CampaignChoiceTooltip.Attach(crown,JournalStrategicStatus.SavedBriefing(a.campaign));
+                crown.GetComponent<CampaignChoiceTooltip>().LeftAlign=true;
+            }
             var load=CampaignHUD.MakeButton(row.transform,entry.Compatible?"Load":"Unavailable",new Vector2(.79f,.23f),new Vector2(.975f,.76f),()=>ConfirmLoad(parent,entry));load.interactable=entry.Compatible;
         }
         var scroll=viewport.AddComponent<ScrollRect>();scroll.viewport=viewport.GetComponent<RectTransform>();scroll.content=cr;scroll.horizontal=false;scroll.scrollSensitivity=40;scroll.movementType=ScrollRect.MovementType.Clamped;CampaignHUD.AddScrollbar(scroll,panel.transform,new Vector2(.94f,.27f),new Vector2(.955f,.79f));
         CampaignHUD.Label(panel.transform,"Save name",new Vector2(.04f,.24f),new Vector2(.66f,.275f),21);
-        var inputObject=new GameObject("Save name",typeof(RectTransform),typeof(Image),typeof(TMP_InputField));inputObject.transform.SetParent(panel.transform,false);var ir=inputObject.GetComponent<RectTransform>();ir.anchorMin=new Vector2(.04f,.16f);ir.anchorMax=new Vector2(.66f,.235f);ir.offsetMin=ir.offsetMax=Vector2.zero;inputObject.GetComponent<Image>().color=ImperialTheme.Surface;
-        var label=CampaignHUD.Label(inputObject.transform,"",new Vector2(.03f,.05f),new Vector2(.97f,.95f),24);var input=inputObject.GetComponent<TMP_InputField>();input.textViewport=ir;input.textComponent=(TextMeshProUGUI)label;input.characterLimit=60;input.lineType=TMP_InputField.LineType.SingleLine;input.customCaretColor=true;input.caretColor=ImperialTheme.Gold;input.selectionColor=new Color(.55f,.40f,.15f,.65f);ImperialTheme.Frame(inputObject);input.text="Council · "+(VariableSingleton.IsInitialized?VariableSingleton.GetDate().ToString("d MMM yyyy"):"new save");input.interactable=SaveGames.CanManualSave;label.richText=false;
-        var hint=CampaignHUD.Label(panel.transform,"Files: "+SaveGames.Root+"\nCopy a .besieged.json file to export it; place one here to import. Ironman backups are recovery files, not selectable slots.",new Vector2(.04f,.065f),new Vector2(.96f,.145f),16);
-        var save=CampaignHUD.MakeButton(panel.transform,"Save campaign",new Vector2(.70f,.16f),new Vector2(.96f,.235f),()=>{if(SaveGames.Named(input.text,out var message))Show(parent);else hint.text=message;});save.interactable=SaveGames.CanManualSave;input.onSubmit.AddListener(_=>{if(save.interactable)save.onClick.Invoke();});
-        CampaignHUD.MakeButton(panel.transform,"Open save folder",new Vector2(.04f,.015f),new Vector2(.39f,.06f),SaveGames.OpenFolder);
+        var input=NameField(panel.transform,"Save name",new Vector2(.04f,.16f),new Vector2(.616f,.235f),"");
+        input.interactable=SaveGames.CanManualSave;
+        var location=CampaignHUD.MakeButton(panel.transform,"L",new Vector2(.618f,.16f),new Vector2(.66f,.235f),SaveGames.OpenFolder);
+        CampaignChoiceTooltip.Attach(location,"Save location\n"+SaveGames.Root);
+        var save=CampaignHUD.MakeButton(panel.transform,"Save campaign",new Vector2(.70f,.16f),new Vector2(.96f,.235f),()=>{
+            if(SaveGames.Named(input.text,out var message))Show(parent);else hint.text=message;
+        });
+        save.interactable=false;
+        input.onValueChanged.AddListener(value=>save.interactable=SaveGames.CanManualSave&&!string.IsNullOrWhiteSpace(value));
+        input.onSubmit.AddListener(_=>{if(save.interactable)save.onClick.Invoke();});
         CampaignHUD.MakeButton(panel.transform,"Return",new Vector2(.67f,.015f),new Vector2(.96f,.06f),()=>Close());
+    }
+    static TMP_InputField NameField(Transform parent,string title,Vector2 min,Vector2 max,string initial){
+        var box=CampaignHUD.Panel(parent,title,min,max);box.GetComponent<Image>().color=ImperialTheme.Surface;
+        var rect=box.GetComponent<RectTransform>();
+        var label=CampaignHUD.Label(box.transform,"",new Vector2(.025f,.04f),new Vector2(.975f,.96f),24);
+        label.richText=false;label.enableWordWrapping=false;
+        var field=box.AddComponent<TMP_InputField>();field.targetGraphic=box.GetComponent<Image>();field.textViewport=rect;
+        field.textComponent=(TextMeshProUGUI)label;field.richText=false;field.characterLimit=60;
+        field.lineType=TMP_InputField.LineType.SingleLine;field.customCaretColor=true;field.caretColor=ImperialTheme.Gold;
+        field.selectionColor=new Color(.55f,.40f,.15f,.65f);field.SetTextWithoutNotify(initial);ImperialTheme.Frame(box);
+        return field;
     }
     static void ConfirmLoad(Transform parent,SaveGames.Entry entry){
         Close();parent=Surface();panel=CampaignHUD.Panel(parent,"Load campaign confirmation",new Vector2(.18f,.22f),new Vector2(.82f,.78f));ImperialTheme.Panel(panel);panel.transform.SetAsLastSibling();
         CampaignHUD.Label(panel.transform,"Continue this campaign?",new Vector2(.06f,.77f),new Vector2(.94f,.95f),33);
-        CampaignHUD.Explanation(panel.transform,entry.archive.name+"\n"+entry.archive.build+" · save format "+entry.archive.saveFormat+"\n\nCurrent unsaved progress will be left behind. The selected campaign keeps its original mode. Loading a Normal or legacy campaign does not enable achievements.",new Vector2(.06f,.26f),new Vector2(.94f,.75f),25);
+        CampaignHUD.Explanation(panel.transform,entry.archive.name+"\n"+entry.archive.build+"\n\nCurrent unsaved progress will be left behind. The selected campaign keeps its original mode. Loading a Normal or legacy campaign does not enable achievements.",new Vector2(.06f,.26f),new Vector2(.94f,.75f),25);
         CampaignHUD.MakeButton(panel.transform,"Cancel",new Vector2(.06f,.07f),new Vector2(.46f,.20f),()=>Show(parent));
         CampaignHUD.MakeButton(panel.transform,"Load campaign",new Vector2(.54f,.07f),new Vector2(.94f,.20f),()=>{SaveGames.RequestedFile=entry.path;VariableSingleton.ContinueRequested=true;VariableSingleton.QuickStartRequested=false;Close();SceneManager.LoadScene("Continue Game");});
+    }
+}
+
+// A small ceremonial crown: arched cap, cross, jewelled brow and pearl pendants.
+public sealed class ArchiveCrown : MaskableGraphic {
+    protected override void OnPopulateMesh(VertexHelper mesh){
+        mesh.Clear();
+        var gold=new Color32(226,181,96,255);var pearl=new Color32(255,235,192,255);
+        var silk=new Color32(126,46,66,255);
+        void Quad(float x,float y,float w,float h,Color32 ink){
+            int n=mesh.currentVertCount;
+            mesh.AddVert(new Vector2(x,y),ink,Vector2.zero);mesh.AddVert(new Vector2(x,y+h),ink,Vector2.zero);
+            mesh.AddVert(new Vector2(x+w,y+h),ink,Vector2.zero);mesh.AddVert(new Vector2(x+w,y),ink,Vector2.zero);
+            mesh.AddTriangle(n,n+1,n+2);mesh.AddTriangle(n,n+2,n+3);
+        }
+        void Arch(float width,float height,Color32 ink){
+            int n=mesh.currentVertCount;mesh.AddVert(new Vector2(0,-3),ink,Vector2.zero);
+            for(int i=0;i<=24;i++){
+                float angle=i*Mathf.PI/24;mesh.AddVert(new Vector2(width*Mathf.Cos(angle),-3+height*Mathf.Sin(angle)),ink,Vector2.zero);
+                if(i>0)mesh.AddTriangle(n,n+i+1,n+i);
+            }
+        }
+        Arch(15,15,gold);Arch(12,12,silk);
+        Quad(-1,-3,2,20,gold);Quad(-4,14,8,2,gold);Quad(-15,-7,30,5,gold);
+        for(int x=-10;x<=10;x+=5)Quad(x-1,-5,2,2,pearl);
+        foreach(int x in new[]{-14,13}){Quad(x,-12,1,7,gold);Quad(x-1,-15,3,4,pearl);}
     }
 }
 
 // Menu-only counterpart to the existing turn-action hint, without a time-cost emblem.
 // Disabled choices remain hoverable so their unlock requirements are discoverable.
 public sealed class CampaignChoiceTooltip:MonoBehaviour,IPointerEnterHandler,IPointerExitHandler,ISelectHandler,IDeselectHandler {
-    public string Hint;GameObject tip;static CampaignChoiceTooltip owner;
+    public bool LeftAlign; public string Hint;GameObject tip;static CampaignChoiceTooltip owner;
     public static void Attach(Selectable button,string hint){button.gameObject.AddComponent<CampaignChoiceTooltip>().Hint=hint;}
     public void OnPointerEnter(PointerEventData e){Show();}public void OnPointerExit(PointerEventData e){Hide();}
     public void OnSelect(BaseEventData e){Show();}public void OnDeselect(BaseEventData e){Hide();}
@@ -94,7 +243,7 @@ public sealed class CampaignChoiceTooltip:MonoBehaviour,IPointerEnterHandler,IPo
         var rect=tip.GetComponent<RectTransform>();rect.anchorMin=rect.anchorMax=new Vector2(.5f,.5f);
         var parent=(RectTransform)canvas.transform;var area=parent.rect;const float margin=12,padding=18,gap=10;
         float width=Mathf.Min(560,area.width-2*margin);
-        var label=CampaignHUD.Label(tip.transform,Hint,Vector2.zero,Vector2.one,21);label.alignment=TextAlignmentOptions.Center;label.enableWordWrapping=true;label.raycastTarget=false;
+        var label=CampaignHUD.Label(tip.transform,Hint,Vector2.zero,Vector2.one,21);label.alignment=LeftAlign?TextAlignmentOptions.MidlineLeft:TextAlignmentOptions.Center;label.enableWordWrapping=true;label.raycastTarget=false;
         float height=Mathf.Min(area.height-2*margin,Mathf.Max(64,label.GetPreferredValues(Hint,width-2*padding,float.PositiveInfinity).y+28));
         rect.sizeDelta=new Vector2(width,height);label.rectTransform.offsetMin=new Vector2(padding,14);label.rectTransform.offsetMax=new Vector2(-padding,-14);
         var corners=new Vector3[4];((RectTransform)transform).GetWorldCorners(corners);var lower=(Vector2)parent.InverseTransformPoint(corners[0]);var upper=(Vector2)parent.InverseTransformPoint(corners[2]);

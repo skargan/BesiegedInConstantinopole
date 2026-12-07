@@ -115,6 +115,11 @@ public class AssaultUI : UIWindowFam
             var rect=GetComponent<RectTransform>();rect.anchorMin=Vector2.zero;rect.anchorMax=new Vector2(1,.88f);rect.offsetMin=rect.offsetMax=Vector2.zero;
             var background=GetComponent<Image>();if(background!=null){background.sprite=null;background.color=Color.black;}
             activityView=new OttomanActivityView(transform,procedeToAssaultResult);
+            // These panels share the retired report's parent in the campaign scene.
+            // Keep their original buttons and callbacks reachable after the report closes.
+            wallsHeldMessage.transform.SetParent(transform,false);
+            wallsOverwhelmedChoice.transform.SetParent(transform,false);
+            assaultAftermathMessage.transform.SetParent(transform,false);
         }
         activityView.Show(AI.Instance.WasAssault);
     }

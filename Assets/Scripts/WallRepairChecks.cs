@@ -110,7 +110,7 @@ public static class WallRepairChecks
                 Check(WallRepairRules.TryRepair("fOuterWall", n, out report) && Near(VariableSingleton.GetFloatVariable("fOuterWall") * 100, 50 + expected), "actual output for " + n + " engineers");
             }
             Fixture(30, .976f);
-            Check(WallRepairRules.TryRepair("fOuterWall", 3, out report) && Near(VariableSingleton.GetFloatVariable("fOuterWall"), 1) && report.Contains("+" + 2.4f.ToString("0.##") + " points"), "actual overrepair caps precisely and reports fractional gain");
+            Check(WallRepairRules.TryRepair("fOuterWall", 3, out report) && Near(VariableSingleton.GetFloatVariable("fOuterWall"), 1) && report.Contains("+" + 2.4f.ToString("0") + " points"), "actual overrepair caps precisely and reports whole-point gain");
 
             Fixture(); DateTime assigned = VariableSingleton.GetDate(); UnityEngine.Random.InitState(seeds[0]);
             WallRepairRules.TryRepair("fOuterWall", 10, out report);

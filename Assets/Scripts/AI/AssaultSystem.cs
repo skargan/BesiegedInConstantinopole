@@ -87,13 +87,13 @@ public class AssaultSystem : MonoBehaviour
         else{VariableSingleton.ChangeBool("bSiegeTower",false);VariableSingleton.ChangeBool("bBatteringRam",false);}
         playerLossDisplay.SetLossesInfo(infantryLoss,archerLoss,cavalryLoss,VarangiansDeployed,isWallHeld);
         StageReport="<b>1 · THE APPROACH</b>  "+attackerNumbers.ToString("N0")+" attackers\n"+
-            "Moat: "+moat.ToString("N0")+" · Archers: "+arrows.ToString("N0")+" ("+ranged.ToString("0.##")+" each)\n"+
-            "Cannons: "+guns.ToString("N0")+" ("+CannonLethality.ToString("0.##")+" each) · Greek fire: "+fire.ToString("N0")+"\n"+
+            "Moat: "+moat.ToString("N0")+" · Archers: "+arrows.ToString("N0")+" ("+ranged.ToString("0%")+" each)\n"+
+            "Cannons: "+guns.ToString("N0")+" ("+CannonLethality.ToString("0%")+" each) · Greek fire: "+fire.ToString("N0")+"\n"+
             "Reached the wall: "+reached.ToString("N0")+"\n\n<b>2 · AT THE WALL</b>\n"+
-            "Infantry: "+infantryPower.ToString("N0")+" ("+foot.ToString("0.##")+" each) · Cavalry: "+cavalryPower.ToString("N0")+"\n"+
-            "Guard: "+guards.ToString("N0")+" · Fighting variation: "+ourRoll.ToString("+0;-0;0")+" · Command ×"+command.ToString("0.##")+"\n"+
+            "Infantry: "+infantryPower.ToString("N0")+" ("+foot.ToString("0%")+" each) · Cavalry: "+cavalryPower.ToString("N0")+"\n"+
+            "Guard: "+guards.ToString("N0")+" · Fighting variation: "+ourRoll.ToString("+0;-0;0")+" · Command "+command.ToString("0%")+"\n"+
             "\n<b>3 · THE PRICE</b>\n"+
-            "Enemy lethality: "+enemyLethality.ToString("0.##")+" × "+reached+" reaching the wall\n"+
+            "Enemy lethality: "+enemyLethality.ToString("0%")+" × "+reached+" reaching the wall\n"+
             "Variation: "+enemyRoll.ToString("+0;-0;0")+" · Defender exposure: "+(exposure*100).ToString("0")+"%\n"+
             "<i>Contributions are calculated before rounding and caps. Enemy losses cannot exceed the attacking wave; exposure falls as wall integrity rises.</i>";
         LossReport="<b>OUR LOSSES</b>\nInfantry  "+infantryLoss+"\nArchers  "+archerLoss+"\nCavalry  "+cavalryLoss+"\nVarangian Guard  "+VarangiansDeployed+"\n\n<b>ENEMY LOSSES</b>\n"+enemyLoss.ToString("N0")+" of "+attackerNumbers.ToString("N0")+" attackers\n\n"+(isWallHeld?"The defenders held the wall.":"The defenders withdrew.")+"\n\n"+medical;

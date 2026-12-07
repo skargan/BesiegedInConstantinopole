@@ -54,7 +54,12 @@ public partial class CouncilUI
                     peers.Add(LocationHotspot.Create(painting.transform, SenateGroups[i], outline, select));
             }
             if (i == 4)
+            {
+                var guards = peers[peers.Count-1];
+                guards.Opening = SenateHotspots.GuardGap;
+                if (!autonomous) guards.ReservedTarget = SenateHotspots.Hand;
                 peers.Add(LocationHotspot.Create(painting.transform, SenateGroups[i], SenateHotspots.Flag, select));
+            }
             if (peers.Count > 1)
             {
                 var outlines = peers.ToArray();
@@ -64,7 +69,7 @@ public partial class CouncilUI
         LocationHotspot.Create(painting.transform,"Research tower",SenateHotspots.Tower,()=>{Technologies();ControlSingleton.Instance.ReturnAction=ShowSenate;});
         LocationHotspot.Create(painting.transform,"Shipyard",SenateHotspots.Shipyard,()=>Shipyard(ShowSenate));
         LocationHotspot.Create(painting.transform,"Hagia Sophia",SenateHotspots.Cathedral,()=>{HagiaSophia();ControlSingleton.Instance.ReturnAction=ShowSenate;});
-        // Later sibling wins this small overlap, leaving the rest of the envoy selectable.
+        // The hand has its own action. The delegation excludes that region from hit testing.
         if (!autonomous) LocationHotspot.Create(painting.transform,"Bribe the podestà",SenateHotspots.Hand,()=>{
             GalataMenu(0);ControlSingleton.Instance.ReturnAction=ShowSenate;
             var back=screen.transform.Find("Galata desk/Galata return").GetComponent<Button>();

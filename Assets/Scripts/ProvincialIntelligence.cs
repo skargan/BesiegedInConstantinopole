@@ -31,7 +31,7 @@ public static class ProvincialIntelligence
                 case 1:return "A letter arrives folded inside a merchant's account. Your agent has reached the provincial contacts. A grain clerk will talk, provided the names of his family never reach the Sultan's men.";
                 case 2:return "The clerk's figures tell a second story beneath the first: missing grain, invented carts, a captain paid twice. Your agent sends copies. One secret gained; the depot's routine is now known.";
                 case 3:return "Before dawn, the forwarding yard burns. The miller saves his daughter; the quartermaster saves his seal. Neither saves the grain. The loss will be felt when the next convoy reaches the siege camp.";
-                case 4:return "The rendezvous is empty. A boy delivers the agreed sign, but it has been drawn backwards. Your agent abandons the operation and remains in hiding. Nothing has been gained.";
+                case 4:return "The rendezvous is empty. A boy delivers the agreed sign, but it has been drawn backwards. Your agent abandons the operation and remains in hiding.";
                 case 5:return "A merchant returns with a ring sewn into his cuff. The agent who wore it will send no more letters. The grain clerk and his family have vanished from their lodgings.";
                 case 6:return "Your agent returns, thinner and quieter. The provincial assignment is closed; one agent is restored to the camp network.";
                 default:return "No report received. Send an agent to establish provincial contacts.";

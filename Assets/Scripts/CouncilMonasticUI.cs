@@ -8,7 +8,6 @@ public partial class CouncilUI
     void MonasticResearchPanel()
     {
         var card=MedicalCard("Monastic Research",new Vector2(.025f,.245f),new Vector2(.975f,.78f));
-        MedicalText(card.transform,"Recover knowledge from manuscripts and neglected works.",new Vector2(.03f,.88f),new Vector2(.97f,.98f),22);
         MedicalText(card.transform,MonasticResearch.Progress+" / "+MonasticResearch.Rules.ProgressPerSecret+" toward the next Secret · +"+MonasticResearch.DailyProgress+" / day",new Vector2(.03f,.80f),new Vector2(.97f,.88f),22);
         var track=CampaignHUD.Panel(card.transform,"Research progress",new Vector2(.035f,.755f),new Vector2(.965f,.78f));
         track.GetComponent<Image>().color=new Color(.04f,.08f,.12f);track.GetComponent<Image>().raycastTarget=false;

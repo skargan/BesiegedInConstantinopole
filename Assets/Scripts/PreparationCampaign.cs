@@ -25,12 +25,11 @@ public static class PreparationCampaign
     {
         switch(turn){case 0:return "story0";case 3:return "prepFortress";case 5:return "story3";case 11:return "story1";case 12:return "story5";case 15:return "story22";case 16:return "story23";default:return null;}
     }
-    public static bool Listed(int index)=>Nodes[index]!="story18";
+    public static bool Listed(int index)=>Nodes[index]!="story18" && Nodes[index]!="prepNaval";
     public static string Unavailable(int index,int achievements=-1)
     {
         if(index<0||index>=Nodes.Length)return "Unknown preparation";
         if(!Listed(index))return "Under review";
-        if(Nodes[index]=="prepNaval")return "Under development";
         if(!Active||VariableSingleton.HasSiegeStarted()||!Flexible(VariableSingleton.Turn))return "Not a selectable preparation month";
         if(I("iPrepDone"+index)>0)return "Already completed";
         int count=achievements<0?CareerCount:achievements;

@@ -19,7 +19,7 @@ public static class CampaignStatistics
 
     public static string Number(long value) => value.ToString("N0", CultureInfo.InvariantCulture);
     public static readonly Stat[] Header = {
-        new Stat("Emperor's health","Health","fHealth","The Emperor's health, not the health of the city's population."),
+        new Stat("Emperor’s vitality","Vitality","fHealth","Orders and wounds draw on the Emperor’s vitality. Rest restores 5–10 points. At zero, the Emperor dies."),
         new Stat("Gold","Gold","iMoney","Treasury available for purchases, labour and orders."),
         new Stat("Population","People","population","Individual inhabitants. Recruitment and daily food needs are based on this population."),
         new Stat("Materials","Materials","iMaterials","Construction supplies available for repairs and other works."),

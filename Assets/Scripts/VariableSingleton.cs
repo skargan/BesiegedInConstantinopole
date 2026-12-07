@@ -459,6 +459,9 @@ public class VariableSingleton : MonoBehaviour
         iDict["iCampAlert"] = 0; // Saves from before the alert system start at zero.
         foreach (var pair in data.ints) iDict[pair.key] = pair.value;
         NeutraliseRetiredFactions();
+        // Older campaigns began without Sphrantzes until the wardrobe audience. Preserve recorded removals.
+        if (!bDict["bCharDiplomat4"] && !data.ints.Any(v=>v.key=="iCourtState4" && v.value!=0) && !KjoldCourtOrders.Sentenced(4))
+            ChangeBool("bCharDiplomat4",true);
         // Repair the old closed starting flag in pre-fortress preparation saves.
         if (PreparationCampaign.Active && GetDate() < PreparationCampaign.RumeliOperational)
             ChangeBool("bStraitsOpen", true);

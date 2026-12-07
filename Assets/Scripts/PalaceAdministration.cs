@@ -8,10 +8,10 @@ public static class PalaceAdministration
     static readonly string[] Keys={"iMoney","iMaterials","iAmmunition","iSecrets","iInfantry","iArchers","iCavalry","iVarangians","iShips","iCannons","iEngineers","iHealers","iEnvoys"};
     static readonly string[] Names={"Gold","Materials","Ammunition","Secrets","Infantry","Archers","Cavalry","Varangian Guard","Warships","Cannons","Engineers","Monks","Envoys"};
     static Dictionary<string,int> balances;
-    static double provisions;
+    static long provisions;
     static readonly List<string> orders=new List<string>();
     public static void Reset(){balances=null;orders.Clear();}
-    public static void Baseline(){balances=Keys.ToDictionary(k=>k,k=>DailyLifeEvents.I(k));provisions=SharedProvisions.Stock(SharedProvisions.City);orders.Clear();}
+    public static void Baseline(){balances=Keys.ToDictionary(k=>k,k=>DailyLifeEvents.I(k));provisions=SharedProvisions.WholeShown(SharedProvisions.Stock(SharedProvisions.City));orders.Clear();}
     public static void RecordOrder(string title,string detail){if(!VariableSingleton.IsInitialized)return;if(balances==null)Baseline();orders.Add(title+(string.IsNullOrEmpty(detail)?"":" — "+detail));Checkpoint();}
     public static void Checkpoint(){
         if(!VariableSingleton.IsInitialized)return;if(balances==null){Baseline();return;}
@@ -20,8 +20,8 @@ public static class PalaceAdministration
             long delta=(long)DailyLifeEvents.I(Keys[i])-balances[Keys[i]];
             if(delta!=0)lines.Add(Names[i]+": "+(delta>0?"+":"")+delta.ToString("N0"));
         }
-        double food=SharedProvisions.Stock(SharedProvisions.City)-provisions;
-        if(Math.Abs(food)>.0000005)lines.Add("Provisions: "+(food>0?"+":"")+SharedProvisions.Format(food));
+        long food=SharedProvisions.WholeShown(SharedProvisions.Stock(SharedProvisions.City))-provisions;
+        if(food!=0)lines.Add("Provisions: "+(food>0?"+":"")+SharedProvisions.Format(food));
         if(lines.Count>0)DecisionJournal.Record("administration-"+VariableSingleton.Turn+"-"+DecisionJournal.Entries.Count,"Palace accounts",string.Join("\n",lines));
         Baseline();
     }

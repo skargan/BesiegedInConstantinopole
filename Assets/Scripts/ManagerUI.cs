@@ -84,7 +84,7 @@ public class ManagerUI : UIWindowFam
         var combat=FindObjectOfType<AssaultSystem>(true);
         for(int i=0;i<specialists.Length;i++) {
             var label=specialists[i];label.gameObject.name="Specialist lethality";label.fontSize=20;
-            label.text=i==0?"Lethality\n×"+combat.GuardLethality.ToString("0.##"):i==1?"Lethality\n×"+combat.CannonLethality.ToString("0.##"):"Fleet\norders";
+            label.text=i==0?"Lethality\n"+combat.GuardLethality.ToString("0%"):i==1?"Lethality\n"+combat.CannonLethality.ToString("0%"):"Fleet\norders";
             if(i==2){
                 var fleet=label.GetComponentInParent<UnityEngine.UI.Button>(true);
                 if(fleet==null){
@@ -121,7 +121,7 @@ public class ManagerUI : UIWindowFam
     }
 
     public const string MilitaryExplanation =
-        "<b>Lethality</b>\nLethality measures the killing power of each soldier. More men give you greater strength; training and equipment make each man more effective. For the same troop type in the same conditions, ×1 provides twice the killing power of ×0.5. This is its contribution to combat, not a guaranteed number of kills. Deployment, losses, commanders and the phase of battle determine how much of that strength reaches the enemy. The displayed value includes training and relevant technologies.\n\n"+
+        "<b>Lethality</b>\nLethality measures the killing power of each soldier. More men give you greater strength; training and equipment make each man more effective. For the same troop type in the same conditions, 100% provides twice the killing power of 50%. This is its contribution to combat, not a guaranteed number of kills. Deployment, losses, commanders and the phase of battle determine how much of that strength reaches the enemy. The displayed value includes training and relevant technologies.\n\n"+
         "<b>Infantry — hold the line</b>\nInfantry meets the attackers who reach the walls and bears the brunt of the fighting. These men usually suffer the largest share of close-combat losses. Keep enough at the threatened wall to withstand repeated attacks; better training helps them kill more of the enemy once battle is joined.\n\n"+
         "<b>Archers — break the approach</b>\nArchers are your principal source of damage while the enemy approaches. Their volleys thin the ranks before hand-to-hand fighting begins, leaving fewer attackers for the infantry to face. Protect them from bombardment: every archer lost weakens the volleys still to come.\n\n"+
         "<b>Cavalry — strike beyond the gates</b>\nMounted troops serve in raids and charges when events offer the opportunity. To use them in a wall assault, enable Dismount cavalry under Garrison. Fighting on foot halves their displayed lethality; Dismounted Champions restores its full value. Cavalry kept mounted remains outside the wall-assault force.\n\n"+

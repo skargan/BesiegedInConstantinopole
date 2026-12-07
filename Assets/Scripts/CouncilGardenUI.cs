@@ -7,6 +7,14 @@ public partial class CouncilUI
     {
         if(person==GardenConversations.Kjold){KjoldTalk(topic==0?0:topic==1?2:1);return;}
         if(!GardenConversations.Available(person)){Location(conversationLocation);return;}
+        if(person==KjoldCourtOrders.Storyteller){
+            Open("Shaherezade","The storyteller");ControlSingleton.Instance.ReturnAction=()=>Location(conversationLocation);FitConversation();
+            CharacterPortraits.Draw(body,person,new Vector2(.025f,.12f),new Vector2(.29f,.97f));
+            string greeting=DailyLifeEvents.I("iShahStatus")==7
+                ?"She turns a letter face down. ‘Your secretary has given me a beautiful hand, Majesty. I had to copy the whole thing out again. The man who taught me my letters would know at once I never wrote it.’"
+                :"She keeps her place in the green book with one finger. ‘Yesterday I let the fox get away. A little girl in the kitchens made me go back three pages and catch him properly. Where did we leave off, Majesty?’";
+            ConversationText(greeting,new Vector2(.32f,.05f),new Vector2(.96f,.97f));return;
+        }
         if(person==ChurchCourt.Gennadios){Open("Gennadios Scholarios","Tell me about yourself");ControlSingleton.Instance.ReturnAction=()=>Location(conversationLocation);FitConversation();CharacterPortraits.Draw(body,203,new Vector2(.025f,.12f),new Vector2(.29f,.97f));ConversationText(ChurchCourt.Biography,new Vector2(.32f,.05f),new Vector2(.96f,.97f));return;}
         Open(GardenConversations.Name(person),new[]{"In the Palace","In the palace garden","In Hagia Sophia"}[conversationLocation]);ControlSingleton.Instance.ReturnAction=()=>Location(conversationLocation);FitConversation();
         CharacterPortraits.Draw(body,person,new Vector2(.025f,.35f),new Vector2(.29f,.97f));
@@ -59,7 +67,7 @@ public partial class CouncilUI
     }
     public void IntelligenceBriefing()
     {
-        Open("Reading the enemy's actions","The reported action is what happened. The council assessment explains its implications.");
+        Open("Reading the enemy's actions","");
         ControlSingleton.Instance.ReturnAction=Overview;BodyHeight(700);
         CampaignHUD.Explanation(body,SiegeIntelligenceBriefing.Text(),new Vector2(.04f,.08f),new Vector2(.96f,.96f),26);
     }

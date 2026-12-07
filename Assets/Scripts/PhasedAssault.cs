@@ -90,7 +90,7 @@ public sealed class PhasedAssault
     public void FireGun(float quality) {
         if(Stage!=Phase.Approach||GunResolved)return;GunResolved=true;
         float multiplier=Mathf.Clamp(GunFactor*(1+quality),.75f,1.25f);int killed=Hit(Mathf.RoundToInt(GunBudget*multiplier));
-        Journal.Add("Cannon shot: "+killed+" enemy losses; gun output ×"+multiplier.ToString("0.00")+". This spends the assault's existing gun allocation.");
+        Journal.Add("Cannon shot: "+killed+" enemy losses; gun output "+multiplier.ToString("0%")+". This spends the assault's existing gun allocation.");
     }
     public void FireAtScreens(){if(Stage!=Phase.Approach||GunResolved||!ArrowScreens||Cannons<=0||Ammo<=0)return;ArrowScreens=false;GunResolved=true;int killed=Hit(Mathf.RoundToInt(GunBudget*.5f));Journal.Add("Cannons shatter the arrow shields: "+killed+" enemy losses; full archer effect restored. The assault gun allocation is spent.");}
     public void Sortie(int strength,float exposure) {
@@ -129,7 +129,7 @@ public sealed class PhasedAssault
         float damage=(FootBudget*FootFactor*strength+CavalryBudget*(InitialCavalry==0?0:(float)Cavalry/InitialCavalry)+SortieBonus)/3f*(Frontline?1.08f:1);
         int personal=Frontline?PersonalBudget/3+(Round<PersonalBudget%3?1:0):0;
         int slain=Hit(Mathf.RoundToInt(damage)+personal);Round++;
-        Journal.Add("Contact "+Round+": "+slain+" enemy dead; "+loss+" defenders lost in the clash. "+engaged+" attackers engaged at lethality "+lethality.ToString("0.##")+", exposure "+(exposure*100).ToString("0")+"%; "+EnemyLeft+" attackers remain.");
+        Journal.Add("Contact "+Round+": "+slain+" enemy dead; "+loss+" defenders lost in the clash. "+engaged+" attackers engaged at lethality "+lethality.ToString("0%")+", exposure "+(exposure*100).ToString("0")+"%; "+EnemyLeft+" attackers remain.");
     }
     public void AssignReserve(int left) {
         if(Stage!=Phase.Contact||ReserveAssigned)return;ReserveAssigned=true;Reserve=Mathf.Clamp(left,0,100);
@@ -143,12 +143,12 @@ public sealed class PhasedAssault
         int damage=reckless?random.Next(15,41):random.Next(3,11);
         damage=Mathf.Min(damage, reckless?Health:Health-1);Health-=damage;
         if(reckless)PressureRelief+=8;
-        Journal.Add(reckless?"You lead the countercharge: health −"+damage+", pressure −8. This was a potentially fatal choice.":"The guard escorts you out: health −"+damage+". You survive.");
+        Journal.Add(reckless?"You lead the countercharge: vitality −"+damage+", pressure −8. This was a potentially fatal choice.":"The guard escorts you out: vitality −"+damage+". You survive.");
     }
     public void CompleteDuel(bool won,int wounds) {
         if(Stage!=Phase.Contact||EmergencyResolved||Health<=0)return;EmergencyResolved=true;
         int loss=Mathf.Min(Health-1,Mathf.Clamp(wounds,0,20));Health-=loss;if(won)PressureRelief+=8;
-        Journal.Add("Personal duel: "+(won?"passage held":"guard intervened")+", health lost "+loss+".");
+        Journal.Add("Personal duel: "+(won?"passage held":"guard intervened")+", vitality lost "+loss+".");
     }
     public void Resolve(bool deploy) {
         if(Finished || (EnemyLeft>0 && (Stage!=Phase.Contact || Round<3)))return;

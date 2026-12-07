@@ -127,7 +127,7 @@ public static class WallRepairRules
             : "No engineers awaiting ordinary recuperation.";
         report = "The masons secure the new stonework before the enemy's next attack.\n\n"
             + "Engineers assigned: " + engineers + ".\n"
-            + "Integrity restored: +" + (after - plan.Before).ToString("0.##") + " points (" + plan.Before.ToString("0.##") + "% → " + after.ToString("0.##") + "%).\n"
+            + "Integrity restored: +" + (after - plan.Before).ToString("0") + " points (" + plan.Before.ToString("0") + "% → " + after.ToString("0") + "%).\n"
             + "Spent: " + plan.Gold.ToString("N0") + " gold; " + plan.Materials + " materials.\n\n"
             + casualty + "\n" + recovery;
         return true;

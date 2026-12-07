@@ -36,7 +36,7 @@ public class WarTheatreUI : MonoBehaviour
     bool provinces=true,allies=true; int viewMode; public int ViewMode=>viewMode; float zoom=1; Vector2 fit;
     const string HoverHint="";
     public static bool Close(){if(root==null)return false;root.SetActive(false);Destroy(root);root=null;return true;}
-    public static bool Back(){if(!Close())return false;returnToOrigin?.Invoke();return true;}
+    public static bool Back(){if(root==null || !root.activeSelf || !Close())return false;returnToOrigin?.Invoke();return true;}
     public static void Show()=>Show("Imperial Council",()=>FindObjectOfType<CouncilUI>(true).ReturnToImperialCouncil());
     public static void Reopen()
     {
@@ -53,7 +53,7 @@ public class WarTheatreUI : MonoBehaviour
         title.alignment=TextAlignmentOptions.Center;
         CampaignHUD.MakeButton(root.transform,returnLabel,new Vector2(.025f,.94f),new Vector2(.20f,.99f),()=>Back());
         if(returnLabel!="Imperial Council")CampaignHUD.MakeButton(root.transform,"Imperial Council",new Vector2(.21f,.94f),new Vector2(.37f,.99f),()=>{Close();FindObjectOfType<CouncilUI>(true).ReturnToImperialCouncil();});
-        CampaignHUD.MakeButton(root.transform,"Campaign menu",new Vector2(.84f,.955f),new Vector2(.975f,.995f),()=>{Close();CampaignHUD.Instance.TogglePause();});
+        CampaignHUD.MakeButton(root.transform,"Campaign menu",new Vector2(.84f,.955f),new Vector2(.975f,.995f),()=>CampaignHUD.Instance.PauseMap(root));
         var date=CampaignHUD.Label(root.transform,VariableSingleton.GetDate().ToString("d MMM yyyy"),new Vector2(.84f,.929f),new Vector2(.975f,.955f),18);date.alignment=TextAlignmentOptions.Center;
         var selector=CampaignHUD.MakeButton(root.transform,"All territories",new Vector2(.025f,.875f),new Vector2(.235f,.925f),()=>{});selector.name="Map view selector";
         selector.onClick.AddListener(()=>{ui.viewMode=(ui.viewMode+1)%4;ui.provinces=ui.viewMode!=2;ui.allies=ui.viewMode!=1;selector.GetComponentInChildren<TMP_Text>().text=new[]{"All territories","Ottoman provinces","Non-Ottoman Powers","Court religion"}[ui.viewMode];ui.Draw();ui.Clear(ui.detail);if(ui.viewMode==3)ui.ReligionLegend();});

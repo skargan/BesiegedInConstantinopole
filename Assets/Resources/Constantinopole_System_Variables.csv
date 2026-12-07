@@ -40,7 +40,7 @@ bCharWarrior0,FALSE
 bCharAdmiral1,FALSE
 bCharAdministrator2,TRUE
 bCharNomad3,FALSE
-bCharDiplomat4,FALSE
+bCharDiplomat4,TRUE
 bCharArtillerist5,FALSE
 bCharArchitect6,FALSE
 bCharCardinal7,FALSE

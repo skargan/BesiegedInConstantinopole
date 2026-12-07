@@ -180,6 +180,14 @@ namespace Yarn.Unity
             tags=tags??Array.Empty<string>();
             string Tag(string name)=>tags.FirstOrDefault(t=>t.StartsWith(name+":",StringComparison.Ordinal))?.Substring(name.Length+1).Replace("__"," · ").Replace('_',' ');
             string body=FocusNote.Replace(source,"").Trim();
+            // Yarn expands these figures in the localized line before we lay out the card.
+            int previewStart=body.IndexOf(" | ",StringComparison.Ordinal);
+            string livePreview=null;
+            if(previewStart>=0)
+            {
+                livePreview=body.Substring(previewStart+3);
+                body=body.Substring(0,previewStart);
+            }
             string cost=Tag("cost");
             body=CostNote.Replace(body,m=>{if(cost==null)cost=m.Groups["cost"].Value.Trim();return "";});
             body=SpendSentence.Replace(body,m=>{if(cost==null)cost=m.Groups["cost"].Value.Trim();return "";}).Trim();
@@ -214,6 +222,8 @@ namespace Yarn.Unity
             string probability=Tag("odds");
             int odds=probability=="rumeli"?PreparationCampaign.RumeliChance():
                 probability=="naval"?NavalState.VictoryChance:
+                probability=="vanguard"?Math.Min(100,DailyLifeEvents.I("iCavalry")/10+10):
+                probability=="charge"?Math.Min(100,DailyLifeEvents.I("iCavalry")/10+20):
                 int.TryParse(probability,out int fixedOdds)?fixedOdds:-1;
             string chance=odds>=0?ChanceWord(odds):null;
             string detail=Tag("inspect");
@@ -224,6 +234,7 @@ namespace Yarn.Unity
             var commitments=new List<string>();
             if(available)
             {
+                if(!string.IsNullOrEmpty(livePreview))commitments.Add(livePreview);
                 if(cost!=null)cost=string.Join(" · ",cost.Split(new[]{" · "},StringSplitOptions.RemoveEmptyEntries).Where(term=>!MentionsTerm(body,term)));
                 if(!string.IsNullOrEmpty(cost))commitments.Add("<b>Cost</b> · "+Regex.Replace(cost,@"(?<![\d,])\d{4,}(?![\d,])",m=>long.TryParse(m.Value,out long amount)?amount.ToString("N0"):m.Value));
                 string reward=Tag("reward");

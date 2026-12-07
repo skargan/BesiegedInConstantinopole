@@ -22,10 +22,11 @@ public static class EventDecisionHistory
         public void Line(string text){prose+=(prose.Length>0?"\n\n":"")+text;}
         public void Options(DialogueOption[] options){
             pending=new Stage{narrative=prose};prose="";
-            foreach(var option in options)pending.choices.Add(new Choice{text=option.Line.Text.Text});
+            foreach(var option in options)pending.choices.Add(new Choice{text=OrderText(option.Line.Text.Text)});
             record.stages.Add(pending);
         }
         public void Choose(string text){
+            text=OrderText(text);
             if(pending==null){pending=new Stage{narrative=prose};prose="";pending.choices.Add(new Choice{text=text});record.stages.Add(pending);}
             bool found=false;foreach(var choice in pending.choices){choice.chosen=!found&&choice.text==text;found|=choice.chosen;}
             if(!found)pending.choices.Add(new Choice{text=text,chosen=true});pending=null;
@@ -38,6 +39,10 @@ public static class EventDecisionHistory
             string id=Prefix+VariableSingleton.Turn+"-"+record.node+"-"+DecisionJournal.Entries.Count;
             DecisionJournal.Record(id,title,JsonUtility.ToJson(record),true);finishedId=id;return id;
         }
+    }
+    internal static string OrderText(string text){
+        int separator=text?.IndexOf(" | ",StringComparison.Ordinal)??-1;
+        return separator<0?text:text.Substring(0,separator);
     }
     public static Record Read(DecisionJournal.Entry entry){
         if(entry==null||entry.id==null||!entry.id.StartsWith(Prefix))return null;

@@ -134,7 +134,7 @@ public sealed class CompactMilitaryCapture : MonoBehaviour
             var labels=desk.GetComponentsInChildren<TMP_Text>();
             foreach(var label in labels)label.ForceMeshUpdate();
             Check(labels.All(t=>!t.isTextOverflowing),"Mission "+mission+" text fits at "+width);
-            Check(labels.Any(t=>t.text=="6 warships · Entire fleet")&&labels.Any(t=>t.text==(mission==3?"No routine reports":"In 14–21 active siege days")),"Mission "+mission+" shows commitment and report timing");
+            Check(labels.Any(t=>t.text=="6 warships · Entire fleet")&&(mission==3?!labels.Any(t=>t.text=="First report"):labels.Any(t=>t.text=="In 14–21 active siege days")),"Mission "+mission+" shows commitment and report timing");
             Check(FindButton(desk,"Confirm mission").GetComponent<TurnActionButton>()!=null,"Confirmation keeps the hourglass");
             Capture("fleet-review-"+mission+"-"+width+".png");
             FindButton(desk,"Cancel").onClick.Invoke();
@@ -146,7 +146,7 @@ public sealed class CompactMilitaryCapture : MonoBehaviour
     }
     IEnumerator ReleaseCouncilChecks(CouncilUI council)
     {
-        Check(Application.version=="49"&&CouncilUI.BuildLabel.StartsWith("Version 49"),"Windows player and menu both identify Version 49");
+        Check(Application.version=="50"&&CouncilUI.BuildLabel.StartsWith("Version 50"),"Windows player and menu both identify Version 50");
         Check(Resources.Load<Texture2D>("UI/CouncilGuide/opening-focus")!=null,"Rest guide opening illustration is packaged");
         foreach(var open in new Action[]{council.Infirmary,council.MonasticResearchView}){
             open();

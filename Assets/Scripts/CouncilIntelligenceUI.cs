@@ -7,7 +7,7 @@ public partial class CouncilUI
     // Presentation only: the existing mission and intelligence rules remain authoritative.
     private void IntelligenceMenu(bool operations)
     {
-        var desk=MilitaryCanvas("Spies and intelligence","intelligence","Reports from the camp. Orders from the shadows.");
+        var desk=MilitaryCanvas("Spies and intelligence","intelligence","");
         int agents=CouncilActions.Int("iSpies");
         var network=CampaignHUD.Panel(desk.transform,"Intelligence network",new Vector2(.025f,.72f),new Vector2(.975f,.98f));
         ImperialTheme.Panel(network,false);
@@ -28,6 +28,7 @@ public partial class CouncilUI
         orders.name="Intelligence operations tab";
         var selected=operations?orders:reports;selected.interactable=false;var selectionColours=selected.colors;selectionColours.disabledColor=new Color(.72f,.58f,.34f);selected.colors=selectionColours;
         if(operations){
+            CouncilMusic.Intrigue(screen);
             var paymentLabel=IntelligenceText(desk.transform,"PAY WITH",new Vector2(.46f,.63f),new Vector2(.59f,.705f),18);
             paymentLabel.alignment=TextAlignmentOptions.Center;
             var gold=IntelligenceButton(desk.transform,"1,000 gold",new Vector2(.59f,.63f),new Vector2(.79f,.705f),()=>{paySecret=false;IntelligenceMenu(true);});gold.name="Spy payment gold";
@@ -100,7 +101,7 @@ public partial class CouncilUI
             var count=IntelligenceText(row.transform,CouncilActions.Int(EspionageSystem.ArmyKeys[i]).ToString("N0"),new Vector2(.72f,.06f),new Vector2(.965f,.94f),22);
             count.alignment=TextAlignmentOptions.MidlineRight;count.enableWordWrapping=false;
         }
-        var button=IntelligenceButton(panel,"View troop details",new Vector2(.05f,.045f),new Vector2(.95f,.165f),()=>EnemyTroops(Spies));
+        var button=IntelligenceButton(panel,"Assault strengths",new Vector2(.05f,.045f),new Vector2(.95f,.165f),()=>EnemyTroops(Spies));
         button.name="Intelligence troop details";
     }
 
@@ -110,14 +111,15 @@ public partial class CouncilUI
         area.GetComponent<Image>().color=Color.clear;area.GetComponent<Image>().raycastTarget=false;
         for(int i=0;i<CouncilActions.SpyOrders.Length;i++){
             int mission=i;float left=i%2*.51f,top=1-i/2*.335f;
-            var card=CampaignHUD.Panel(area.transform,"Spy mission "+i,new Vector2(left,top-.32f),new Vector2(left+.49f,top));
-            ImperialTheme.Panel(card,false);
-            IntelligenceText(card.transform,CouncilActions.SpyOrders[i],new Vector2(.025f,.76f),new Vector2(.975f,.97f),23);
-            IntelligenceText(card.transform,CouncilActions.SpyEffects[i],new Vector2(.025f,.47f),new Vector2(.975f,.75f),20);
-            IntelligenceText(card.transform,"Agent loss risk "+EspionageSystem.LossChance(i).ToString("0.#")+"% · Alert "+(i==3?"unchanged":"+"+EspionageSystem.AlertGain[i]),new Vector2(.025f,.30f),new Vector2(.975f,.46f),18);
             string reason=SpyMissionUnavailable(i);
-            var review=IntelligenceButton(card.transform,reason??("Review · "+(paySecret?"1 secret":"1,000 gold")),new Vector2(.025f,.04f),new Vector2(.975f,.28f),()=>{if(mission==5)ReviewDisruption();else ReviewSpyMission(mission);});
-            review.name="Review spy mission "+i;review.interactable=reason==null;
+            var card=IntelligenceButton(area.transform,"",new Vector2(left,top-.32f),new Vector2(left+.49f,top),()=>{if(mission==5)ReviewDisruption();else ReviewSpyMission(mission);});
+            card.interactable=reason==null;card.name="Review spy mission "+i;
+            IntelligenceText(card.transform,CouncilActions.SpyOrders[i],new Vector2(.04f,.68f),new Vector2(.96f,.96f),23);
+            IntelligenceText(card.transform,CouncilActions.SpyEffects[i],new Vector2(.04f,.34f),new Vector2(.96f,.67f),20);
+            string terms=(paySecret?"1 secret":"1,000 gold")+" · Agent risk "+EspionageSystem.LossChance(i).ToString("0")+"%";
+            if(i!=3)terms+=" · Alert +"+EspionageSystem.AlertGain[i];
+            IntelligenceText(card.transform,reason??terms,new Vector2(.04f,.04f),new Vector2(.96f,.33f),18);
+
         }
     }
 
@@ -133,6 +135,7 @@ public partial class CouncilUI
     {
         bool useSecret=paySecret;
         Open(CouncilActions.SpyOrders[mission],EspionageSystem.Descriptions[mission]);
+        CouncilMusic.Intrigue(screen);
         ControlSingleton.Instance.ReturnAction=()=>IntelligenceMenu(true);
         var scroll=body.parent.GetComponent<ScrollRect>();
         if(scroll.verticalScrollbar!=null)scroll.verticalScrollbar.gameObject.SetActive(false);
@@ -142,7 +145,7 @@ public partial class CouncilUI
         IntelligenceText(review.transform,"EXPECTED EFFECT",new Vector2(.04f,.82f),new Vector2(.96f,.96f),24);
         IntelligenceText(review.transform,CouncilActions.SpyEffects[mission],new Vector2(.04f,.57f),new Vector2(.96f,.82f),28);
         IntelligenceText(review.transform,"Cost: "+(useSecret?"1 secret":"1,000 gold"),new Vector2(.04f,.40f),new Vector2(.96f,.56f),25);
-        IntelligenceText(review.transform,"Risk of losing an agent: "+EspionageSystem.LossChance(mission).ToString("0.#")+"%\nCamp alert: "+(mission==3?"unchanged":"+"+EspionageSystem.AlertGain[mission]+" points")+". Higher alert increases the risk of future missions.",new Vector2(.04f,.09f),new Vector2(.96f,.39f),23);
+        IntelligenceText(review.transform,"Risk of losing an agent: "+EspionageSystem.LossChance(mission).ToString("0")+"%\nCamp alert: "+(mission==3?"unchanged":"+"+EspionageSystem.AlertGain[mission]+" points")+". Higher alert increases the risk of future missions.",new Vector2(.04f,.09f),new Vector2(.96f,.39f),23);
         bool submitted=false;
         var cancel=IntelligenceButton(screen.transform,"Cancel",new Vector2(.10f,.115f),new Vector2(.46f,.205f),()=>IntelligenceMenu(true));cancel.name="Cancel spy mission";
         var confirm=IntelligenceButton(screen.transform,"Confirm operation",new Vector2(.54f,.115f),new Vector2(.90f,.205f),()=>{

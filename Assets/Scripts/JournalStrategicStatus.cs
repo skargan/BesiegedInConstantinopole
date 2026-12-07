@@ -16,22 +16,38 @@ public static class JournalStrategicStatus
         }
     }
     public static List<Indicator> Read(){
-        int galata=PreparationCampaign.GalataState;
-        int shortageDays=DailyLifeEvents.I("iHungerDays");
+        return Rows(key=>DailyLifeEvents.I(key), VariableSingleton.GetBoolVariable, id=>DecisionJournal.Entries.Any(e=>e.id==id),
+            UnionPosition, SharedProvisions.Stock("cityPenalty"));
+    }
+    public static string SavedBriefing(VariableSingleton.CampaignSave save){
+        var numbers=save.ints.ToDictionary(v=>v.key,v=>v.value);
+        int Number(string key,int fallback=0)=>numbers.TryGetValue(key,out var value)?value:fallback;
+        bool Flag(string key)=>save.bools.Any(v=>v.key==key&&v.value);
+        bool Recorded(string id)=>save.journal!=null&&save.journal.Any(e=>e.id==id);
+        int focus=Number("iFocus",-1), religion=Number("iReligion");
+        string union=religion==1?"Implemented":religion==2?"Symbolic":Recorded("union-of-florence")||save.turn>11?"Rejected":"Undecided";
+        var rows=Rows(k=>Number(k),Flag,Recorded,union,Number("iProvisionStock_cityPenalty")+Number("iProvisionPart_cityPenalty")/1000000d);
+        return "Siege focus · "+(focus>=0&&focus<FocusIcon.Names.Length?FocusIcon.Names[focus]:"Undecided")+
+            "\nCommander · "+CourtRoster.CommanderName(Number("iCommander",-1))+"\n\n"+
+            string.Join("\n",rows.Take(10).Select(r=>r.Name+" · "+r.Status));
+    }
+    static List<Indicator> Rows(System.Func<string,int> number,System.Func<string,bool> flag,System.Func<string,bool> recorded,string union,double penalty){
+        int galata=number("iGalataState"),shortageDays=number("iHungerDays");
+        var dominance=NavalState.CompareFleets(number("iShips"),number("iTurkShips"));
         string foodStatus=shortageDays==0?"No shortages":
-            "Shortage day "+shortageDays+" · Public morale −"+SharedProvisions.Format(SharedProvisions.Stock("cityPenalty"))+" points";
+            "Shortage day "+shortageDays+" · Public morale −"+SharedProvisions.Format(penalty)+" points";
         var rows=new List<Indicator>{
             new Indicator("food","Food situation",foodStatus),
-            new Indicator("bosphorus","Bosphorus Passage",VariableSingleton.GetBoolVariable("bStraitsOpen")?"Open":"Closed"),
-            new Indicator("chain","Golden Horn Chain",VariableSingleton.GetBoolVariable("bGoldenHornChain")?"Present":"Absent"),
+            new Indicator("bosphorus","Bosphorus Passage",flag("bStraitsOpen")?"Open":"Closed"),
+            new Indicator("chain","Golden Horn Chain",flag("bGoldenHornChain")?"Present":"Absent"),
             new Indicator("galata","Galata Alignment",galata==3?"Pro-Ottoman":galata==1||galata==2?"Pro-Emperor":"Neutral"),
-            new Indicator("union","Union of Florence",UnionPosition),
-            new Indicator("sea","Sea Dominance",NavalState.Dominance==NavalState.Control.Imperial?"Imperial Fleet":NavalState.Dominance==NavalState.Control.Ottoman?"Ottoman Fleet":"Contested")
+            new Indicator("union","Union of Florence",union),
+            new Indicator("sea","Sea Dominance",dominance==NavalState.Control.Imperial?"Imperial Fleet":dominance==NavalState.Control.Ottoman?"Ottoman Fleet":"Contested")
         };
-        bool battalion=DailyLifeEvents.I("iTurkishBattalionCreated")>0;
-        if(battalion||DecisionJournal.Entries.Any(e=>e.id=="turkish_battalion_created"))rows.Add(new Indicator("battalion","Turkish Mercenary Battalion",battalion?"Active":"Inactive"));
-        if(IonianDiplomacy.Shelter)rows.Add(new Indicator("shelter","Ionian Refugee Shelter","Secured"));
-        if(IonianDiplomacy.Exile)rows.Add(new Indicator("refuge","Personal Refuge","Secured"));
+        bool battalion=number("iTurkishBattalionCreated")>0;
+        if(battalion||recorded("turkish_battalion_created"))rows.Add(new Indicator("battalion","Turkish Mercenary Battalion",battalion?"Active":"Inactive"));
+        if(number("iDiplomacyIonianShelter")>0)rows.Add(new Indicator("shelter","Ionian Refugee Shelter","Secured"));
+        if(number("iDiplomacyIonianExile")>0)rows.Add(new Indicator("refuge","Personal Refuge","Secured"));
         return rows;
     }
 }

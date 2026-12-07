@@ -41,7 +41,6 @@ public partial class CouncilUI
             CandarOrderButton(1,"Purchase a secret · 2,000",CandarDiplomacy.SecretReason,.40f);
             CandarOrderButton(2,"Disrupt Ottoman preparations · 2,500",CandarDiplomacy.DisruptionReason,.27f);
         }
-        CandarLabel(candarDesk,"No banners. No promises of friendship. Only business.",new Vector2(.04f,.105f),new Vector2(.96f,.245f),19);
         CandarPlainButton(candarDesk,"War Beyond the Walls",new Vector2(.20f,.025f),new Vector2(.80f,.09f),ReturnToTheatre);
     }
     void CandarCharacter(Transform painting,bool hasCandarPainting)
@@ -73,12 +72,12 @@ public partial class CouncilUI
     void CandarReview(int order)
     {
         string title=order==0?"Ransom Christian captives":order==1?"Purchase a secret":"Disrupt Ottoman preparations";
-        string terms=order==0?"Pay 3,000 gold. A rescued group arrives immediately; every row is rolled independently.\n\nAlways: 20–60 infantry, 15–30 archers.\n50% each: 1–5 cavalry, 1–5 engineers, 1–5 monks.\n5%: one envoy.\n10%: 1–3 Varangian guards.\n\nTotal rescued population: 150–300 people, including every volunteer listed above. Volunteers are not counted twice.\n\nIf paid today, next captive convoy: "+VariableSingleton.GetDate().AddDays(CandarDiplomacy.ReplenishmentDays).ToString("d MMM yyyy")+" (seven calendar days after payment).":order==1?"Pay 2,000 gold to receive one distinct secret immediately.\n\nThere are three named secrets in this campaign. A purchased secret is never sold to you again.\n\nSecrets remaining: "+CandarDiplomacy.SecretsRemaining+".":"Pay 2,500 gold. The next eligible Ottoman tactical operation is postponed by one calendar day, then resumes.\n\nFood consumption and naval pressure continue. Emergency resupply, an advance through a fallen wall, awaiting orders and reinforcement notices are excluded. No completed attack is undone.\n\nIf paid today, next payment available: "+VariableSingleton.GetDate().AddDays(CandarDiplomacy.ReplenishmentDays).ToString("d MMM yyyy")+" (seven calendar days after payment). A previous disruption must also have been used.";
+        string terms=order==0?"Pay 3,000 gold. A rescued group arrives immediately; every row is rolled independently.\n\nAlways: 20–60 infantry, 15–30 archers.\n50% each: 1–5 cavalry, 1–5 engineers, 1–5 monks.\n5%: one envoy.\n10%: 1–3 Varangian guards.\n\n150–300 people in all, including the volunteers above.\n\nIf paid today, next captive convoy: "+VariableSingleton.GetDate().AddDays(CandarDiplomacy.ReplenishmentDays).ToString("d MMM yyyy")+" (seven calendar days after payment).":order==1?"Pay 2,000 gold to receive one distinct secret immediately.\n\nThere are three named secrets in this campaign. A purchased secret is never sold to you again.\n\nSecrets remaining: "+CandarDiplomacy.SecretsRemaining+".":"Pay 2,500 gold. The next eligible Ottoman tactical operation is postponed by one calendar day, then resumes.\n\nFood consumption and naval pressure continue. Emergency resupply, an advance through a fallen wall, awaiting orders and reinforcement notices are excluded. No completed attack is undone.\n\nIf paid today, next payment available: "+VariableSingleton.GetDate().AddDays(CandarDiplomacy.ReplenishmentDays).ToString("d MMM yyyy")+" (seven calendar days after payment). A previous disruption must also have been used.";
         CandarPage();ClearCandarDesk();
         CandarLabel(candarDesk,title,new Vector2(.04f,.875f),new Vector2(.96f,.975f),27);
         CandarScroll(candarDesk,terms+"\n\nThis transaction does not advance the day.",new Vector2(.04f,.29f),new Vector2(.96f,.855f),21);
         string reason=CandarReason(order);
-        var reasonLabel=CandarLabel(candarDesk,reason??"Review the terms before paying.",new Vector2(.04f,.17f),new Vector2(.96f,.275f),18);
+        var reasonLabel=CandarLabel(candarDesk,reason??"",new Vector2(.04f,.17f),new Vector2(.96f,.275f),18);
         bool submitted=false;
         var confirm=CandarPlainButton(candarDesk,"Confirm payment",new Vector2(.04f,.09f),new Vector2(.96f,.16f),()=>{
             if(submitted)return;string report;bool ok=order==0?CandarDiplomacy.Ransom(out report):order==1?CandarDiplomacy.PurchaseSecret(out report):CandarDiplomacy.Disrupt(out report);
@@ -100,7 +99,7 @@ public partial class CouncilUI
     {
         CandarPage();ClearCandarDesk();
         CandarLabel(candarDesk,"A Door Left Unbarred",new Vector2(.04f,.87f),new Vector2(.96f,.975f),27);
-        CandarScroll(candarDesk,"İsmail Bey expects Mehmed to take Constantinople. Yet an emperor who survives might prove useful—and a sultan without enemies might prove dangerous. Through Orhan’s intermediaries, a discreet understanding becomes possible. No banners, no promises of friendship. Only business.\n\nYour intermediaries await the imperial reply.",new Vector2(.04f,.25f),new Vector2(.96f,.85f),23);
+        CandarScroll(candarDesk,"İsmail Bey expects Mehmed to take Constantinople. Yet an emperor who survives might prove useful—and a sultan without enemies might prove dangerous. Through Orhan’s intermediaries, a discreet understanding becomes possible.\n\nYour intermediaries await the imperial reply.",new Vector2(.04f,.25f),new Vector2(.96f,.85f),23);
         bool submitted=false;
         CandarPlainButton(candarDesk,"Then let us speak discreetly.",new Vector2(.04f,.13f),new Vector2(.96f,.22f),()=>{
             if(submitted)return;bool ok=CandarDiplomacy.OpenNegotiations(out var report);if(ok){submitted=true;VariableSingleton.Instance.Save();}CandarReport(report);

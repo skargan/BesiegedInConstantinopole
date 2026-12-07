@@ -25,7 +25,7 @@ public static class EventOutcome
 
         {"iBalkans","Ottoman Balkan troops"},{"iBazouks","Ottoman irregulars"},{"iJanissaries","Janissaries"},{"iFood","Ottoman provisions"},
 
-        {"fHealth","Emperor's health"},{"fOuterWall","Theodosian Wall"},{"fMiddleWall","Constantinian Wall"},{"fInnerWall","Severan Wall"},
+        {"fHealth","Emperor's vitality"},{"fOuterWall","Theodosian Wall"},{"fMiddleWall","Constantinian Wall"},{"fInnerWall","Severan Wall"},
 
         {"fMoat","Moat integrity"},{"fNobleRep","Noble support"},{"fPeopleRep","Public morale"},{"fPriestRep","Clergy support"},{"fTroopRep","Army morale"},
 
@@ -61,8 +61,8 @@ public static class EventOutcome
         report.Append(PopulationAccounting.Report(before,after));
         foreach(string food in new[]{SharedProvisions.City,SharedProvisions.Camp}) {
             if(food==SharedProvisions.Camp&&DailyLifeEvents.I("iSpies")<3)continue;
-            double prior=FoodBalance(before,food),current=FoodBalance(after,food),delta=current-prior;
-            if(System.Math.Abs(delta)>.0000005)report.AppendLine(Name(food)+": "+Delta(food,delta,(delta>0?"+":"")+SharedProvisions.Format(delta))+"  →  now "+SharedProvisions.Format(current));
+            double prior=FoodBalance(before,food),current=FoodBalance(after,food),delta=SharedProvisions.WholeShown(current)-SharedProvisions.WholeShown(prior);
+            if(delta!=0)report.AppendLine(Name(food)+": "+Delta(food,delta,(delta>0?"+":"")+SharedProvisions.Format(delta))+"  →  now "+SharedProvisions.Format(current));
         }
 
         var ints=before.ints.ToDictionary(v=>v.key,v=>v.value);
@@ -90,8 +90,9 @@ public static class EventOutcome
             if (v.key.StartsWith(goodwillPrefix) && int.TryParse(v.key.Substring(goodwillPrefix.Length), out int country)
                 && country >= 0 && country < CountryDiplomacy.Definitions.Length)
             {
-                float difference = (v.value - old) / 100f;
-                report.AppendLine(CountryDiplomacy.Definitions[country].Name + " goodwill: " + Delta(v.key,difference,difference.ToString("+0.##;-0.##;0")) + " → now " + (v.value / 100f).ToString("0.##"));
+                long difference = SharedProvisions.WholeShown(v.value / 100d) - SharedProvisions.WholeShown(old / 100d);
+                if (difference == 0) continue;
+                report.AppendLine(CountryDiplomacy.Definitions[country].Name + " goodwill: " + Delta(v.key,difference,difference.ToString("+0;-0;0")) + " → now " + SharedProvisions.Format(v.value / 100d));
                 continue;
             }
             if(v.key=="iRumeliRecon" && v.value==1){report.AppendLine("Fortress plans secured");continue;}
@@ -126,11 +127,12 @@ public static class EventOutcome
 
             if(v.key.EndsWith("Quality")) {
                 float improvement=v.value-old;
-                report.AppendLine(Name(v.key)+": "+Delta(v.key,improvement,(improvement>0?"+":"")+improvement.ToString("0.##"))+" → now "+v.value.ToString("0.##")+"× lethality");continue;
+                report.AppendLine(Name(v.key)+": "+Delta(v.key,improvement,(improvement>0?"+":"")+improvement.ToString("0%"))+" → now "+v.value.ToString("0%")+" lethality");continue;
             }
-            float delta=(v.value-old)*100;
+            long delta=SharedProvisions.WholeShown(v.value*100)-SharedProvisions.WholeShown(old*100);
+            if(delta==0)continue;
 
-            report.AppendLine(Name(v.key)+": "+Delta(v.key,delta,(delta>0?"+":"")+delta.ToString("0.#")+" points")+"  →  now "+(v.value*100).ToString("0.#")+"%");
+            report.AppendLine(Name(v.key)+": "+Delta(v.key,delta,(delta>0?"+":"")+delta.ToString("0")+" points")+"  →  now "+SharedProvisions.Format(v.value*100)+"%");
 
         }
 

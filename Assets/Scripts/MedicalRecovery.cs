@@ -22,6 +22,7 @@ public static class MedicalRecovery
     // Ordinary meals are already counted in city population; this is the extra treatment ration.
     public static double DailyProvisionNeed => Math.Min(Total,Capacity)/20d;
     public static int TreatableToday => Math.Min(Math.Min(Total,Capacity),(int)Math.Min(int.MaxValue,Math.Floor(SharedProvisions.Stock(SharedProvisions.City)*20d+.0000001)));
+    public static string CareCostText => DailyProvisionNeed > 0 && DailyProvisionNeed < 1 ? "under 1" : SharedProvisions.Format(DailyProvisionNeed);
     public static double LastProvisionCost => SharedProvisions.Stock("medicalLastCost");
     public static int QueuedMonks { get {long n=0;foreach(var o in TrainingPool.Orders)if(o.unit=="iHealers")n+=o.quantity;return Bounded(n);} }
     public static int SoonestReturnDays { get {for(int d=1;d<=TreatmentDays;d++)for(int u=0;u<Units.Length;u++)if(I(PatientKey(u,d))>0)return d;return 0;} }
@@ -43,7 +44,7 @@ public static class MedicalRecovery
         "Patients closest to recovery are treated first. Waiting days do not count towards recovery.";
     public static string LastReport => I("iMedicalReportDay")==0?"No treatment report yet.":
         "Last treatment report · "+new DateTime((long)I("iMedicalReportDay")*TimeSpan.TicksPerDay).ToString("d MMM")+"\n"+
-        I("iMedicalLastTreated").ToString("N0")+" treated · "+I("iMedicalLastReturned").ToString("N0")+" returned · "+SharedProvisions.Format(LastProvisionCost)+" extra provisions"+
+        I("iMedicalLastTreated").ToString("N0")+" treated · "+I("iMedicalLastReturned").ToString("N0")+" returned · "+(LastProvisionCost > 0 && LastProvisionCost < 1 ? "under 1" : SharedProvisions.Format(LastProvisionCost))+" extra provisions"+
         (I("iMedicalLastWaiting")>0?" · "+I("iMedicalLastWaiting").ToString("N0")+" waiting":"");
 
     public static void ResetForRestore()

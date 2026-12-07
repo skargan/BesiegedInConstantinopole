@@ -3,6 +3,9 @@ using UnityEngine.UI;
 
 public partial class CouncilUI
 {
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+    internal System.Func<int,int> CaptureRoomVisitor;
+#endif
     private int conversationLocation=1;
     private static readonly Sprite[] locationPaintings=new Sprite[3];
     public void Palace()=>Location(0);
@@ -11,7 +14,7 @@ public partial class CouncilUI
     {
         string[] titles={"The Palace","The Palace Garden","Hagia Sophia"};
         string[] art={"palace-interior","palace-garden","hagia-sophia"};
-        string subtitle=place==2?PalaceLocations.VisitSanctuary():place==0?"Attend to your affairs, or step outside to meet your court.":"A little distance from the council table. You may continue issuing orders.";
+        string subtitle=place==2?PalaceLocations.VisitSanctuary():"";
         Open(titles[place],subtitle);
         body.parent.gameObject.SetActive(false);
         // Fit the entire painting; hotspots use its own coordinates at every window aspect ratio.
@@ -48,6 +51,9 @@ public partial class CouncilUI
         }
         LabelCouncilReturn("Imperial Council");
         int visitor=PalaceLocations.Visitor(place);
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        if(CaptureRoomVisitor!=null)visitor=CaptureRoomVisitor(place);
+#endif
         bool locationFigure=visitor>=0 && PalaceCourtFigure.TryCreate(holder.transform,visitor,place,()=>{conversationLocation=place;GardenTalk(visitor,0);});
         if(visitor>=0 && !locationFigure){
             var speak=CampaignHUD.MakeButton(holder.transform,GardenConversations.Name(visitor)+"\nSpeak",new Vector2(.05f,.07f),new Vector2(.33f,.24f),()=>{conversationLocation=place;GardenTalk(visitor,0);});

@@ -140,8 +140,15 @@ public static class CountryDiplomacy
     public static float FocusModifier=>DailyLifeEvents.I("iFocus")==4?10:0;
     public static float AdviserModifier=>CourtRoster.Bonus(4,10,20);
     public static float FinalChance(int i)=>!Valid(i)?0:Mathf.Round(Mathf.Clamp(Goodwill(i)+PolicyModifier(i)+FocusModifier+AdviserModifier+EventModifier(i),0,95)*100)/100f;
-    static string Signed(float value)=>value.ToString("+0.##;-0.##;0");
-    public static string ChanceBreakdown(int i)=>"Goodwill "+Goodwill(i).ToString("0.##")+" · Church policy "+Signed(PolicyModifier(i))+" · Focus "+Signed(FocusModifier)+" · Adviser "+Signed(AdviserModifier)+" · Events "+Signed(EventModifier(i))+" = "+FinalChance(i).ToString("0.##")+"% (maximum 95%).";
+    static string Signed(float value)=>value.ToString("+0;-0;0");
+    public static string ChanceBreakdown(int i){
+        string terms="Goodwill "+Goodwill(i).ToString("0");
+        void Include(string label,float value){if(value!=0)terms+=" · "+label+" "+Signed(value);}
+        Include("Church policy",PolicyModifier(i));Include("Focus",FocusModifier);
+        Include("Adviser",AdviserModifier);Include("Events",EventModifier(i));
+        return terms+" = "+FinalChance(i).ToString("0")+"% acceptance (maximum 95%)";
+    }
+
 
     public static int AvailableEnvoys{get{Ensure();return Math.Max(0,DailyLifeEvents.I("iEnvoys"));}}
     public static int AssignedEnvoys{get{Ensure();return Enumerable.Range(0,Definitions.Length).Count(i=>ReadEnvoy(i)>0);}}
@@ -153,7 +160,7 @@ public static class CountryDiplomacy
     {
         switch(EnvoyState(i)) {
             case EnvoyAssignment.Outbound:return "Travelling · arrives "+EnvoyDue(i).ToString("d MMM yyyy");
-            case EnvoyAssignment.Resident:return "Resident · +"+DailyGrowth(i).ToString("0.##")+" goodwill per day";
+            case EnvoyAssignment.Resident:return "Resident · +"+(DailyGrowth(i)*20).ToString("0")+" goodwill per 20 days";
             case EnvoyAssignment.Returning:return "Returning · home "+EnvoyDue(i).ToString("d MMM yyyy");
             default:return "No envoy assigned";
         }
@@ -179,7 +186,7 @@ public static class CountryDiplomacy
         report=GiftReason(i);if(report!=null)return false;
         VariableSingleton.ChangeInt("iMoney",-3000);float gain=ChangeGoodwill(i,10);int previous=ReadAttitude(i);
         if(previous<3&&UnityEngine.Random.Range(0,100)<50)Put(K("Attitude",i),previous+1);
-        report="Gifts to "+Definitions[i].Name+": 3,000 gold. Goodwill +"+gain.ToString("0.##")+"; now "+Goodwill(i).ToString("0.##")+". "+(ReadAttitude(i)>previous?"Attitude improves to "+Attitude(i)+".":"Attitude remains "+Attitude(i)+".");return true;
+        report="Gifts to "+Definitions[i].Name+": 3,000 gold. Goodwill +"+gain.ToString("0")+"; now "+Goodwill(i).ToString("0")+". "+(ReadAttitude(i)>previous?"Attitude improves to "+Attitude(i)+".":"Attitude remains "+Attitude(i)+".");return true;
     }
     static string RenewalField(bool war,string field)=>(war?"War":"Aid")+field;
     public static int RenewalDays(int i,bool war){Ensure();return I(K(RenewalField(war,"RenewDays"),i));}
@@ -194,7 +201,7 @@ public static class CountryDiplomacy
         if(RenewalDays(i,!war)>0)return "Your envoy must finish the other renewal project first";
         if(RenewalReady(i,war))return "A renewed request is already available";
         if(war) {if(!Definitions[i].WarEligible||ReadWar(i)!=1)return "A war appeal can be renewed after a refusal";}
-        else if(DailyLifeEvents.I("iAidState"+i)<2)return DailyLifeEvents.I("iAidState"+i)==1?"Wait until the committed aid arrives or is lost":"The initial aid request is still available";
+        else if(DailyLifeEvents.I("iAidState"+i)<2)return DailyLifeEvents.I("iAidState"+i)==1?"Wait until the committed aid arrives or is lost":"Request aid before renewing an appeal";
         return DailyLifeEvents.I("iMoney")<1000?"Requires 1,000 gold":null;
     }
     public static bool Renew(int i,bool war,out string report)

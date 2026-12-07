@@ -35,9 +35,7 @@ public static class AudioSettingsUI
         full=CampaignHUD.MakeButton(panel.transform,"Fullscreen",new Vector2(.43f,.76f),new Vector2(.675f,.83f),()=>{settings.SetFullscreen(true);full.GetComponentInChildren<TMP_Text>().text="Fullscreen · selected";window.GetComponentInChildren<TMP_Text>().text="Windowed";});
         window=CampaignHUD.MakeButton(panel.transform,"Windowed",new Vector2(.69f,.76f),new Vector2(.93f,.83f),()=>{settings.SetFullscreen(false);full.GetComponentInChildren<TMP_Text>().text="Fullscreen";window.GetComponentInChildren<TMP_Text>().text="Windowed · selected";});ImperialTheme.Button(full);ImperialTheme.Button(window);RefreshDisplay();
 
-        Heading("GAMEPLAY",.69f);RowLabel("Assault minigames",.61f);
-        var assault=Control(PhasedAssaultUI.ActiveMode?"Active · On":"Assisted · neutral",.61f,()=>{});assault.name="Assault minigames";
-        assault.onClick.AddListener(()=>{PhasedAssaultUI.ActiveMode=!PhasedAssaultUI.ActiveMode;assault.GetComponentInChildren<TMP_Text>().text=PhasedAssaultUI.ActiveMode?"Active · On":"Assisted · neutral";});
+        Heading("EFFECTS",.69f);
         RowLabel("Particles",.53f);var particles=Control(SceneParticles.Enabled?"On":"Off",.53f,()=>{});particles.name="Particles toggle";
         particles.onClick.AddListener(()=>{SceneParticles.Enabled=!SceneParticles.Enabled;particles.GetComponentInChildren<TMP_Text>().text=SceneParticles.Enabled?"On":"Off";});
 

@@ -38,14 +38,14 @@ public sealed class MilitarySelectionDesk:MonoBehaviour
             title.rectTransform.anchorMax=new Vector2(.49f,1);title.alignment=TextAlignmentOptions.MidlineLeft;
             var count=CampaignHUD.Label(button.transform,CouncilActions.Int(Keys[i]).ToString("N0"),new Vector2(.50f,.08f),new Vector2(.73f,.92f),23);count.alignment=TextAlignmentOptions.Center;count.raycastTarget=false;
             var system=FindObjectOfType<AssaultSystem>(true);
-            string lethality=i<3?"×"+TroopTraining.Lethality(i).ToString("0.##"):i==3&&system!=null?"×"+system.GuardLethality.ToString("0.##"):i==4&&system!=null?"×"+system.CannonLethality.ToString("0.##"):"—";
+            string lethality=i<3?TroopTraining.Lethality(i).ToString("0%"):i==3&&system!=null?system.GuardLethality.ToString("0%"):i==4&&system!=null?system.CannonLethality.ToString("0%"):"—";
             var rating=CampaignHUD.Label(button.transform,lethality,new Vector2(.75f,.08f),new Vector2(.97f,.92f),23);rating.alignment=TextAlignmentOptions.Center;rating.raycastTarget=false;
             if(i==selected){var colours=button.colors;colours.normalColor=new Color(1f,.78f,.36f);button.colors=colours;}
             button.name="Select military unit "+i;
         }
         Text(Names[selected],.04f,.35f,.96f,.42f,27);
         var combat=FindObjectOfType<AssaultSystem>(true);
-        Text(selected<3?"Lethality ×"+TroopTraining.Lethality(selected).ToString("0.##"):selected==5?"Manage missions, harbour defence and shipyards in Fleet management.":"Lethality ×"+(selected==3?combat.GuardLethality:combat.CannonLethality).ToString("0.##"),.04f,.255f,.96f,.35f,21);
+        Text(selected<3?"Lethality "+TroopTraining.Lethality(selected).ToString("0%"):selected==5?"Manage missions, harbour defence and shipyards in Fleet management.":"Lethality "+(selected==3?combat.GuardLethality:combat.CannonLethality).ToString("0%"),.04f,.255f,.96f,.35f,21);
         CampaignHUD.MakeButton(pane,selected<4?"Train "+Names[selected]:"Build "+Names[selected],new Vector2(.04f,.18f),new Vector2(.48f,.25f),()=>{gameObject.SetActive(false);CouncilUI.For(manager).RecruitmentOrder(selected,()=>manager.BringUpTroopsUI());});
         CampaignHUD.MakeButton(pane,"Upgrades",new Vector2(.52f,.18f),new Vector2(.96f,.25f),()=>{if(upgrades.Length>selected)upgrades[selected].onClick.Invoke();});
         CampaignHUD.MakeButton(pane,"Lethality & unit roles",new Vector2(.04f,.105f),new Vector2(.48f,.17f),()=>CampaignHUD.Instance.ShowReport("Lethality and unit roles",ManagerUI.MilitaryExplanation,()=>CampaignHUD.Instance.DismissReport()));

@@ -55,39 +55,43 @@ public sealed class ProvincialConflictUI : MonoBehaviour
     static void Overview()
     {
         var p=P;var c=p.Config;
+        var forces=p.Present.ToArray();
         SceneBackdrop.Apply(root,"Provinces/"+p.Id);
         var panel=new GameObject("Province inspection",typeof(RectTransform),typeof(Image));
         panel.transform.SetParent(root.transform,false);
-        var rect=panel.GetComponent<RectTransform>();rect.anchorMin=new Vector2(.33f,.02f);rect.anchorMax=new Vector2(.985f,.895f);rect.offsetMin=rect.offsetMax=Vector2.zero;
+        var rect=panel.GetComponent<RectTransform>();rect.anchorMin=forces.Length==0?new Vector2(.52f,.10f):new Vector2(.41f,.035f);rect.anchorMax=new Vector2(.985f,forces.Length==0?.79f:.895f);rect.offsetMin=rect.offsetMax=Vector2.zero;
         ImperialTheme.Panel(panel,false);panel.GetComponent<Image>().color=new Color(.018f,.043f,.063f,.94f);
         var heading=CampaignHUD.Panel(root.transform,"Province heading",new Vector2(.02f,.905f),new Vector2(.985f,.99f));heading.GetComponent<Image>().color=new Color(.018f,.043f,.063f,.9f);
         heading.transform.SetSiblingIndex(1);
         overviewSurface=panel.transform;
-        Text(ProvinceCampaign.Status(p.Id),.035f,.85f,.93f,.05f,21);
-        Text("Authority  "+p.Authority+" / "+p.Ceiling+"\nResistance  "+p.Resistance+"\nWealth  "+p.Wealth+"%",.04f,.66f,.29f,.17f,25);
-        Text("Ottoman garrison\n"+(p.Known?p.Garrison.ToString("N0")+" / "+c.Garrison.ToString("N0"):"Exact strength unknown")+"\nNon-Ottoman territory  "+(p.TotalControl/100f).ToString("0.##")+"%",.35f,.66f,.29f,.17f,24);
-        string economy="Economic importance: "+string.Join(", ",new[]{c.FoodDays>0?"food":null,c.Recruits>0?"recruits":null,c.Ships>0?"shipbuilding":null,c.Cannons>0?"artillery":null,c.Gold>0?"revenue":null}.Where(x=>x!=null));
-        Text(economy+"\n"+(p.Known||!p.Hostile?
-            "Food reserve: "+SharedProvisions.Format(p.FoodReserve)+" provisions\n"+
-            "Fortnightly capacity: "+SharedProvisions.Format(c.FortnightlyProvisions*p.Wealth/100d)+" provisions\n"+
-            "Base output: "+c.Recruits+" troops · "+c.Gold+" gold · "+c.Cannons+" cannons · "+c.Ships+" ships":
-            "Send a resident agent for exact enemy strengths and local supply figures."),.66f,.64f,.30f,.19f,18);
-        Text("Provincial armies",.04f,.59f,.92f,.05f,25);
-        var forces=p.Present.ToArray();if(forces.Length==0)Text("No rebel or allied army is present.",.04f,.49f,.92f,.07f);
-        else {
+        bool peaceful=forces.Length==0;
+        Text(ProvinceCampaign.Status(p.Id),.045f,.84f,.91f,.12f,28);
+        Text("Authority   "+p.Authority+" / "+p.Ceiling+"\nResistance   "+p.Resistance+"\nWealth   "+p.Wealth+"%",.045f,.62f,.44f,.21f,23);
+        var garrison=Text("Ottoman garrison\n"+(p.Known?p.Garrison.ToString("N0")+" troops":"Strength unknown")+
+            (p.TotalControl>0?"\nNon-Ottoman control   "+(p.TotalControl/100f).ToString("0")+"%":""),.53f,.62f,.43f,.21f,22);
+        if(!p.Known){garrison.raycastTarget=true;garrison.gameObject.AddComponent<CampaignChoiceTooltip>().Hint="A resident agent can report garrison strength and local supplies.";}
+        string output=string.Join(", ",new[]{c.FoodDays>0?"food":null,c.Recruits>0?"recruits":null,c.Ships>0?"ships":null,c.Cannons>0?"artillery":null,c.Gold>0?"gold":null}.Where(x=>x!=null));
+        if(output.Length>0){
+            var supply=Text("Local output   "+output,.045f,peaceful?.43f:.565f,.91f,.07f,21);
+            supply.raycastTarget=true;
+            supply.gameObject.AddComponent<CampaignChoiceTooltip>().Hint=p.Known||!p.Hostile
+                ?"Reserve: "+SharedProvisions.Format(p.FoodReserve)+" provisions. Fortnightly capacity: "+SharedProvisions.Format(c.FortnightlyProvisions*p.Wealth/100d)+". Base output: "+c.Recruits+" troops, "+c.Gold+" gold, "+c.Cannons+" cannons, "+c.Ships+" ships."
+                :"Assign a resident agent for local supply figures.";
+        }
+        if(!peaceful){
             int current=Array.FindIndex(forces,a=>a.Slot==armySlot);if(current<0)current=0;armySlot=forces[current].Slot;var a=forces[current];
-            Button("‹",.04f,.49f,.045f,.07f,()=>{armySlot=forces[(current+forces.Length-1)%forces.Length].Slot;Draw();});
-            Button("›",.91f,.49f,.045f,.07f,()=>{armySlot=forces[(current+1)%forces.Length].Slot;Draw();});
-            Text(a.Name+"  ·  "+a.Troops.ToString("N0")+" troops  ·  "+(a.Control/100f).ToString("0.##")+"% territory  ·  "+(current+1)+" / "+forces.Length,.11f,.49f,.77f,.07f,23);
+            if(forces.Length>1)Button("‹",.04f,.49f,.045f,.07f,()=>{armySlot=forces[(current+forces.Length-1)%forces.Length].Slot;Draw();});
+            if(forces.Length>1)Button("›",.91f,.49f,.045f,.07f,()=>{armySlot=forces[(current+1)%forces.Length].Slot;Draw();});
+            Text(a.Name+"  ·  "+a.Troops.ToString("N0")+" troops  ·  "+(a.Control/100f).ToString("0")+"% territory"+(forces.Length>1?"  ·  "+(current+1)+" / "+forces.Length:""),.11f,.49f,.77f,.07f,23);
             Text("Order: "+a.Stance+(a.Protected?" · Hidden Muster: "+Mathf.Max(0,p.Get("MusterUntil")-ProvincialWar.I("LastDay"))+" days remaining":"")+(a.Rebel?" · Recruit from Resistance":" · Committed replacements: "+ProvincialWar.I("Reserve"+a.Country)),.04f,.43f,.92f,.05f,20);
             string[] titles={"Gather Strength","Seek Battle","Capture Territory","Skirmish","Pillage","Hold position"};
             for(int i=0;i<6;i++){var order=(ProvincialWar.Order)i;string reason=ProvincialWar.OrderReason(a,order);Button(titles[i],.04f+(i%3)*.31f,.33f-(i/3)*.09f,.29f,.075f,()=>Commit(()=>ProvincialWar.GiveOrder(a,order,out _)),reason==null);}
             Text(a.Troops<ProvincialWar.Rules.MinimumArmy?"Below 1,000 troops: gather strength or defend; offensive orders are unavailable.":a.Protected?"Any offensive order ends Hidden Muster immediately.":"Orders persist. Territory claims strengthen an ally's claim at settlement.",.04f,.18f,.92f,.05f,18);
         }
-        Button("Launch rebellion · 1,000 troops",.04f,.09f,.32f,.07f,()=>Commit(()=>ProvincialWar.Launch(p.Id,out _)),ProvincialWar.LaunchReason(p)==null);
-        Button("Agent and network",.38f,.09f,.29f,.07f,()=>{Close();FindObjectOfType<CouncilUI>(true).ProvincialOperationsFor(p.Id);});
-        Button("Return to map",.69f,.09f,.27f,.07f,Exit);
-        Text(ProvincialWar.LaunchReason(p)??"Requires 30 Resistance. The founding army and Hidden Muster are available once per province.",.04f,.025f,.92f,.045f,17);
+        Button("Launch rebellion",.04f,.09f,.32f,peaceful?.12f:.07f,()=>Commit(()=>ProvincialWar.Launch(p.Id,out _)),ProvincialWar.LaunchReason(p)==null);
+        Button("Agent network",.38f,.09f,.29f,peaceful?.12f:.07f,()=>{Close();FindObjectOfType<CouncilUI>(true).ProvincialOperationsFor(p.Id);});
+        Button("Return to map",.69f,.09f,.27f,peaceful?.12f:.07f,Exit);
+        Text(ProvincialWar.LaunchReason(p)??"Raise 1,000 troops · Once per province",.04f,.025f,.92f,.045f,17);
     }
     static void Continuation()
     {

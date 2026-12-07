@@ -81,6 +81,12 @@ When changing persistent state, examine save/load behaviour and downstream conse
 
 Generated assets require traceable provenance, compatible formats and validation within the existing asset pipeline.
 
+### Painted hotspot tracing brief
+
+Trace the final in-game artwork at its native pixel size. Record the asset, dimensions and any variant or overlay offset. Put the control points on the visible edge of hair, hems, fingers, sleeves, footwear and carried objects, including both edges and endpoints of narrow staffs. Follow foreground occlusion and stop where an object disappears. Trace disconnected pieces separately and leave visible floor, stairs and sky between them. Where a silhouette encloses a gap, exclude it from both the hover and click area. Give nested actions exclusive hit regions. Use the fitted painting as the coordinate reference and derive hover and clicks from the same geometry.
+
+Review a one-pixel overlay on the source first, then inspect the normal glow and pointer behavior at two supported window sizes. Sweep along thin edges and between adjacent targets. Check state-dependent art, letterboxing, every component of grouped highlights and the destination of each click. Accept a trace when the contour stays on the visible edge through pose changes and narrow projections, gaps stay inactive, and a single target wins at every shared boundary. Fix consistent offset or scaling errors at the coordinate transform before adjusting individual vertices.
+
 ## 6. Reporting Protocol
 
 Use the following format for meaningful workstream updates and handovers:

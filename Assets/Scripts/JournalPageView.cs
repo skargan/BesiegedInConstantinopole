@@ -19,7 +19,7 @@ public static class JournalPageView
             .Where(e=>{var record=EventDecisionHistory.Read(e);return string.IsNullOrEmpty(record?.parent)||!DecisionJournal.Entries.Any(p=>p.id==record.parent);}).Reverse().ToArray();
         float width=((RectTransform)page).rect.width*.885f;float used=8;
         string lastDate=null;
-        if(entries.Length==0)AddText(content.transform,"No entries have yet been recorded.",ref used,width,24);
+        if(entries.Length==0)AddText(content.transform,"No entries yet.",ref used,width,24);
         foreach(var entry in entries){
             if(lastDate!=entry.date){AddText(content.transform,PalaceAdministration.Period(entry.date),ref used,width,25,true);lastDate=entry.date;}
             var record=EventDecisionHistory.Read(entry);

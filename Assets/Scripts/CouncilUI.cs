@@ -411,7 +411,7 @@ public partial class CouncilUI : MonoBehaviour
 
         ReviewCard(.06f,.48f,"COST","GOLD","−5,000","Current treasury: "+CouncilActions.Int("iMoney").ToString("N0"),new Color(.89f,.67f,.59f));
 
-        ReviewCard(.52f,.94f,"TRAINING",TroopTraining.Ranks[Mathf.Min(4,TroopTraining.Rank(unit)+1)].ToUpperInvariant(),"×"+TroopTraining.Base(unit).ToString("0.##")+" → ×"+TroopTraining.Next(unit).ToString("0.##"),"Ready "+VariableSingleton.GetDate().AddDays(5).ToString("d MMM yyyy"),new Color(.72f,.80f,.67f));
+        ReviewCard(.52f,.94f,"TRAINING",TroopTraining.Ranks[Mathf.Min(4,TroopTraining.Rank(unit)+1)].ToUpperInvariant(),TroopTraining.Base(unit).ToString("0%")+" → "+TroopTraining.Next(unit).ToString("0%"),"Ready "+VariableSingleton.GetDate().AddDays(5).ToString("d MMM yyyy"),new Color(.72f,.80f,.67f));
 
 
         notice=CampaignHUD.Label(screen.transform,"",new Vector2(.1f,.01f),new Vector2(.9f,.08f),21);
@@ -433,7 +433,7 @@ public partial class CouncilUI : MonoBehaviour
         ControlSingleton.Instance.ReturnAction=()=>{Hide();manager.BringUpTroopsUI();};
         var orders=new System.Collections.Generic.List<TrainingPool.Order>(TrainingPool.Orders);orders.Sort((a,b)=>a.readyDay.CompareTo(b.readyDay));
         var lines=new System.Collections.Generic.List<string>();
-        foreach(var o in orders)lines.Add(TrainingPool.OrderName(o)+" · "+o.quantity.ToString("N0")+"\nReady "+TrainingPool.ReadyDate(o).ToString("d MMM")+" · "+TrainingPool.Remaining(o)+" days"+(o.engineersReserved>0?" · "+o.engineersReserved+" engineers committed":""));
+        foreach(var o in orders)lines.Add(TrainingPool.OrderName(o)+" · "+o.quantity.ToString("N0")+"\nReady "+TrainingPool.ReadyDate(o).ToString("d MMM")+(lines.Count==0?" · in "+TrainingPool.Remaining(o)+" days":"")+(o.engineersReserved>0?" · "+o.engineersReserved+" engineers committed":""));
         for(int i=0;i<3;i++)if(TroopTraining.Due(i)>0){var ready=new DateTime((long)TroopTraining.Due(i)*TimeSpan.TicksPerDay);lines.Add(TroopTraining.Units[i]+" · advanced drills\nReady "+ready.ToString("d MMM"));}
         float height=Mathf.Max(620,90+lines.Count*100);BodyHeight(height+92);
         var queue=SpyPanel("Recruitment queue",0,height-8);var qr=queue.GetComponent<RectTransform>();qr.anchorMax=new Vector2(.51f,1);
@@ -476,6 +476,7 @@ public partial class CouncilUI : MonoBehaviour
         bool useSecret=paySecret;
 
         Open("Disrupt Ottoman preparations",EspionageSystem.Descriptions[5]);
+        CouncilMusic.Intrigue(screen);
 
         foreach(Transform child in screen.transform) child.gameObject.SetActive(false);
 
@@ -489,7 +490,7 @@ public partial class CouncilUI : MonoBehaviour
 
         ReviewCard(.52f,.94f,"BENEFIT","OPERATIONS DELAY","+1 siege day","Current delay: "+CouncilActions.Int("iEnemyDelay")+" days",new Color(.72f,.80f,.67f));
 
-        var terms=CampaignHUD.Explanation(screen.transform,"Enemy camp alert +20 points · Agent loss risk "+EspionageSystem.LossChance(5).ToString("0.#")+"%\nDelays accumulate and begin taking effect during the siege.",new Vector2(.06f,.23f),new Vector2(.94f,.37f),22);terms.alignment=TextAlignmentOptions.Center;
+        var terms=CampaignHUD.Explanation(screen.transform,"Enemy camp alert +20 points · Agent loss risk "+EspionageSystem.LossChance(5).ToString("0")+"%\nDelays accumulate and begin taking effect during the siege.",new Vector2(.06f,.23f),new Vector2(.94f,.37f),22);terms.alignment=TextAlignmentOptions.Center;
 
         notice=CampaignHUD.Label(screen.transform,"",new Vector2(.06f,.01f),new Vector2(.94f,.08f),21);
 
@@ -637,7 +638,7 @@ public partial class CouncilUI : MonoBehaviour
         for(int i=0;i<6;i++){int n=i;float x=i%2*.5f,y=.78f-i/2*.245f;var tile=CampaignHUD.Panel(body,names[i],new Vector2(x+.012f,y-.225f),new Vector2(x+.488f,y-.015f));ImperialTheme.Panel(tile,false);CampaignHUD.Label(tile.transform,names[i],new Vector2(.04f,.55f),new Vector2(.96f,.94f),25);CampaignHUD.MakeButton(tile.transform,i==5?"Choose an incident":"Launch practice",new Vector2(.04f,.07f),new Vector2(.96f,.48f),()=>{if(n==4)AssaultPractice.Duel();else if(n==5)AssaultIncidentPractice();else {AssaultPractice.ForcedIncident=-1;AssaultPractice.Launch(n);}});}
     }
     public void AssaultIncidentPractice(){
-        Open("Assault incident catalogue","Choose one of the 24 situations to force it into a practice assault. Campaign encounters still check actual equipment, troops and circumstances.");ControlSingleton.Instance.ReturnAction=AssaultPracticeMenu;BodyHeight(24*130);
+        Open("Assault incident catalogue","Choose one of the 24 situations to force it into a practice assault. These encounters run in development practice.");ControlSingleton.Instance.ReturnAction=AssaultPracticeMenu;BodyHeight(24*130);
         for(int i=0;i<AssaultIncidents.All.Length;i++){int n=i;var e=AssaultIncidents.All[i];var row=Row(i,130);CampaignHUD.Label(row.transform,(i+1)+" · "+e.Title+"\n"+e.Condition,new Vector2(.03f,.1f),new Vector2(.70f,.9f),24);CampaignHUD.MakeButton(row.transform,"Test incident",new Vector2(.75f,.15f),new Vector2(.97f,.85f),()=>{AssaultPractice.ForcedIncident=n;AssaultPractice.Launch(n==23?2:1);});}
     }
 
@@ -765,11 +766,59 @@ public partial class CouncilUI : MonoBehaviour
 
     public void Technologies() => ShowTechnologyDesk();
 
+    private void CourtBonuses(Transform row,int person,float left=.64f)
+    {
+        bool commanding=CouncilActions.Int("iCommander")==person;
+        bool harbourDefended=person!=1 || (CouncilActions.Int("iFleet")==3 && CouncilActions.Int("iShips")>0);
+        string passive=CourtRoster.CharacterBenefit(person);
+        string command=CourtRoster.CommanderBenefit(person);
+        switch(person){
+            case 1:
+                passive="Archers +5% lethality on harbour defence.";
+                command="Archers +15% lethality on harbour defence.";
+                break;
+            case 2:
+                passive="Wall repair gold cost −5%.";
+                command="Wall repair gold cost −15%.";
+                break;
+            case GardenConversations.Kjold:
+                passive="Bodyguard: 50% chance to intercept an assassin.";
+                command="Train 10 Varangians per period in 15 days.";
+                break;
+            case ChurchCourt.Gennadios:
+                passive="Daily sermon restores 1 support point.";
+                command="Daily sermon restores 3 support points.";
+                break;
+        }
+        void Line(string title,string effect,float bottom,bool active){
+            var label=CampaignHUD.Label(row,"<b>"+title+"</b>  —  "+effect,new Vector2(left,bottom),new Vector2(.97f,bottom+.27f),21);
+            label.color=active?new Color32(255,215,132,255):new Color32(187,194,201,255);
+            label.fontStyle=TMPro.FontStyles.Normal;
+            label.enableAutoSizing=true;
+            label.fontSizeMin=17;
+            label.fontSizeMax=21;
+        }
+        Line("Passive Bonus",passive,.62f,!commanding && harbourDefended);
+        Line("Commander Bonus",command,.33f,commanding && harbourDefended);
+    }
+
+    private void CourtSpeak(Transform row,int person,float left=.64f,float right=.97f)
+    {
+        int room=PalaceLocations.RoomFor(person);
+        var button=CampaignHUD.MakeButton(row,"Speak",new Vector2(left,.08f),new Vector2(right,.30f),()=>{
+            int destination=PalaceLocations.RoomFor(person);
+            if(destination>=0)Location(destination);
+            else Court();
+        });
+        button.interactable=room>=0;
+        CampaignChoiceTooltip.Attach(button,room<0?PalaceLocations.Away(person):new[]{"In the Palace","In the Palace Garden","In Hagia Sophia"}[room]);
+    }
+
     public void Court()
 
     {
 
-        Open("Blachernae Imperial Court","Serving advisers and officers");
+        Open("Blachernae Imperial Court","");
 
         ControlSingleton.Instance.ReturnAction=Diplomacy;
         LabelCouncilReturn("Diplomacy and Court");
@@ -792,13 +841,14 @@ public partial class CouncilUI : MonoBehaviour
 
             var row=Row(position++,230);IllustratedIdentity.Portrait(row.transform,i);
 
-            CampaignHUD.Label(row.transform,CourtRoster.Names[i],new Vector2(.20f,.74f),new Vector2(.98f,.98f),29);
+            CampaignHUD.Label(row.transform,CourtRoster.Names[i],new Vector2(.20f,.74f),new Vector2(.62f,.98f),29);
 
-            CampaignHUD.Label(row.transform,CourtRoster.Status(i)+" · Loyalty "+CouncilActions.Int("iLoyalty"+i)+" / 100",new Vector2(.20f,.53f),new Vector2(.98f,.75f),22);
+            CampaignHUD.Label(row.transform,CourtRoster.Status(i)+" · Loyalty "+CouncilActions.Int("iLoyalty"+i)+" / 100",new Vector2(.20f,.53f),new Vector2(.62f,.75f),22);
 
             CampaignHUD.Explanation(row.transform,CourtRoster.Roles[i]+"\n"+CourtRoster.Notes[i],new Vector2(.20f,.09f),new Vector2(.60f,.52f),22);
 
-            CampaignHUD.Label(row.transform,"<color=#E8C36F>"+CourtRoster.Abilities[i]+"</color>",new Vector2(.64f,.09f),new Vector2(.97f,.51f),23);
+            CourtBonuses(row.transform,i);
+            CourtSpeak(row.transform,i);
 
         }
 
@@ -806,14 +856,23 @@ public partial class CouncilUI : MonoBehaviour
         {
             var row=Row(position++,230);
             IllustratedIdentity.Portrait(row.transform,ChurchCourt.Gennadios);
-            CampaignHUD.Label(row.transform,"Gennadios Scholarios",new Vector2(.20f,.74f),new Vector2(.98f,.98f),29);
-            CampaignHUD.Label(row.transform,"In service · Loyalty "+DailyLifeEvents.I("iLoyalty203")+" / 100",new Vector2(.20f,.53f),new Vector2(.98f,.75f),22);
+            CampaignHUD.Label(row.transform,"Gennadios Scholarios",new Vector2(.20f,.74f),new Vector2(.62f,.98f),29);
+            CampaignHUD.Label(row.transform,"In service · Loyalty "+DailyLifeEvents.I("iLoyalty203")+" / 100",new Vector2(.20f,.53f),new Vector2(.62f,.75f),22);
             CampaignHUD.Explanation(row.transform,"Theologian and preacher\nHis daily sermon helps one group, favouring the one whose support is at least 10 points below the others.",new Vector2(.20f,.09f),new Vector2(.60f,.52f),22);
-            CampaignHUD.Label(row.transform,"<color=#E8C36F>Daily sermon: +1 support point, or +3 as commander.</color>",new Vector2(.64f,.35f),new Vector2(.97f,.53f),21);
-            CampaignHUD.MakeButton(row.transform,"Speak",new Vector2(.64f,.08f),new Vector2(.97f,.30f),()=>GardenTalk(ChurchCourt.Gennadios,0));
+            CourtBonuses(row.transform,ChurchCourt.Gennadios);
+            CourtSpeak(row.transform,ChurchCourt.Gennadios);
         }
         if(sentencedShah)CourtSentenceRow(KjoldCourtOrders.Storyteller,position++);
-        else if(shahServing) {var row=Row(position++,230);IllustratedIdentity.Portrait(row.transform,201);CampaignHUD.Label(row.transform,"Shaherezade — "+SultanGifts.Status+"\n\n"+SultanGifts.Note,new Vector2(.20f,.08f),new Vector2(.97f,.94f),25);}
+        else if(shahServing) {
+            var row=Row(position++,230);
+            IllustratedIdentity.Portrait(row.transform,KjoldCourtOrders.Storyteller);
+            CampaignHUD.Label(row.transform,"Shaherezade",new Vector2(.20f,.74f),new Vector2(.62f,.98f),29);
+            CampaignHUD.Label(row.transform,SultanGifts.Status,new Vector2(.20f,.53f),new Vector2(.62f,.75f),22);
+            CampaignHUD.Explanation(row.transform,SultanGifts.Note,new Vector2(.20f,.09f),new Vector2(.60f,.52f),22);
+            var bonus=CampaignHUD.Label(row.transform,"<b>Passive Bonus</b>  —  "+SultanGifts.VitalityBonus,new Vector2(.64f,.42f),new Vector2(.97f,.89f),21);
+            bonus.color=new Color32(255,215,132,255);
+            CourtSpeak(row.transform,KjoldCourtOrders.Storyteller);
+        }
         if(showKjold)CourtKjoldRow(position++);
         if(sentencedVisitor)CourtSentenceRow(CharacterPreparations.CommanderId,position++);
 
@@ -821,13 +880,14 @@ public partial class CouncilUI : MonoBehaviour
 
             int c=CharacterPreparations.Candidate;var row=Row(position++,230);IllustratedIdentity.Portrait(row.transform,100+c);
 
-            CampaignHUD.Label(row.transform,CharacterPreparations.Names[c]+" · "+CharacterPreparations.Status+" · Loyalty "+CharacterPreparations.Loyalty+" / 100",new Vector2(.20f,.72f),new Vector2(.97f,.97f),26);
+            CampaignHUD.Label(row.transform,CharacterPreparations.Names[c]+" · "+CharacterPreparations.Status+" · Loyalty "+CharacterPreparations.Loyalty+" / 100",new Vector2(.20f,.72f),new Vector2(.59f,.97f),26);
 
             CampaignHUD.Explanation(row.transform,CharacterPreparations.Roles[c]+"\n"+CharacterPreparations.Profiles[c],new Vector2(.20f,.13f),new Vector2(.56f,.68f),23);
 
-            CampaignHUD.Label(row.transform,"<color=#E8C36F>"+CharacterPreparations.Abilities[c]+"</color>",new Vector2(.60f,.40f),new Vector2(.97f,.70f),23);
+            CourtBonuses(row.transform,CharacterPreparations.CommanderId,.60f);
 
-            var appoint=CampaignHUD.MakeTurnButton(row.transform,CharacterPreparations.IsCommander?"Siege commander":"Appoint commander",new Vector2(.60f,.08f),new Vector2(.97f,.36f),()=>{bool ok=CharacterPreparations.Appoint(out var report);Finish(ok,report);});appoint.interactable=!CharacterPreparations.IsCommander;
+            var appoint=CampaignHUD.MakeTurnButton(row.transform,CharacterPreparations.IsCommander?"Siege commander":"Appoint commander",new Vector2(.60f,.08f),new Vector2(.83f,.30f),()=>{bool ok=CharacterPreparations.Appoint(out var report);Finish(ok,report);});appoint.interactable=!CharacterPreparations.IsCommander;
+            CourtSpeak(row.transform,CharacterPreparations.CommanderId,.84f,.97f);
 
         }
 
@@ -843,12 +903,22 @@ public partial class CouncilUI : MonoBehaviour
 
     {
 
-        Open("Wall defences · Special actions","Order artillery fire or lead a cavalry sortie.");
+        Open("Wall defences · Special actions","");
 
         ControlSingleton.Instance.ReturnAction=()=>{Hide();manager.BringUpSiegeUI();};
         LabelCouncilReturn("Defence of the walls");
 
-        BodyHeight(540);
+        BodyHeight(720);
+
+        var defence = FindObjectOfType<DefenseActions>(true);
+        var retreat = Row(3,180);
+        string line = VariableSingleton.Instance.EnduringWall.GetCodeName();
+        bool last = line == "InnerWall" || WallRepairRules.InnerWallsSalvaged;
+        string wall = line == "OuterWall" ? "Theodosian Wall" : line == "MiddleWall" ? "Constantinian Wall" : "Severan Wall";
+        CampaignHUD.Label(retreat.transform,"Abandon wall",new Vector2(.03f,.59f),new Vector2(.69f,.95f),28);
+        CampaignHUD.Explanation(retreat.transform,last ? "Abandon the "+wall+". This is the last defensive line." : "Withdraw from the "+wall+" to the next defensive line.",new Vector2(.03f,.10f),new Vector2(.69f,.58f),21);
+        var withdraw = CampaignHUD.MakeTurnButton(retreat.transform,"Abandon wall",new Vector2(.72f,.15f),new Vector2(.97f,.85f),()=>defence.AbandonCurrentWall());
+        withdraw.interactable = defence != null && defence.CanAbandonCurrentWall;
 
         var sally=Row(2,180);
         CampaignHUD.Label(sally.transform,"Sally out",new Vector2(.03f,.65f),new Vector2(.69f,.96f),28);

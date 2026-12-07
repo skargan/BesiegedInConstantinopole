@@ -190,3 +190,16 @@ Sally out menu, 2 December 2026. `UI/MidnightMosaic/Scenes/sally-out.png` is a 1
 ### Campaign score additions, 4 December 2026
 
 The Director supplied the desktop MP3 masters of The Unbroken Tread (main rotation) and The Walls Answer (conflict). The Unity source copies match the supplied bytes. SHA-256 respectively 37B9205DE0EDB84AC4E7D94D0E1BE20998590E57D50C6ECB0A90E66D32582C35 and 2E1B5362005DD1AF95FD31ED3359ECFE337F6B29959230D3D0D38911218C7E04. Commercial-use documentation was not supplied with these files. Playlist and effects authoring is described in SAVES-AND-CUSTOM-SOUNDTRACK.md.
+
+- Envoy insignia (UI/Diplomacy/envoy-seal.png), generated for this game on 5 December 2026 using OpenAI image generation. Imperial diplomatic scroll with crimson cord and gold seal, reduced to a 256-pixel transparent sprite.
+
+### Bosporus visits and imperial audience ornaments, 5 December 2026
+
+OpenAI ImageGen produced the vicinity paintings. Anadolu Hisarı (99205364) follows the square keep at the Göksu mouth described by Istanbul Metropolitan Municipality (https://kulturelmiras.ibb.istanbul/anadolu-hisari/). Therapia is an interpretive reconstruction. Its initial view (0e778cdf) supplied the composition for the imperial garrison (be604090) and occupied ruins (5f1db2c8). Kritoboulos describes the bombardment of Therapia (https://epub.ub.uni-muenchen.de/11408/1/Kritoboulos_11408.pdf). The Stadia (f0c9ad00) and Prinkipo (233c5bc1) aftermaths use their existing game paintings as references. All three aftermath variants are reserved for confirmed capture outcomes. Chrysopolis history follows the municipality of Üsküdar (https://www.uskudar.bel.tr/en/main/pages/history-of-uskudar/313).
+
+The calm-watch revision (4bd81784) uses the existing Ottoman activity painting as its source and replaces the extraneous wall with open ground. The audience selection lozenge is an original transparent geometric ornament of nested gold and garnet tesserae.
+
+- Ottoman assault command paintings, assault-watch.png and assault-reserves.png. Generated for the game with OpenAI image generation, 5 December 2026. A watchman sees the Ottoman approach, and an officer calls up the reserve at the gate.
+- The 6 December 2026 OpenAI revision of the assault watch painting fits the watchman's helmet to the brow and nape. The revised painting uses the existing assault-watch resource identity.
+
+A Thousand Daggers in the Night — MP3 supplied by the Director on 6 December 2026 for the intelligence score. Stored in Assets/Resources/Audio/Music. SHA-256 B36E5F90290143D0A9E96ECD42C2CC4DF01221C0BF4C59152799C81B45B34278.

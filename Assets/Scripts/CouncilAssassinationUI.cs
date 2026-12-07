@@ -5,6 +5,7 @@ public partial class CouncilUI
     public void ReviewAssassination()
     {
         Open("Assassinate Mehmed","Ten agents in the enemy camp can attempt to end the siege at its source.");
+        CouncilMusic.Intrigue(screen);
         ControlSingleton.Instance.ReturnAction=Spies;BodyHeight(520);
         var terms=SpyPanel("Assassination terms",0,390);
         CampaignHUD.Label(terms.transform,"20% SUCCESS",new Vector2(.04f,.79f),new Vector2(.96f,.97f),30);

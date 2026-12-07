@@ -27,12 +27,9 @@ public partial class CouncilUI
         void Refresh(){
             foreach(var update in controls)update();
             int cost=ImperialAudiences.Cost(session,second);
-            float support=ImperialAudiences.Support(index);
             string blocked=ImperialAudiences.Unavailable(index);
             bool affordable=CouncilActions.Int("iMoney")>=cost;
-            terms.text=blocked??(ImperialAudiences.Metric(index)+" "+support.ToString("0.#")+"% · Up to +"+ImperialAudiences.Ceiling(support).ToString("0.#")+" points · "+
-                (index==4&&second<0?"Choose a gift":cost==0?"No gold cost":cost+" gold")+
-                " · −1% health · Every "+ImperialAudiences.Rules.cooldown+" days"+(affordable?"":" · Insufficient gold"));
+            terms.text=blocked??("−1% vitality"+(cost>0?" · "+cost+" gold":"")+(affordable?"":" · Insufficient gold"));
             confirm.interactable=!submitted && blocked==null && affordable && ImperialAudiences.Valid(session,first,second);
         }
         void Choice(string label,float left,float right,float top,float height,Action choose,Func<bool> active,Func<bool> enabled){
@@ -40,9 +37,17 @@ public partial class CouncilUI
             ImperialTheme.Button(button);
             var caption=button.GetComponentInChildren<TMP_Text>();
             caption.fontSizeMin=15;caption.fontSizeMax=23;
-            controls.Add(()=>{bool selected=active();button.interactable=enabled();caption.text=(selected?"✓  ":"")+label;
-                caption.color=selected?new Color(.65f,.88f,1f):ImperialTheme.Ivory;
-                var colors=button.colors;colors.normalColor=selected?new Color(.55f,.80f,1f):Color.white;button.colors=colors;});
+            var jewel=new GameObject("Chosen",typeof(RectTransform),typeof(RawImage));
+            jewel.transform.SetParent(button.transform,false);
+            var mark=jewel.GetComponent<RawImage>();
+            mark.texture=Resources.Load<Texture2D>("UI/MidnightMosaic/audience-lozenge");
+            mark.raycastTarget=false;
+            mark.rectTransform.anchorMin=mark.rectTransform.anchorMax=new Vector2(0,.5f);
+            mark.rectTransform.anchoredPosition=new Vector2(24,0);
+            mark.rectTransform.sizeDelta=new Vector2(22,22);
+            caption.margin=new Vector4(38,0,38,0);
+            controls.Add(()=>{bool selected=active();button.interactable=enabled();jewel.SetActive(selected);
+                caption.color=selected?new Color(1f,.86f,.57f):ImperialTheme.Ivory;});
         }
         if(index==2){
             MedicalText(desk.transform,"Public distinction",new Vector2(.05f,.515f),new Vector2(.47f,.595f),22);

@@ -52,7 +52,7 @@ public static class RagusaDiplomacy
         int serial=I("FoodSerial")+1;Set("FoodSerial",serial);
         Set("FoodMonth",Month(VariableSingleton.GetDate()));Set("FoodState",1);Set("FoodDue",Day+FoodTravelDays);
         VariableSingleton.ChangeInt("iMoney",-FoodPrice);
-        report=RagusaText.Get("food_denial_"+(ActiveRepresentative==0?"gazulus":"cotrugli"),"‘Ragusa cannot possibly provision a city under siege. The Republic's position is quite clear.’ "+ActiveRepresentativeName+" turns the paper over. ‘A merchant has, however, made a private arrangement. The freight is included.’")+"\n\n"+FoodPrice.ToString("N0")+" gold paid. A private ship carries "+FoodQuantity+" provisions; expected "+Date(I("FoodDue"))+". The transport does not join your fleet.";
+        report=RagusaText.Get("food_denial_"+(ActiveRepresentative==0?"gazulus":"cotrugli"),"‘Ragusa cannot possibly provision a city under siege. The Republic's position is quite clear.’ "+ActiveRepresentativeName+" turns the paper over. ‘A merchant has, however, made a private arrangement. The freight is included.’")+"\n\n"+FoodPrice.ToString("N0")+" gold paid. A private ship carries "+FoodQuantity+" provisions; expected "+Date(I("FoodDue"))+".";
         DecisionJournal.Record("ragusa-food-"+serial,"A private Ragusan arrangement",report,true);return true;
     }
     public static string FoodStatus
@@ -115,7 +115,7 @@ public static class RagusaDiplomacy
         if(FoodAtSea&&I("FoodDue")<=today) {
             int arrivalDay=I("FoodDue");
             Set("FoodState",2);Set("FoodDue",0);DeliverFood(FoodQuantity);
-            string report=RagusaText.Get("food_albanian_arrival","A private ship from Ragusa arrives. Its papers mention no agreement with the Republic; its master is equally firm about being paid already.")+"\n\n"+FoodQuantity+" provisions unloaded. No transport ships are added to your fleet.";
+            string report=RagusaText.Get("food_albanian_arrival","A private ship from Ragusa arrives. Its papers mention no agreement with the Republic; its master is equally firm about being paid already.")+"\n\n"+FoodQuantity+" provisions unloaded.";
             reports.Add(report);DecisionJournal.RecordAt(CalendarDate(arrivalDay),"ragusa-food-arrival-"+I("FoodSerial"),"Ragusan provisions arrive",report);
         }
         if(I("ContractState")==1&&I("ContractDue")<=today) {

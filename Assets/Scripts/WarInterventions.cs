@@ -19,6 +19,6 @@ public static class WarInterventions
     {
         if(!ProvincialWar.Ready||ProvincialWar.I("Committed"+country)==0)return Terms(country);
         string status=ProvincialWar.I("Peace"+country)>0?"Separate peace; external campaigning has ended.":ProvincialWar.I("Pause"+country)>ProvincialWar.I("LastDay")?"Cessation: "+(ProvincialWar.I("Pause"+country)-ProvincialWar.I("LastDay"))+" days remain.":"Expedition active.";
-        return status+"\n"+string.Join("\n",ProvincialWar.Provinces.Select(p=>new ProvincialWar.Army(p,country+1)).Where(a=>a.Troops>0||a.Control>0).Select(a=>a.Province.Name+": "+a.Troops.ToString("N0")+" troops · "+(a.Control/100f).ToString("0.##")+"% territory"))+"\nCommitted reserve: "+ProvincialWar.I("Reserve"+country).ToString("N0");
+        return status+"\n"+string.Join("\n",ProvincialWar.Provinces.Select(p=>new ProvincialWar.Army(p,country+1)).Where(a=>a.Troops>0||a.Control>0).Select(a=>a.Province.Name+": "+a.Troops.ToString("N0")+" troops · "+(a.Control/100f).ToString("0")+"% territory"))+"\nCommitted reserve: "+ProvincialWar.I("Reserve"+country).ToString("N0");
     }
 }

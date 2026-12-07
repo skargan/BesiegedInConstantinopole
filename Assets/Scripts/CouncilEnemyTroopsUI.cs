@@ -13,7 +13,7 @@ public partial class CouncilUI
     }
     public void EnemyTroops(UnityAction back)
     {
-        Open("The Ottoman field army","Reported strength and combat profile");
+        Open("The Ottoman field army","");
         ControlSingleton.Instance.ReturnAction=()=>back();
         ControlSingleton.Instance.SuppressHudBack=true;
         LabelCouncilReturn(back==Spies?"Spies and intelligence":"Siege overview");
@@ -34,7 +34,7 @@ public partial class CouncilUI
             var row=CampaignHUD.Panel(body,names[i],new Vector2(0,top-.143f),new Vector2(1,top));
             row.GetComponent<Image>().color=ImperialTheme.Surface;
             int count=CouncilActions.Int(keys[i]);
-            string[] values={names[i],known?count.ToString("N0"):"Unknown",ai==null?"—":ai.TroopAssaultRating(i)+" points",ai==null?"—":ai.TroopLethality(i).ToString("0.###"),ai==null||!known?"—":Mathf.Min(count,ai.TroopWaveSize(i)).ToString("N0")};
+            string[] values={names[i],known?count.ToString("N0"):"Unknown",ai==null?"—":ai.TroopAssaultRating(i)+" points",ai==null?"—":ai.TroopLethality(i).ToString("0%"),ai==null||!known?"—":Mathf.Min(count,ai.TroopWaveSize(i)).ToString("N0")};
             for(int j=0;j<values.Length;j++) ArmyCell(row.transform,values[j],edges[j],edges[j+1],j==0?.42f:.12f,.93f,23,j>0);
             var detail=ArmyCell(row.transform,descriptions[i],edges[0],edges[1],.05f,.43f,17,false);
             detail.fontStyle=TMPro.FontStyles.Italic;

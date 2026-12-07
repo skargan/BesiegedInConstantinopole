@@ -3,7 +3,7 @@ using UnityEngine;
 public static class FleetMissionRules
 {
  public static readonly string[] Names={"Raid Ottoman supply ships","Raid Ottoman merchant shipping","Bring grain from Crimea","Defend the Golden Horn","Bring volunteers","Awaiting orders"};
- public static readonly string[] Descriptions={"Seize provisions from Ottoman supply ships and bring the captured cargo into the City.","Seek plunder from Ottoman merchantmen, with a chance of finding valuable intelligence.","Bring grain from Black Sea ports while the Bosphorus passage remains open.","Remain on the defensive and support the walls with arrows and cannon fire; no routine reports.","Bring willing soldiers and skilled travellers into the City's service.","Issue new orders to your ships."};
+ public static readonly string[] Descriptions={"Seize provisions from Ottoman supply ships and bring the captured cargo into the City.","Seek plunder from Ottoman merchantmen, with a chance of finding valuable intelligence.","Bring grain from Black Sea ports while the Bosphorus passage remains open.","Remain on the defensive and support the walls with arrows and cannon fire.","Bring willing soldiers and skilled travellers into the City's service.","Issue new orders to your ships."};
  [Yarn.Unity.YarnFunction("ImperialSeaDominance")] public static bool ImperialSeaDominance()=>NavalState.Uncontested;
  public static bool Restricted(int mission)=>(mission==0||mission==1||mission==4)&&!ImperialSeaDominance();
  public static int Defence=>CouncilActions.Int("iFleet")==3?RecurringEvents.FleetDefensiveDamage:0;

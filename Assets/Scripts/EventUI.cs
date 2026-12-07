@@ -20,9 +20,14 @@ public class EventUI : UIWindowFam
     private EventDecisionHistory.Recorder history;
     private string historyId;
     private string pendingHistoryParent;
+    void UpdateEventMusic(string node)
+    {
+        CouncilMusic.Intrigue(gameObject,node=="shah2" || node=="shah3" || node=="combatAssassin" || node=="prepIntelligence");
+    }
+
     public void BeginEvent(string node)
     {
-        resumed=false;Node=node;
+        resumed=false;Node=node;UpdateEventMusic(node);
         history=new EventDecisionHistory.Recorder(node,pendingHistoryParent);pendingHistoryParent=null;historyId=null;
         before=VariableSingleton.Instance.CaptureState();completed=false;title="Council decision";decision="";narrative="";verdict=null;chose=false;
     }
@@ -60,7 +65,7 @@ public class EventUI : UIWindowFam
     }
     public void ResumeCheckpoint(string node,string heading,string body)
     {
-        Node=node;completed=true;resumed=true;historyId=EventDecisionHistory.LatestId(node);
+        Node=node;UpdateEventMusic(node);completed=true;resumed=true;historyId=EventDecisionHistory.LatestId(node);
         var record=EventDecisionHistory.Read(DecisionJournal.Entries.FirstOrDefault(e=>e.id==historyId));
         if(record?.outcome!=null)CampaignHUD.Instance.ShowEventReport(heading,record.outcome,ContinueToAssault);
         else CampaignHUD.Instance.ShowReport(heading,body,ContinueToAssault);
@@ -68,7 +73,7 @@ public class EventUI : UIWindowFam
     }
     void MarkCalendarProgression()
     {
-        if(Node==ChurchCourt.ArrivalNode)return;
+        if(Node==ChurchCourt.ArrivalNode || (Node=="shah3" && DailyLifeEvents.I("iLifeShahPoisonFatal")==1))return;
         // Follow-up dialogue is still part of this decision; only the final report progresses time.
         if((PreparationCampaign.Followup(Node)??SupplyEconomy.PendingNode??PoliticalDemands.PendingNode??SultanGifts.PendingNode)!=null)return;
         CampaignHUD.Instance.MarkReportAdvance(VariableSingleton.HasSiegeStarted()?"Proceed to the Ottoman siege activity.":"Proceed to the next month.");

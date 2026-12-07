@@ -49,8 +49,9 @@ public partial class CouncilUI
             else {submitted=false;notice.text=result;notice.transform.parent.gameObject.SetActive(true);}
         });
         recruit.name="Recruit five monks";
-        recruit.interactable=TrainingPool.CanPlace("iHealers",MedicalRecovery.MonkBatchSize,MedicalRecovery.MonkCost,out _);
+        recruit.interactable=TrainingPool.CanPlace("iHealers",MedicalRecovery.MonkBatchSize,MedicalRecovery.MonkCost,out var recruitReason);
         ImperialTheme.Button(recruit);
+        if(!recruit.interactable)CampaignChoiceTooltip.Attach(recruit,recruitReason);
         var back=CampaignHUD.MakeButton(medicalCanvas,"Return",new Vector2(.24f,.025f),new Vector2(.76f,.09f),()=>ControlSingleton.Instance.GoBack());
         back.name="Medical return";ImperialTheme.Button(back);
         var noticePanel=CampaignHUD.Panel(screen.transform,"Medical feedback",new Vector2(.025f,.025f),new Vector2(.485f,.19f));
@@ -62,12 +63,12 @@ public partial class CouncilUI
     void MedicalTreatmentPanel()
     {
         var metrics=MedicalCard("Treatment overview",new Vector2(.025f,.665f),new Vector2(.975f,.78f));
-        MedicalText(metrics.transform,MedicalRecovery.Total.ToString("N0")+" in care  ·  "+MedicalRecovery.FreePlaces.ToString("N0")+" free / "+MedicalRecovery.Capacity.ToString("N0")+" places",
+        MedicalText(metrics.transform,MedicalRecovery.Total.ToString("N0")+" wounded · "+MedicalRecovery.TreatableToday.ToString("N0")+" receiving treatment today · "+MedicalRecovery.FreePlaces.ToString("N0")+" free places",
             new Vector2(.025f,.50f),new Vector2(.975f,.96f),24);
-        MedicalText(metrics.transform,"Extra care: "+SharedProvisions.Format(MedicalRecovery.DailyProvisionNeed)+" provisions/day · 1 per 20 patients",new Vector2(.025f,.04f),new Vector2(.975f,.50f),21);
+        MedicalText(metrics.transform,"Extra care: "+MedicalRecovery.CareCostText+" provisions/day",new Vector2(.025f,.04f),new Vector2(.975f,.50f),21);
         var patients=MedicalCard("Wounded roster",new Vector2(.025f,.405f),new Vector2(.975f,.65f));
         MedicalText(patients.transform,"UNIT",new Vector2(.025f,.83f),new Vector2(.49f,.99f),20);
-        MedicalText(patients.transform,"IN CARE",new Vector2(.50f,.83f),new Vector2(.72f,.99f),20,TextAlignmentOptions.Right);
+        MedicalText(patients.transform,"WOUNDED",new Vector2(.50f,.83f),new Vector2(.72f,.99f),20,TextAlignmentOptions.Right);
         MedicalText(patients.transform,"RETURNED",new Vector2(.73f,.83f),new Vector2(.975f,.99f),20,TextAlignmentOptions.Right);
         string[] names={"Infantry","Archers","Cavalry","Varangian Guard","Engineers"};
         for(int i=0;i<MedicalRecovery.Units.Length;i++) {
@@ -78,7 +79,7 @@ public partial class CouncilUI
         }
         string next=MedicalRecovery.Total==0?"No patients awaiting recovery":MedicalRecovery.SoonestReturnDays+" treatment days to first return";
         MedicalText(medicalCanvas,next,new Vector2(.045f,.35f),new Vector2(.955f,.40f),23);
-        MedicalText(medicalCanvas,"15 treatment days · One care place per monk",new Vector2(.045f,.305f),new Vector2(.955f,.35f),20);
+
         var report=CampaignHUD.MakeButton(medicalCanvas,"Care details & report",new Vector2(.12f,.245f),new Vector2(.88f,.302f),()=>{
             CampaignHUD.Instance.ShowReport("The infirmary",
                 "Hold the position and monks can rescue up to half its casualties, if places are free.\n\n"+
@@ -88,11 +89,12 @@ public partial class CouncilUI
         // Shortage warnings belong in the overview, not behind the details control.
         int waiting=Mathf.Max(0,MedicalRecovery.Total-MedicalRecovery.TreatableToday);
         if(waiting>0) {
-            var label=medicalCanvas.GetComponentsInChildren<TMP_Text>();
-            foreach(var text in label)if(text.text=="15 treatment days · One care place per monk"){
-                text.text=waiting.ToString("N0")+" waiting · insufficient monks or provisions";
-                text.color=new Color(.94f,.66f,.38f);break;
-            }
+            var label=MedicalText(medicalCanvas,waiting.ToString("N0")+" waiting for treatment",new Vector2(.045f,.305f),new Vector2(.955f,.35f),20);
+            label.raycastTarget=true;label.color=new Color(.94f,.66f,.38f);
+            bool places=MedicalRecovery.Capacity<MedicalRecovery.Total;
+            bool food=MedicalRecovery.TreatableToday<System.Math.Min(MedicalRecovery.Total,MedicalRecovery.Capacity);
+            label.gameObject.AddComponent<CampaignChoiceTooltip>().Hint=places&&food?"Too few infirmary monks and insufficient provisions.":places?"All staffed care places are occupied.":"Insufficient provisions for today's treatment.";
+
         }
     }
     private GameObject MedicalCard(string name,Vector2 min,Vector2 max)

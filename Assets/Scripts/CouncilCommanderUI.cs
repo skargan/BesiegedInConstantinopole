@@ -5,7 +5,7 @@ public partial class CouncilUI
 {
     public void CommanderSelection()
     {
-        Open("Siege commander","Choose a serving adviser to review their appointment. Characters at court support the siege with their character bonuses. Only one can command, and their commander bonus replaces their character bonus.");
+        Open("Siege commander","One adviser can command the siege. While in command, their commander bonus replaces their court bonus.");
         ControlSingleton.Instance.ReturnAction=Overview;
         var candidates=Enumerable.Range(0,8).Where(CourtRoster.InService).ToList();
         foreach(int special in new[]{200,203})if(CourtRoster.CanCommand(special))candidates.Add(special);

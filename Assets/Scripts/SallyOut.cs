@@ -31,7 +31,7 @@ public static class SallyOut {
   if(success&&survivors>0){
    if(mission==2){bool engine=VariableSingleton.GetBoolVariable("bSiegeTower")||VariableSingleton.GetBoolVariable("bBatteringRam");if(engine){VariableSingleton.ChangeBool("bSiegeTower",false);VariableSingleton.ChangeBool("bBatteringRam",false);report+="\nThe siege engines burn.";}else{int days=Random.Range(1,4);VariableSingleton.ChangeInt("iEnemyDelay",days);report+="\nBurning tents and stores delay Ottoman operations by "+days+" days.";}}
    if(mission==3){int guns=Mathf.Min(CouncilActions.Int("iTurkCannons"),Random.Range(1,4));VariableSingleton.ChangeInt("iTurkCannons",-guns);report+="\nOttoman cannons destroyed: "+guns+".";}
-   if(mission==4){double food=System.Math.Min(survivors,SharedProvisions.Stock(SharedProvisions.Camp));SharedProvisions.Add(SharedProvisions.Camp,-food);SharedProvisions.Add(SharedProvisions.City,food);report+="\nCaptured provisions: "+food.ToString("0.##")+".";}
+   if(mission==4){double food=System.Math.Min(survivors,SharedProvisions.Stock(SharedProvisions.Camp));SharedProvisions.Add(SharedProvisions.Camp,-food);SharedProvisions.Add(SharedProvisions.City,food);report+="\nCaptured provisions: "+food.ToString("0")+".";}
   }
   report+="\nCavalry lost: "+lost+". Returned: "+survivors+".";return true;
  }

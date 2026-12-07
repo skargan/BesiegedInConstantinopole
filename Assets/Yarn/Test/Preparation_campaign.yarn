@@ -1,35 +1,35 @@
 title: prepIntelligence
 ---
 <b>Siege Preparation — Intelligence</b>: Before the Sultan arrives, strangers still enter his moving camp without attracting much notice. Sphrantzes lays four plans before you. Each cover opens different doors; every agent must live among the men who intend to destroy us.
--> Send a loyal servant disguised as a beggar. +1 agent; +2 days of land-operation delay; +25 camp alert on arrival.
+-> Send a loyal servant disguised as a beggar. #reward:+1_agent__+2_days_of_land-operation_delay #terms:+25_camp_alert_on_arrival
     <<PrepIntelligence 0>>
     Your servant joins the roadside beggars. He spreads a rumour that floods have destroyed a bridge on the army’s route. The scouts will waste two days verifying it; the discrepancy will also make the camp suspicious. Your servant stays behind as an agent.
--> Send a merchant and a prostitute. 2,000 gold; +2 agents and +1 secret. <<if GetInt("iMoney") >= 2000>> #need:iMoney:2000
+-> Send a merchant and a prostitute. <<if GetInt("iMoney") >= 2000>> #need:iMoney:2000 #cost:2,000_gold #reward:+2_agents_and_+1_secret
     <<PrepIntelligence 1>>
     The merchant listens over contracts; his companion listens when the officers believe business is finished. Their first reports contain a useful secret.
--> Send a clandestine cell disguised as a performers’ troupe. 5,000 gold; +3 agents. <<if GetInt("iMoney") >= 5000>> #need:iMoney:5000
+-> Send a clandestine cell disguised as a performers’ troupe. <<if GetInt("iMoney") >= 5000>> #need:iMoney:5000 #cost:5,000_gold #reward:+3_agents
     <<PrepIntelligence 2>>
     A musician, an acrobat and the troupe’s quartermaster follow the army. Their wagons pass between camps, and their audiences include men who would never speak to an imperial envoy.
--> Diplomacy and Spycraft: send a four-person caravan office. 3,000 gold; +4 agents. <<if GetInt("iFocus") == 4 && GetInt("iMoney") >= 3000>> #need:iMoney:3000 #needfocus:4
+-> Diplomacy and Spycraft: send a caravan delegation. <<if GetInt("iFocus") == 4 && GetInt("iMoney") >= 3000>> #need:iMoney:3000 #needfocus:4 #cost:3,000_gold #reward:+4_agents
     <<PrepIntelligence 3>>
     A caravan factor handles contracts, an interpreter carries messages, a farrier works among the horses, and a camp physician visits the wounded. Their professions explain both their movements and their questions.
 ===
 title: prepScorched
 ---
 <b>Siege Preparation — Scorched Earth</b>: Your scouts mark the roads, mills and depots the Ottoman army will use. Every obstacle may buy time. Every burned storehouse also belongs to someone who once expected your protection. Choose one operation. The figures below are the current balance settings.
--> Remove stores and cut crossings. 1,000 gold; delay 2 days; enemy food −3 days; 50 irregulars lost; public morale −3. <<if GetInt("iMoney") >= 1000>> #need:iMoney:1000
+-> Remove stores and cut crossings. <<if GetInt("iMoney") >= 1000>> #need:iMoney:1000 #cost:1,000_gold__public_morale_−3 #terms:delay_2_days__enemy_food_−3_days__50_irregulars_lost
     <<PrepScorched 0>>
     Our parties evacuate stores and break minor crossings. Ottoman foragers stray into ambushes.
--> Burn depots and harass the march. 3,000 gold; delay 4 days; enemy food −7 days; 150 irregulars lost; public morale −6. <<if GetInt("iMoney") >= 3000>> #need:iMoney:3000
+-> Burn depots and harass the march. <<if GetInt("iMoney") >= 3000>> #need:iMoney:3000 #cost:3,000_gold__public_morale_−6 #terms:delay_4_days__enemy_food_−7_days__150_irregulars_lost
     <<PrepScorched 1>>
     Raiding parties strike the depots and wagons. Smoke follows the enemy’s advance, and displaced villagers crowd towards the City.
--> Strip the entire approach. 6,000 gold; delay 6 days; enemy food −12 days; 300 irregulars lost; public morale −9. <<if GetInt("iMoney") >= 6000>> #need:iMoney:6000
+-> Strip the entire approach. <<if GetInt("iMoney") >= 6000>> #need:iMoney:6000 #cost:6,000_gold__public_morale_−9 #terms:delay_6_days__enemy_food_−12_days__300_irregulars_lost
     <<PrepScorched 2>>
     The army will find ruined mills, empty granaries and contested roads. The soldiers call it preparation; the refugees have other names for it.
--> Fortifications and Artillery: destroy powder and cannon convoys. 4,000 gold; delay 4 days; enemy food −5 days; up to 2 cannons destroyed. <<if GetInt("iFocus") == 0 && GetInt("iMoney") >= 4000>> #need:iMoney:4000 #needfocus:0
+-> Fortifications and Artillery: destroy powder and cannon convoys. <<if GetInt("iFocus") == 0 && GetInt("iMoney") >= 4000>> #need:iMoney:4000 #needfocus:0 #cost:4,000_gold #terms:delay_4_days__enemy_food_−5_days__up_to_2_cannons_destroyed
     <<PrepScorched 3>>
     Engineers identify the powder wagons and prepare timed charges. The explosion destroys guns that will never reach the walls.
--> Mobilisation: ride out and bring over a Serbian mercenary band. 3,000 gold; requires 50 cavalry. Gain 50 cavalry, 150 archers, 300 infantry; Ottoman Christian allies −500. <<if GetInt("iFocus") == 1 && GetInt("iMoney") >= 3000 && GetInt("iCavalry") >= 50 && GetInt("iBalkans") >= 500>> #need:iMoney:3000 #need:iCavalry:50 #needfocus:1
+-> Mobilisation: ride out and bring over a Serbian mercenary band. <<if GetInt("iFocus") == 1 && GetInt("iMoney") >= 3000 && GetInt("iCavalry") >= 50 && GetInt("iBalkans") >= 500>> #need:iMoney:3000 #need:iCavalry:50 #needfocus:1 #cost:3,000_gold #reward:50_cavalry,_150_archers,_300_infantry #terms:requires_50_cavalry__Ottoman_Christian_allies_−500
     <<PrepScorched 4>>
     Your riders bring an imperial guarantee of pay and safe passage. The Serbian captain changes sides with five hundred men. The same men leave the Ottoman rolls and enter yours.
 -> Leave the approaches untouched. We cannot fund the operation.
@@ -49,8 +49,8 @@ title: prepFortress
     <<Change iMoney -6000>>
     <<Change iProvisions 3000>>
     You order Loukas Notaras to arrange for six ships to sail to the Black Sea ports and return laden with grain. Over the following days, he sends instructions to liquidate the imperial assets you still hold there and use the proceeds to purchase supplies. Where necessary, your agents offer merchants twice the price, payable after the war.
-    Your promises do not carry equal weight in every port. Some merchants insist on payment now, and the treasury must cover part of the cost. Nevertheless, the ships return with a substantial cargo of grain—a reserve that could make a considerable difference in the coming siege.
--> Send five Varangians to reconnoitre the fortress. Look for weaknesses and bring back plans. <<if GetInt("iVarangians") >= 5>> #cost:Five_Varangians_at_risk #odds:50 #intel:camp #inspect:Success__gain_one_Secret_and_a_30_point_infiltration_advantage #need:iVarangians:5
+    Your promises do not carry equal weight in every port. Some merchants insist on payment now, and the treasury must cover part of the cost. Nevertheless, the ships return with a substantial cargo of grain.
+-> Send the Varangian scouts to reconnoitre the fortress. Look for weaknesses and bring back plans. <<if GetInt("iVarangians") >= 5>> #cost:Five_Varangians_at_risk #odds:50 #intel:camp #inspect:Success__gain_one_Secret_and_a_30_point_infiltration_advantage #need:iVarangians:5
     <<set $chance = dice(100)>>
     <<if $chance <= 50>>
     <<EventVerdict success>>
@@ -82,13 +82,13 @@ title: prepFortress
 title: prepGrain
 ---
 <b>Siege Preparation — Overseas Grain Missions</b>: Merchant agents can charter their own ships to import grain. This does not change the mission of your military fleet. Payment is immediate; provisions arrive only when the voyage is complete.
--> Charter an Aegean convoy: 4,000 gold; 3,000 provisions in 30 days. <<if GetInt("iMoney") >= 4000>> #need:iMoney:4000
+-> Charter an Aegean convoy <<if GetInt("iMoney") >= 4000>> #need:iMoney:4000 #cost:4,000_gold #reward:3,000_provisions_in_30_days
     <<PrepGrain 0>>
     The agents depart with sealed contracts.
--> Buy from the Black Sea: 6,000 gold; 5,000 provisions in 45 days. Requires open straits. <<if GetInt("iMoney") >= 6000 && GetBool("bStraitsOpen")>> #need:iMoney:6000 #needflag:bStraitsOpen
+-> Buy from the Black Sea <<if GetInt("iMoney") >= 6000 && GetBool("bStraitsOpen")>> #need:iMoney:6000 #needflag:bStraitsOpen #cost:6,000_gold #terms:Requires_open_straits #reward:5,000_provisions_in_45_days
     <<PrepGrain 1>>
     The agents sail north before the passage closes.
--> Use Galatan merchants: 3,000 gold; 2,500 provisions in 21 days. <<if GetInt("iMoney") >= 3000 && GetInt("iGalataState") != 3>> #need:iMoney:3000
+-> Use Galatan merchants <<if GetInt("iMoney") >= 3000 && GetInt("iGalataState") != 3>> #need:iMoney:3000 #cost:3,000_gold #reward:2,500_provisions_in_21_days
     <<PrepGrain 2>>
     The podesta’s merchants arrange the cargo.
 -> Decline the contracts.
@@ -97,19 +97,19 @@ title: prepGrain
 title: prepNaval
 ---
 <b>Siege Preparation — Naval Warfare</b>: The captains ask for ships, the shipwrights for timber, and the pilots for silence. These proposed investments are under development and provide no bonuses yet.
--> Charter three armed merchantmen: 6,000 gold; +3 ships. — Under development <<if false>> #locked:Under_development
+-> Charter armed merchantmen <<if false>> #locked:Under_development #cost:6,000_gold #reward:+3_ships
     <<PrepNaval 0>>
     Three armed merchantmen join the fleet.
--> Prepare repair yards: 4,000 gold and 30 materials; recover damaged survivors after up to two fleet reports. — Under development <<if false>> #locked:Under_development
+-> Prepare repair yards <<if false>> #locked:Under_development #terms:4,000_gold_and_30_materials__recover_damaged_survivors_after_up_to_two_fleet_reports
     <<PrepNaval 1>>
     The yards can restore laid-up damaged hulls. They cannot recover ships that have sunk.
--> Establish naval magazines: 3,000 gold and 500 provisions; first three fleet reports gain 25% effect. — Under development <<if false>> #locked:Under_development
+-> Establish naval magazines <<if false>> #locked:Under_development #terms:3,000_gold_and_500_provisions__first_three_fleet_reports_gain_25%_effect
     <<PrepNaval 2>>
     Dedicated stores let the fleet carry more operational cargo and remain effective longer.
--> Create a hidden coastal anchorage: 4,500 gold and one committed agent; raiding reports gain 50% until discovery, 20% discovery risk per use. — Under development <<if false>> #locked:Under_development
+-> Create a hidden coastal anchorage <<if false>> #locked:Under_development #terms:4,500_gold_and_one_committed_agent__raiding_reports_gain_50%_until_discovery,_20%_discovery_risk_per_use
     <<PrepNaval 3>>
     A remote landing becomes a covert base. The agent remains there; discovery ends its benefit.
--> Train pilots and signal crews: 2,500 gold; first two grain or volunteer reports gain 25% effect. — Under development <<if false>> #locked:Under_development
+-> Train pilots and signal crews <<if false>> #locked:Under_development #cost:2,500_gold #terms:first_two_grain_or_volunteer_reports_gain_25%_effect
     <<PrepNaval 4>>
     The pilots rehearse night approaches and agree signals with the harbour watch.
 -> Make do with the fleet we have. — Continue
@@ -125,10 +125,10 @@ title: prepGalataGovernor
 -> Appoint Giovanni as imperial governor, without autonomy. <<if GetBool("bCharWarrior0")>> #needflag:bCharWarrior0
     <<GrantGalata governor>>
     Giovanni receives an office, not an independent lordship.
--> Promise Galata to Giovanni after victory. Loyalty +15; retain imperial control for now. <<if GetBool("bCharWarrior0")>> #needflag:bCharWarrior0
+-> Promise Galata to Giovanni after victory. <<if GetBool("bCharWarrior0")>> #needflag:bCharWarrior0 #reward:Loyalty_+15 #terms:retain_imperial_control_for_now
     <<GrantGalata later>>
     The promise is recorded. It will be honoured upon victory if Galata remains in your hands.
--> Grant autonomous rule immediately. His loyalty will govern Galata's response. Loyalty +30; Galata defences +25. <<if GetBool("bCharWarrior0")>> #needflag:bCharWarrior0
+-> Grant autonomous rule immediately. <<if GetBool("bCharWarrior0")>> #needflag:bCharWarrior0 #reward:Loyalty_+30__Galata_defences_+25 #terms:His_loyalty_will_govern_Galata's_response
     <<GrantGalata now>>
     Giovanni takes responsibility for the district and reinforces its defences.
 -> Restore the podesta and friendly neutrality.
@@ -147,35 +147,35 @@ title: galata26
 -> Accept imperial control. Galata becomes an Ottoman military target.
     <<GalataState 1>>
     The imperial banner rises beside Galata’s own. The podesta remains administrator; this voluntary accession does not replay the capture-governance event.
--> Preserve their neutrality; receive one diplomatic claim instead.
+-> Respect Galata’s neutrality. #reward:1_diplomatic_claim
     <<Change iGalataClaims 1>>
     Their friendship remains a diplomatic asset.
 ===
 title: galata27
 ---
 <b>Galata Distracts the Turks</b>: Galatan intermediaries can send Ottoman officers chasing a false report.
--> Accept the diversion. Ottoman land operations delayed 2 days.
+-> Accept the diversion. #terms:Ottoman_land_operations_delayed_2_days
     <<Change iEnemyDelay 2>>
     The distraction buys two days.
--> Keep the contacts in reserve. Gain one diplomatic claim.
+-> Keep the contacts in reserve. #reward:1_diplomatic_claim
     <<Change iGalataClaims 1>>
     The promise of assistance is recorded.
 ===
 title: galata28
 ---
 <b>Galata Sends Troops</b>: Volunteers offer to cross the harbour and join the defence.
--> Welcome 150 infantry and 100 archers.
+-> Welcome the reinforcements. #reward:150_infantry__100_archers
     <<Change iInfantry 150>>
     <<Change iArchers 100>>
     The volunteers take their places.
--> Ask them to strengthen Galata instead. Defences +15.
+-> Ask them to strengthen Galata instead. #reward:Defences_+15
     <<Change iGalataDefences 15>>
     The district prepares its own walls.
 ===
 title: galata29
 ---
 <b>Galata Offers a Loan</b>: Merchants offer a ten-year loan. The treasury receives the gold now; no repayment falls due during this siege.
--> Accept 5,000 gold on ten-year terms.
+-> Accept the loan. #reward:5,000_gold #terms:Ten-year_repayment_term
     <<Change iMoney 5000>>
     <<Change iGalataDebt 5000>>
     The ten-year agreement is entered in the imperial accounts. For now, the money can pay for the defence.
@@ -185,28 +185,28 @@ title: galata29
 title: galata30
 ---
 <b>Galata Trades with the Turks</b>: Merchants are supplying the besiegers despite your protests.
--> Pay 2,000 gold to buy out the cargo. Goodwill +5. <<if GetInt("iMoney") >= 2000>> #need:iMoney:2000 #cost:2000_gold
+-> Buy out the cargo. <<if GetInt("iMoney") >= 2000>> #need:iMoney:2000 #cost:2,000_gold #reward:+5_Galata_goodwill
     <<Change iMoney -2000>>
     <<Change fGalataRep 0.05>>
     The cargo is withdrawn.
--> Allow the trade. Ottoman food +5 days.
+-> Allow the trade. #terms:Ottoman_food_+5_days
     <<EnemyFoodDays 5>>
     The supplies enter the enemy camp.
 ===
 title: galata31
 ---
 <b>Galata Sells War Plans</b>: An intermediary offers the Ottomans plans of the City’s defences.
--> Spend one secret to intercept the transaction. <<if GetInt("iSecrets") >= 1>> #need:iSecrets:1 #cost:1_Secrets
+-> Use our intelligence to intercept the transaction. <<if GetInt("iSecrets") >= 1>> #need:iSecrets:1 #cost:1_secret
     <<Change iSecrets -1>>
     Your contacts stop the exchange.
--> We cannot stop it. Current wall loses 5 points of protection; camp alert +10.
+-> We cannot stop it. #terms:Current_wall_loses_5_points_of_protection__camp_alert_+10
     <<GalataLeak>>
     The enemy receives useful plans.
 ===
 title: galata32
 ---
 <b>Galata Opens Its Gates to the Turks</b>: At the lowest point of relations, a faction in Galata prepares to admit Ottoman soldiers.
--> Spend 5,000 gold to buy the gate captains. Goodwill +15. <<if GetInt("iMoney") >= 5000>> #need:iMoney:5000
+-> Buy the loyalty of the gate captains. <<if GetInt("iMoney") >= 5000>> #need:iMoney:5000 #cost:5,000_gold #reward:+15_Galata_goodwill
     <<Change iMoney -5000>>
     <<Change fGalataRep 0.15>>
     The gates remain closed.
@@ -217,18 +217,18 @@ title: galata32
 title: giovanniWarning
 ---
 <b>Giovanni Asks for Guarantees</b>: Giovanni’s captains resent your demands on autonomous Galata. He asks for a settlement before resentment becomes defiance.
--> Make his concerns go away with gold. Giovanni's loyalty +20. <<if GetInt("iMoney") >= 5000>> #need:iMoney:5000 #cost:5000_gold
+-> Make his concerns go away with gold. <<if GetInt("iMoney") >= 5000>> #need:iMoney:5000 #cost:5000_gold #reward:Giovanni's_loyalty_+20
     <<Change iMoney -5000>>
     <<CharacterLoyalty 0 20>>
     His captains count out the pay. Giovanni gives his word that the men will stand to their posts.
--> War Economy: promise his family exclusive trade rights in Pontus. Venice goodwill −20, Genoa +10. <<if GetInt("iFocus") == 2>> #focus:2 #needfocus:2
+-> War Economy: promise his family exclusive trade rights in Pontus. <<if GetInt("iFocus") == 2>> #focus:2 #needfocus:2 #cost:Venice_goodwill_−20 #reward:Genoa_+10
     <<GiovanniGoodwill -20 10>>
     Giovanni asks for the charter under your seal. By evening a copy is on its way to Genoa. The Venetian merchants find their names struck from the grant.
--> Diplomacy: back his family's hereditary claim to Galata after the war, bypassing Genoa's appointments. Genoa goodwill −20, Giovanni's loyalty +20. <<if GetInt("iFocus") == 4>> #focus:4 #needfocus:4
+-> Diplomacy: back his family's hereditary claim to Galata after the war, bypassing Genoa's appointments. <<if GetInt("iFocus") == 4>> #focus:4 #needfocus:4 #cost:Genoa_goodwill_−20 #reward:Giovanni's_loyalty_+20
     <<GiovanniGoodwill 0 -20>>
     <<CharacterLoyalty 0 20>>
     “Then my son may hold what I defend today.” Giovanni folds your pledge into his coat. Genoa's envoy asks to see you privately.
--> Tell him to get back to his duties. You have no time for this. Giovanni's loyalty −10.
+-> Tell him to get back to his duties. You have no time for this. #cost:Giovanni's_loyalty_−10
     <<CharacterLoyalty 0 -10>>
     Giovanni bows and leaves. His captains follow him across the harbour.
 <<SetInt iGiovanniWarning 1>>
@@ -236,11 +236,11 @@ title: giovanniWarning
 title: giovanniThrone
 ---
 <b>The Purple or the Walls</b>: Giovanni holds Galata. His captains have crossed the harbour to demand the imperial throne for him. They wait outside the council chamber for your answer.
--> Buy a settlement for 25,000 gold. Giovanni's loyalty +30. <<if GetInt("iMoney") >= 25000>> #need:iMoney:25000 #cost:25000_gold
+-> Buy a settlement. <<if GetInt("iMoney") >= 25000>> #need:iMoney:25000 #cost:25,000_gold #reward:+30_Giovanni_loyalty
     <<Change iMoney -25000>>
     <<CharacterLoyalty 0 30>>
     His officers accept terms and abandon the challenge.
--> Arrest the conspirators. Their arrest will strain relations with Genoa. <<if GetInt("iVarangians") >= 100>> #need:iVarangians:100 #cost:Varangian__infantry_and_archer_losses #intel:galata #inspect:Lose_20_to_40_Varangians__100_to_300_infantry_and_75_to_200_archers_up_to_available_strength
+-> Arrest the conspirators. <<if GetInt("iVarangians") >= 100>> #need:iVarangians:100 #intel:galata #inspect:Lose_20_to_40_Varangians__100_to_300_infantry_and_75_to_200_archers_up_to_available_strength #cost:Varangian,_infantry_and_archer_losses__30_Genoa_goodwill_points #reward:10_Venice_goodwill_points
     <<RndChange iVarangians -40 -20>>
     <<RndChange iInfantry -300 -100>>
     <<RndChange iArchers -200 -75>>
@@ -249,7 +249,7 @@ title: giovanniThrone
     <<SetInt iCourtState0 4>>
     <<GalataState 1>>
     The Varangians take Giovanni into custody. Some of his followers fall in the fighting, others desert. By morning the Emperor's officers hold Galata.
--> Diplomacy: spend 3 secrets to have your agents contact Giovanni's father. <<if GetInt("iFocus") == 4 && GetInt("iSecrets") >= 3>> #focus:4 #need:iSecrets:3 #needfocus:4
+-> Have our agents appeal to Giovanni’s father. <<if GetInt("iFocus") == 4 && GetInt("iSecrets") >= 3>> #focus:4 #need:iSecrets:3 #needfocus:4 #cost:3_secrets
     <<Change iSecrets -3>>
     His father's letter comes under the family seal. “Stand by the Emperor. Disgrace our name in Galata and you will have had the last of your inheritance.” Giovanni reads it twice, dismisses his captains and returns to the walls.
 -> Concede the throne.
@@ -261,13 +261,13 @@ title: giovanniThrone
 title: cardinalReturns
 ---
 <b>The Cardinal Returns</b>: Cardinal Isidore has returned to Constantinople. His servants carry his baggage through the palace gates, and news of his arrival travels considerably faster.<br><br>A Greek churchman and a cardinal of Rome, Isidore has spent years working towards reconciliation between the churches. He believes the agreement reached at Florence offers a way to restore Christian unity—and secure assistance for the City.<br><br>Gennadios Scholarios remains its most determined opponent. A scholar, monk and former imperial official, he regards the proposed settlement as a surrender of the faith the empire is supposed to defend. He has already asked whether the Cardinal intends to appear before you in Latin dress.<br><br>Before long, you will have to decide how the Union is to be received in Constantinople. For now, there is still time to speak with both men.
--> Go personally to welcome Cardinal Isidore. Isidore loyalty +5; Gennadios loyalty -5.
+-> Go personally to welcome Cardinal Isidore. #cost:Gennadios_loyalty_-5 #reward:Isidore_loyalty_+5
     <<CardinalReception 0>>
     You meet Isidore before his servants have finished unloading. "Majesty. You honour me." For a moment, the Cardinal appears to forget the formal greeting he had prepared. He takes your offered hand with both of his. Gennadios hears of the reception before the afternoon is out. He makes no public comment.
--> Keep Isidore outside the palace gates until he changes into Orthodox robes. Isidore loyalty -5; Gennadios loyalty +10.
+-> Keep Isidore outside the palace gates until he changes into Orthodox robes. #cost:Isidore_loyalty_-5 #reward:Gennadios_loyalty_+10
     <<CardinalReception 1>>
     Your instructions reach the Cardinal at the entrance. He listens without interrupting, then asks that his baggage be opened. When he is finally admitted, he wears the robes of a Greek churchman. His greeting is courteous and brief. Gennadios expresses his approval. "It is well that he should remember the Church from which he came."
--> Leave his reception to the palace officials. No effects.
+-> Leave his reception to the palace officials. #terms:No_effects
     <<CardinalReception 2>>
     Rooms are prepared, baggage is carried inside, and the Cardinal is informed that you will receive him when your duties permit. By evening, both Isidore and Gennadios are requesting an audience.
 ===

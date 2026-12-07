@@ -32,8 +32,8 @@ public partial class CouncilUI
         int ships=CouncilActions.Int("iShips");
         CompactText(terms,"Fleet commitment",.04f,.72f,.42f,.94f,22);
         CompactText(terms,ships==1?"The only warship":ships.ToString("N0")+" warships · Entire fleet",.43f,.72f,.96f,.94f,23);
-        CompactText(terms,"First report",.04f,.41f,.42f,.64f,22);
-        CompactText(terms,defence?"No routine reports":"In 14–21 active siege days",.43f,.41f,.96f,.64f,23);
+        if(!defence)CompactText(terms,"First report",.04f,.41f,.42f,.64f,22);
+        if(!defence)CompactText(terms,"In 14–21 active siege days",.43f,.41f,.96f,.64f,23);
         if(!defence)CompactText(terms,"Changing orders restarts the report interval.",.04f,.08f,.96f,.32f,20);
 
         var cancel=CampaignHUD.MakeButton(pane,"Cancel",new Vector2(.06f,.075f),new Vector2(.37f,.19f),FleetOrders);

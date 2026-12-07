@@ -30,7 +30,7 @@ public class LadderDefenceUI:MonoBehaviour {
    float y=l.State==LadderDefence.Phase.Approach?Mathf.Lerp(.08f,.43f,l.Age/2):.43f;r.anchorMin=r.anchorMax=new Vector2(.25f+i*.25f,y);
    for(int n=0;n<4;n++){var c=crews[i,n];bool visible=l.State!=LadderDefence.Phase.Waiting&&l.State!=LadderDefence.Phase.Down&&l.State!=LadderDefence.Phase.Breached;c.gameObject.SetActive(visible);float size=l.State==LadderDefence.Phase.Approach?Mathf.Lerp(55,28,l.Age/2):28;c.sizeDelta=new Vector2(size*.65f,size);c.anchorMin=c.anchorMax=new Vector2(.25f+i*.25f+(n-1.5f)*.025f,y-.045f);c.anchoredPosition=new Vector2(0,Mathf.Sin(Game.Clock*8+n)*1.5f);c.localRotation=Quaternion.Euler(0,0,l.State==LadderDefence.Phase.Falling?l.Age*220:0);}
   }
-  status.text="Ladders stopped: "+Game.Felled+" / 3\nClimbed: "+Game.Breaches+"\n\n"+(Game.Loaded?"CROSSBOW LOCKED · click a target":"Pull the string down, or hold W")+"\n\nUpright ladder: hold and drag down to push.\n"+Mathf.Max(0,12-Game.Clock).ToString("0.0")+"s";
+  status.text="Ladders stopped: "+Game.Felled+" / 3\nClimbed: "+Game.Breaches+"\n\n"+(Game.Loaded?"CROSSBOW LOCKED · click a target":"Pull the string down, or hold W")+"\n\nUpright ladder: hold and drag down to push.\n"+Mathf.CeilToInt(Mathf.Max(0,12-Game.Clock)).ToString()+"s";
   if(Game.Finished)Finish();
  }
  void Finish(){if(settled)return;settled=true;Destroy(panel);Current=null;var callback=result;Destroy(gameObject);callback?.Invoke(Game.Felled,Game.Breaches);}

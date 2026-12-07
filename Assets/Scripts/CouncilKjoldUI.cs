@@ -83,8 +83,9 @@ public partial class CouncilUI
     {
         var row=Row(position,230);IllustratedIdentity.Portrait(row.transform,GardenConversations.Kjold);
         CampaignHUD.Label(row.transform,"Kjeld Haraldsson",new Vector2(.20f,.74f),new Vector2(.98f,.98f),29);
-        CampaignHUD.Label(row.transform,CouncilActions.Int("iCommander")==GardenConversations.Kjold?"In service · Appointed commander":"In service",new Vector2(.20f,.53f),new Vector2(.98f,.75f),22);
-        CampaignHUD.Explanation(row.transform,"Varangian officer\nAs bodyguard, he has a 50% chance to intercept an assassin.",new Vector2(.20f,.09f),new Vector2(.60f,.52f),22);
-        CampaignHUD.Label(row.transform,"<color=#E8C36F>As commander: double Varangian recruitment, 15 days’ training, and no bodyguard duty.</color>",new Vector2(.64f,.09f),new Vector2(.97f,.51f),21);
+        CampaignHUD.Label(row.transform,(CouncilActions.Int("iCommander")==GardenConversations.Kjold?"In service · Appointed commander":"In service")+" · Loyalty: Unquestionable",new Vector2(.20f,.53f),new Vector2(.98f,.75f),22);
+        CampaignHUD.Explanation(row.transform,"Varangian officer · Imperial Guard",new Vector2(.20f,.09f),new Vector2(.60f,.52f),22);
+        CourtBonuses(row.transform,GardenConversations.Kjold);
+        CourtSpeak(row.transform,GardenConversations.Kjold);
     }
 }

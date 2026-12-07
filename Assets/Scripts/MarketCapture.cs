@@ -64,7 +64,7 @@ public sealed class MarketCapture : MonoBehaviour
             Check(Desk().GetComponentsInChildren<TMP_InputField>().Length==3 && !Desk().GetComponentsInChildren<TMP_Text>().Any(t=>t.text.Contains("1,234,567")),suffix+" all resources editable without duplicate treasury");
             var stepPanel=Desk().transform.Find("Market quantity step");
             Check(stepPanel!=null&&stepPanel.GetComponentsInChildren<Button>().Length==3&&new[]{1,10,100}.All(n=>Button("Market step "+n).transform.parent==stepPanel),suffix+" quantity label and all steps share their compact panel");
-            Check(Desk().GetComponentsInChildren<TMP_Text>().Any(t=>t.text.StartsWith("Daily food consumption:")&&t.text.Contains("Food remaining:")),suffix+" daily consumption and food horizon shown together");
+            Check(Desk().GetComponentsInChildren<TMP_Text>().Any(t=>t.text.StartsWith("Food reserves:")&&t.text.Contains("1 Vitality")),suffix+" food horizon and order cost shown together");
             Check(Button("Market emergency levy").GetComponent<TurnActionButton>()!=null && new[]{"iProvisions","iMaterials","iAmmunition"}.All(k=>Button("Market buy "+k).GetComponent<TurnActionButton>()==null),suffix+" only levy commits time");
             yield return Capture("market-"+suffix);
             var merchant=FindObjectsOfType<LocationHotspot>().First(h=>h.name=="Hotspot · Merchant");Check(merchant.Shape.Length>=35,suffix+" merchant silhouette retains fine contour points");merchant.SetHighlighted(true);yield return Capture("market-merchant-outline-"+suffix);merchant.SetHighlighted(false);
@@ -74,8 +74,9 @@ public sealed class MarketCapture : MonoBehaviour
             Input().text="13";Button("Market buy iProvisions").onClick.Invoke();yield return null;
             Check(DailyLifeEvents.I("iProvisions")==food+14&&MarketPurchaseLimits.Remaining("iProvisions")==MarketPurchaseLimits.ProvisionsPerTurn-14,suffix+" typed thirteen buys exact amount");
             Input().text=(MarketPurchaseLimits.Remaining("iProvisions")+1).ToString();
-            Check(!Button("Market buy iProvisions").interactable,suffix+" over-limit draft disables purchase");before=State();
-            Button("Market buy iProvisions").onClick.Invoke();yield return null;Check(before==State(),suffix+" bypassed disabled click is also rejected by model");
+            int remaining=MarketPurchaseLimits.Remaining("iProvisions");
+            Check(Input().text==remaining.ToString()&&!Button("Market increase iProvisions").interactable,suffix+" stock caps the visible quantity and increase button");
+            before=State();Check(!SupplyEconomy.Buy("iProvisions",remaining+1,out _)&&before==State(),suffix+" model rejects an order above stock");
             Check(File.Exists(VariableSingleton.SavePath),suffix+" successful purchase wrote isolated archive");
             Check(SaveGames.Load(VariableSingleton.SavePath,out string error),suffix+" archive reload: "+error);council.Market();yield return null;
             Check(MarketPurchaseLimits.Remaining("iProvisions")==MarketPurchaseLimits.ProvisionsPerTurn-14,suffix+" disk reload preserves shared allowance");
@@ -83,7 +84,7 @@ public sealed class MarketCapture : MonoBehaviour
             Button("Market decrease iProvisions").onClick.Invoke();Check(Input().text=="13",suffix+" minus-one exact adjustment");
             Button("Market step 100").onClick.Invoke();yield return null;Button("Market increase iProvisions").onClick.Invoke();Check(Input().text=="113",suffix+" hundred-step adjustment");
             Input().text="";Check(!Button("Market buy iProvisions").interactable,suffix+" empty draft cannot buy");
-            Input().text="2147483648";Check(!Button("Market buy iProvisions").interactable,suffix+" overflowing draft cannot buy");
+            Input().text="2147483648";Check(Input().text==MarketPurchaseLimits.Remaining("iProvisions").ToString(),suffix+" large typed quantity capped to stock");
             Input().text="13";yield return Capture("market-after-purchases-"+suffix);council.Hide();
         }
     }

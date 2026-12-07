@@ -34,7 +34,7 @@ public partial class CouncilUI
     public void SpecialistRoster()
     {
         SpecialistPersonnel.EnsureInitialized();CountryDiplomacy.Ensure();
-        Open("Specialists","Recruit specialists and review their assignments.");
+        Open("Specialists","");
         ControlSingleton.Instance.ReturnAction=()=>{Hide();manager.BringUpTroopsUI();};BodyHeight(600);
         var engineers=SpecialistCard("ENGINEERS · "+SpecialistPersonnel.AvailableEngineers+" available","engineer",0,0);
         SpecialistText(engineers.transform,
@@ -83,7 +83,7 @@ public partial class CouncilUI
         CompactText(pane,"RECRUITMENT TERMS",.045f,.90f,.95f,.985f,28);
         var row=CompactCard(pane,"Recruitment terms",.36f,.88f);
         SpecialistText(row,"1,000 gold · one major action\nGain one camp agent immediately; the operation can still cost an agent."+
-            "\nEnemy camp alert +"+EspionageSystem.AlertGain[0]+" · Agent loss risk "+EspionageSystem.LossChance(0).ToString("0.#")+"%",new Vector2(.045f,.10f),new Vector2(.955f,.90f),26);
+            "\nEnemy camp alert +"+EspionageSystem.AlertGain[0]+" · Agent loss risk "+EspionageSystem.LossChance(0).ToString("0")+"%",new Vector2(.045f,.10f),new Vector2(.955f,.90f),26);
         var confirm=CampaignHUD.MakeTurnButton(pane,"Confirm recruitment",new Vector2(.025f,.025f),new Vector2(.64f,.105f),()=>{bool ok=CouncilActions.SpyMission(0,false,out var report);Finish(ok,report);});confirm.interactable=CouncilActions.Int("iMoney")>=SpecialistPersonnel.AgentPrice;StyleSpecialistButtons();
     }
     public void SpecialistRecruitment(string unit)
@@ -100,7 +100,8 @@ public partial class CouncilUI
         var preview=SpecialistText(order,"",new Vector2(.04f,.08f),new Vector2(.96f,.47f),23);
         var confirm=CampaignHUD.MakeButton(pane,"Confirm training",new Vector2(.025f,.025f),new Vector2(.64f,.105f),()=>{});
         int count=maximum>0?1:0;
-        Action refresh=()=>{amount.text=count+" "+TrainingPool.Name(unit).ToLowerInvariant()+" · maximum "+maximum;preview.text=count>0?(count*price).ToString("N0")+" gold · "+count+" manpower"+(engineer?" · "+(SpecialistPersonnel.Available==0?0:count)+" instructors":"")+"\nReady "+VariableSingleton.GetDate().AddDays(TrainingPool.Duration(unit)).ToString("d MMM yyyy"):"No recruits can be commissioned with the current resources.";confirm.interactable=count>0;};
+        TrainingPool.CanPlace(unit,1,price,out var shortage);
+        Action refresh=()=>{amount.text=count+" "+TrainingPool.Name(unit).ToLowerInvariant()+" · maximum "+maximum;preview.text=count>0?(count*price).ToString("N0")+" gold · "+count+" manpower"+(engineer?" · "+(SpecialistPersonnel.Available==0?0:count)+" instructors":"")+"\nReady "+VariableSingleton.GetDate().AddDays(TrainingPool.Duration(unit)).ToString("d MMM yyyy"):(maximum==0?shortage:"Choose a quantity.");confirm.interactable=count>0;};
         SpecialistQuantitySlider(order,maximum,count,n=>{count=n;refresh();});
         bool submitted=false;confirm.onClick.AddListener(()=>{
             if(submitted)return;if(!TrainingPool.CanPlace(unit,count,price,out var reason)){notice.text=reason;return;}
@@ -123,7 +124,7 @@ public partial class CouncilUI
     }
     public void RepairDamagedShips()
     {
-        Open("Repair damaged ships","Refit surviving hulls and replace lost crew. Their surviving crews stay with their ships.");ControlSingleton.Instance.ReturnAction=Fleet;BodyHeight(535);
+        Open("Repair damaged ships","Surviving crew stay aboard. A refit replaces the missing hands.");ControlSingleton.Instance.ReturnAction=Fleet;BodyHeight(535);
         int maximum=TrainingPool.MaximumShipRepairs,count=maximum>0?1:0;
         var terms=SpyPanel("Ship repair terms",0,200);
         SpecialistText(terms.transform,SpecialistPersonnel.AvailableDamagedShips+" damaged hulls available · "+SpecialistPersonnel.RepairingShips+" already assigned\nEach ship: 250 gold, 5 materials, 10 replacement crew and 2 engineers for 5 days. Both engineers return when the ship is ready.",new Vector2(.04f,.08f),new Vector2(.96f,.94f),25);

@@ -2,10 +2,10 @@ title: lifeStones
 ---
 <<LifeSeen lifeStones>>
 <b>The Old Woman and the Stones</b>: <br> Every morning an old woman brings rubble to the wall in a wicker basket. Her sons are dead, she tells the foreman. This is what remains for her to do. Today the basket is heavier than she can lift.
--> Thank her before the workers. Public morale +1.
+-> Thank her before the workers. #reward:Public_morale_+1
     <<ChangeFraction fPeopleRep 0.01>>
     You take one handle and help her carry it. Nobody cheers until the stones are safely down.
--> Organise a working party around her. Gain 10 materials. <<if GetInt("iProvisions") >= 10>> #need:iProvisions:10 #cost:10_provisions
+-> Organise a working party around her. <<if GetInt("iProvisions") >= 10>> #need:iProvisions:10 #cost:10_provisions #reward:10_materials
     <<Change iProvisions -10>>
     <<Change iMaterials 10>>
     By noon there are twenty baskets moving through the street. She refuses a lighter one, but accepts someone to carry the other handle.
@@ -22,10 +22,10 @@ title: lifeSaints
 title: lifeSaintsDebate
 ---
 <b>An Imperial Opinion</b>: <br> Leon straightens. "His Majesty bears the saint's name. There is our answer." Niketas bows, but cannot quite leave it there. "Surely an apostle outranks an emperor before Heaven?" They look at you with the alarming confidence of men who believe rulers must know everything.
--> Saints intercede; they do not compete for command. Let us ask both to pray for us. Clergy support +1.
+-> Saints intercede; they do not compete for command. Let us ask both to pray for us. #reward:Clergy_support_+1
     <<ChangeFraction fPriestRep 0.01>>
     Niketas considers this. Leon nods as though it was what he meant all along. For a moment, the two men are satisfied.
--> An emperor's judgment should settle the matter. Noble support +1; public morale -1.
+-> An emperor's judgment should settle the matter. #cost:public_morale_-1 #reward:Noble_support_+1
     <<ChangeFraction fNobleRep 0.01>>
     <<ChangeFraction fPeopleRep -0.01>>
     They defer immediately. The silence is impeccable and distinctly less friendly.
@@ -35,15 +35,15 @@ title: lifeSaintsDebate
 title: lifeSaintsQuestion
 ---
 <b>What Prayer Can Promise</b>: <br> Niketas lowers his voice. "My brother prayed before the village burned. What did he lack?" Leon stops smiling. The question has ceased to be about which saint belongs to which city.
--> Prayer is no bargain that purchases safety. We can honour your brother by protecting those still living. Public morale +2; clergy support +1.
+-> Prayer is no bargain that purchases safety. We can honour your brother by protecting those still living. #reward:Public_morale_+2__clergy_support_+1
     <<ChangeFraction fPeopleRep 0.02>>
     <<ChangeFraction fPriestRep 0.01>>
     Niketas looks towards the crowded roofs. "Then I had better return to my watch." Leon goes with him.
--> Promise that sufficient faith will guarantee victory. Army morale +2; clergy support -2.
+-> Promise that sufficient faith will guarantee victory. #cost:clergy_support_-2 #reward:Army_morale_+2
     <<ChangeFraction fTroopRep 0.02>>
     <<ChangeFraction fPriestRep -0.02>>
     Some men cheer. The priest listening by the stair does not. You have made a promise that neither saint put in your mouth.
--> Admit that you do not know, and pray with them. Public morale +1.
+-> Admit that you do not know, and pray with them. #reward:Public_morale_+1
     <<ChangeFraction fPeopleRep 0.01>>
     The three of you stand together until the bell marks the changing watch. Nobody has won the argument.
 ===
@@ -51,15 +51,15 @@ title: lifeRoof
 ---
 <<LifeSeen lifeRoof>>
 <b>Rain through the Roof</b>: <br> Water drips through the roof of a crowded shelter. A woman holds a bowl above a sleeping child while her husband moves their bedding towards a patch of floor which is merely damp.
--> Send materials to repair it. Public morale +1. <<if GetInt("iMaterials") >= 10>> #need:iMaterials:10 #cost:10_materials
+-> Send materials to repair it. <<if GetInt("iMaterials") >= 10>> #need:iMaterials:10 #cost:10_materials #reward:Public_morale_+1
     <<Change iMaterials -10>>
     <<ChangeFraction fPeopleRep 0.01>>
     The carpenters complain about the old beams, then set to work. By nightfall the bowls can return to the kitchen.
--> Move the families into a noble residence. Public morale +1; noble support -1.
+-> Move the families into a noble residence. #cost:noble_support_-1 #reward:Public_morale_+1
     <<ChangeFraction fPeopleRep 0.01>>
     <<ChangeFraction fNobleRep -0.01>>
     A steward protests that the rooms were never intended for such numbers. You observe that the rain had made the same objection to their previous accommodation.
--> Leave the repairs to the householders. Public morale -1.
+-> Leave the repairs to the householders. #cost:Public_morale_-1
     <<ChangeFraction fPeopleRep -0.01>>
     They stretch blankets beneath the rafters. The rain comes through more slowly.
 ===
@@ -67,11 +67,11 @@ title: lifeSong
 ---
 <<LifeSeen lifeSong>>
 <b>A Song from Home</b>: <br> After sunset, foreign soldiers sing softly beside their cooking fire. You understand none of the words, but recognise the way one man stops before a verse the others know. Local defenders gather at the edge of the light.
--> Send wine to the fire. Army morale +2. <<if GetInt("iMoney") >= 50>> #need:iMoney:50 #cost:50_gold
+-> Send wine to the fire. <<if GetInt("iMoney") >= 50>> #need:iMoney:50 #cost:50_gold #reward:Army_morale_+2
     <<Change iMoney -50>>
     <<ChangeFraction fTroopRep 0.02>>
     The cups pass between men who share few words. Someone begins a Greek song, and this time the foreigners listen.
--> Stay and listen. Army morale +1.
+-> Stay and listen. #reward:Army_morale_+1
     <<ChangeFraction fTroopRep 0.01>>
     They make room on a bench. For the length of the song, you are another man far from an easier life.
 ===
@@ -79,10 +79,10 @@ title: lifeGenerosity
 ---
 <<LifeSeen lifeGenerosity>>
 <b>A Merchant's Generosity</b>: <br> A merchant presents carts carrying a hundred provisions. His clerks have painted his name on every board. He insists that he seeks no payment, then mentions a distant ancestor who may have held a court dignity.
--> Accept the donation with public thanks. Gain 100 provisions.
+-> Accept the donation with public thanks. #reward:100_provisions
     <<Change iProvisions 100>>
     The carts are unloaded beneath the merchant's approving eye. His name is repeated often enough to satisfy a less ambitious man.
--> Grant him a minor noble dignity and receive him personally. Gain 100 provisions; noble support +1.
+-> Grant him a minor noble dignity and receive him personally. #reward:100_provisions__noble_support_+1
     <<Change iProvisions 100>>
     <<ChangeFraction fNobleRep 0.01>>
     <<set $chance = dice(100)>>
@@ -105,7 +105,7 @@ title: combatAssassin
     <<else>>
     His first cut gets through. You stumble against the table before the guards drag him down. You lose {AssassinDamage()} health.
     <<endif>>
--> Throw furniture between you and call the guards. Lose 10â€“25 health in the struggle.
+-> Throw furniture between you and call the guards. #cost:10–25_health
     <<FightAssassin 1>>
     <<if LifeInt("iLifeKjeldRescue") == 1>>
     Kjeld reaches you before the assassin can strike. His guards close around you and drag the attacker away.
@@ -140,7 +140,7 @@ title: lifeLights
 ---
 <<LifeSeen lifeLights>>
 <b>Lights across the Water</b>: <br> Three lights appear on the opposite shore: two together, one apart. They vanish when the harbour bell rings and return farther east. A boatman swears there is no path along that bank. By dawn, everyone who saw them remembers a different number.
--> Pay a boatman to investigate discreetly. Spend 50 gold. <<if GetInt("iMoney") >= 50>> #need:iMoney:50
+-> Pay a boatman to investigate discreetly. <<if GetInt("iMoney") >= 50>> #need:iMoney:50 #cost:50_gold #odds:25 #reward:On_success,_1_secret
     <<Change iMoney -50>>
     <<set $chance = dice(100)>>
     <<if $chance <= 25>>

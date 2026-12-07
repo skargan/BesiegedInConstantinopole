@@ -6,12 +6,13 @@ using UnityEngine;
 public sealed class CouncilMusic : MonoBehaviour
 {
     [Serializable] class Effect { public string id, path; }
-    [Serializable] class Catalogue { public string[] main, conflict; public Effect[] effects; }
+    [Serializable] class Catalogue { public string[] main, conflict, intrigue; public Effect[] effects; }
     const float Fade = 1.5f;
     static CouncilMusic instance;
     readonly List<GameObject> encounters = new List<GameObject>();
     readonly Dictionary<string, AudioClip> clips = new Dictionary<string, AudioClip>();
-    readonly int[] next = new int[2];
+    readonly List<GameObject> intrigues = new List<GameObject>();
+    readonly int[] next = new int[3];
     Catalogue catalogue;
     AudioSource current, tail, effects;
     int group = -1;
@@ -31,6 +32,13 @@ public sealed class CouncilMusic : MonoBehaviour
     {
         if (instance != null && owner != null && !instance.encounters.Contains(owner))
             instance.encounters.Add(owner);
+    }
+
+    public static void Intrigue(GameObject owner, bool active = true)
+    {
+        if (instance == null || owner == null) return;
+        if (!active) instance.intrigues.Remove(owner);
+        else if (!instance.intrigues.Contains(owner)) instance.intrigues.Add(owner);
     }
 
     public static void Silence(float seconds)
@@ -65,7 +73,7 @@ public sealed class CouncilMusic : MonoBehaviour
 
     void ChangeTrack(int target)
     {
-        var list = target == 0 ? catalogue.main : catalogue.conflict;
+        var list = target == 0 ? catalogue.main : target == 1 ? catalogue.conflict : catalogue.intrigue;
         if (list.Length == 0) return;
         var clip = Clip("Audio/Music/" + list[next[target]]);
         next[target] = (next[target] + 1) % list.Length;
@@ -118,7 +126,8 @@ public sealed class CouncilMusic : MonoBehaviour
             held = false;
         }
         encounters.RemoveAll(obj => obj == null || !obj.activeInHierarchy);
-        int target = encounters.Count > 0 ? 1 : 0;
+        intrigues.RemoveAll(obj => obj == null || !obj.activeInHierarchy);
+        int target = encounters.Count > 0 ? 1 : intrigues.Count > 0 && catalogue.intrigue?.Length > 0 ? 2 : 0;
         float volume = settings.MasterVolume * settings.MusicVolume;
         current.mute = tail.mute = !settings.MusicEnabled;
         if (Time.unscaledTime < quietUntil)

@@ -18,7 +18,7 @@ public partial class CouncilUI
         var panel=CampaignHUD.Panel(screen.transform,"Market desk",new Vector2(.515f,.025f),new Vector2(.985f,.975f));
         ImperialTheme.Panel(panel,false);
         MarketText(panel.transform,"TREASURY AND MARKET",new Vector2(.04f,.93f),new Vector2(.96f,.985f),29);
-        MarketText(panel.transform,"Daily food consumption: "+SharedProvisions.Format(SharedProvisions.CityDemand)+" provisions · Food remaining: "+SupplyEconomy.DaysLeft.ToString("N0")+" days",new Vector2(.04f,.845f),new Vector2(.96f,.93f),21);
+        var horizon=MarketText(panel.transform,"Food reserves: "+SupplyEconomy.DaysLeft+" full days   ·   Each purchase costs 1 Vitality",new Vector2(.04f,.845f),new Vector2(.96f,.93f),21);
         var stepPanel=CampaignHUD.Panel(panel.transform,"Market quantity step",new Vector2(.025f,.78f),new Vector2(.975f,.84f));
         ImperialTheme.Panel(stepPanel,false);
         MarketText(stepPanel.transform,"Quantity step",new Vector2(.025f,.09f),new Vector2(.42f,.91f),21);
@@ -37,7 +37,7 @@ public partial class CouncilUI
             ImperialTheme.Panel(row,false);row.GetComponent<Image>().color=ImperialTheme.Surface;
             MarketText(row.transform,names[i]+"  "+(resource==SharedProvisions.City?SharedProvisions.Format(SharedProvisions.Stock(resource)):CouncilActions.Int(resource).ToString("N0")),new Vector2(.025f,.72f),new Vector2(.975f,.985f),26);
             string period=VariableSingleton.HasSiegeStarted()?"today":"this month";
-            MarketText(row.transform,SupplyEconomy.Price(resource)+" gold each  ·  Available "+period+": "+MarketPurchaseLimits.Remaining(resource).ToString("N0")+" / "+MarketPurchaseLimits.Limit(resource).ToString("N0"),new Vector2(.025f,.49f),new Vector2(.975f,.72f),20);
+            var availability=MarketText(row.transform,SupplyEconomy.Price(resource)+" gold each  ·  Available "+period+": "+MarketPurchaseLimits.Remaining(resource).ToString("N0")+" / "+MarketPurchaseLimits.Limit(resource).ToString("N0"),new Vector2(.025f,.49f),new Vector2(.975f,.72f),20);
 
             var fieldObject=CampaignHUD.Panel(row.transform,"Market quantity "+resource,new Vector2(.12f,.08f),new Vector2(.42f,.46f));
             ImperialTheme.Panel(fieldObject,false);
@@ -59,17 +59,33 @@ public partial class CouncilUI
                 Market();notice.text=report;
             });
             buy.gameObject.name="Market buy "+resource;MarketButtonText(buy,22);
+            int stock=MarketPurchaseLimits.Remaining(resource);
+            int affordable=CouncilActions.Int("iMoney")/SupplyEconomy.Price(resource);
+            int space=int.MaxValue-CouncilActions.Int(resource);
+            int limit=Math.Max(0,Math.Min(space,Math.Min(stock,affordable)));
+            var less=CampaignHUD.MakeButton(row.transform,"−",new Vector2(.025f,.08f),new Vector2(.105f,.46f),()=>input.text=Math.Max(1,marketQuantities[index]-marketStep).ToString());
+            var more=CampaignHUD.MakeButton(row.transform,"+",new Vector2(.435f,.08f),new Vector2(.515f,.46f),()=>input.text=Math.Min(limit,(long)marketQuantities[index]+marketStep).ToString());
+            less.name="Market decrease "+resource;more.name="Market increase "+resource;
+            MarketButtonText(less,25);MarketButtonText(more,25);
+            availability.text=SupplyEconomy.Price(resource)+" gold each · "+stock.ToString("N0")+" available "+period+
+                (limit<stock?" · "+(space<affordable?"Storage limit ":"Can afford ")+limit.ToString("N0"):"");
             Action refresh=()=>{
-                bool valid=int.TryParse(input.text,out int quantity) && quantity>0;
-                marketQuantities[index]=valid?quantity:0;
-                buy.interactable=valid && SupplyEconomy.PurchaseUnavailable(resource,quantity)==null;
-                buy.GetComponentInChildren<TMP_Text>(true).text=valid?"Buy · "+SupplyEconomy.Cost(resource,quantity).ToString("N0")+" gold":"Buy";
+                long.TryParse(input.text,out long entered);
+                int quantity=(int)Math.Min(limit,Math.Max(0,entered));
+                if(entered!=quantity || limit==0)input.SetTextWithoutNotify(quantity.ToString());
+                marketQuantities[index]=quantity;
+                if(resource==SharedProvisions.City){
+                    int days=SupplyEconomy.DaysLeft;
+                    double demand=SharedProvisions.CityDemand;
+                    double projected=demand>0?Math.Floor((SharedProvisions.Stock(resource)+quantity)/demand):days;
+                    horizon.text="Food reserves: "+days+(projected>days?" → "+projected.ToString("N0"):"")+" full days · Each purchase costs 1 Vitality";
+                }
+                less.interactable=quantity>1;more.interactable=quantity<limit;
+                buy.interactable=quantity>0 && SupplyEconomy.PurchaseUnavailable(resource,quantity)==null;
+                buy.GetComponentInChildren<TMP_Text>(true).text=limit==0?(stock==0?"Sold out":affordable==0?"Insufficient gold":"Stores full"):
+                    quantity==0?"Enter quantity":"Buy · "+SupplyEconomy.Cost(resource,quantity).ToString("N0")+" gold";
             };
             input.onValueChanged.AddListener(_=>refresh());
-            var less=CampaignHUD.MakeButton(row.transform,"−",new Vector2(.025f,.08f),new Vector2(.105f,.46f),()=>input.text=Math.Max(1L,(long)marketQuantities[index]-marketStep).ToString());
-            less.gameObject.name="Market decrease "+resource;MarketButtonText(less,25);
-            var more=CampaignHUD.MakeButton(row.transform,"+",new Vector2(.435f,.08f),new Vector2(.515f,.46f),()=>input.text=Math.Min(int.MaxValue,Math.Max(0L,(long)marketQuantities[index])+marketStep).ToString());
-            more.gameObject.name="Market increase "+resource;MarketButtonText(more,25);
             refresh();
         }
         MarketText(panel.transform,"Emergency levy\n+"+(SupplyEconomy.DailyNeed*100).ToString("N0")+" gold · Public morale −15",new Vector2(.04f,.14f),new Vector2(.59f,.22f),21);

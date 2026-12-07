@@ -19,3 +19,5 @@ Call `CouncilMusic.Silence(seconds)` once at the dramatic beat. Wall and naval a
 Effects have stable IDs and Resources-relative paths in the effects list. Use `CouncilMusic.PlayEffect(id)` for a one-shot or pass the interaction's own AudioSource when its lifetime should follow the object. Discovery sounds demonstrate the latter. Keep SFX under the effects controls. Check the focus of the scene before adding a musical accent to a routine button.
 
 For a new cue, record its title, source file, creator or supplier and commercial-use evidence in the asset sources. In a player, check track end, battle entry and exit, repeated panel redraw, a dramatic pause, music mute, effects mute and switching back from the custom library. Audition loudness and loop seams through headphones before a release.
+
+The intrigue playlist opens with A Thousand Daggers in the Night. Cue it for the spy operations desk, mission reviews, the intelligence preparation, the assassin encounter, and Shaherezade’s intercepted letter and reveal. Her arrival and ordinary intelligence reports use the council score. Battle music takes priority over intrigue.
