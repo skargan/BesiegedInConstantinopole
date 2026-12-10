@@ -11,6 +11,7 @@ public class LocationHotspot:MaskableGraphic,ICanvasRaycastFilter,IPointerEnterH
     public Vector2[] ReservedTarget;
     public UnityAction Action;
     public LocationHotspot[] OutlinePeers;
+    public Color? OutlineTint;
     private bool highlighted;
     private bool spent;
     public bool Spent=>spent;
@@ -71,6 +72,12 @@ public class LocationHotspot:MaskableGraphic,ICanvasRaycastFilter,IPointerEnterH
         if(!highlighted||Shape==null)return;
         float scale=canvas==null?1:Mathf.Max(.1f,canvas.scaleFactor);
         if(spent){Stroke(vh,r,7/scale,new Color(.25f,.44f,.58f,.10f));Stroke(vh,r,3.5f/scale,new Color(.36f,.54f,.68f,.27f));Stroke(vh,r,1.5f/scale,new Color(.48f,.65f,.77f,.95f));}
+        else if(OutlineTint.HasValue){
+            Color tint=OutlineTint.Value;
+            tint.a=.12f;Stroke(vh,r,7/scale,tint);
+            tint.a=.35f;Stroke(vh,r,3.5f/scale,tint);
+            tint.a=.98f;Stroke(vh,r,1.5f/scale,tint);
+        }
         else {Stroke(vh,r,7/scale,new Color(.95f,.63f,.18f,.10f));Stroke(vh,r,3.5f/scale,new Color(1f,.76f,.3f,.27f));Stroke(vh,r,1.5f/scale,new Color(1f,.87f,.52f,.95f));}
     }
     private void Stroke(VertexHelper vh,Rect r,float width,Color tint)

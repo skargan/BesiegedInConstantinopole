@@ -207,7 +207,7 @@ public partial class CampaignHUD : MonoBehaviour
 
     }
 
-    public void ShowReport(string title,string body,UnityEngine.Events.UnityAction next)
+    public void ShowReport(string title,string body,UnityEngine.Events.UnityAction next,bool dispatch=false)
 
     {
 
@@ -217,13 +217,21 @@ public partial class CampaignHUD : MonoBehaviour
 
         modal=Panel(canvas.transform,"Event outcome",Vector2.zero,Vector2.one);
 
-        Label(modal.transform,title,new Vector2(.10f,.83f),new Vector2(.90f,.94f),36);
+        if(dispatch)ImperialTheme.Panel(modal);
+        var heading=Label(modal.transform,title,new Vector2(.10f,.83f),new Vector2(.90f,.94f),36);
+        if(dispatch)heading.color=new Color(.91f,.76f,.47f);
 
         var viewport=Panel(modal.transform,"Outcome scroll",new Vector2(.10f,.21f),new Vector2(.88f,.81f));
 
         viewport.AddComponent<RectMask2D>();
 
         var text=Label(viewport.transform,body,Vector2.zero,Vector2.one,25);
+        if(dispatch){
+            viewport.GetComponent<Image>().color=ImperialTheme.Surface;
+            text.alignment=TextAlignmentOptions.TopLeft;
+            text.margin=new Vector4(25,18,24,16);
+            text.lineSpacing=10;
+        }
 
         var scroll=viewport.AddComponent<ScrollRect>();scroll.horizontal=false;scroll.vertical=true;scroll.scrollSensitivity=35;
 
@@ -233,7 +241,7 @@ public partial class CampaignHUD : MonoBehaviour
 
         Canvas.ForceUpdateCanvases();
 
-        r.sizeDelta=new Vector2(0,Mathf.Max(viewport.GetComponent<RectTransform>().rect.height,text.GetPreferredValues(body,viewport.GetComponent<RectTransform>().rect.width,9999).y+20));
+        r.sizeDelta=new Vector2(0,Mathf.Max(viewport.GetComponent<RectTransform>().rect.height,text.GetPreferredValues(body,viewport.GetComponent<RectTransform>().rect.width-(dispatch?49:0),9999).y+(dispatch?48:20)));
 
         r.anchoredPosition=Vector2.zero;
 

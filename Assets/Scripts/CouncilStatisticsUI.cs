@@ -13,12 +13,12 @@ public partial class CouncilUI
         var panel=SpyPanel("City at a Glance",0,650);
         CampaignHUD.Label(panel.transform,"CITY AT A GLANCE",new Vector2(.018f,.94f),new Vector2(.98f,.995f),28);
         var city=new List<string[]>();for(int i=0;i<6;i++)city.Add(StatRow(i));
-        city.Add(Pair("City rations / day",SharedProvisions.Format(SharedProvisions.CityDemand)));
+        city.Add(Pair("City rations / day",SharedProvisions.Format(SiegeTreasury.OrderedDemand)));
         var troops=new List<string[]>();for(int i=6;i<10;i++)troops.Add(StatRow(i));
         troops.Add(Pair("Cannons",I("iCannons")));troops.Add(Pair("Ammunition",I("iAmmunition")));troops.Add(Pair("Warships",I("iShips")));
         var support=new List<string[]>();for(int i=10;i<14;i++)support.Add(StatRow(i));
         support.Add(Pair(PreparationCampaign.GalataMeasure,VariableSingleton.GetPercentFloat("fGalataRep")));
-        support.Add(Pair("Daily merchant levy",I("iIncome")+" gold"));
+        city.Add(Pair("Weekly Income",SiegeTreasury.WeeklyIncome.ToString("N0")+" gold"));
         int religion=CouncilActions.Int("iReligion");support.Add(Pair("Church union policy",religion==1?"Full Union":religion==2?"Partial Union":"Orthodox"));
         StatsLedger(panel.transform,"CITY & STORES",city,0,true,CampaignStatusStrip.GroupColours[0]);
         StatsLedger(panel.transform,"GARRISON & EQUIPMENT",troops,1,true,CampaignStatusStrip.GroupColours[1]);
@@ -36,8 +36,7 @@ public partial class CouncilUI
             Pair("Manpower pool",N(RecruitmentLogistics.ManpowerPool)),Pair("Available manpower",N(RecruitmentLogistics.AvailableManpower)),
             Pair("Regulars in service",N(RecruitmentLogistics.Serving)),Pair("Troops in training",N(RecruitmentLogistics.Queued)),
             Pair("Ships being built",N(Queued("iShips"))),Pair("Cannons being built",N(Queued("iCannons"))),
-            Pair("Fleet report",CouncilActions.Int("iShips")>0&&CouncilActions.Int("iFleet")>=0?FleetOperations.DaysRemaining+" active days":"No active mission"),
-            Pair("Sea control",NavalState.SeaControl)
+            Pair("Fleet report",CouncilActions.Int("iShips")>0&&CouncilActions.Int("iFleet")>=0?FleetOperations.DaysRemaining+" active days":"No active mission")
         };
         StatsLedger(panel.transform,"SPECIALISTS & COURT",people,0,false,CampaignStatusStrip.GroupColours[0]);
         StatsLedger(panel.transform,"RECRUITMENT & LOGISTICS",logistics,1,false,CampaignStatusStrip.GroupColours[1]);

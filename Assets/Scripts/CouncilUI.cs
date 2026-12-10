@@ -144,11 +144,11 @@ public partial class CouncilUI : MonoBehaviour
 
 
 
-        string[] labels={"Siege overview","Military and recruitment","Fleet","Spies and intelligence","The Palace","Rest","Defence of the walls","The Senate","Diplomacy and Court","Research and Rediscovery","Treasury and market"};
+        string[] labels={"Siege overview","Military and recruitment","Fleet","Spies and intelligence","The Palace","Rest","Defence of the walls","The Senate","Diplomacy and Court","Research and Rediscovery","Treasury and Granaries"};
 
 
 
-        UnityEngine.Events.UnityAction[] actions={Overview,manager.BringUpTroopsUI,Fleet,Spies,Palace,manager.ContinueToRest,manager.BringUpSiegeUI,Factions,Diplomacy,Technologies,Market};
+        UnityEngine.Events.UnityAction[] actions={Overview,manager.BringUpTroopsUI,Fleet,Spies,Palace,manager.ContinueToRest,manager.BringUpSiegeUI,Factions,Diplomacy,Technologies,TreasuryAndGranaries};
 
 
 
@@ -177,6 +177,7 @@ public partial class CouncilUI : MonoBehaviour
                 button.name="ButtonToContinue";
                 TurnActionButton.Mark(button);
                 restControl = (RectTransform)button.transform;
+                CampaignChoiceTooltip.Attach(button,"Rest restores 5–10 vitality points. The Palace fountain can also restore vitality.");
             }
 
 
@@ -630,9 +631,9 @@ public partial class CouncilUI : MonoBehaviour
 
 
     public void AssaultPracticeMenu(){
-        Open("Development Options","Practice leaves your campaign unchanged. Choose a system to test.");ControlSingleton.Instance.ReturnAction=AssaultPractice.Exit;BodyHeight(650);
+        Open("Development Options","Test successive assaults from your current garrison. Replay the same attack to compare orders, or draw another. Each attempt starts with fresh troops from the same campaign position.");ControlSingleton.Instance.ReturnAction=AssaultPractice.Exit;BodyHeight(650);
         bool available=AI.PracticeFormation()>=0 && FindObjectOfType<AI>(true)!=null;
-        var launch=CampaignHUD.MakeButton(body,available?"Launch Ottoman assault · current campaign":"No Ottoman infantry available",new Vector2(.012f,.795f),new Vector2(.988f,.985f),AssaultPractice.LaunchCurrent);
+        var launch=CampaignHUD.MakeButton(body,available?"Ottoman assault simulator · current campaign":"No Ottoman infantry available",new Vector2(.012f,.795f),new Vector2(.988f,.985f),AssaultPractice.LaunchCurrent);
         launch.interactable=available;
         string[] names={"Ladder assault","Ram and siege tower","Janissary breach","Command a cannon","Mouse-sword duel","24 assault incidents"};
         for(int i=0;i<6;i++){int n=i;float x=i%2*.5f,y=.78f-i/2*.245f;var tile=CampaignHUD.Panel(body,names[i],new Vector2(x+.012f,y-.225f),new Vector2(x+.488f,y-.015f));ImperialTheme.Panel(tile,false);CampaignHUD.Label(tile.transform,names[i],new Vector2(.04f,.55f),new Vector2(.96f,.94f),25);CampaignHUD.MakeButton(tile.transform,i==5?"Choose an incident":"Launch practice",new Vector2(.04f,.07f),new Vector2(.96f,.48f),()=>{if(n==4)AssaultPractice.Duel();else if(n==5)AssaultIncidentPractice();else {AssaultPractice.ForcedIncident=-1;AssaultPractice.Launch(n);}});}
@@ -908,7 +909,9 @@ public partial class CouncilUI : MonoBehaviour
         ControlSingleton.Instance.ReturnAction=()=>{Hide();manager.BringUpSiegeUI();};
         LabelCouncilReturn("Defence of the walls");
 
-        BodyHeight(720);
+        BodyHeight(900);
+        var ditch=Row(4,180);
+        CampaignHUD.MakeButton(ditch.transform,"Deepen the Imperial Moat",new Vector2(.03f,.15f),new Vector2(.97f,.85f),()=>MoatOrders());
 
         var defence = FindObjectOfType<DefenseActions>(true);
         var retreat = Row(3,180);

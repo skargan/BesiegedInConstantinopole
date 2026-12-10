@@ -6,8 +6,18 @@ public static class SupplyEconomy
     public static int DailyNeed=>(int)System.Math.Ceiling(SharedProvisions.CityDemand);
     // Compatibility helper for older checks; faction ration discounts are retired.
     public static int FoodAfterPolitics(int need)=>need;
-    public static long Cost(string resource,int quantity)=>(long)Price(resource)*quantity;
-    public static int Price(string resource)=>resource=="iProvisions"?(VariableSingleton.HasSiegeStarted()?10:2):resource=="iMaterials"?10:resource=="iAmmunition"?50:0;
+    public static long Cost(string resource,int quantity)=>resource==SharedProvisions.City?SiegeTreasury.GrainCost(quantity):(long)Price(resource)*quantity;
+    public static int Price(string resource)=>resource=="iProvisions"?SiegeTreasury.GrainUnitPrice:resource=="iMaterials"?10:resource=="iAmmunition"?50:0;
+    public static int AffordableQuantity(string resource) {
+        int low=0, high=MarketPurchaseLimits.Remaining(resource);
+        int gold=CouncilActions.Int("iMoney");
+        while(low<high) {
+            int middle=low+(high-low+1)/2;
+            if(Cost(resource,middle)<=gold)low=middle;
+            else high=middle-1;
+        }
+        return low;
+    }
     public static int DaysLeft=>(int)System.Math.Floor(SharedProvisions.CityDays);
     public static string PurchaseUnavailable(string resource,int quantity) {
         int price=Price(resource);long cost=Cost(resource,quantity);
@@ -25,13 +35,9 @@ public static class SupplyEconomy
         report=quantity.ToString("N0")+" "+(resource=="iProvisions"?"provisions":resource=="iMaterials"?"materials":"ammunition")+" bought for "+cost.ToString("N0")+" gold.";return true;
     }
     public static string CompleteDay() {
-        return SharedProvisions.ConsumeCityDay();
+        return SharedProvisions.ConsumeCityDay(true);
     }
     public static string PendingNode=>null; // Daily hunger is resolved once by shared provisions; no repeated mandatory ration event.
-    public static bool EmergencyTax(out string report) {
-        var before=VariableSingleton.Instance.CaptureState();VariableSingleton.ChangeInt("iMoney",DailyNeed*100);VariableSingleton.ChangePercentFloat("fPeopleRep",-.15f);
-        report="Collectors call on the households and merchants for an emergency levy.\n\n"+EventOutcome.Describe(before,VariableSingleton.Instance.CaptureState());return true;
-    }
     [YarnFunction("FoodNeed")] public static int FoodNeed()=>DailyNeed;
     [YarnFunction("EmergencyGrainCost")] public static int GrainCost()=>(int)Cost("iProvisions",DailyNeed*3);
     [YarnFunction("CanBuyEmergencyGrain")] public static bool CanBuyEmergencyGrain()=>PurchaseUnavailable("iProvisions",DailyNeed*3)==null;

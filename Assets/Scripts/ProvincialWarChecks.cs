@@ -26,11 +26,11 @@ public static class ProvincialWarChecks
             typeof(VariableSingleton).GetField("turn",BindingFlags.Static|BindingFlags.NonPublic).SetValue(null,VariableSingleton.EffectiveSiegeTurn);
             ProvincialIntelligence.ResetForRestore();ProvinceCampaign.Ensure();CountryDiplomacy.Ensure();
             baseline=VariableSingleton.Instance.CaptureState();rules.AssistanceChance=0;
-            foreach(string resource in new[]{"iProvisions","iMaterials","iAmmunition"}){Check(MarketPurchaseLimits.Limit(resource)==10,"siege daily market limit "+resource);MarketPurchaseLimits.Record(resource,7);Check(MarketPurchaseLimits.Remaining(resource)==3&&MarketPurchaseLimits.Unavailable(resource,4)!=null,"split purchases share daily limit "+resource);MarketPurchaseLimits.Record(resource,3);Check(MarketPurchaseLimits.Remaining(resource)==0,"daily stock exhausted "+resource);}
+            foreach(string resource in new[]{"iMaterials","iAmmunition"}){Check(MarketPurchaseLimits.Limit(resource)==10,"siege daily market limit "+resource);MarketPurchaseLimits.Record(resource,7);Check(MarketPurchaseLimits.Remaining(resource)==3&&MarketPurchaseLimits.Unavailable(resource,4)!=null,"split purchases share daily limit "+resource);MarketPurchaseLimits.Record(resource,3);Check(MarketPurchaseLimits.Remaining(resource)==0,"daily stock exhausted "+resource);}
             var soldOut=VariableSingleton.Instance.CaptureState();VariableSingleton.Instance.RestoreValidated(soldOut);
-            foreach(string resource in new[]{"iProvisions","iMaterials","iAmmunition"})Check(MarketPurchaseLimits.Remaining(resource)==0,"market stock remains exhausted after save restoration "+resource);
+            foreach(string resource in new[]{"iMaterials","iAmmunition"})Check(MarketPurchaseLimits.Remaining(resource)==0,"market stock remains exhausted after save restoration "+resource);
             typeof(VariableSingleton).GetField("turn",BindingFlags.Static|BindingFlags.NonPublic).SetValue(null,VariableSingleton.Turn+1);
-            foreach(string resource in new[]{"iProvisions","iMaterials","iAmmunition"})Check(MarketPurchaseLimits.Remaining(resource)==10,"new siege day replenishes only ten "+resource);
+            foreach(string resource in new[]{"iMaterials","iAmmunition"})Check(MarketPurchaseLimits.Remaining(resource)==10,"new siege day replenishes only ten "+resource);
             Reset();
             Check(ProvincialWar.Provinces.Count()==11&&P.Garrison==6000,"11 real garrisons; Thrace 6000");
             Reset();P.Authority=20;P.Resistance=30;Move(1);Check(P.Rebels.Troops==0,"low authority does not automatically rebel");

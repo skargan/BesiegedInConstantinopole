@@ -8,7 +8,7 @@ public class FocusIcon : MaskableGraphic
     public int Focus;
     public static readonly string[] Names = { "Fortifications and Artillery", "Mobilisation", "War Economy", "Faith and Unity", "Diplomacy and Spycraft" };
     public static readonly string[] Descriptions = {
-        "Opens engineering and artillery options in events, helping you strengthen the defences and disrupt Ottoman preparations.",
+        "Opens engineering and artillery options in events, helping you strengthen the defences and disrupt Ottoman preparations. Enables night work at the moat.",
         "Opens recruitment options in events, letting you bring more men into service and raise larger contingents.",
         "Opens financial and supply options in events, giving you more ways to raise money and manage shortages.",
         "Opens religious responses in events, drawing on the clergy's influence to steady the City and sustain support.",

@@ -119,6 +119,13 @@ public static class ProvincialWar
     {
         if(recipient!=null&&recipient!=SharedProvisions.City&&recipient!=SharedProvisions.Camp)throw new ArgumentException("Unknown food recipient",nameof(recipient));
         double food=ConvoyFood(serial);if(food<=0)return 0;
+        if(recipient!=SharedProvisions.Camp){
+            string k="C"+serial+"_";
+            if(I(k+"Ladders")+I(k+"Shields")>0){
+                DecisionJournal.Record("intercept-engineers-"+serial,"Siege equipment intercepted",$"{I(k+"Ladders")} ladders and {I(k+"Shields")} shields lost from the convoy.");
+                Put(k+"Ladders",0);Put(k+"Shields",0);
+            }
+        }
         if(recipient==null)return SharedProvisions.Take("cargo_"+serial,food);
         return SharedProvisions.Transfer("cargo_"+serial,recipient,food);
     }
@@ -287,8 +294,24 @@ public static class ProvincialWar
         if(p.Owner>=AllyOwnerOffset)return;
         var c=p.Config;int[] cargo=p.Owner==Imperial?new[]{0,0,Output(p,2,c.Tribute),0,0,0}:new[]{0,Output(p,1,c.Recruits),Output(p,2,c.Gold),Output(p,3,c.Cannons),Output(p,4,c.Ammunition),Output(p,5,c.Ships)};
         int serial=I("ConvoyCount")+1;Put("ConvoyCount",serial);string k="C"+serial+"_";
+        if(p.Hostile && OttomanFormations.StagedMuster){
+            var provinces=Rules.Provinces;
+            var caps=OttomanFormations.Allocate(OttomanFormations.ProvincialMuster,
+                provinces.Select(x=>OttomanFormations.ProvincialMuster).ToArray(),
+                provinces.Select(x=>(double)x.Recruits).ToArray());
+            int quota=caps[Array.FindIndex(provinces.ToArray(),x=>x.Id==p.Id)];
+            int sent=p.Get("MusterSent");
+            cargo[1]=Mathf.Min(cargo[1]*2,Mathf.Max(0,quota-sent));
+            Put(k+"Muster",1);Put(k+"MusterOffset",I("MusterSent"));
+            p.Set("MusterSent",sent+cargo[1]);Put("MusterSent",I("MusterSent")+cargo[1]);
+        }
         Put(k+"Due",day+c.TravelDays);Put(k+"Imperial",p.Owner==Imperial?1:0);Put(k+"Province",Array.IndexOf(WarTheatre.ProvinceIds,p.Id));
         for(int i=0;i<cargo.Length;i++)Put(k+"Cargo"+i,cargo[i]);
+        if(p.Owner==Ottoman && SiegeEngineering.Active && c.Cannons+c.Ammunition>0){
+            var kit=SiegeEngineering.Rules;
+            Put(k+"Ladders",Output(p,6,UnityEngine.Random.Range(kit.deliveryMin,kit.deliveryMax+1)));
+            Put(k+"Shields",Output(p,7,UnityEngine.Random.Range(kit.shieldMin,kit.shieldMax+1)));
+        }
         double food=p.Owner==Ottoman?SharedProvisions.Take("reserve_"+p.Id,c.FortnightlyProvisions*p.Wealth/100.0):0;
         SharedProvisions.Set("cargo_"+serial,food);
     }
@@ -303,10 +326,24 @@ public static class ProvincialWar
             double queued=SharedProvisions.Stock("provincial_disruption")+ImperialSupply.GetSupplyPressure()*SharedProvisions.Stock("provincial_reference_ration");
             VariableSingleton.SetInt("iWbwSupplyLoss",0);
             double lost=Math.Min(food,queued);SharedProvisions.Take("cargo_"+n,lost);SharedProvisions.Set("provincial_disruption",queued-lost);
-            food=SharedProvisions.Transfer("cargo_"+n,SharedProvisions.Camp,food-lost);VariableSingleton.ChangeInt("iBalkans",I(k+"Cargo1"));Put("OttomanGold",I("OttomanGold")+I(k+"Cargo2"));
+            int ladders=I(k+"Ladders"),shields=I(k+"Shields");
+            float delivered=food>0?(float)(1-lost/food):1;
+            int sentLadders=Mathf.RoundToInt(ladders*delivered),sentShields=Mathf.RoundToInt(shields*delivered);
+            if(ladders+shields>0){
+                VariableSingleton.SetInt("iSiegeLadders",SiegeEngineering.Ladders+sentLadders);
+                VariableSingleton.SetInt("iOttArrowScreens",SiegeEngineering.Screens+sentShields);
+                if(Find(WarTheatre.ProvinceIds[I(k+"Province")]).Known)report.AppendLine($"Siege train: {sentLadders} ladders and {sentShields} shields delivered; {ladders-sentLadders} ladders and {shields-sentShields} shields intercepted.");
+            }
+            food=SharedProvisions.Transfer("cargo_"+n,SharedProvisions.Camp,food-lost);
+            int troops=I(k+"Cargo1");
+            if(I(k+"Muster")>0){
+                troops=Mathf.RoundToInt(troops*delivered);
+                OttomanFormations.DeliverMuster(I(k+"MusterOffset"),troops);
+            }else OttomanFormations.Reinforce(troops);
+            Put("OttomanGold",I("OttomanGold")+I(k+"Cargo2"));
             VariableSingleton.ChangeInt("iTurkCannons",I(k+"Cargo3"));OttomanDirector.AddAmmo(I(k+"Cargo4"));VariableSingleton.ChangeInt("iTurkShips",I(k+"Cargo5"));NavalState.Sync();
             var p=Find(WarTheatre.ProvinceIds[I(k+"Province")]);
-            if(p.Known)report.AppendLine(p.Name+" convoy reaches the siege: "+SharedProvisions.Format(food)+" provisions, "+I(k+"Cargo1")+" troops, "+I(k+"Cargo2")+" gold, "+I(k+"Cargo3")+" cannons, "+I(k+"Cargo4")+" ammunition and "+I(k+"Cargo5")+" ships.");
+            if(p.Known)report.AppendLine(p.Name+" convoy reaches the siege: "+SharedProvisions.Format(food)+" provisions, "+troops+" troops, "+I(k+"Cargo2")+" gold, "+I(k+"Cargo3")+" cannons, "+I(k+"Cargo4")+" ammunition and "+I(k+"Cargo5")+" ships.");
             else report.AppendLine("An Ottoman supply convoy reaches the siege. Its cargo is unknown.");
         }
     }

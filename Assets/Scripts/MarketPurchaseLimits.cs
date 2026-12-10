@@ -4,7 +4,7 @@ using System;
 // Preparation allowances are monthly; siege emergency purchases are limited to ten of each resource daily.
 public static class MarketPurchaseLimits
 {
-    public const int ProvisionsPerTurn = 500;
+    public const int ProvisionsPerTurn = SiegeTreasury.GrainCapacity;
     public const int MaterialsPerTurn = 100;
     public const int AmmunitionPerTurn = 20;
     const string Stamp = "iMarketPurchaseTurn";
@@ -13,7 +13,8 @@ public static class MarketPurchaseLimits
     public static int Limit(string resource)
     {
         int index=Index(resource);
-        if(index>=0&&VariableSingleton.HasSiegeStarted())return 10;
+        if(index==0)return ProvisionsPerTurn;
+        if(index>0&&VariableSingleton.HasSiegeStarted())return 10;
         return index==0?ProvisionsPerTurn:index==1?MaterialsPerTurn:index==2?AmmunitionPerTurn:0;
     }
     public static int Purchased(string resource)
@@ -22,7 +23,7 @@ public static class MarketPurchaseLimits
         if(index<0 || DailyLifeEvents.I(Stamp)!=VariableSingleton.Turn+1)return 0;
         return Math.Max(0,DailyLifeEvents.I(Counters[index]));
     }
-    public static int Remaining(string resource)=>Math.Max(0,Limit(resource)-Purchased(resource));
+    public static int Remaining(string resource)=>resource==SharedProvisions.City?SiegeTreasury.Grain:Math.Max(0,Limit(resource)-Purchased(resource));
     public static string Unavailable(string resource,int quantity)
     {
         if(Index(resource)<0 || quantity<=0)return "Enter a whole quantity greater than zero.";
@@ -35,6 +36,7 @@ public static class MarketPurchaseLimits
     {
         int index=Index(resource);
         if(index<0 || Unavailable(resource,quantity)!=null)throw new InvalidOperationException("Cannot record an invalid market purchase.");
+        if(resource==SharedProvisions.City){SiegeTreasury.BuyGrain(quantity);return;}
         if(DailyLifeEvents.I(Stamp)!=VariableSingleton.Turn+1) {
             foreach(string key in Counters)VariableSingleton.SetInt(key,0);
             VariableSingleton.SetInt(Stamp,VariableSingleton.Turn+1);
@@ -45,6 +47,8 @@ public static class MarketPurchaseLimits
     public static void ResetForRestore()
     {
         VariableSingleton.SetInt(Stamp,0);
+        VariableSingleton.SetInt("iMarketGrainReady",0);
+        VariableSingleton.SetInt("iMarketGrain",0);
         foreach(string key in Counters)VariableSingleton.SetInt(key,0);
     }
 }

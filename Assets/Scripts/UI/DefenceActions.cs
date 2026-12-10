@@ -36,6 +36,19 @@ public class DefenseActions : MonoBehaviour
         if (engineerSlider == null)
             engineerSlider = WallDefenceLayout.EngineerSlider(Options.transform, out engineerLabel, value => RefreshPreview());
         WallDefenceLayout.StyleEngineerSlider(engineerSlider);
+        bool moat = variableName == "fMoat";
+        engineerSlider.gameObject.SetActive(!moat);
+        engineerLabel.gameObject.SetActive(!moat);
+        repairButton.gameObject.SetActive(!moat);
+        if (moat)
+        {
+            float strength = MoatRecovery.Effectiveness;
+            selectionName.text = $"Imperial moat · {strength:P0}";
+            string condition = !MoatRecovery.OuterLine ? "The garrison has withdrawn behind the ditch." : strength <= 0 ? "The approach is filled in." : "The ditch holds attackers under fire.";
+            repairCostDisplay.text = $"{condition}\nArchers and land guns gain {(MoatRecovery.Multiplier(strength)-1)*100:0.#}% lethality.\nRestore the ditch through Special actions.";
+            Options.SetActive(true);
+            return;
+        }
         var plan = WallRepairRules.Preview(wallSelected, previous);
         engineerSlider.minValue = plan.MaximumEngineers > 0 ? 1 : 0;
         engineerSlider.maxValue = Mathf.Max(1, plan.MaximumEngineers);
@@ -71,7 +84,7 @@ public class DefenseActions : MonoBehaviour
 
     public void RepairSelected()
     {
-        if (Committed || engineerSlider == null) return;
+        if (wallSelected == "fMoat" || Committed || engineerSlider == null) return;
         if (!WallRepairRules.TryRepair(wallSelected, Mathf.RoundToInt(engineerSlider.value), out var report)) {
             // A failed preflight spends neither resources nor the daytime action.
             RefreshPreview();

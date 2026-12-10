@@ -56,8 +56,8 @@ public class PreparationSmokeProbe:MonoBehaviour
         PreparationCampaign.Intelligence(0);Check(I("iSpies")==1&&I("iEnemyDelay")==2&&I("iArrivalAlert")==25,"Beggar mission effects");
         PreparationCampaign.Intelligence(1);Check(I("iMoney")==98000&&I("iSpies")==3&&I("iSecrets")==1,"Merchant and companion effects");
         Set("iFocus",4);PreparationCampaign.Intelligence(3);Check(I("iMoney")==95000&&I("iSpies")==7,"Diplomatic four-agent mission");
-        Set("iFocus",1);Set("iCavalry",50);Set("iBalkans",1000);int infantry=I("iInfantry"),archers=I("iArchers");PreparationCampaign.Scorched(4);
-        Check(I("iCavalry")==100&&I("iInfantry")==infantry+300&&I("iArchers")==archers+150&&I("iBalkans")==500,"Serbian defection conserves troop counts");
+        Set("iFocus",1);Set("iCavalry",50);Set("iOttUnitSerb",1000);int infantry=I("iInfantry"),archers=I("iArchers");PreparationCampaign.Scorched(4);
+        Check(I("iCavalry")==100&&I("iInfantry")==infantry+300&&I("iArchers")==archers+150&&I("iOttUnitSerb")==500,"Serbian defection conserves troop counts");
         VariableSingleton.ChangeBool("bCharWarrior0",true);Set("iFocus",4);PreparationCampaign.Capture("giovanni");Check(PreparationCampaign.GalataState==1&&I("iLoyalty0")==40,"Giovanni capture costs ten loyalty");
         float priorGalataGoodwill=VariableSingleton.GetFloatVariable("fGalataRep");
         PreparationCampaign.Grant("now");Check(PreparationCampaign.GalataState==2&&I("iLoyalty0")==70&&I("iGalataDefences")==125,"Immediate grant creates autonomy and adds thirty loyalty");

@@ -12,6 +12,12 @@ public static class OttomanSiegeOperations
                 if(UnityEngine.Random.Range(0,100)<45)VariableSingleton.ChangeInt("iTurkSpies",1);
                 return "Night patrols report suspicious movement near the gates. The Ottoman camp is trying to establish new contacts inside the City; its success remains uncertain.";
             case OttomanDirector.Operation.GalataAttack:return PreparationCampaign.AttackGalata();
+            case OttomanDirector.Operation.Mine:
+                if(OttomanFormations.Count(11)==0)return "The mining crews are unavailable.";
+                if(CourtRoster.InService(6) || UnityEngine.Random.Range(0,100)<Mathf.Min(75,I("iEngineers")))
+                    return "The defenders hear picks beneath the wall. Their engineers intercept the Novo Brdo gallery and the miners withdraw.";
+                VariableSingleton.ChangePercentFloat("f"+VariableSingleton.Instance.EnduringWall.GetCodeName(),-.03f);
+                return "A mine collapses beneath the foundations. Wall condition falls by up to 3 points.";
             case OttomanDirector.Operation.FillMoat:ai.AIFillMoat();break;
             case OttomanDirector.Operation.Bombard:OttomanDirector.UseAmmo();ai.AIBombard();break;
             case OttomanDirector.Operation.Ramp:ai.AIBuildRamp();break;
@@ -20,7 +26,18 @@ public static class OttomanSiegeOperations
             case OttomanDirector.Operation.BalkanAssault:OttomanDirector.MarkAssault();if(!ai.TryMethodicalColumn(0))ai.AIBalkanSubjectAssault();break;
             case OttomanDirector.Operation.IrregularAssault:OttomanDirector.MarkAssault();if(!ai.TryMethodicalColumn(1))ai.AIBashiBazoukAssault();break;
             case OttomanDirector.Operation.JanissaryAssault:OttomanDirector.MarkAssault();if(!ai.TryMethodicalColumn(2))ai.AIJanissaryAssault();break;
-            case OttomanDirector.Operation.ArrowScreens:VariableSingleton.SetInt("iOttArrowScreens",1);return "Ottoman carpenters assemble mantlets: movable timber arrow shields. Protected ranks suffer25% less arrow damage until your artillery breaks the screens.";
+            case OttomanDirector.Operation.PrepareLadders:
+                var rules=SiegeEngineering.Rules;
+                int total=UnityEngine.Random.Range(rules.dedicatedMin,rules.dedicatedMax+1);
+                // The ordinary allocation accrues on completion of this siege day.
+                VariableSingleton.SetInt("iSiegeLadders",SiegeEngineering.Ladders+OttomanFormations.Work(total)-OttomanFormations.Work(rules.dailyLadders));
+                return "The Sultan puts his carpenters to work on scaling ladders.";
+            case OttomanDirector.Operation.ArrowScreens:
+                if(SiegeEngineering.Active){
+                    VariableSingleton.SetInt("iOttArrowScreens",SiegeEngineering.Screens+OttomanFormations.Work(UnityEngine.Random.Range(SiegeEngineering.Rules.shieldMin,SiegeEngineering.Rules.shieldMax+1)));
+                    return "Ottoman carpenters assemble timber mantlets for the next assault.";
+                }
+                VariableSingleton.SetInt("iOttArrowScreens",1);return "Ottoman carpenters assemble mantlets: movable timber arrow shields. Protected ranks suffer25% less arrow damage until your artillery breaks the screens.";
             case OttomanDirector.Operation.OverlandShips:
                 VariableSingleton.ChangeInt("iOttHornWorks",UnityEngine.Random.Range(20,36));if(I("iOttHornWorks")>=100){DefencePosture.SetHornAccess();VariableSingleton.SetInt("iOttHornShips",Mathf.Min(I("iTurkShips"),10));return "Overland slipways are complete. Ottoman vessels enter the Golden Horn behind the chain; review the sea-wall garrison.";}return "Ottoman crews extend the overland slipways. Progress "+I("iOttHornWorks")+"%.";
             case OttomanDirector.Operation.ChainBattery:

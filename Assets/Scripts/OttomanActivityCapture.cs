@@ -24,9 +24,29 @@ public sealed class OttomanActivityCapture:MonoBehaviour
         manager.gameObject.SetActive(false);CouncilUI.For(manager).Hide();CampaignHUD.Instance.DismissReport();VariableSingleton.SetInt("iBazouks",10000);AI.Instance.AIBashiBazoukAssault();Check(AI.Instance.HasPendingPhased,"real phased assault prepared");VariableSingleton.SetInt("iOttExecutedTurn",VariableSingleton.Turn);ui.gameObject.SetActive(true);yield return null;panel=GameObject.Find("Ottoman activity report");Check(panel.GetComponentInChildren<Button>().GetComponentInChildren<TMP_Text>().text=="Prepare the defence","assault-specific action caption");turn=VariableSingleton.Turn;panel.GetComponentInChildren<Button>().onClick.Invoke();yield return null;Check(PhasedAssaultUI.Current!=null&&PhasedAssaultUI.Current.Battle==AI.Instance.PendingPhased&&VariableSingleton.Turn==turn,"assault callback opens existing command sequence without advancing day");Check(!panel.activeSelf,"report hidden behind assault");
         PhasedAssaultUI.TestFocus=true; // Exercise the button callback in a background verification player.
         var controller=PhasedAssaultUI.Current;
-        controller.Battle.Approach(0,0);
-        for(int i=0;i<3;i++)controller.Battle.Clash();
-        controller.FinishBattle(controller.Battle.Guards>=controller.Battle.GuardsNeeded);
+        var openingArt=GameObject.Find("Assault painting").transform.Find("Scene artwork");
+        Check(openingArt!=null&&openingArt.Find("Imperial goldwork")!=null,"opening painting framed to fitted image");
+        Check(AssaultDispatch.Opening(controller.Battle,true).Contains("bashi-bazouks")&&
+            AssaultDispatch.Opening(controller.Battle,true).Contains("the moat")&&
+            AssaultDispatch.Opening(controller.Battle,false).Contains("the walls"),"opening follows assault strength, formation, and terrain");
+        yield return Capture("assault-opening");
+        for(int step=0;step<8&&!controller.Battle.Finished;step++){
+            var orders=GameObject.Find("Command orders");
+            orders.GetComponentsInChildren<Button>().First(b=>b.IsInteractable()).onClick.Invoke();
+            yield return null;
+        }
+        Check(controller.Battle.Finished,"command decisions resolve to the aftermath");
+        var resultArt=GameObject.Find("Assault painting").transform.Find("Scene artwork").GetComponent<RawImage>();
+        if(controller.Battle.Held)Check(resultArt.texture.name=="assault-line-holds","successful defence uses the new painting");
+        yield return Capture("assault-aftermath");
+        var dispatch=AssaultDispatch.Report(controller.Battle);
+        Check(dispatch.Contains("Defender losses")&&dispatch.Contains("Ottoman losses")&&dispatch.Contains("Our archers")&&
+            !dispatch.Contains("Assault seed")&&!dispatch.Contains("simulated seconds")&&!dispatch.Contains("timing"),"dispatch shows named forces and excludes technical log");
+        FindObjectsOfType<Button>().Single(b=>b.GetComponentInChildren<TMP_Text>()?.text=="Read the assault report").onClick.Invoke();
+        yield return null;
+        Check(GameObject.Find("Event outcome").GetComponentsInChildren<TMP_Text>().Any(t=>t.text==dispatch),"dispatch visible in report");
+        yield return Capture("assault-dispatch");
+        CampaignHUD.Instance.DismissReport();
         yield return null;
         var returnButton=FindObjectsOfType<Button>().Single(b=>b.GetComponentInChildren<TMP_Text>()?.text=="Continue to siege report");
         returnButton.onClick.Invoke();yield return null;

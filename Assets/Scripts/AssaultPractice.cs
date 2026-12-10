@@ -1,14 +1,29 @@
-﻿using UnityEngine;
+using UnityEngine;
 using TMPro;
 public static class AssaultPractice {
  static AssaultPractice(){UnityEngine.SceneManagement.SceneManager.sceneUnloaded+=scene=>{practising=false;manager=null;council=null;};}
  static ManagerUI manager;static CouncilUI council;static bool practising;static UnityEngine.Random.State savedRandom;public static int ForcedIncident=-1;public static bool Active=>practising;
  public static void Show(ManagerUI owner){if(!practising){savedRandom=UnityEngine.Random.state;practising=true;}manager=owner;council=CouncilUI.For(owner);council.AssaultPracticeMenu();}
+ static readonly System.Random seriesRandom=new System.Random();
+ static int seed,attempt,held;static string lastResult,previousResult;
+ public static string SeriesTitle(PhasedAssault b)=>b.CurrentCampaignPractice?"Practice assault · attempt "+attempt:"The Ottoman assault";
+ public static string FinishAttempt(PhasedAssault b){
+  if(b.Held && b.Health>0)held++;
+  lastResult=b.Command+" · "+(b.Held?"Held":"Lost")+" · "+AssaultDispatch.CommandSummary(b);
+  return "Attempt "+attempt+" · "+lastResult+"\nHeld "+held+" of "+attempt+" attempts."+(previousResult==null?"":" Previous attempt: "+previousResult+".");
+ }
  public static void LaunchCurrent(){
   if(!practising || PhasedAssaultUI.Current!=null)return;
+  attempt=held=0;lastResult=null;
+  ContinueSeries(false);
+ }
+ public static void ContinueSeries(bool replay){
+  if(!practising || PhasedAssaultUI.Current!=null)return;
   var ai=UnityEngine.Object.FindObjectOfType<AI>(true);
-  var battle=ai==null?null:ai.CurrentPractice();
-  if(battle==null)return;
+  if(!replay)seed=seriesRandom.Next();
+  var battle=ai==null?null:ai.CurrentPractice(seed);
+  if(battle==null){Return();return;}
+  attempt++;previousResult=lastResult;
   ForcedIncident=-1;
   council.Hide();manager.gameObject.SetActive(false);
   PhasedAssaultUI.Open(battle,manager.transform.parent);

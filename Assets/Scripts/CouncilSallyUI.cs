@@ -31,9 +31,13 @@ public partial class CouncilUI {
   summary.enableAutoSizing=true;summary.fontSizeMin=15;summary.fontSizeMax=22;
   CampaignHUD.MakeButton(orders.transform,"−",new Vector2(.65f,.855f),new Vector2(.78f,.96f),()=>SallyOrders(count<=51?1:count-50,lead)).interactable=count>1;
   CampaignHUD.MakeButton(orders.transform,"+",new Vector2(.81f,.855f),new Vector2(.95f,.96f),()=>SallyOrders(Mathf.Min(available,count==1?50:count+50),lead)).interactable=count<available;
-  for(int i=0;i<SallyOut.Missions.Length;i++){int mission=i;float top=.81f-i*.129f;var b=CampaignHUD.MakeTurnButton(orders.transform,SallyOut.Missions[i],new Vector2(.05f,top-.106f),new Vector2(.95f,top),()=>{
+  for(int i=0;i<SallyOut.Missions.Length;i++){int mission=i;float top=.81f-i*.11f;var b=CampaignHUD.MakeTurnButton(orders.transform,SallyOut.Missions[i],new Vector2(.05f,top-.095f),new Vector2(.95f,top),()=>{
    if(mission==5){Open("Strike at Mehmed","His position is protected by 15,000 troops. Defeat them to reach him.");ControlSingleton.Instance.ReturnAction=()=>SallyOrders(count,lead);LabelCouncilReturn("Sally out");BodyHeight(240);for(int j=0;j<2;j++){bool personal=j==1;var choice=Row(j,110);CampaignHUD.MakeTurnButton(choice.transform,personal?"Lead the charge personally":"Send the contingent",new Vector2(.03f,.1f),new Vector2(.97f,.9f),()=>{string report;FinishSally(SallyOut.Resolve(count,mission,personal,out report),report);});}}
    else {string report;FinishSally(SallyOut.Resolve(count,mission,false,out report),report);}
   });b.interactable=available>0&&VariableSingleton.HasSiegeStarted()&&!SaveGames.Terminal;CampaignChoiceTooltip.Attach(b,SallyHints[i]);}
+  var ramp=CampaignHUD.MakeTurnButton(orders.transform,"Disrupt the siege ramp",new Vector2(.51f,.04f),new Vector2(.95f,.14f),()=>{bool ok=SallyOut.Resolve(count,6,false,out string result);FinishSally(ok,result);});
+  ramp.interactable=available>0 && VariableSingleton.HasSiegeStarted() && VariableSingleton.GetFloatVariable("fSiegeRamp")>0;
+  var cover=CampaignHUD.MakeButton(orders.transform,"Cover moat recovery",new Vector2(.05f,.04f),new Vector2(.49f,.14f),()=>MoatOrders(count));
+  cover.interactable=available>0 && VariableSingleton.HasSiegeStarted() && MoatRecovery.OuterLine && MoatRecovery.Effectiveness<1;
  }
 }

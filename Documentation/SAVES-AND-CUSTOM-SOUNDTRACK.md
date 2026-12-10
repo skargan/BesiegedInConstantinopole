@@ -10,7 +10,7 @@ Build owner: include SaveMenu.cs, SoundtrackLibrary.cs, Settings.cs, CouncilMusi
 
 ## Built-in campaign score
 
-The music catalogue lives in `Assets/Resources/Audio/Music/Score.json`. Main and conflict are ordered playlists. Enter each recording's filename without the extension and place it alongside the catalogue. Keep The Last Ison first in main. It opens the campaign and returns in rotation after The Unbroken Tread. The Walls Answer belongs to conflict. A single-track list repeats. The scene's opening theme is adopted at its current position when possible.
+The music catalogue lives in `Assets/Resources/Audio/Music/Score.json`. Main and conflict are ordered playlists. Enter each recording's filename without the extension and place it alongside the catalogue. The main rotation opens with The Last Ison, continues with The Unbroken Tread and Chaire, then repeats. The Walls Answer belongs to conflict. A single-track list repeats. The scene's opening theme is adopted at its current position when possible.
 
 Call `CouncilMusic.Conflict(visibleBattleObject)` when presenting a committed fight. Use a scene object that closes or becomes inactive when the engagement ends. Register the replacement panel when redrawing a battle. The director continues the same recording through successive exchanges and returns to the next main track after the last battle surface closes. Ordinary council navigation, reviewing fleet orders and inspecting enemy forces use main. Fade between tracks over 1.5 seconds using real time. Audio selection must never draw campaign randomness.
 

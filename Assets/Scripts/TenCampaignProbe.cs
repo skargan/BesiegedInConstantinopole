@@ -1,4 +1,4 @@
-﻿#if UNITY_EDITOR || DEVELOPMENT_BUILD
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -50,7 +50,7 @@ public class TenCampaignProbe : MonoBehaviour
             SupplyEconomy.Buy("iProvisions",quantity,out var purchase);
         }
         if(VariableSingleton.HasSiegeStarted() && SupplyEconomy.DaysLeft<3 && Get("iMoney")<SupplyEconomy.DailyNeed*SupplyEconomy.Price("iProvisions")*3) {
-            SupplyEconomy.EmergencyTax(out result);ActionResults.Instance.Message=result;manager.CompleteAction();return;
+            SiegeTreasury.PlanTax(2);
         }
 
         if(turn%10==0 && turn>20 && Get("iMoney")>20000) {TrainingPool.Place("iInfantry",100,10);TrainingPool.Place("iArchers",50,20);TrainingPool.Place("iVarangians",5,500);}

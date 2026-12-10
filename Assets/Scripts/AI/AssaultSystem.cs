@@ -16,6 +16,7 @@ public class AssaultSystem : MonoBehaviour
 
     [SerializeField] int siegeTowerAV;
 
+    public int ApproachingEnginePressure(bool tower)=>tower?siegeTowerAV:batteringRamAV;
     [SerializeField] int batteringRamAV;
 
     [Space(3)]
@@ -57,13 +58,13 @@ public class AssaultSystem : MonoBehaviour
     public void ClearLossDisplay() {StageReport=LossReport="";playerLossDisplay.SetLossesInfo(0,0,0,0,true);}
     public int AssaultAftermath(bool isJanissaryAssault,int attackerNumbers,bool isWallHeld=true,int VarangiansDeployed=0)
     {
-        float moat=VariableSingleton.GetFloatVariable("fMoat")>0?attackerNumbers*.1f:0;
+        float moat=MoatRecovery.Multiplier(MoatRecovery.Effectiveness);
         float ranged=TroopTraining.Lethality(1)*(1+(VariableSingleton.GetIntVariable("iFleet")==3&&VariableSingleton.GetIntVariable("iShips")>0?CourtRoster.Bonus(1,.05f,.15f):0));
-        float arrows=ranged*VariableSingleton.GetIntVariable("iArchers");
+        float arrows=moat*ranged*VariableSingleton.GetIntVariable("iArchers");
         float fire=TechnologySystem.Has("GreekFire")?attackerNumbers*.05f:0;
-        float guns=CannonLethality*VariableSingleton.GetIntVariable("iCannons")+FleetMissionRules.Defence;
-        int reached=Mathf.Clamp(Mathf.RoundToInt(attackerNumbers-moat-arrows-fire-guns),0,attackerNumbers);
-        VariableSingleton.ChangeFloat("fMoat",-.1f);
+        float guns=moat*CannonLethality*VariableSingleton.GetIntVariable("iCannons")+FleetMissionRules.Defence;
+        int reached=Mathf.Clamp(Mathf.RoundToInt(attackerNumbers-arrows-fire-guns),0,attackerNumbers);
+
         float exposure=isWallHeld?1-VariableSingleton.Instance.EnduringWall.GetHealth():1;
         float enemyLethality=isJanissaryAssault?jannisaryLethalityFacotr:commonEnemyLethalityFactor;
         float enemyRoll=Random.value*100-50;
@@ -87,7 +88,7 @@ public class AssaultSystem : MonoBehaviour
         else{VariableSingleton.ChangeBool("bSiegeTower",false);VariableSingleton.ChangeBool("bBatteringRam",false);}
         playerLossDisplay.SetLossesInfo(infantryLoss,archerLoss,cavalryLoss,VarangiansDeployed,isWallHeld);
         StageReport="<b>1 · THE APPROACH</b>  "+attackerNumbers.ToString("N0")+" attackers\n"+
-            "Moat: "+moat.ToString("N0")+" · Archers: "+arrows.ToString("N0")+" ("+ranged.ToString("0%")+" each)\n"+
+            "Moat ranged bonus: "+(moat-1).ToString("P0")+" · Archers: "+arrows.ToString("N0")+" ("+ranged.ToString("0%")+" each)\n"+
             "Cannons: "+guns.ToString("N0")+" ("+CannonLethality.ToString("0%")+" each) · Greek fire: "+fire.ToString("N0")+"\n"+
             "Reached the wall: "+reached.ToString("N0")+"\n\n<b>2 · AT THE WALL</b>\n"+
             "Infantry: "+infantryPower.ToString("N0")+" ("+foot.ToString("0%")+" each) · Cavalry: "+cavalryPower.ToString("N0")+"\n"+
@@ -100,6 +101,13 @@ public class AssaultSystem : MonoBehaviour
         return enemyLoss;
     }
 
+    public string DefenceDetails(int threshold)
+    {
+        int integrity=Mathf.RoundToInt(100*VariableSingleton.Instance.EnduringWall.GetHealth());
+        int morale=Mathf.RoundToInt(100*VariableSingleton.GetFloatVariable("fTroopRep"));
+        int court=Mathf.RoundToInt(CourtRoster.Bonus(6,2,6)+CourtRoster.Bonus(7,3,10));
+        return $"Defence: wall {integrity} + line {WallBonus()} + morale {morale} + command {court} + architecture {(TechnologySystem.Has("RomanArchitecture")?5:0)} + breach threshold {threshold}.\nOttoman command {VariableSingleton.GetIntVariable("iSultan")} · Ram {SiegeEngeneeringAddend()}.";
+    }
     public int TestAssault(int assaultTypeAddend)
 
     {
@@ -118,6 +126,7 @@ public class AssaultSystem : MonoBehaviour
 
     {
 
+        if(SiegeEngineering.Active)return VariableSingleton.GetBoolVariable("bBatteringRam")?batteringRamAV:0;
         return (VariableSingleton.GetFloatVariable("fSiegeRamp") >= 1 ? rampAV : 0)
 
                   + (VariableSingleton.GetBoolVariable("bSiegeTower") ? siegeTowerAV : 0 )

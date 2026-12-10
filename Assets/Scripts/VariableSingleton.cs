@@ -29,6 +29,7 @@ public class VariableSingleton : MonoBehaviour
         CountryDiplomacy.Ensure();
         if(DailyLifeEvents.I("iMedicalLastDay")==0)SetInt("iMedicalLastDay",TrainingPool.Day(previousDate));
         bool completedSiegeDay=HasSiegeStarted();
+        int grainImports=SiegeTreasury.DailyImports;
         EspionageSystem.AdvanceTurn();
         turn++;
         if (Instance.overrideTurn > -1) { turn = Instance.overrideTurn; Instance.overrideTurn = -1; }
@@ -41,8 +42,9 @@ public class VariableSingleton : MonoBehaviour
             ArrivalNotice="Fiscal administration: +"+income.ToString("N0")+" gold. Treasury now "+GetIntVariable("iMoney").ToString("N0")+".\n\n";
         }
         else ArrivalNotice="";
+        SiegeTreasury.Replenish(Math.Max(0,(GetDate()-previousDate).Days),grainImports);
         ArrivalNotice+=ProvinceCampaign.TakeDeliveryReport();
-        if(completedSiegeDay) { ArrivalNotice+=SupplyEconomy.CompleteDay(); NavalState.CompleteDay(); ArrivalNotice+=FleetOperations.CompleteDay(); }
+        if(completedSiegeDay) { ArrivalNotice+=SupplyEconomy.CompleteDay(); ArrivalNotice+=SiegeTreasury.CompleteTaxDay(CompletedSiegeDays); NavalState.CompleteDay(); ArrivalNotice+=FleetOperations.CompleteDay(); }
         if(CompletedSiegeDays>0 && GetIntVariable("iIncome")>0) {int income=GetIntVariable("iIncome");ChangeInt("iMoney",income);ArrivalNotice+="Merchant levy: +"+income+" gold.\n\n";}
         ArrivalNotice+=CampaignPersonnelCalendar.Advance(previousDate,GetDate());
         if(completedSiegeDay)ArrivalNotice+=DefencePosture.Advance();
@@ -105,6 +107,8 @@ public class VariableSingleton : MonoBehaviour
     [YarnFunction("GetInt")]
     static public int GetIntVariable(string varName)
     {
+        int pool=Array.IndexOf(OttomanFormations.Pools,varName);
+        if(pool>=0 && iDict.ContainsKey(OttomanFormations.All[0].Key))return OttomanFormations.PoolTotal(iDict,pool);
         return iDict[varName];
     }
 
@@ -125,6 +129,8 @@ public class VariableSingleton : MonoBehaviour
     [YarnCommand("SetInt")]
     static  public void SetInt(string varName, int newValue) 
     {
+        int pool=Array.IndexOf(OttomanFormations.Pools,varName);
+        if(pool>=0 && iDict.ContainsKey(OttomanFormations.All[0].Key)){OttomanFormations.SetPool(iDict,pool,newValue);return;}
         SharedProvisions.ClearFraction(varName);
         iDict[varName] = varName=="iCampAlert"?EspionageSystem.ClampAlert(newValue):newValue;
         if(varName=="iReligion")CountryDiplomacy.SynchronisePolicy();
@@ -180,6 +186,11 @@ public class VariableSingleton : MonoBehaviour
     static public void ChangeInt(string varName, int delta)
     {
         if(varName==SharedProvisions.City||varName==SharedProvisions.Camp){SharedProvisions.Add(varName,delta);return;}
+        if(Array.IndexOf(OttomanFormations.Pools,varName)>=0){
+            int before=GetIntVariable(varName);
+            Achievements.TroopLoss(varName,Math.Min(before,Math.Max(0,-delta)));
+            SetInt(varName,before+delta);return;
+        }
         Achievements.TroopLoss(varName,Math.Min(iDict[varName],Math.Max(0,-delta)));
         RecruitmentLogistics.RecordLoss(varName,Math.Min(iDict[varName],Math.Max(0,-delta)));
         if (iDict[varName] + delta < 0)
@@ -296,6 +307,7 @@ public class VariableSingleton : MonoBehaviour
         }
         NeutraliseRetiredFactions();
         PreparationCampaign.InitializeDefaults();
+        OttomanFormations.Initialize(iDict,false);
         foreach(string key in new[]{"iTurkConfiscatedGold","iTurkishBattalionCreated","iTurkScreeningIntercepted"}) iDict[key]=0;
         DefencePosture.Initialise();
         IsInitialized = true;
@@ -408,6 +420,7 @@ public class VariableSingleton : MonoBehaviour
         data.journal=DecisionJournal.Copy();
         foreach(var order in TrainingOrders) data.training.Add(order.Copy());
         foreach (var pair in bDict) data.bools.Add(new BoolValue { key = pair.Key, value = pair.Value });
+        if(iDict.ContainsKey(OttomanFormations.All[0].Key))foreach(string key in OttomanFormations.Pools)data.ints.Add(new IntValue{key=key,value=GetIntVariable(key)});
         foreach (var pair in iDict) data.ints.Add(new IntValue { key = pair.Key, value = pair.Value });
         foreach (var pair in fDict) data.floats.Add(new FloatValue { key = pair.Key, value = pair.Value });
         return data;
@@ -432,8 +445,10 @@ public class VariableSingleton : MonoBehaviour
         // Omitted warship promises stay absent so legacy pending expeditions retain their original cargo.
         foreach(string key in new List<string>(iDict.Keys))
             if(key.StartsWith("iAidState") || key.StartsWith("iAidDays") || key.StartsWith("iAidWarships")) iDict.Remove(key);
+        foreach(string key in new[]{"iEngineeringVersion","iEngineeringDay","iSiegeLadders","iLadderLimit"})iDict.Remove(key);
         RecruitmentLogistics.ResetForRestore();
         MarketPurchaseLimits.ResetForRestore();
+        SiegeTreasury.ResetForRestore();
         SharedProvisions.ResetForRestore();
         MedicalRecovery.ResetForRestore();
         FinalStand.Reset();
@@ -457,7 +472,11 @@ public class VariableSingleton : MonoBehaviour
         foreach (var pair in data.bools) bDict[pair.key] = pair.value;
         if(!data.ints.Any(p=>p.key=="iTurkShips")) iDict["iTurkShips"]=bDict["bTurkFleet"]?NavalState.StartingShips:0;
         iDict["iCampAlert"] = 0; // Saves from before the alert system start at zero.
+        iDict.Remove("iOttStagedMuster");
+        foreach(var f in OttomanFormations.All)iDict.Remove(f.Key);
+        foreach(var key in OttomanFormations.Pools)iDict.Remove(key);
         foreach (var pair in data.ints) iDict[pair.key] = pair.value;
+        OttomanFormations.Initialize(iDict,true);
         NeutraliseRetiredFactions();
         // Older campaigns began without Sphrantzes until the wardrobe audience. Preserve recorded removals.
         if (!bDict["bCharDiplomat4"] && !data.ints.Any(v=>v.key=="iCourtState4" && v.value!=0) && !KjoldCourtOrders.Sentenced(4))

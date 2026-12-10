@@ -41,76 +41,156 @@ public class PhasedAssaultUI : MonoBehaviour
         choices.GetComponent<Image>().color=Color.clear;
         CommandPost();
     }
+    int commandPageId;
+    string exchangeReport="";
     void CommandPage(string heading,string prose,string art)
     {
+        commandPageId++;
         foreach(Transform child in choices.transform){child.gameObject.SetActive(false);Destroy(child.gameObject);}
-        title.text=heading;description.text=prose;
+        title.text=heading;description.text=exchangeReport.Length==0?prose:exchangeReport+"\n\n"+prose;
+        exchangeReport="";
+        if(Resources.Load<Texture2D>("UI/MidnightMosaic/Scenes/"+art)==null)art="assault-battlefield";
         SceneBackdrop.Apply(arena,art,fitInsideFrame:true);
+        var painting=arena.transform.Find("Scene artwork");
+        if(painting!=null)ImperialTheme.Frame(painting.gameObject);
     }
-    void CommandOrder(string label,int slot,Action action,bool available=true)
+    void CommandOrder(string label,int slot,Action action,bool available=true,int rows=3)
     {
-        float top=1-slot*.32f;
-        var button=CampaignHUD.MakeButton(choices.transform,label,new Vector2(0,top-.285f),new Vector2(1,top),()=>{
-            if(Current!=this||!choices.activeInHierarchy||CampaignHUD.Instance.HasModal)return;
+        int page=commandPageId;
+        float step=.96f/rows,top=1-slot*step;
+        var button=CampaignHUD.MakeButton(choices.transform,label,new Vector2(0,top-step+.035f),new Vector2(1,top),()=>{
+            if(page!=commandPageId||Current!=this||!choices.activeInHierarchy||CampaignHUD.Instance.HasModal)return;
             action();
         });
         button.interactable=available;
         var text=button.GetComponentInChildren<TMP_Text>();text.enableAutoSizing=true;text.fontSizeMin=16;text.fontSizeMax=24;
     }
-    void CommandPost()
-    {
-        CommandPage("The Ottoman assault",Battle.Attackers.ToString("N0")+" attackers are advancing."+ (Battle.Mixed?" "+Battle.FormationReport:"")+
-            "\n\nLead from the parapet to strengthen the garrison in close fighting. Your men face greater exposure, and a breach may cost you Vitality.","assault-watch");
-        CommandOrder("Direct the defence from shelter",0,()=>CommandApproach(false));
-        CommandOrder("Join the defenders on the parapet",1,()=>CommandApproach(true));
-        if(!Battle.Practice)CommandOrder("Inspect garrison dispositions",2,()=>DefencePosture.Show(FindObjectOfType<ManagerUI>(true),()=>{AI.Instance.RefreshDisposition(Battle);CommandPost();}));
+    bool dispatchOnly;
+    string comparison;
+    bool Observing=>Battle.Command==PhasedAssault.Authority.Observer;
+    void CommandPost(){
+        string address=Battle.CommanderId<0?"Captains":Battle.Commander;
+        string equipment=Battle.Tower?" A siege tower approaches.":Battle.Ram?" A ram approaches.":"";
+        CommandPage("Who will command the defence?",AssaultDispatch.Opening(Battle,VariableSingleton.GetFloatVariable("fMoat")>0)+equipment+
+            (Battle.Guards>0?" Your personal Guard awaits your express order.":""),"assault-watch");
+        CommandOrder("I will command the defence.\nArmy morale +1"+(Battle.CommanderId<0?"":" · "+Battle.Commander+"’s loyalty −1"),0,()=>Begin(PhasedAssault.Authority.Emperor));
+        CommandOrder(address+", you have the command. I shall observe from the tower.\nOne personal intervention",1,()=>Begin(PhasedAssault.Authority.Observer));
+        CommandOrder("Take command. Send word to the palace when the fighting is over.\nReceive the dispatch · No personal risk",2,()=>Begin(PhasedAssault.Authority.Palace));
     }
-    void CommandApproach(bool frontline)
-    {
-        Battle.Frontline=frontline;
-        if(Battle.Cannons>0&&Battle.Ammo>0&&(Battle.Mixed||Battle.ArrowScreens)){
-            CommandPage("The guns on the wall",Battle.Mixed?"The vanguard is in range. The main body is still crossing the field.":"Timber screens shelter the approaching ranks from your archers.","assault-watch");
-            CommandOrder("Fire into the advancing ranks",0,()=>{Battle.FireGun(0);CommandAdvance(false);});
-            if(Battle.Mixed)CommandOrder("Hold fire for the main body",1,()=>{Battle.HoldShot();CommandAdvance(false);});
-            if(Battle.ArrowScreens)CommandOrder("Break the screens for the archers",Battle.Mixed?2:1,()=>{Battle.FireAtScreens();CommandAdvance(false);});
-        }else if(Battle.Archers>0 && CouncilActions.Int("iTurkCannons")>0){
-            CommandPage("The archers await orders","Ottoman guns are firing on the parapet. Your archers can take cover between volleys or stay at their posts for a stronger volley at the cost of men.","assault-watch");
-            CommandOrder("Give the archers cover",0,()=>CommandAdvance(false));
-            CommandOrder("Keep the archers at their posts",1,()=>CommandAdvance(true));
-        }else CommandAdvance(false);
+    void Begin(PhasedAssault.Authority role){
+        if(!Battle.ChooseAuthority(role))return;
+        dispatchOnly=role==PhasedAssault.Authority.Palace;
+        if(Observing && Battle.CommanderId>=0)CharacterPortraits.Draw(panel.transform,Battle.CommanderId,new Vector2(.025f,.09f),new Vector2(.13f,.29f));
+        CommandStep();
     }
-    void CommandAdvance(bool exposed)
-    {
-        Battle.Shelter(exposed?1f:.65f);
-        if(Battle.Archers>0)while(Battle.Shots<3)Battle.Volley(0);
-        Battle.Approach(VariableSingleton.GetFloatVariable("fMoat"),TechnologySystem.Has("GreekFire")?Battle.Attackers*.05f:0);
-        if(Battle.EnemyLeft>0&&(Battle.Tower||Battle.Ram)&&Battle.Infantry>0){
-            CommandPage("At the city gate","An Ottoman siege engine is nearing the wall. A sortie may destroy it. A larger party has a better chance and puts more infantry at risk.","assault-reserves");
-            CommandOrder("Keep the gates shut",0,()=>CommandContact(0));
-            CommandOrder("Send "+Mathf.Min(100,Battle.Infantry)+" infantry",1,()=>CommandContact(1));
-            if(Battle.Infantry>100)CommandOrder("Send "+Mathf.Min(300,Battle.Infantry)+" infantry",2,()=>CommandContact(2));
-        }else CommandContact(0);
+    void ApproachOrder(PhasedAssault.Order order){
+        Battle.ExecuteOrder(order,VariableSingleton.GetFloatVariable("fMoat"),TechnologySystem.Has("GreekFire")?Battle.Attackers*.05f:0);
+        exchangeReport=Battle.TargetReport.Length>0?Battle.TargetReport:"The archers bring down "+Battle.ArcherApplied+" attackers on the approach.";
+        CommandStep();
     }
-    void CommandContact(int sortie)
-    {
-        if(sortie!=0)Battle.Sortie(sortie,sortie==1?.2f:.55f);
-        while(Battle.Round<3&&Battle.EnemyLeft>0)Battle.Clash();
-        if(Battle.GuardsNeeded==0){CommandResult(true);return;}
-        string threat=Battle.SignalFront==0?"gate":"curtain wall";
-        CommandPage("Send in the reserve","The watch reports the heaviest fighting at the "+threat+". Both positions are under pressure. Where will you send the greater part of your reserve?","assault-reserves");
-        CommandOrder("Reinforce the gate",0,()=>CommandBreach(75));
-        CommandOrder("Divide the reserve evenly",1,()=>CommandBreach(50));
-        CommandOrder("Reinforce the curtain wall",2,()=>CommandBreach(25));
+    void Officer(string heading,string order,string reason,Action execute,string art){
+        if(dispatchOnly){execute();return;}
+        CommandPage(heading,"<b>"+order+"</b>  "+reason,art);
+        CommandOrder("Let the order stand",0,execute);
+        CommandOrder("Go to the parapet",1,Parapet,HasDeed());
+        CommandOrder("Send me the final report",2,()=>{dispatchOnly=true;execute();});
     }
-    void CommandBreach(int gateShare)
-    {
-        Battle.AssignReserve(gateShare);
+    void CommandStep(){
+        if(Battle.Stage==PhasedAssault.Phase.Approach){
+            if(Observing || dispatchOnly){
+                var order=Battle.OfficerOrder;
+                Officer(Battle.Commander,order==PhasedAssault.Order.Engine?"Fire on the engine.":"Order a general volley.",
+                    order==PhasedAssault.Order.Engine?"Its crew is within bowshot.":"The leading ranks have come within range.",()=>ApproachOrder(order),"assault-formation");
+            }else{
+                CommandPage("Orders from the tower","The watch awaits your standing order. "+(Battle.CanCommandVolley?"Your archers can fire as the attackers approach.":"The garrison will meet the advance with the forces available."),"assault-formation");
+                CommandOrder(Battle.CanCommandVolley?"Order a general volley":"Meet the advance",0,()=>ApproachOrder(PhasedAssault.Order.General));
+                CommandOrder("Choose a target",1,Targets,(Battle.CanCommandVolley&&(Battle.Tower||Battle.Ram||(Battle.Mixed&&!Battle.Engineering))) || (Battle.ArrowScreens&&Battle.Cannons>0&&Battle.Ammo>0&&!Battle.GunResolved));
+                CommandOrder("Go to the parapet",2,Parapet,HasDeed());
+            }
+            return;
+        }
+        while(Battle.Round<3 && Battle.EnemyLeft>0){
+            Battle.OpenContactRound();
+            if(Battle.TargetRole>=1){
+                int role=Battle.TargetRole;
+                CommandPage("A formation comes into range",role==1?"The Balkan main body has joined the vanguard. One volley remains.":"The Janissaries have entered the fighting. One volley remains.","assault-formation");
+                CommandOrder(role==1?"Fire on the Balkan main body":"Fire on the Janissaries",0,()=>{Battle.ReleaseVolley(true);CommandStep();});
+                CommandOrder(role==1?"Hold for the reserve":"Resume general fire",1,()=>{if(role==2)Battle.ReleaseVolley(false);Battle.Clash();CommandStep();});
+                return;
+            }
+            if(Battle.ContactExpected && Battle.Round==0 && !dispatchOnly){
+                if(Observing)Officer(Battle.Commander,"Hold the line.","The leading ranks have reached the parapet.",Engage,"assault-battlefield");
+                else{
+                    CommandPage("Contact at the wall",Battle.Type==3?"The garrison meets the advance.":"The first ladders reach the parapet. The garrison holds its positions.","assault-battlefield");
+                    CommandOrder("Hold the line",0,Engage);
+                    CommandOrder("Go to the parapet",1,Parapet,HasDeed());
+                }
+                return;
+            }
+            Battle.Clash();
+        }
+        if(Battle.GuardsNeeded==0 || Battle.Health==0){CommandResult(Battle.GuardsNeeded==0);return;}
+        if(!Battle.ReserveAssigned){
+            string threat=Battle.SignalFront==0?"gate":"curtain wall";
+            if(Observing||dispatchOnly)Officer(Battle.Commander,"Reinforce the "+threat+".","The watch signals heavy fighting there.",()=>Reinforce(Battle.OfficerReserve),"assault-reserves");
+            else{
+                CommandPage("Send in the reserve","The watch signals the "+threat+". Where will you send the greater part of the reserve?","assault-reserves");
+                CommandOrder("Reinforce the gate",0,()=>Reinforce(75));
+                CommandOrder("Divide the reserve evenly",1,()=>Reinforce(50));
+                CommandOrder("Reinforce the curtain wall",2,()=>Reinforce(25));
+            }
+            return;
+        }
         int needed=Battle.GuardsNeeded;
-        if(needed==0){CommandResult(true);return;}
-        if(Battle.Frontline)Battle.Emergency(false);
-        CommandPage("The line is giving way",needed+" Varangians can hold the breach at the cost of their lives. You have "+Battle.Guards+" available.","assault-reserves");
-        CommandOrder("Commit "+needed+" Varangians",0,()=>CommandResult(true),Battle.Guards>=needed);
-        CommandOrder("Abandon this line",1,()=>CommandResult(false));
+        if(dispatchOnly){CommandResult(false);return;}
+        CommandPage("The breach",(Observing?"<b>Withdraw from the line.</b> Only the Emperor can release the personal Guard. ":"")+needed+" Varangians can hold the breach at the cost of their lives. You have "+Battle.Guards+" available.","assault-reserves");
+        CommandOrder("Commit "+needed+" Varangians",0,()=>CommandResult(true),Battle.Guards>=needed,Observing?4:3);
+        CommandOrder(Observing?"Let the order stand":"Withdraw from this line",1,()=>CommandResult(false),true,Observing?4:3);
+        CommandOrder("Go to the parapet",2,Parapet,HasDeed(),Observing?4:3);
+        if(Observing)CommandOrder("Send me the final report",3,()=>CommandResult(false),true,4);
+    }
+    void Engage(){Battle.Clash();CommandStep();}
+    void Reinforce(int share){Battle.AssignReserve(share);CommandStep();}
+    void Targets(){
+        CommandPage("Choose a target","Concentrated fire trades some immediate losses for a particular objective.","assault-formation");
+        int slot=0;
+        if(Battle.ArrowScreens && Battle.Cannons>0 && Battle.Ammo>0 && !Battle.GunResolved)
+            CommandOrder("Fire on the mantlets",slot++,()=>{Battle.FireAtScreens();ApproachOrder(PhasedAssault.Order.General);});
+        if(Battle.Tower||Battle.Ram)CommandOrder("Target the siege engine",slot++,()=>ApproachOrder(PhasedAssault.Order.Engine));
+        if(Battle.Mixed && !Battle.Engineering)CommandOrder("Hold one volley for the following ranks",slot++,()=>ApproachOrder(PhasedAssault.Order.HoldVolley));
+        CommandOrder("Return to orders",slot,CommandStep);
+    }
+    bool HasDeed(){
+        foreach(PhasedAssault.Deed d in Enum.GetValues(typeof(PhasedAssault.Deed)))if(Battle.CanAttempt(d))return true;
+        return false;
+    }
+    void Parapet(){
+        CommandPage("On the parapet",Battle.Stage==PhasedAssault.Phase.Approach && !Observing?
+            "The captains will order a general volley. You may intervene personally once.":"You may intervene personally once. Orders already given remain in force.","assault-battlefield");
+        int slot=0;
+        foreach(PhasedAssault.Deed d in Enum.GetValues(typeof(PhasedAssault.Deed))){
+            if(Battle.CanAttempt(d))CommandOrder(PhasedAssault.DeedName(d),slot++,()=>Wager(d),true,4);
+        }
+        CommandOrder("Return to the tower",slot,CommandStep,true,4);
+    }
+    void Wager(PhasedAssault.Deed d){
+        int min=PhasedAssault.Minimum(d),max=PhasedAssault.Maximum(d);
+        string effect=d==PhasedAssault.Deed.Cannon?"8–24 enemy losses. This replaces the ordinary gun allocation of about "+Mathf.RoundToInt(Battle.GunBudget*Battle.GunFactor)+" enemy losses.":
+            d==PhasedAssault.Deed.Bow?"1–3 enemy losses.":d==PhasedAssault.Deed.Ladders?"3–8 enemy losses and less pressure at the wall.":"4–12 enemy losses and less pressure at the breach. Failure costs 2 additional Vitality.";
+        CommandPage(PhasedAssault.DeedName(d),effect+" Resistance "+min+"–"+max+". Match or exceed it to succeed. The stake is spent either way.","assault-battlefield");
+        for(int i=1;i<=3;i++){
+            int stake=i;string label=stake<min?"Cannot overcome resistance":Battle.Health<=stake?"Insufficient Vitality":"Vitality "+Battle.Health+" → "+(Battle.Health-stake);
+            if(d==PhasedAssault.Deed.Breach && Battle.CanStake(d,stake) && Battle.Health-stake<=2)label+=" · Failure could kill the Emperor";
+            CommandOrder("Stake "+stake+" · "+label,i-1,()=>{
+                if(!Battle.Intervene(d,stake))return;
+                CommandPage(Battle.PersonalHeading,Battle.PersonalResult,"assault-battlefield");
+                CommandOrder(Battle.Health==0?"Receive the dispatch":"Return to the tower",0,()=>{
+                    if(Battle.Stage==PhasedAssault.Phase.Approach)ApproachOrder(Observing?Battle.OfficerOrder:PhasedAssault.Order.General);
+                    else CommandStep();
+                });
+            },Battle.CanStake(d,stake),4);
+        }
+        CommandOrder("Back",3,Parapet,true,4);
     }
     void CommandResult(bool hold)
     {
@@ -118,14 +198,35 @@ public class PhasedAssaultUI : MonoBehaviour
         Battle.Resolve(hold);
         if(!Battle.Finished)return;
         AI.Instance.CommitPhased(Battle);
-        int injury=Battle.InitialHealth-Battle.Health;
-        CommandPage(Battle.Held?"The line holds":"The line falls",Battle.Result+"\n\nOttoman losses   "+Battle.Dead.ToString("N0")+"\nDefender losses   "+Battle.OurDead.ToString("N0")+(injury>0?"\nEmperor’s vitality   −"+injury:""),"assault-reserves");
-        CommandOrder("Read the assault report",0,()=>CampaignHUD.Instance.ShowReport("Assault report",string.Join("\n\n",Battle.Journal),()=>CampaignHUD.Instance.DismissReport()));
-        CommandOrder(Battle.Practice?"Return to Development Options":"Continue to siege report",1,()=>{
+        exchangeReport="";
+        if(Battle.RecoveryAttempt){
+            CommandPage("The Price of Retreat",AssaultDispatch.Retreat(Battle),"assault-line-holds");
+            CommandOrder("Continue",0,CommandAftermath);return;
+        }
+        CommandAftermath();
+    }
+    void CommandAftermath(){
+        CommandPage(Battle.Health==0?"The Emperor falls":Battle.Held?"The line holds":"The line falls",
+            AssaultDispatch.CommandSummary(Battle),"assault-"+(Battle.Held?"line-holds":"reserves"));
+        bool practice=Battle.CurrentCampaignPractice;
+        if(practice)comparison=AssaultPractice.FinishAttempt(Battle);
+        int rows=practice?4:3;
+        CommandOrder("Read the assault report",0,()=>CampaignHUD.Instance.ShowReport("Assault report",AssaultDispatch.Report(Battle)+(practice?"\n\n"+comparison:""),()=>CampaignHUD.Instance.DismissReport(),dispatch:true),true,rows);
+        if(practice){
+            CommandOrder("Replay the same assault",1,()=>NextPractice(true),true,rows);
+            CommandOrder("Face another assault",2,()=>NextPractice(false),true,rows);
+        }
+        CommandOrder(Battle.Practice?"Return to Development Options":"Continue to siege report",practice?3:1,()=>{
             panel.SetActive(false);Destroy(panel);Current=null;
             if(Battle.Practice)AssaultPractice.Return();else FindObjectOfType<AssaultUI>(true).AssaultAftermathUI();
             Destroy(gameObject);
-        });
+        },true,rows);
+    }
+    void NextPractice(bool replay)
+    {
+        panel.SetActive(false);Destroy(panel);Current=null;
+        AssaultPractice.ContinueSeries(replay);
+        Destroy(gameObject);
     }
     void Build(Transform parent) {
         ControlSingleton.Instance.ClearHistory();
@@ -135,6 +236,8 @@ public class PhasedAssaultUI : MonoBehaviour
         arena=CampaignHUD.Panel(panel.transform,"Battlefield",new Vector2(.035f,.45f),new Vector2(.64f,.83f));
         var art=Resources.Load<Texture2D>("UI/MidnightMosaic/Scenes/assault-battlefield");if(art==null)art=Resources.Load<Texture2D>("UI/MidnightMosaic/Scenes/walls-war");
         SceneBackdrop.Apply(arena,Resources.Load<Texture2D>("UI/MidnightMosaic/Scenes/assault-battlefield")!=null?"assault-battlefield":"walls-war");
+        var painting=arena.transform.Find("Scene artwork");
+        if(painting!=null)ImperialTheme.Frame(painting.gameObject);
         crowd=arena.AddComponent<BattleCrowdView>();crowd.Initialise(Battle);
         cue=CampaignHUD.Label(arena.transform,"",new Vector2(.04f,.84f),new Vector2(.96f,.99f),21);cue.alignment=TextAlignmentOptions.Center;cue.fontStyle=FontStyles.Bold;cue.raycastTarget=false;
         aim=Picture(arena.transform,"Arrow landing area",AssaultImpact.Glow,new Vector2(.4f,.35f),new Vector2(.6f,.5f));aim.GetComponent<RawImage>().color=new Color(.95f,.78f,.30f,.35f);aim.gameObject.SetActive(false);
@@ -231,7 +334,7 @@ public class PhasedAssaultUI : MonoBehaviour
         if(Battle.Tower||Battle.Ram)SortieMenu();else Contact();
     }
     void Cannon(){
-        if(Battle.Mixed){
+        if(Battle.Mixed && !Battle.Engineering){
             Screen("Give the gunners their orders","The irregulars are crossing first. Fire now, or keep the guns loaded until the Balkan troops advance.",1);
             int options=Battle.ArrowScreens?3:2;
             Order("Fire on the vanguard",0,options,()=>{Battle.FireGun(0);Volley();});
@@ -239,7 +342,7 @@ public class PhasedAssaultUI : MonoBehaviour
             if(Battle.ArrowScreens)Order("Shatter the arrow shields",2,3,()=>{Battle.FireAtScreens();Volley();});
             return;
         }
-        if(!active){Screen("Choose the gunners' target","Timber mantlets protect the advancing ranks from arrows. Fire into the ranks for ordinary cannon damage, or shatter the screens: half cannon damage now, full arrow effect afterwards. This choice is untimed.",1);Order("Fire into the ranks",0,2,()=>{Battle.FireGun(0);Volley();});Order("Shatter the arrow shields",1,2,()=>{Battle.FireAtScreens();Volley();});return;}
+        if(!active){Screen("Choose the gunners' target","Timber mantlets protect the advancing ranks from arrows. Fire into the ranks for ordinary cannon damage, or fire at the screens: half cannon damage and fewer shields against our archers. This choice is untimed.",1);Order("Fire into the ranks",0,2,()=>{Battle.FireGun(0);Volley();});Order("Shatter the arrow shields",1,2,()=>{Battle.FireAtScreens();Volley();});return;}
         Screen("Command the wall gun","Move the mouse over the ground to aim. Fire once into the approaching ranks: D or the fire button. Your shot uses this assault's gun allocation; it cannot create unlimited extra damage. This aiming encounter is untimed.",1);
         Order("Take the gun · aim and fire",0,Battle.ArrowScreens?3:2,()=>{foreach(Transform t in choices.transform)Destroy(t.gameObject);Order("Fire the cannon [D]",0,1,CannonShot);activity="cannon";waiting=true;elapsed=0;aim.gameObject.SetActive(true);cue.text="AIM INTO THE DENSEST RANKS · D: FIRE";crowd.Advance(.5f,true);});
         Order("Let the gunners fire normally",1,Battle.ArrowScreens?3:2,Volley);
@@ -267,7 +370,7 @@ public class PhasedAssaultUI : MonoBehaviour
     }
     System.Collections.IEnumerator ContactWaves(){
         while(Battle.Round<3&&Battle.EnemyLeft>0){
-            Screen(Battle.Mixed?new[]{"Irregular vanguard","Balkan main body","Janissary reserve"}[Battle.Round]:"Contact · wave "+(Battle.Round+1)+" of 3","Ladders strike stone. The enemy meets your companies on the wall. Losses appear over the fighting ranks; the right-hand ledger retains the totals.",3);
+            Screen(Battle.Engineering?"Contact at the wall":Battle.Mixed?new[]{"Irregular vanguard","Balkan main body","Janissary reserve"}[Battle.Round]:"Contact · wave "+(Battle.Round+1)+" of 3","Ladders strike stone. The enemy meets your companies on the wall. Losses appear over the fighting ranks; the right-hand ledger retains the totals.",3);
             Order("Resolve remaining contact",0,1,()=>{while(Battle.Round<3&&Battle.EnemyLeft>0)Battle.Clash();});
             float t=0;while(t<1.1f){if(CanAnimate)t+=Time.unscaledDeltaTime;yield return null;}
             Battle.Clash();RefreshLedger();crowd.Advance(.8f+Battle.Round*.06f);
@@ -296,8 +399,12 @@ public class PhasedAssaultUI : MonoBehaviour
         if(Battle.Health<=0)guards=false;
         Battle.Resolve(guards);if(!Battle.Finished)return;
         AI.Instance.CommitPhased(Battle);
+        if(Battle.RecoveryAttempt){CommandPage("The Price of Retreat",AssaultDispatch.Retreat(Battle),"assault-line-holds");CommandOrder("Continue",0,PhaseAftermath);return;}
+        PhaseAftermath();
+    }
+    void PhaseAftermath(){
         Screen("Assault aftermath",Battle.Result+(Battle.Mixed?"\n"+Battle.LossReport:"")+"\nEnemy losses: "+Battle.Dead+". Our losses: "+Battle.OurDead+". Read the ledger or return to the siege report; the next siege day awaits your orders.",5);
-        Order("Read phase ledger",0,2,()=>CampaignHUD.Instance.ShowReport("Assault ledger",string.Join("\n\n",Battle.Journal),()=>CampaignHUD.Instance.DismissReport()));
+        Order("Read phase ledger",0,2,()=>CampaignHUD.Instance.ShowReport("Assault ledger",AssaultDispatch.Report(Battle),()=>CampaignHUD.Instance.DismissReport(),dispatch:true));
         Order(Battle.Practice?"Return to assault practice":"Continue to siege report",1,2,()=>{Destroy(panel);Current=null;if(Battle.Practice)AssaultPractice.Return();else FindObjectOfType<AssaultUI>(true).AssaultAftermathUI();Destroy(gameObject);});
     }
     void Impact(bool ourLoss) {

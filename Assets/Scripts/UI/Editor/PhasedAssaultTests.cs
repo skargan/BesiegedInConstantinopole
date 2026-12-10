@@ -26,8 +26,62 @@ public static class PhasedAssaultTests {
   Check(PhasedAssault.VolleyScore(.36f)==.25f&&PhasedAssault.VolleyScore(.64f)==.25f,"generous ideal plateau");
   var gun=Make(2);gun.GunBudget=500;gun.FireGun(.25f);int killed=gun.Dead;gun.FireGun(.25f);Check(gun.Dead==killed&&killed==625,"one bounded gun allocation");gun.ArcherBudget=0;gun.Approach(0,0);Check(gun.Dead==killed,"gun not charged twice in approach");
   var duel=new SwordDuel();Check(duel.Stroke(new Vector2(.4f,.5f),new Vector2(.6f,.5f)).Contains("ARMOUR"),"armour deflects");duel.Cooldown=0;duel.Cycle=.8f;var w=duel.Weapon;Check(duel.Stroke(w-new Vector2(.1f,0),w+new Vector2(.1f,0)).Contains("PARRY"),"weapon intercept");for(int i=0;i<3;i++){duel.Cooldown=0;duel.Cycle=1.4f;duel.Stroke(new Vector2(.4f,.82f),new Vector2(.6f,.82f));}Check(duel.Finished&&duel.Won,"three opponents defeated");
+  AuthorityChecks();
   ArchitectureChecks();
   Debug.Log("PHASED_ASSAULT_MODEL_CHECKS "+checks+" passed");
+ }
+ static void AuthorityChecks(){
+  var general=Make(4530);var aimed=Make(4530);
+  foreach(var b in new[]{general,aimed}){
+   b.FormColumn(5000,3000,3000,2000,.2f);b.Tower=true;
+   Check(b.ChooseAuthority(PhasedAssault.Authority.Emperor) && !b.ChooseAuthority(PhasedAssault.Authority.Emperor),"authority applies once");
+   b.ExecuteOrder(b==aimed?PhasedAssault.Order.HoldVolley:PhasedAssault.Order.General,0,0);
+   b.ReleaseVolley(true);Check(b.RoleLoss(1)==0 && b.RoleLoss(2)==0,"unexposed formations protected");
+   b.Clash();b.OpenContactRound();
+  }
+  int before=aimed.RoleLoss(1),vanguard=aimed.RoleLoss(0);
+  aimed.ReleaseVolley(true);
+  Check(aimed.RoleLoss(1)>before && general.RoleLoss(1)==0 && aimed.RoleLoss(0)==vanguard && aimed.Shots==3,"concentrated fire spends third volley on Balkan formation");
+  int dead=aimed.Dead;aimed.ReleaseVolley(true);Check(aimed.Dead==dead,"spent volley cannot repeat");
+  var elite=Make(4531);elite.Tower=true;elite.FootBudget=0;
+  elite.FormColumn(5000,3000,3000,2000,.2f);elite.ChooseAuthority(PhasedAssault.Authority.Emperor);
+  elite.ExecuteOrder(PhasedAssault.Order.HoldVolley,0,0);elite.Clash();elite.Clash();elite.OpenContactRound();
+  Check(elite.TargetRole==2,"joined reserve can be targeted");
+  elite.ReleaseVolley(true);Check(elite.RoleLoss(2)>0 && elite.Shots==3,"reserve losses use held shot");
+  var empty=Make(4531);empty.FormColumn(5000,3000,3000,2000,.2f);
+  empty.ChooseAuthority(PhasedAssault.Authority.Emperor);
+  empty.ExecuteOrder(PhasedAssault.Order.HoldVolley,0,0);empty.Clash();empty.Clash();empty.OpenContactRound();
+  empty.ReleaseVolley(true);Check(empty.RoleLoss(2)==0 && empty.TargetRole<0,"withdrawn reserve untargetable");
+  foreach(PhasedAssault.Authority role in new[]{PhasedAssault.Authority.Emperor,PhasedAssault.Authority.Observer,PhasedAssault.Authority.Palace}){
+   var vacant=Make(4531);Check(vacant.CommanderId==-1 && vacant.ChooseAuthority(role),"vacant office accepts "+role);
+   vacant.ExecuteOrder(vacant.OfficerOrder,0,0);for(int i=0;i<3;i++)vacant.Clash();
+   vacant.AssignReserve(vacant.OfficerReserve);vacant.Resolve(false);
+   Check(vacant.Finished && vacant.Guards==vacant.InitialGuards && vacant.Health==100,"safe withdrawal under "+role);
+  }
+  bool tie=false,failedGun=false,fatal=false;
+  for(int seed=4530;seed<4570;seed++){
+   var b=Make(seed);b.ChooseAuthority(PhasedAssault.Authority.Observer);
+   b.Cannons=3;b.Ammo=3;b.GunBudget=500;
+   Check(!b.Intervene(PhasedAssault.Deed.Cannon,1),"impossible stake rejected");
+   b.Health=2;Check(!b.Intervene(PhasedAssault.Deed.Cannon,2),"ordinary stake leaves vitality");
+   b.Health=100;var twin=Make(seed);twin.ChooseAuthority(PhasedAssault.Authority.Observer);twin.Cannons=3;twin.Ammo=3;twin.GunBudget=500;
+   for(int i=0;i<5;i++)b.CanStake(PhasedAssault.Deed.Cannon,2);
+   b.Intervene(PhasedAssault.Deed.Cannon,2);twin.Intervene(PhasedAssault.Deed.Cannon,2);
+   Check(b.PersonalResult==twin.PersonalResult && b.NextRandom(10000)==twin.NextRandom(10000),"inspection preserves draw");
+   tie|=b.PersonalResult.Contains("resistance 2")&&b.CannonLoss>=8;
+   failedGun|=b.CannonLoss==0 && b.GunResolved;
+   int cannon=b.CannonLoss;b.ArcherBudget=0;b.Approach(0,0);
+   Check(b.Dead==cannon && b.Health==98 && !b.Intervene(PhasedAssault.Deed.Bow,2),"single gun allocation and intervention");
+   for(int r=0;r<3;r++)b.Clash();b.Resolve(false);Check(b.Outcome.AmmoSpent==3,"one ammunition charge");
+   var breach=Make(seed);breach.ChooseAuthority(PhasedAssault.Authority.Observer);
+   breach.Health=4;breach.Approach(0,0);
+   for(int r=0;r<3;r++)breach.Clash();
+   int guards=breach.GuardsNeeded;
+   Check(breach.Intervene(PhasedAssault.Deed.Breach,2),"breach party exposed");
+   if(breach.Health==0){fatal=true;Check(breach.GuardsNeeded==guards,"failure gives no relief");}
+   else Check(breach.GuardsNeeded<guards,"breach success relieves actual requirement");
+  }
+  Check(tie && failedGun && fatal,"tie, failed shot and fatal breach covered");
  }
  static void ArchitectureChecks(){
   var b=Make(123);b.Clash();b.Sortie(2,1);b.Resolve(true);b.Emergency(true);Check(b.Round==0&&!b.SortieResolved&&!b.Finished&&b.Health==100,"out-of-order actions rejected");

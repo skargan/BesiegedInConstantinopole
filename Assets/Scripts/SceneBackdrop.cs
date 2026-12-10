@@ -6,7 +6,7 @@ public class SceneBackdrop:MonoBehaviour {
  bool fitInsideFrame;
  bool settingFrameOffsets;
  public static string Phase(string area)=>area+(VariableSingleton.HasSiegeStarted()?"-war":"-peace");
- public static string ForCouncil(string title){switch(title){case "Diplomacy and Court":return "diplomacy";case "Treasury and market":return Phase("market");case "Spies and intelligence":return "intelligence";case "The Imperial Fleet":return Phase("fleet");default:return null;}}
+ public static string ForCouncil(string title){switch(title){case "Diplomacy and Court":return "diplomacy";case "Market":return Phase("market");case "Treasury and Granaries":return "treasury-and-granaries";case "Spies and intelligence":return "intelligence";case "The Imperial Fleet":return Phase("fleet");default:return null;}}
  public static void Apply(GameObject root,string key,float verticalFocus=.5f,bool fitInsideFrame=false){
   var texture=Resources.Load<Texture2D>("UI/MidnightMosaic/Scenes/"+key);if(texture==null)return;
   var found=root.transform.Find("Scene artwork");GameObject obj;

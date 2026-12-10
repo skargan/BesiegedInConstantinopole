@@ -38,12 +38,12 @@
     },
     {
       "id": 4,
-      "sourceWidth": 1024,
-      "sourceHeight": 1536,
-      "x": 201,
-      "y": 25,
-      "width": 619,
-      "height": 1483
+      "sourceWidth": 413,
+      "sourceHeight": 1001,
+      "x": 2,
+      "y": 2,
+      "width": 409,
+      "height": 997
     },
     {
       "id": 5,
@@ -83,39 +83,39 @@
     },
     {
       "id": 101,
-      "sourceWidth": 1024,
-      "sourceHeight": 1536,
-      "x": 191,
-      "y": 21,
-      "width": 637,
-      "height": 1496
+      "sourceWidth": 427,
+      "sourceHeight": 1010,
+      "x": 2,
+      "y": 2,
+      "width": 423,
+      "height": 1006
     },
     {
       "id": 102,
-      "sourceWidth": 1024,
-      "sourceHeight": 1536,
-      "x": 212,
-      "y": 25,
-      "width": 629,
-      "height": 1492
+      "sourceWidth": 406,
+      "sourceHeight": 1015,
+      "x": 2,
+      "y": 2,
+      "width": 402,
+      "height": 1011
     },
     {
       "id": 103,
-      "sourceWidth": 1024,
-      "sourceHeight": 1536,
-      "x": 242,
-      "y": 24,
-      "width": 579,
-      "height": 1493
+      "sourceWidth": 413,
+      "sourceHeight": 1008,
+      "x": 2,
+      "y": 2,
+      "width": 409,
+      "height": 1004
     },
     {
       "id": 104,
-      "sourceWidth": 1024,
-      "sourceHeight": 1536,
-      "x": 213,
-      "y": 27,
-      "width": 606,
-      "height": 1498
+      "sourceWidth": 377,
+      "sourceHeight": 1002,
+      "x": 2,
+      "y": 2,
+      "width": 373,
+      "height": 998
     },
     {
       "id": 105,
@@ -128,21 +128,21 @@
     },
     {
       "id": 200,
-      "sourceWidth": 1024,
-      "sourceHeight": 1536,
-      "x": 170,
-      "y": 28,
-      "width": 649,
-      "height": 1494
+      "sourceWidth": 452,
+      "sourceHeight": 1004,
+      "x": 2,
+      "y": 2,
+      "width": 448,
+      "height": 1000
     },
     {
       "id": 203,
       "sourceWidth": 1024,
       "sourceHeight": 1536,
-      "x": 209,
-      "y": 0,
-      "width": 554,
-      "height": 1536
+      "x": 255,
+      "y": 9,
+      "width": 511,
+      "height": 1516
     }
   ]
 }

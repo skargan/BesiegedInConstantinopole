@@ -13,13 +13,24 @@ public static class EspionageSystem
         "Mislead the camp clerks and interrupt deliveries to the siege works. A day spent untangling false orders gives our defenders time to breathe."
     };
     public static readonly string[] IntelligenceLabels = {
-        "Enemy soldiers", "Ottoman artillery and fleet", "Enemy food stores", "Food consumption",
+        "Enemy soldiers", "Ottoman fleet", "Ottoman logistics", "Siege engineering",
         "Sultan's fury", "Detailed Intelligence", "Morale and next operation", "Enemy spies and their assessment", "Ottoman strategy", "Assassinate Mehmed"
     };
+    static readonly string[] Sources={
+        "Rolls from the pay tent reveal which formations the Sultan can still call upon.",
+        "Boatmen count warships along the shore. Their reports show the strength of the blockade.",
+        "Our agents watch the ration wagons to learn how long the army can stay.",
+        "Carpenters and gun crews tell us what the Sultan can bring against the walls.",
+        "Servants in the command tent follow the Sultan's temper.",
+        "Contacts close to command reveal exact odds and known stakes on informed choices.",
+        "Camp followers hear which orders are being read and how the ranks receive them.",
+        "Captured letters name infiltrators and reveal what the enemy believes about our defences.",
+        "Interpreters learn which campaign strategy the Sultan favours.",
+        "A contact inside the household can bring an agent within reach of Mehmed."
+    };
+    public static string Locked(int level)=>Sources[level]+"\\n"+(level==5?"Requires six agents in the Ottoman camp.":$"Requires {level+1} {(level==0?"agent":"agents")} in the Ottoman camp.");
     public const int DetailedIntelligenceAgents = 6;
     public static bool HasDetailedIntelligence => CouncilActions.Int("iSpies")>=DetailedIntelligenceAgents;
-    internal static readonly string[] ArmyKeys={"iBalkans","iBazouks","iJanissaries","iOttLightCavalry"};
-    internal static readonly string[] ArmyNames={"Christian Balkan contingents","Bashi-bazouks · irregulars","Janissaries","Ottoman light cavalry"};
     public static int AlertFloor => MehmedAssassination.HasFailed ? 50 : 0;
     public static int ClampAlert(int value) => Mathf.Clamp(value,AlertFloor,100);
     public static int Alert => ClampAlert(CouncilActions.Int("iCampAlert"));
@@ -29,13 +40,15 @@ public static class EspionageSystem
     {
         if(CouncilActions.Int("iSpies")<level+1) return "Unknown";
         switch(level) {
-            case 0: return ArmyKeys.Sum(key=>(long)CouncilActions.Int(key)).ToString("N0");
-            case 1: return CouncilActions.Int("iTurkCannons")+" cannons · "+NavalState.EnemyShips+" vessels"+(DailyLifeEvents.I("iOttGrandCannon")>0?" · great bombard deployed":"");
-            case 2: return SharedProvisions.CampStockReport;
-            case 3: return SharedProvisions.CampConsumptionReport;
+            case 0: return OttomanFormations.Total.ToString("N0");
+            case 1: return NavalState.EnemyShips+" warships";
+            case 2: return SharedProvisions.Format(SharedProvisions.Stock(SharedProvisions.Camp))+" provisions · "+SharedProvisions.Format(SharedProvisions.OttomanDemand)+" per day · "+Mathf.FloorToInt((float)SharedProvisions.CampDays)+" days remaining";
+            case 3: return CouncilActions.Int("iTurkCannons")+" cannons"+(DailyLifeEvents.I("iOttGrandCannon")>0?" and the great bombard":"")+
+                "\nRamp "+VariableSingleton.GetPercentFloat("fSiegeRamp")+" · Tower "+(VariableSingleton.GetBoolVariable("bSiegeTower")?"ready":"absent")+" · Ram "+(VariableSingleton.GetBoolVariable("bBatteringRam")?"ready":"absent")+
+                (SiegeEngineering.Active?$"\n{SiegeEngineering.Ladders:N0} ladders in camp ({Mathf.Min(SiegeEngineering.Cap,SiegeEngineering.Ladders)} deployable) · {SiegeEngineering.Screens} shields ({Mathf.Min(SiegeEngineering.Rules.maxScreens,SiegeEngineering.Screens)} deployable)\nEstimated capacity {SiegeEngineering.Capacity:N0} men.":"");
             case 4: return VariableSingleton.GetPercentFloat("fSultanRage");
             case 5: return "Inspect an informed choice to see exact odds and known commitments or rewards.";
-            case 6: return "Ottoman morale · "+CouncilActions.Int("iMorale")+"\n\nNext Ottoman operation\n"+OttomanDirector.PlanReport;
+            case 6: return "Ottoman morale · "+CouncilActions.Int("iMorale")+"\n\nNext Ottoman operation\n"+OttomanDirector.PlanReport+(SiegeEngineering.Active && (OttomanDirector.Plan==OttomanDirector.Operation.BalkanAssault || OttomanDirector.Plan==OttomanDirector.Operation.IrregularAssault || OttomanDirector.Plan==OttomanDirector.Operation.JanissaryAssault)?" · Expected formation: "+SiegeEngineering.Intent:"");
             case 7: return CouncilActions.Int("iTurkSpies")+" infiltrators. "+OttomanDirector.BeliefReport;
             case 8: return OttomanDirector.StrategyReport;
             case 9: return MehmedAssassination.Status;

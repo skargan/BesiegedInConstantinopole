@@ -46,9 +46,9 @@ public partial class CampaignHUD
          + "<b>Delaying Ottoman operations</b>\nDisruption buys time by adding days to the delay shown in the intelligence summary. Use the breathing room for repairs or arrivals.\n\n"
          + "<b>Agents in the Ottoman camp</b>\nEach additional agent unlocks another report or option.\n"
          + "• <b>1.</b> Ottoman field army strength and counts by troop type.\n"
-         + "• <b>2.</b> Ottoman artillery and fleet, including whether the great bombard is deployed.\n"
-         + "• <b>3.</b> Food remaining in the Ottoman camp.\n"
-         + "• <b>4.</b> The camp’s rate of food consumption.\n"
+         + "• <b>2.</b> Ottoman fleet strength.\n"
+         + "• <b>3.</b> Camp provisions, daily rations and estimated days of food.\n"
+         + "• <b>4.</b> The camp’s engineering works, guns and capacity for an assault.\n"
          + "• <b>5.</b> The Sultan’s fury.\n"
          + "• <b>6.</b> Detailed intelligence on informed choices, including exact odds and known commitments or rewards.\n"
          + "• <b>7.</b> Ottoman morale and their next operation.\n"
@@ -63,7 +63,7 @@ public partial class CampaignHUD
          "Some events appear automatically as the campaign advances. Others need a certain date, situation or earlier decision. Read the choices and select one. It can change resources, relationships, or what happens later. Watch for the hourglass on choices that advance time."),
         ("Defence of the walls",
          "Inspect the active line, its garrison and its condition before the next assault. Repair orders use engineers and materials. The landward defence has outer, middle and inner lines, so check where the army will fall back before ordering a retreat. The sea walls have their own garrison and integrity.",
-         "<b>The moat</b>\nThe moat slows attackers on the approach and gives defenders more time to fire. Watch its protection fall as Ottoman crews fill it.\n\n"
+         "<b>The moat</b>\nThe moat slows attackers on the approach and gives defenders more time to fire. At full depth it adds 30% to archer and land gun fire. Send a work party through Special actions to deepen it. If the Ottomans have built a ramp, disrupt the earthworks first.\n\n"
          + "<b>The sea walls</b>\nAssign troops to the coast and track its integrity separately from the land walls. Review both the garrison and access to the Golden Horn when a coastal assault threatens.\n\n"
          + "<b>Ottoman siege engines</b>\nSiege ramps and towers help assault troops reach the defenders. Battering rams threaten the gates, and arrow shields protect troops on the approach. Check the progress of the works before deciding where to reinforce.\n\n"
          + "<b>Cannons</b>\nYour guns help break up assaults. Keep ammunition in reserve, and use counter-battery fire when you have unlocked it to destroy Ottoman guns. Ottoman bombardment damages the walls, so track their batteries and repair the line while you have time."),
@@ -84,8 +84,8 @@ public partial class CampaignHUD
         ("Research and Rediscovery",
          "Greek scholars and manuscripts helped accelerate the Renaissance. Here in Constantinople, scholars and libraries still preserve remarkable knowledge, though much has been lost or left unused. Set monks to search the old manuscripts at Blachernae and invite inventors and travellers from Italy and beyond. Put what they rediscover or invent to work in the city’s defence.",
          "Unlocking a technology spends the displayed Secrets immediately. During the siege, each assigned monk contributes one research point per day at the standard rate. Every 1,000 points yield a Secret. Divide your monks between research and care for the wounded."),
-        ("Treasury and market",
-         "Buy what the city needs while supplies are available. The market is severely constrained once the siege begins. Orders are limited by the stock available that day, and even buying all the grain on offer may cover only part of your daily needs. Compare the city’s food reserves with the arrival dates of other shipments before committing gold.",
+        ("Treasury and Granaries",
+         "Set siege taxes and choose the city’s daily ration. Visit the Market for grain, materials and ammunition. Once the siege begins, the blockade limits merchant arrivals. Compare the imperial stores with your daily ration and the arrival dates of relief ships.",
          null),
         ("Decision Journal",
          "Use the journal to check where the campaign stands and what brought you there.\n\n"

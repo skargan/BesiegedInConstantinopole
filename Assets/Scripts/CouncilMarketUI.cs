@@ -11,13 +11,14 @@ public partial class CouncilUI
 
     public void Market()
     {
-        Open("Treasury and market", "");
+        Open("Market", "");
+        ControlSingleton.Instance.ReturnAction=TreasuryAndGranaries;
         // Keep the authored full-screen artwork; replace the generic scroll layout with one compact desk.
         foreach(Transform child in screen.transform)
             if(child.name!="Scene artwork" && child.name!="Imperial goldwork")child.gameObject.SetActive(false);
         var panel=CampaignHUD.Panel(screen.transform,"Market desk",new Vector2(.515f,.025f),new Vector2(.985f,.975f));
         ImperialTheme.Panel(panel,false);
-        MarketText(panel.transform,"TREASURY AND MARKET",new Vector2(.04f,.93f),new Vector2(.96f,.985f),29);
+        MarketText(panel.transform,"MARKET",new Vector2(.04f,.93f),new Vector2(.96f,.985f),29);
         var horizon=MarketText(panel.transform,"Food reserves: "+SupplyEconomy.DaysLeft+" full days   ·   Each purchase costs 1 Vitality",new Vector2(.04f,.845f),new Vector2(.96f,.93f),21);
         var stepPanel=CampaignHUD.Panel(panel.transform,"Market quantity step",new Vector2(.025f,.78f),new Vector2(.975f,.84f));
         ImperialTheme.Panel(stepPanel,false);
@@ -30,12 +31,12 @@ public partial class CouncilUI
             button.interactable=marketStep!=step;
             MarketButtonText(button,21);
         }
-        string[] resources={"iProvisions","iMaterials","iAmmunition"},names={"Provisions","Materials","Ammunition"};
+        string[] resources={"iProvisions","iMaterials","iAmmunition"},names={"Imperial stores","Materials","Ammunition"};
         for(int i=0;i<resources.Length;i++) {
             int index=i;string resource=resources[i];float top=.77f-i*.185f;
             var row=CampaignHUD.Panel(panel.transform,"Market "+resource,new Vector2(.025f,top-.175f),new Vector2(.975f,top));
             ImperialTheme.Panel(row,false);row.GetComponent<Image>().color=ImperialTheme.Surface;
-            MarketText(row.transform,names[i]+"  "+(resource==SharedProvisions.City?SharedProvisions.Format(SharedProvisions.Stock(resource)):CouncilActions.Int(resource).ToString("N0")),new Vector2(.025f,.72f),new Vector2(.975f,.985f),26);
+            var stored=MarketText(row.transform,names[i]+"  "+(resource==SharedProvisions.City?SharedProvisions.Format(SharedProvisions.Stock(resource)):CouncilActions.Int(resource).ToString("N0")),new Vector2(.025f,.72f),new Vector2(.975f,.985f),26);
             string period=VariableSingleton.HasSiegeStarted()?"today":"this month";
             var availability=MarketText(row.transform,SupplyEconomy.Price(resource)+" gold each  ·  Available "+period+": "+MarketPurchaseLimits.Remaining(resource).ToString("N0")+" / "+MarketPurchaseLimits.Limit(resource).ToString("N0"),new Vector2(.025f,.49f),new Vector2(.975f,.72f),20);
 
@@ -60,7 +61,7 @@ public partial class CouncilUI
             });
             buy.gameObject.name="Market buy "+resource;MarketButtonText(buy,22);
             int stock=MarketPurchaseLimits.Remaining(resource);
-            int affordable=CouncilActions.Int("iMoney")/SupplyEconomy.Price(resource);
+            int affordable=SupplyEconomy.AffordableQuantity(resource);
             int space=int.MaxValue-CouncilActions.Int(resource);
             int limit=Math.Max(0,Math.Min(space,Math.Min(stock,affordable)));
             var less=CampaignHUD.MakeButton(row.transform,"−",new Vector2(.025f,.08f),new Vector2(.105f,.46f),()=>input.text=Math.Max(1,marketQuantities[index]-marketStep).ToString());
@@ -69,16 +70,33 @@ public partial class CouncilUI
             MarketButtonText(less,25);MarketButtonText(more,25);
             availability.text=SupplyEconomy.Price(resource)+" gold each · "+stock.ToString("N0")+" available "+period+
                 (limit<stock?" · "+(space<affordable?"Storage limit ":"Can afford ")+limit.ToString("N0"):"");
+            CampaignChoiceTooltip premiumHint=null;
+            TMP_Text premium=null;
+            if(resource==SharedProvisions.City){
+                AttachLedgerHint(stored,SiegeTreasury.StoresHint);
+                availability.text="Market grain  "+stock.ToString("N0");
+                AttachLedgerHint(availability,SiegeTreasury.MarketHint);
+                premium=MarketText(row.transform,"",new Vector2(.53f,.43f),new Vector2(.975f,.68f),17);
+                premium.color=new Color(1f,.48f,.44f);
+                premium.alignment=TextAlignmentOptions.MidlineRight;
+                premiumHint=AttachLedgerHint(premium,"");
+                availability.rectTransform.anchorMax=new Vector2(.56f,.72f);
+            }
             Action refresh=()=>{
                 long.TryParse(input.text,out long entered);
                 int quantity=(int)Math.Min(limit,Math.Max(0,entered));
                 if(entered!=quantity || limit==0)input.SetTextWithoutNotify(quantity.ToString());
                 marketQuantities[index]=quantity;
                 if(resource==SharedProvisions.City){
+                    long surcharge=SupplyEconomy.Cost(resource,quantity)-2L*quantity;
+                    bool higher=!VariableSingleton.HasSiegeStarted()&&surcharge>0;
+                    premium.gameObject.SetActive(higher);
+                    premium.text="!  "+surcharge.ToString("N0")+" gold above base";
+                    premiumHint.Hint="Merchants ask more for each quarter of the stock they sell through. This order reaches the dearer sacks. "+surcharge.ToString("N0")+" gold above base.";
                     int days=SupplyEconomy.DaysLeft;
-                    double demand=SharedProvisions.CityDemand;
+                    double demand=SiegeTreasury.OrderedDemand;
                     double projected=demand>0?Math.Floor((SharedProvisions.Stock(resource)+quantity)/demand):days;
-                    horizon.text="Food reserves: "+days+(projected>days?" → "+projected.ToString("N0"):"")+" full days · Each purchase costs 1 Vitality";
+                    horizon.text=(demand<=0?"No ration ordered":"Food reserves: "+days+(projected>days?" → "+projected.ToString("N0"):"")+" full days")+" · Each purchase costs 1 Vitality";
                 }
                 less.interactable=quantity>1;more.interactable=quantity<limit;
                 buy.interactable=quantity>0 && SupplyEconomy.PurchaseUnavailable(resource,quantity)==null;
@@ -88,9 +106,12 @@ public partial class CouncilUI
             input.onValueChanged.AddListener(_=>refresh());
             refresh();
         }
-        MarketText(panel.transform,"Emergency levy\n+"+(SupplyEconomy.DailyNeed*100).ToString("N0")+" gold · Public morale −15",new Vector2(.04f,.14f),new Vector2(.59f,.22f),21);
-        var levy=CampaignHUD.MakeTurnButton(panel.transform,"Collect tax",new Vector2(.62f,.145f),new Vector2(.96f,.215f),()=>{SupplyEconomy.EmergencyTax(out var report);Finish(true,report);});
-        levy.gameObject.name="Market emergency levy";MarketButtonText(levy,22);
+        var blockade=MarketText(panel.transform,SiegeTreasury.Blockade+"% blockaded · "+SiegeTreasury.DailyImports+" grain arriving daily",new Vector2(.04f,.169f),new Vector2(.96f,.218f),21);
+        var track=CampaignHUD.Panel(panel.transform,"Blockade track",new Vector2(.04f,.15f),new Vector2(.96f,.165f));
+        track.GetComponent<Image>().color=ImperialTheme.Surface;
+        if(SiegeTreasury.Blockade>0)
+            CampaignHUD.Panel(track.transform,"Blockade fill",Vector2.zero,new Vector2(SiegeTreasury.Blockade/100f,1)).GetComponent<Image>().color=new Color(.65f,.34f,.23f);
+        AttachLedgerHint(blockade,"The blockade limits fresh merchant arrivals. Grain already for sale remains in the market.");
         notice.transform.SetParent(panel.transform,false);notice.gameObject.SetActive(true);
         var noticeRect=notice.rectTransform;noticeRect.anchorMin=new Vector2(.04f,.082f);noticeRect.anchorMax=new Vector2(.96f,.135f);noticeRect.offsetMin=noticeRect.offsetMax=Vector2.zero;
         notice.fontSize=19;notice.fontSizeMin=16;notice.fontSizeMax=19;notice.enableAutoSizing=true;notice.alignment=TextAlignmentOptions.Center;notice.text="";

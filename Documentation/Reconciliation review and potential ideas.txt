@@ -151,3 +151,19 @@ Orders for the Fleet is withdrawn from the monthly choices. Its standing mission
 
 DIRECTOR TO FINISH — 5 DECEMBER 2026
 Design one major naval preparation event for the 1452 preparation months. The previous Naval Warfare placeholder is hidden. The new decision, its costs and its effects await the Director’s design.
+
+7 December 2026 — Treasury and Granaries (Director's design decisions and local implementation)
+
+Imperial Council opens Treasury and Granaries. The office has Siege taxation policy and Food policy in two columns, a Market button to the existing market, and Special actions. Retire the current collectible emergency levy. Show Emergency tax levy and Seize the grain as disabled, under-development actions. Future seizure should waste a substantial share of merchant grain and cost domestic support. Move the overview to Weekly Income and remove Sea control from Recruitment & Logistics.
+
+The first siege day starts imperial food issues and the siege tax calendar. Weekly taxes per thousand inhabitants rounded up: Lenient collects nothing and offers a weekly audience to grant +1 to one of the four domestic factions; Standard collects 1 gold; Heavy collects 2 and costs 1 support in each domestic faction; Extractive collects 4 and costs 2 in each, and requires War Economy. Tax revenue offers modest relief. Food policy issues per thousand present per day: Generous 1.5, Standard 1, Besieged 0.75, Harsh 0.5, Starvation 0. Automatically fall to an affordable ration when supplies fall short. The Director approved daily ration effects and automatic fallback on 7 December. Settle the actual ration once per siege day. Every three fully issued Generous days restore one public morale up to 75. Standard carries no change. Every three Besieged days cost one public morale. Harsh costs one public morale per day. Preserve progress through policy changes and saves. Issue remaining grain below Harsh as a partial ration and apply the existing escalating hunger rule to the actual shortfall.
+
+Grain for sale is merchant stock, separate from imperial stores. Start preparation with 5,000 for sale. Normal inflow 100 per day (3,000 over thirty days). The preparation prices are 2, 3, 4 and 5 gold per provision in successive quarters of the stock. Quote the full order by band before confirmation. Use a small red coin or exclamation indicator beside Buy when the order reaches a higher band, with a hover explanation. Use inline feedback in place of the previously proposed pop-up. Internal blockade weights: Ottoman land army 50 percentage points, contested sea 25, Ottoman sea dominance 50, Imperial sea dominance 0. The independent Bosphorus passage governs one grain route. Imperial deliveries and merchant arrivals must each be accounted for once. The first implementation retains the existing siege price of 10 gold per provision. Routine arrivals and scripted deliveries use separate routes into the market and imperial stores.
+
+Proposals for testing: cap routine merchant stock at 5,000 and restore cheaper tiers on replenishment. Tax policy should be selected for the coming week to prevent collection-day switching.
+
+Requested tooltips
+Imperial stores — Provisions held by the Crown and issued to feed the city during the siege.
+Market grain — The total provisions currently offered for sale by the city’s merchants.
+Emperor’s vitality — The Emperor’s health, energy and ability to withstand the strain of leading a city under siege. Vitality is used to make decisions, take part in combat and survive assassination attempts.
+Rest — Explain the vitality restored by rest here, reflecting the current effect. Put any information about water and recovery with Rest.

@@ -12,21 +12,23 @@ using UnityEngine.UI;
 public sealed class CompactMilitaryCapture : MonoBehaviour
 {
     string output;int passed;int oldWidth,oldHeight;FullScreenMode oldMode;
-    bool fleetOnly;
+    bool fleetOnly,overviewOnly;
     readonly List<string> checks=new List<string>();
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     static void Begin()
     {
         var args=Environment.GetCommandLineArgs();
         bool focused=args.Contains("-fleet-orders-check");
-        if(!focused&&!args.Contains("-compact-military-capture"))return;
-        string path=Path.GetFullPath(Path.Combine(Application.dataPath,focused?"../Captures/FleetOrders":"../Captures/CompactMilitary"));Directory.CreateDirectory(path);
+        bool overview=args.Contains("-fleet-overview-check");
+        if(!focused&&!overview&&!args.Contains("-compact-military-capture"))return;
+        string path=Path.GetFullPath(Path.Combine(Application.dataPath,focused?"../Captures/FleetOrders":overview?"../Captures/FleetOverview":"../Captures/CompactMilitary"));Directory.CreateDirectory(path);
         SaveGames.TestRoot=Path.Combine(path,"Saves");VariableSingleton.TestSavePath=Path.Combine(SaveGames.TestRoot,"checkpoint.json");
         Directory.CreateDirectory(SaveGames.TestRoot);
         var go=new GameObject("Maritime verification");DontDestroyOnLoad(go);
         var capture=go.AddComponent<CompactMilitaryCapture>();
         capture.output=path;
         capture.fleetOnly=focused;
+        capture.overviewOnly=overview;
     }
     void Check(bool ok,string name){if(!ok)throw new Exception(name);checks.Add("PASS "+name);passed++;}
     string State()=>JsonUtility.ToJson(VariableSingleton.Instance.CaptureState());
@@ -74,26 +76,36 @@ public sealed class CompactMilitaryCapture : MonoBehaviour
                 if(size.x==1600)yield return ReleaseCouncilChecks(council);
                 continue;
             }
-            passed+=IntelligenceSpySummaryChecks.Run(council);foreach(int spies in new[]{7,8}){VariableSingleton.SetInt("iSpies",spies);council.Spies();yield return null;Capture("intelligence-"+spies+"-"+size.x+".png");}VariableSingleton.Instance.RestoreValidated(baseline);
-            council.TroopUpgrades();yield return new WaitForSecondsRealtime(.8f);Canvas.ForceUpdateCanvases();
-            Check(!FindObjectsOfType<ScrollRect>().Any(s=>s.isActiveAndEnabled),"Upgrades has no scrolling at "+size.x);
-            Check(FindObjectsOfType<Button>().Count(b=>b.name.StartsWith("Review training "))==3,"All three training actions visible");
-            Check(Resources.Load<Texture2D>("UI/MidnightMosaic/Scenes/troop-upgrades")!=null,"Troop artwork imported");
-            Capture("upgrades-"+size.x+".png");CheckLayout();
-            int money=CouncilActions.Int("iMoney");
-            FindObjectsOfType<Button>().First(b=>b.name=="Review training 0").onClick.Invoke();yield return null;
-            Check(CouncilActions.Int("iMoney")==money&&TroopTraining.Due(0)==0,"Review training does not spend or start drills");
-            Check(FindObjectsOfType<Button>().Any(b=>b.GetComponentInChildren<TMP_Text>()?.text=="Confirm training"),"Original training confirmation retained");
-            ControlSingleton.Instance.ReturnAction();yield return null;
-            Check(FindObjectsOfType<Button>().Count(b=>b.name.StartsWith("Review training "))==3,"Return restores complete upgrades screen");
-            TroopTraining.Order(0,out _);council.TroopUpgrades();yield return null;
-            Check(!FindObjectsOfType<Button>().First(b=>b.name=="Review training 0").interactable,"Pending training cannot be ordered twice");
-            Capture("upgrades-pending-"+size.x+".png");
+            if(!overviewOnly){
+                passed+=IntelligenceSpySummaryChecks.Run(council);foreach(int spies in new[]{7,8}){VariableSingleton.SetInt("iSpies",spies);council.Spies();yield return null;Capture("intelligence-"+spies+"-"+size.x+".png");}VariableSingleton.Instance.RestoreValidated(baseline);
+                council.TroopUpgrades();yield return new WaitForSecondsRealtime(.8f);Canvas.ForceUpdateCanvases();
+                Check(!FindObjectsOfType<ScrollRect>().Any(s=>s.isActiveAndEnabled),"Upgrades has no scrolling at "+size.x);
+                Check(FindObjectsOfType<Button>().Count(b=>b.name.StartsWith("Review training "))==3,"All three training actions visible");
+                Check(Resources.Load<Texture2D>("UI/MidnightMosaic/Scenes/troop-upgrades")!=null,"Troop artwork imported");
+                Capture("upgrades-"+size.x+".png");CheckLayout();
+                int money=CouncilActions.Int("iMoney");
+                FindObjectsOfType<Button>().First(b=>b.name=="Review training 0").onClick.Invoke();yield return null;
+                Check(CouncilActions.Int("iMoney")==money&&TroopTraining.Due(0)==0,"Review training does not spend or start drills");
+                Check(FindObjectsOfType<Button>().Any(b=>b.GetComponentInChildren<TMP_Text>()?.text=="Confirm training"),"Original training confirmation retained");
+                ControlSingleton.Instance.ReturnAction();yield return null;
+                Check(FindObjectsOfType<Button>().Count(b=>b.name.StartsWith("Review training "))==3,"Return restores complete upgrades screen");
+                TroopTraining.Order(0,out _);council.TroopUpgrades();yield return null;
+                Check(!FindObjectsOfType<Button>().First(b=>b.name=="Review training 0").interactable,"Pending training cannot be ordered twice");
+                Capture("upgrades-pending-"+size.x+".png");
+            }
             VariableSingleton.Instance.RestoreValidated(baseline);council.Fleet();yield return new WaitForSecondsRealtime(.8f);
             Check(!FindObjectsOfType<ScrollRect>().Any(s=>s.isActiveAndEnabled),"Fleet overview has no scrolling");
             foreach(var label in new[]{"Change mission","Plan naval battle","Open shipyard"})Check(FindObjectsOfType<Button>().Any(b=>b.GetComponentInChildren<TMP_Text>()?.text==label),"Fleet action retained: "+label);
-            Check(FindObjectsOfType<Button>().Any(b=>b.GetComponentInChildren<TMP_Text>()?.text.StartsWith("Repair ships")??false),"Repair remains available");
+
+            var balance=GameObject.Find("Naval balance");
+            Check(balance.GetComponentsInChildren<CampaignChoiceTooltip>().Any(t=>t.Hint.Contains("three warships")) &&
+                !balance.GetComponentsInChildren<TMP_Text>().Any(t=>t.text.Contains("3:2")),"Sea control rule is available on hover");
+            Check(GameObject.Find("Harbour and command")==null,"Fleet overview omits duplicate harbour and command details");
             Capture("fleet-"+size.x+".png");CheckLayout();
+            VariableSingleton.SetInt("iDamagedShips",SpecialistPersonnel.RepairingShips+1);
+            council.Fleet();yield return null;
+            Check(FindObjectsOfType<Button>().Any(b=>b.GetComponentInChildren<TMP_Text>()?.text=="Repair ships · 1"),"Repair appears when a damaged ship is available");
+            Capture("fleet-damaged-"+size.x+".png");CheckLayout();
             FindObjectsOfType<Button>().First(b=>b.GetComponentInChildren<TMP_Text>()?.text=="Open shipyard").onClick.Invoke();yield return null;
             Check(FindObjectsOfType<TMP_Text>().Any(t=>t.text=="No shipyard orders in progress."),"Shipyard details reachable");ControlSingleton.Instance.ReturnAction();yield return null;
             VariableSingleton.SetInt("iShips",0);VariableSingleton.SetInt("iSpies",0);council.Fleet();yield return null;
@@ -111,8 +123,8 @@ public sealed class CompactMilitaryCapture : MonoBehaviour
         council.Fleet();
         yield return null;
         var desk=GameObject.Find("Command desk").transform;
-        var yard=desk.Find("Shipyards");
-        Check(yard.GetComponentsInChildren<Button>().Length==1,"Exactly one shipyard button at "+width);
+        var yard=desk.Find("Fleet actions");
+        Check(yard.GetComponentsInChildren<Button>().Count(b=>b.GetComponentInChildren<TMP_Text>()?.text=="Open shipyard")==1,"Exactly one shipyard button at "+width);
         Capture("fleet-overview-"+width+".png");
         FindButton(yard,"Open shipyard").onClick.Invoke();
         yield return null;
@@ -120,7 +132,7 @@ public sealed class CompactMilitaryCapture : MonoBehaviour
         Check(FindButton(shipyard,"Build warships")!=null&&FindButton(shipyard,"All orders & recruitment logistics")!=null,"Shipyard retains construction and logistics");
         ControlSingleton.Instance.GoBack();
         yield return null;
-        Check(GameObject.Find("Command desk/Shipyards")!=null,"Shipyard returns to the Fleet overview");
+        Check(GameObject.Find("Command desk/Fleet actions")!=null,"Shipyard returns to the Fleet overview");
         FindButton(GameObject.Find("Command desk").transform,"Change mission").onClick.Invoke();
         yield return null;
         var page=GameObject.Find("Council screen").transform;
@@ -146,7 +158,7 @@ public sealed class CompactMilitaryCapture : MonoBehaviour
     }
     IEnumerator ReleaseCouncilChecks(CouncilUI council)
     {
-        Check(Application.version=="50"&&CouncilUI.BuildLabel.StartsWith("Version 50"),"Windows player and menu both identify Version 50");
+        Check(Application.version=="51"&&CouncilUI.BuildLabel.StartsWith("Version 51"),"Windows player and menu both identify Version 51");
         Check(Resources.Load<Texture2D>("UI/CouncilGuide/opening-focus")!=null,"Rest guide opening illustration is packaged");
         foreach(var open in new Action[]{council.Infirmary,council.MonasticResearchView}){
             open();

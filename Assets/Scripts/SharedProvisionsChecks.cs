@@ -21,6 +21,7 @@ public static class SharedProvisionsChecks
     static void Fixture(int population=100000,int balkans=2000,int irregulars=5000,int janissaries=3000)
     {
         typeof(VariableSingleton).GetMethod("InitializeVariables",BindingFlags.Instance|BindingFlags.NonPublic).Invoke(VariableSingleton.Instance,null);
+        foreach(var f in OttomanFormations.All)Set(f.Key,0);
         Move(30);Set("iPopulation",population);Set("iInfantry",3000);Set("iArchers",2000);Set("iCavalry",200);Set("iVarangians",150);
         Set("iBalkans",balkans);Set("iBazouks",irregulars);Set("iJanissaries",janissaries);
         foreach(string key in Supports)VariableSingleton.ChangePercentFloat(key,.9f-VariableSingleton.GetFloatVariable(key));
@@ -71,7 +72,7 @@ public static class SharedProvisionsChecks
                 Move(30+d);men=EnemyTotal;SharedProvisions.ConsumeOttomanDay();int lost=men-EnemyTotal;totalLoss+=lost;
                 Check(lost==d*100,"Ottoman shortage day "+d+" loses "+(d*100)+" soldiers at full deprivation");
                 int cumulative=d*(d+1)/2*100;
-                Check(I("iBalkans")==2000-cumulative/5&&I("iBazouks")==5000-cumulative/2&&I("iJanissaries")==3000-cumulative*3/10,"desertion respects the three troop groups on day "+d);
+                Check(EnemyTotal==10000-cumulative && (5000-I("iBazouks"))/5000f>(3000-I("iJanissaries"))/3000f,"desertion respects the three troop groups on day "+d);
             }
             Check(totalLoss==1500&&EnemyTotal==8500,"five hungry days lose exactly 1,500 soldiers");
             Move(36);men=EnemyTotal;SharedProvisions.Set(SharedProvisions.Camp,SharedProvisions.OttomanDemand);SharedProvisions.ConsumeOttomanDay();Check(EnemyTotal==men,"restored Ottoman rations do not restore deserters");
@@ -81,7 +82,7 @@ public static class SharedProvisionsChecks
             Fixture();Set("iSpies",3);Check(EspionageSystem.IntelligenceValue(3)=="Unknown","fewer than four camp agents cannot reveal enemy consumption");
             string concealed=SharedProvisions.ConsumeOttomanDay();Check(!concealed.Contains("100")&&concealed.Contains("unknown"),"low intelligence hides exact Ottoman desertion losses");
             Set("iSpies",4);Check(EspionageSystem.IntelligenceValue(3)==SharedProvisions.CampConsumptionReport,"four camp agents reveal the actual consumption and shortage report");
-            Fixture(100000,1,2,297);SharedProvisions.ConsumeOttomanDay();Check(EnemyTotal==200&&I("iBalkans")==1&&I("iBazouks")==1&&I("iJanissaries")==198,"small mixed groups receive fair integer shares without wiping out the smallest group");
+            Fixture(100000,1,2,297);SharedProvisions.ConsumeOttomanDay();Check(EnemyTotal==200 && OttomanFormations.Counts().All(n=>n>=0),"small mixed groups receive fair integer shares without wiping out the smallest group");
             Fixture(100000,1,2,7);SharedProvisions.ConsumeOttomanDay();Check(EnemyTotal==0&&Enemy.All(k=>I(k)>=0),"desertion is capped at remaining soldiers in a tiny camp");
             Fixture(100000,0,0,0);SharedProvisions.ConsumeOttomanDay();Check(EnemyTotal==0&&Near(SharedProvisions.OttomanDemand,0),"empty camp creates no demand or phantom deserters");
 

@@ -170,7 +170,7 @@ public sealed class RetirementCapture : MonoBehaviour
             council.Politics();yield return null;NoRetired(ScreenRoot(),suffix+" legacy politics route");
             council.ReviewPoliticalFavour(2);yield return null;NoRetired(ScreenRoot(),suffix+" legacy favour route");
             Restore();council.Overview();yield return null;NoRetired(ScreenRoot(),suffix+" overview");
-            Check(Text(ScreenRoot()).Contains("Daily merchant levy"),suffix+" independent merchant income retained");yield return Capture("overview-"+suffix);
+            Check(Text(ScreenRoot()).Contains("Weekly Income"),suffix+" independent merchant income retained");yield return Capture("overview-"+suffix);
             var commandPanel=ScreenRoot().GetComponentsInChildren<RectTransform>().First(t=>t.name=="Siege commander");
             Check(Text(commandPanel.gameObject).Contains(CourtRoster.CommanderBenefit(CouncilActions.Int("iCommander"))),suffix+" overview commander bonus visible");
             var commandScroll=ScreenRoot().GetComponentsInChildren<ScrollRect>().First(t=>t.isActiveAndEnabled);

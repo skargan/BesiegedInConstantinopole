@@ -60,7 +60,7 @@ public class MainMenuUI : UIWindowFam
         var title=CampaignHUD.Label(page.transform,GameIdentity.Title,new Vector2(.06f,.78f),new Vector2(.94f,.92f),42);
         title.alignment=TMPro.TextAlignmentOptions.Center;
         var names=CampaignHUD.Label(page.transform,
-            "Soundtrack\n\nThe Last Ison\nThe Unbroken Tread\nThe Walls Answer\nA Thousand Daggers in the Night\nKyrie Eleison\n\nDiscovery sound artists\nqubodup · erxer1 · spookymodem · Brandon75689\nTinyWorlds · Zodik · Michael Klier · Jesús Lastra",
+            "Soundtrack\n\nThe Last Ison\nThe Unbroken Tread\nChaire\nThe Walls Answer\nA Thousand Daggers in the Night\nKyrie Eleison\n\nDiscovery sound artists\nqubodup · erxer1 · spookymodem · Brandon75689\nTinyWorlds · Zodik · Michael Klier · Jesús Lastra",
             new Vector2(.08f,.19f),new Vector2(.92f,.77f),25);
         names.alignment=TMPro.TextAlignmentOptions.Center;
         ImperialTheme.Button(CampaignHUD.MakeButton(page.transform,"Back",new Vector2(.35f,.06f),new Vector2(.65f,.14f),()=>Destroy(page)));

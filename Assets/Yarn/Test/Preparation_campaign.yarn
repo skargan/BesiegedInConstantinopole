@@ -29,7 +29,7 @@ title: prepScorched
 -> Fortifications and Artillery: destroy powder and cannon convoys. <<if GetInt("iFocus") == 0 && GetInt("iMoney") >= 4000>> #need:iMoney:4000 #needfocus:0 #cost:4,000_gold #terms:delay_4_days__enemy_food_−5_days__up_to_2_cannons_destroyed
     <<PrepScorched 3>>
     Engineers identify the powder wagons and prepare timed charges. The explosion destroys guns that will never reach the walls.
--> Mobilisation: ride out and bring over a Serbian mercenary band. <<if GetInt("iFocus") == 1 && GetInt("iMoney") >= 3000 && GetInt("iCavalry") >= 50 && GetInt("iBalkans") >= 500>> #need:iMoney:3000 #need:iCavalry:50 #needfocus:1 #cost:3,000_gold #reward:50_cavalry,_150_archers,_300_infantry #terms:requires_50_cavalry__Ottoman_Christian_allies_−500
+-> Mobilisation: ride out and bring over a Serbian mercenary band. <<if GetInt("iFocus") == 1 && GetInt("iMoney") >= 3000 && GetInt("iCavalry") >= 50 && GetInt("iOttUnitSerb") >= 500>> #need:iMoney:3000 #need:iCavalry:50 #needfocus:1 #cost:3,000_gold #reward:50_cavalry,_150_archers,_300_infantry #terms:requires_50_cavalry__Ottoman_Christian_allies_−500
     <<PrepScorched 4>>
     Your riders bring an imperial guarantee of pay and safe passage. The Serbian captain changes sides with five hundred men. The same men leave the Ottoman rolls and enter yours.
 -> Leave the approaches untouched. We cannot fund the operation.

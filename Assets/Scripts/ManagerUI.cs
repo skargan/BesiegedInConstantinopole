@@ -219,7 +219,11 @@ public class ManagerUI : UIWindowFam
                 if (!CampaignHUD.Instance.HasEnded && !string.IsNullOrEmpty(VariableSingleton.ArrivalNotice))
                 {
                     string arrivals=VariableSingleton.ArrivalNotice; VariableSingleton.ArrivalNotice="";
-                    CampaignHUD.Instance.ShowReport("Daily council report",arrivals,()=>CampaignHUD.Instance.DismissReport());
+                    CampaignHUD.Instance.ShowReport("Daily council report",arrivals,()=>{
+                        CampaignHUD.Instance.DismissReport();
+                        if (!AssaultPractice.Active && SiegeTreasury.AudienceDue)
+                            CouncilUI.For(this).TreasuryDelegation();
+                    });
                 }
             }
         }

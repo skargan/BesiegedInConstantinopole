@@ -84,11 +84,11 @@ public static class PreparationCampaign
     }
     [YarnCommand("PrepScorched")] public static void Scorched(int option)
     {
-        int[] costs={1000,3000,6000,4000,3000};if(option<0||option>4||I("iMoney")<costs[option]||(option==3&&I("iFocus")!=0)||(option==4&&(I("iFocus")!=1||I("iCavalry")<50||I("iBalkans")<500)))throw new InvalidOperationException("Scorched-earth requirements not met");
+        int[] costs={1000,3000,6000,4000,3000};if(option<0||option>4||I("iMoney")<costs[option]||(option==3&&I("iFocus")!=0)||(option==4&&(I("iFocus")!=1||I("iCavalry")<50||I("iOttUnitSerb")<500)))throw new InvalidOperationException("Scorched-earth requirements not met");
         Add("iMoney",-costs[option]);
         if(option<3){int[] delays={2,4,6},food={3,7,12},losses={50,150,300};Add("iEnemyDelay",delays[option]);Add("iFood",-food[option]);Add("iBazouks",-losses[option]);VariableSingleton.ChangeFloat("fPeopleRep",-(option+1)*.03f);}
         if(option==3){Add("iEnemyDelay",4);Add("iFood",-5);Add("iTurkCannons",-Mathf.Min(2,I("iTurkCannons")));}
-        if(option==4){VariableSingleton.SetInt("iBalkans",I("iBalkans")-500);Add("iCavalry",50);Add("iArchers",150);Add("iInfantry",300);}
+        if(option==4){VariableSingleton.SetInt("iOttUnitSerb",I("iOttUnitSerb")-500);Add("iCavalry",50);Add("iArchers",150);Add("iInfantry",300);}
     }
     public static int GalataState=>I("iGalataState");
     public static readonly string[] GalataStates={"Neutral Galata","Direct imperial control","Giovanni's autonomous rule","Turkish control"};

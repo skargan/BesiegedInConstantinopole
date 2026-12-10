@@ -174,7 +174,7 @@ public sealed class TurnActionCapture : MonoBehaviour
             Restore();council.Market();yield return null;
             var market=ScreenRoot();var buys=market.GetComponentsInChildren<Button>().Where(b=>b.name.StartsWith("Market buy ")).ToArray();
             Check(buys.Length==3,suffix+" three resource purchases");foreach(var b in buys)Marked(b,false,suffix+" "+b.GetComponentInChildren<TMP_Text>().text.Replace("\n"," "));
-            Marked(market.GetComponentsInChildren<Button>().Single(b=>b.name=="Market emergency levy"),true,suffix+" emergency tax");NoActionProse(market,suffix+" market");
+            Check(!market.GetComponentsInChildren<Button>().Any(b=>b.name=="Market emergency levy"),suffix+" emergency tax retired");NoActionProse(market,suffix+" market");
             yield return Capture("market-"+suffix);
             ScrollBottom(market);yield return Capture("market-tax-"+suffix);
 

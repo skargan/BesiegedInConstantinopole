@@ -23,7 +23,7 @@ public static class EventOutcome
 
         {"iEngineers","Engineers"},{"iSpies","Spies"},{"iSecrets","Secrets"},{"iAmmunition","Ammunition"},{"iHealers","Monks"},
 
-        {"iBalkans","Ottoman Balkan troops"},{"iBazouks","Ottoman irregulars"},{"iJanissaries","Janissaries"},{"iFood","Ottoman provisions"},
+        {"iBalkans","Ottoman levied infantry"},{"iBazouks","Ottoman volunteers and irregulars"},{"iJanissaries","Janissaries"},{"iFood","Ottoman provisions"},
 
         {"fHealth","Emperor's vitality"},{"fOuterWall","Theodosian Wall"},{"fMiddleWall","Constantinian Wall"},{"fInnerWall","Severan Wall"},
 

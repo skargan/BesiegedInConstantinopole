@@ -8,7 +8,7 @@ public static class OttomanDirector
 {
     public enum Strategy { RapidAssault, MethodicalAssault, GoldenHorn, Strangulation }
     public enum Temperament { Aggressive=1, Cautious=2, Balanced=3 }
-    public enum Operation { Reconnaissance, FillMoat, Bombard, Ramp, Tower, Ram, BalkanAssault, IrregularAssault, JanissaryAssault, Reinforce, ArrowScreens, OverlandShips, ChainBattery, NavalAssault, SabotageFood, Carcasses, Advance, GalataAttack, Infiltrate, Resupply, AwaitOrders }
+    public enum Operation { Reconnaissance, FillMoat, Bombard, Ramp, Tower, Ram, BalkanAssault, IrregularAssault, JanissaryAssault, Reinforce, ArrowScreens, OverlandShips, ChainBattery, NavalAssault, SabotageFood, Carcasses, Advance, GalataAttack, Infiltrate, Resupply, AwaitOrders, PrepareLadders, Mine }
     [Serializable] public class Rule {public string action;public int weight;}
     [Serializable] public class StrategyRules {public string strategy;public Rule[] buildup,operations;}
     [Serializable] public class Catalogue {public int version;public StrategyRules[] strategies;}
@@ -25,11 +25,11 @@ public static class OttomanDirector
         (Operation)Mathf.Clamp(I("Plan"),0,Enum.GetValues(typeof(Operation)).Length-1);
     public static bool BuildingUp=>VariableSingleton.CompletedSiegeDays<I("BuildUntil");
     public static readonly string[] StrategyNames={"Rapid assault","Methodical assault","Seize the Golden Horn","Strangulation"};
-    public static readonly string[] OperationNames={"Reconnoitre the defences","Fill the moat","Bombard the walls","Extend the siege ramp","Build a siege tower","Build a battering ram","Balkan assault","Irregular assault","Janissary assault","Bring imperial reinforcements","Build arrow shields","Haul ships overland","Bombard the chain towers","Prepare a coastal assault","Sabotage the City's stores","Hurl carcasses over the walls","Enter the next defensive line","Attack the Galatan approaches","Send infiltrators into Constantinople","Secure the next supply convoy","Untangle delayed orders"};
+    public static readonly string[] OperationNames={"Reconnoitre the defences","Fill the moat","Bombard the walls","Extend the siege ramp","Build a siege tower","Build a battering ram","Balkan assault","Irregular assault","Janissary assault","Bring imperial reinforcements","Build arrow shields","Haul ships overland","Bombard the chain towers","Prepare a coastal assault","Sabotage the City's stores","Hurl carcasses over the walls","Enter the next defensive line","Attack the Galatan approaches","Send infiltrators into Constantinople","Secure the next supply convoy","Untangle delayed orders","Prepare siege ladders","Mine the land walls"};
     public static string StrategyReport=>StrategyNames[(int)CurrentStrategy]+" · "+(BuildingUp?"buildup":"operations")+" · "+Personality+" Mehmet";
     public static string BeliefReport=>"Approximately "+I("EstimateLand").ToString("N0")+" main-wall defenders; wall integrity about "+I("EstimateWall")+"%; coastal defence about "+I("EstimateSea")+". Confidence "+I("Confidence")+"%. These are Ottoman estimates and may be wrong.";
     public static bool MixedColumnAvailable=>CurrentStrategy==Strategy.MethodicalAssault && Own("iBalkans")>0 && Own("iBazouks")>0 && Own("iJanissaries")>0;
-    static string PlannedOperationName=>MixedColumnAvailable && (Plan==Operation.BalkanAssault || Plan==Operation.IrregularAssault || Plan==Operation.JanissaryAssault)
+    static string PlannedOperationName=>SiegeEngineering.Active && (Plan==Operation.BalkanAssault || Plan==Operation.IrregularAssault || Plan==Operation.JanissaryAssault)?SiegeEngineering.IntentName+" assault":MixedColumnAvailable && (Plan==Operation.BalkanAssault || Plan==Operation.IrregularAssault || Plan==Operation.JanissaryAssault)
         ? "Mixed assault with Janissaries in reserve" : OperationNames[(int)Plan];
     public static string PlanReport=>Active&&I("PlanTurn",-1)==VariableSingleton.Turn?PlannedOperationName+" (prepared for the coming Ottoman operation; disruption may force a change)":"The siege plan has not yet been established.";
     public static Catalogue Rules {get {if(catalogue==null){var text=Resources.Load<TextAsset>("Content/OttomanStrategies");if(text==null)throw new InvalidOperationException("Missing Ottoman strategy catalogue");catalogue=JsonUtility.FromJson<Catalogue>(text.text);Validate(catalogue);}return catalogue;}}
@@ -42,14 +42,18 @@ public static class OttomanDirector
     }
     public static void PrepareTurn()
     {
-        if(!VariableSingleton.HasSiegeStarted())return;Ensure();ProvinceCampaign.Ensure();if(I("PlanTurn",-1)==VariableSingleton.Turn)return;
+        if(!VariableSingleton.HasSiegeStarted())return;Ensure();SiegeEngineering.Tick();ProvinceCampaign.Ensure();if(I("PlanTurn",-1)==VariableSingleton.Turn)return;
         Observe(false);
         int day=VariableSingleton.CompletedSiegeDays;
         if(day>=I("Reassess")||(CurrentStrategy==Strategy.GoldenHorn&&DefencePosture.HornOpen&&day>I("StrategyStart")+7))Reassess();
         var table=Rules.strategies.First(s=>s.strategy==CurrentStrategy.ToString());var weights=(BuildingUp?table.buildup:table.operations).Select(r=>new {Op=(Operation)Enum.Parse(typeof(Operation),r.action),Weight=Weight((Operation)Enum.Parse(typeof(Operation),r.action),r.weight)}).Where(r=>r.Weight>0&&Legal(r.Op)).ToArray();
         Operation chosen=Operation.Reconnaissance;
-        if(weights.Length>0){int roll=UnityEngine.Random.Range(0,weights.Sum(r=>r.Weight));foreach(var r in weights){roll-=r.Weight;if(roll<0){chosen=r.Op;break;}}}
-        if(VariableSingleton.Instance.EnduringWall.GetHealth()<=0)chosen=Operation.Advance;else if(SharedProvisions.Stock(SharedProvisions.Camp)<SharedProvisions.OttomanDemand)chosen=Operation.Resupply;else if(Own("iEnemyDelay")>0)chosen=Operation.AwaitOrders;
+        int carpenters=SiegeEngineering.Active?SiegeEngineering.LadderWeight():0;
+        if(weights.Length>0 || carpenters>0){int roll=UnityEngine.Random.Range(0,weights.Sum(r=>r.Weight)+carpenters);if(roll>=weights.Sum(r=>r.Weight))chosen=Operation.PrepareLadders;else foreach(var r in weights){roll-=r.Weight;if(roll<0){chosen=r.Op;break;}}}
+        if(VariableSingleton.Instance.EnduringWall.GetHealth()<=0)chosen=Operation.Advance;else if(SharedProvisions.Stock(SharedProvisions.Camp)<SharedProvisions.OttomanDemand){
+            if(SiegeEngineering.Active && Own("iEnemyDelay")==0 && SiegeEngineering.Capacity>=3000 && Legal(Operation.IrregularAssault))chosen=Operation.IrregularAssault;
+            else chosen=Operation.Resupply;
+        }else if(Own("iEnemyDelay")>0)chosen=Operation.AwaitOrders;
         else if(CandarDiplomacy.DeferredOperation(out var deferred))chosen=deferred;
         Set("Plan",(int)chosen);Set("PlanTurn",VariableSingleton.Turn);
     }
@@ -85,8 +89,9 @@ public static class OttomanDirector
     }
     public static bool Legal(Operation op)
     {
-        switch(op){case Operation.Reinforce:return false;case Operation.Resupply:return SharedProvisions.Stock(SharedProvisions.Camp)<SharedProvisions.OttomanDemand;case Operation.AwaitOrders:return Own("iEnemyDelay")>0;case Operation.FillMoat:return VariableSingleton.GetFloatVariable("fMoat")>0;case Operation.ChainBattery:return !DefencePosture.HornOpen&&Own("iTurkCannons")>0&&I("Ammo")>0;case Operation.Bombard:case Operation.Carcasses:return Own("iTurkCannons")>0&&I("Ammo")>0;
-            case Operation.Tower:return !VariableSingleton.GetBoolVariable("bSiegeTower");case Operation.Ram:return !VariableSingleton.GetBoolVariable("bBatteringRam");case Operation.Ramp:return VariableSingleton.GetFloatVariable("fSiegeRamp")<1;case Operation.ArrowScreens:return I("ArrowScreens")==0;
+        if(SiegeEngineering.Active && (op==Operation.BalkanAssault || op==Operation.IrregularAssault || op==Operation.JanissaryAssault) && SiegeEngineering.Capacity<=0)return false;
+        switch(op){case Operation.Reinforce:return false;case Operation.Resupply:return SharedProvisions.Stock(SharedProvisions.Camp)<SharedProvisions.OttomanDemand;case Operation.AwaitOrders:return Own("iEnemyDelay")>0;case Operation.PrepareLadders:return SiegeEngineering.Active;case Operation.FillMoat:return MoatRecovery.Effectiveness>0;case Operation.ChainBattery:return !DefencePosture.HornOpen&&Own("iTurkCannons")>0&&I("Ammo")>0;case Operation.Bombard:case Operation.Carcasses:return Own("iTurkCannons")>0&&I("Ammo")>0;
+            case Operation.Mine:return OttomanFormations.Count(11)>0 && VariableSingleton.HasSiegeStarted();case Operation.Tower:return OttomanFormations.Count(10)>=250 && !VariableSingleton.GetBoolVariable("bSiegeTower");case Operation.Ram:return OttomanFormations.Count(10)>=100 && !VariableSingleton.GetBoolVariable("bBatteringRam");case Operation.Ramp:return MoatRecovery.Effectiveness<=0 && VariableSingleton.GetFloatVariable("fSiegeRamp")<1;case Operation.ArrowScreens:return I("ArrowScreens")<(SiegeEngineering.Active?SiegeEngineering.Rules.maxScreens:1);
             case Operation.BalkanAssault:return Own("iBalkans")>0&&VariableSingleton.CompletedSiegeDays-I("LastLandAssault")>=2;case Operation.IrregularAssault:return Own("iBazouks")>0&&VariableSingleton.CompletedSiegeDays-I("LastLandAssault")>=2;case Operation.JanissaryAssault:return Own("iJanissaries")>0&&VariableSingleton.CompletedSiegeDays-I("LastLandAssault")>=2;
             case Operation.OverlandShips:return Own("iTurkShips")>0&&!DefencePosture.HornOpen;case Operation.NavalAssault:return Own("iTurkShips")>0&&DailyLifeEvents.I("iSeaRaidDue")==0;case Operation.SabotageFood:return Own("iTurkSpies")>0&&Own("iProvisions")>0;case Operation.Infiltrate:return Own("iTurkSpies")<10;case Operation.GalataAttack:return PreparationCampaign.CanAttackGalata;case Operation.Advance:return VariableSingleton.Instance.EnduringWall.GetHealth()<=0;default:return true;}
     }

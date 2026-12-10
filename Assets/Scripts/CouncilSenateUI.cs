@@ -70,12 +70,16 @@ public partial class CouncilUI
         LocationHotspot.Create(painting.transform,"Shipyard",SenateHotspots.Shipyard,()=>Shipyard(ShowSenate));
         LocationHotspot.Create(painting.transform,"Hagia Sophia",SenateHotspots.Cathedral,()=>{HagiaSophia();ControlSingleton.Instance.ReturnAction=ShowSenate;});
         // The hand has its own action. The delegation excludes that region from hit testing.
-        if (!autonomous) LocationHotspot.Create(painting.transform,"Bribe the podestà",SenateHotspots.Hand,()=>{
-            GalataMenu(0);ControlSingleton.Instance.ReturnAction=ShowSenate;
-            var back=screen.transform.Find("Galata desk/Galata return").GetComponent<Button>();
-            back.onClick.RemoveAllListeners();back.onClick.AddListener(ShowSenate);
-            back.GetComponentInChildren<TMP_Text>().text="Return to Senate";
-        });
+        if (!autonomous)
+        {
+            var hand = LocationHotspot.Create(painting.transform,"Bribe the podestà",SenateHotspots.Hand,()=>{
+                GalataMenu(0);ControlSingleton.Instance.ReturnAction=ShowSenate;
+                var back=screen.transform.Find("Galata desk/Galata return").GetComponent<Button>();
+                back.onClick.RemoveAllListeners();back.onClick.AddListener(ShowSenate);
+                back.GetComponentInChildren<TMP_Text>().text="Return to Senate";
+            });
+            hand.OutlineTint = new Color(.97f,.26f,.22f);
+        }
         var header=CampaignHUD.Panel(screen.transform,"Senate heading",new Vector2(0,.885f),Vector2.one);header.GetComponent<Image>().color=new Color(.012f,.035f,.052f,.94f);
         var title=MedicalText(screen.transform,"THE SENATE",new Vector2(.20f,.94f),new Vector2(.80f,.995f),30,TextAlignmentOptions.Center);title.name="Senate title";
         ControlSingleton.Instance.SuppressHudBack=true;

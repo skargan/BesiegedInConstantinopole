@@ -72,7 +72,7 @@
           "weight": 10
         }
       ],
-      "operations": [
+      "operations": [{"action":"Mine","weight":3},
         {
           "action": "Bombard",
           "weight": 25

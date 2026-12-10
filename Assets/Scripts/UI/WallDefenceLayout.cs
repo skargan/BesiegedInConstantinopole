@@ -29,19 +29,11 @@ public static class WallDefenceLayout
             Label(panel,"Defence of the walls",.05f,.925f,.95f,.985f,28);
             for(int i=0;i<Keys.Length;i++)
             {
-                int index=i; float top=.91f-i*.085f;
-                if(i<3)
-                {
-                    var button=CampaignHUD.MakeButton(panel,Names[i],new Vector2(.04f,top-.074f),new Vector2(.96f,top),()=>actions.GetSelection(Keys[index]));
-                    button.name="Wall row "+Keys[i];
-                    CampaignChoiceTooltip.Attach(button,WallNotes[i]);
-                }
-                else
-                {
-                    var row=new GameObject("Wall row "+Keys[i],typeof(RectTransform),typeof(Image));row.transform.SetParent(panel,false);
-                    Place(row.transform,.04f,top-.074f,.96f,top);ImperialTheme.Panel(row,false);
-                    Label(row.transform,Names[i],.03f,.22f,.97f,.96f,22);
-                }
+                int index=i==3?3:2-i; float top=.91f-i*.085f;
+                var button=CampaignHUD.MakeButton(panel,Names[index],new Vector2(.04f,top-.074f),new Vector2(.96f,top),()=>actions.GetSelection(Keys[index]));
+                button.name="Wall row "+Keys[index];
+                CampaignChoiceTooltip.Attach(button,index==3?"The great ditch before the Theodosian Walls slowed men and siege engines under fire. Ottoman labourers filled sections during the siege.":WallNotes[index]);
+
             }
             var frame=root.transform.Find("Options Frame");
             if(frame!=null)

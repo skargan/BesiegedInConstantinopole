@@ -21,16 +21,14 @@ public class EnemyTroopsCapture:MonoBehaviour
   int money=CouncilActions.Int("iMoney");int turn=VariableSingleton.Turn;
   c.Spies();yield return null;
   var card=GameObject.Find("Intelligence troop details");Check(card!=null&&card.GetComponent<Button>()!=null,"Troop details button unavailable");card.GetComponent<Button>().onClick.Invoke();yield return Capture("enemy-troops-known");
-  Check(Visible().Contains("12,345")&&Visible().Contains("23,456")&&Visible().Contains("3,456"),"Current counts missing");
-  Check(Visible().Contains("Janissaries")&&Visible().Contains("Bashi-bazouks"),"Types missing");
-  Check(Visible().Contains(AI.Instance.TroopAssaultRating(2)+" points"),"Scene assault rating missing");
-  Check(GameObject.Find("Janissaries").GetComponentsInChildren<TMPro.TMP_Text>().Any(t=>t.text==AI.Instance.TroopLethality(2).ToString("0.###")),"Scene lethality missing");
+  Check(Visible().Contains("12,345") && OttomanFormations.All.All(f=>GameObject.Find(f.Name)!=null),"Formation rows present");
+  Check(OttomanFormations.All.All(f=>GameObject.Find(f.Name).GetComponent<CampaignChoiceTooltip>().Hint==f.Tip),"Formation inspection");
   ControlSingleton.Instance.ReturnAction();yield return null;Check(GameObject.Find("Intelligence troop details")!=null,"Return to spies failed");
   c.Overview();yield return null;card=GameObject.Find("Enemy report 0");Check(card!=null&&card.GetComponent<Button>()!=null,"Overview card not clickable");card.GetComponent<Button>().onClick.Invoke();yield return null;
   ControlSingleton.Instance.ReturnAction();yield return null;Check(GameObject.Find("Enemy report 0")!=null,"Return to overview failed");
   VariableSingleton.SetInt("iSpies",0);c.EnemyTroops(c.Overview);yield return Capture("enemy-troops-unknown");
   Check(!Visible().Contains("12,345")&&!Visible().Contains("23,456"),"Hidden counts leaked");Check(Visible().Contains("Unknown"),"Unknown status missing");
-  VariableSingleton.SetInt("iSpies",1);VariableSingleton.SetInt("iJanissaries",0);c.EnemyTroops(c.Overview);yield return null;Check(GameObject.Find("Janissaries").GetComponentsInChildren<TMPro.TMP_Text>().Count(t=>t.text=="0")==2,"Zero-force wave incorrect");
+  VariableSingleton.SetInt("iSpies",1);VariableSingleton.SetInt("iJanissaries",0);c.EnemyTroops(c.Overview);yield return null;Check(GameObject.Find("Storm Janissaries").GetComponentsInChildren<TMPro.TMP_Text>().Any(t=>t.text=="0"),"Zero-force wave incorrect");
   Check(CouncilActions.Int("iMoney")==money&&VariableSingleton.Turn==turn,"Inspection changed campaign");
   File.WriteAllText(Path.Combine(output,"checks.txt"),passed+" exported-player checks passed.");Application.Quit();
  }

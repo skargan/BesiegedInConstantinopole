@@ -26,6 +26,21 @@ public sealed class TurnActionButton : MonoBehaviour, IPointerEnterHandler, IPoi
         if(hint!=null)marker.Hint=hint;
         marker.Arrange();marker.Refresh();
     }
+    public static void MarkIntensive(Button target,int vitality)
+    {
+        Mark(target,$"One action · {vitality} additional vitality.");
+        var marker=target.GetComponent<TurnActionButton>();
+        if(marker.transform.Find("Imperial lightning")!=null)return;
+        var obj=new GameObject("Imperial lightning",typeof(RectTransform),typeof(IntensiveActionBolt));
+        obj.transform.SetParent(marker.transform,false);
+        var bolt=obj.GetComponent<IntensiveActionBolt>();
+        bolt.rectTransform.anchorMin=bolt.rectTransform.anchorMax=marker.icon.rectTransform.anchorMin;
+        bolt.rectTransform.sizeDelta=marker.icon.rectTransform.sizeDelta+new Vector2(12,2);
+        bolt.rectTransform.anchoredPosition=marker.icon.rectTransform.anchoredPosition+new Vector2(-3,0);
+        bolt.transform.SetSiblingIndex(marker.icon.transform.GetSiblingIndex());
+        bolt.color=ImperialTheme.Gold;
+        bolt.raycastTarget=false;
+    }
     public static void MarkBoundActions(Transform parent,string method,string hint=null)
     {
         if(parent==null)return;

@@ -64,7 +64,7 @@ public partial class CouncilUI
             bool known=agents>i;
             if(i==0){IntelligenceArmyReport(detail.transform,known);return;}
             IntelligenceText(detail.transform,EspionageSystem.IntelligenceLabels[i],new Vector2(.05f,.82f),new Vector2(.95f,.97f),25).color=ImperialTheme.Gold;
-            var report=IntelligenceText(detail.transform,known?EspionageSystem.IntelligenceValue(i):"Requires "+(i+1)+" agents in the Ottoman camp.",new Vector2(.05f,.20f),new Vector2(.95f,.80f),23);
+            var report=IntelligenceText(detail.transform,known?EspionageSystem.IntelligenceValue(i):EspionageSystem.Locked(i),new Vector2(.05f,.20f),new Vector2(.95f,.80f),23);
             report.alignment=TextAlignmentOptions.TopLeft;
             if(i==9){var attempt=IntelligenceButton(detail.transform,"Review attempt",new Vector2(.04f,.025f),new Vector2(.96f,.18f),ReviewAssassination);attempt.name="Intelligence assassination";attempt.interactable=known;}
         };
@@ -74,7 +74,7 @@ public partial class CouncilUI
             var numeral=IntelligenceText(button.transform,tiers[i],new Vector2(.035f,.06f),new Vector2(.14f,.94f),18);
             var name=IntelligenceText(button.transform,EspionageSystem.IntelligenceLabels[i],new Vector2(.16f,.06f),new Vector2(.965f,.94f),18);name.alignment=TextAlignmentOptions.Center;name.fontSizeMin=14;name.enableWordWrapping=false;
             if(agents<=i){numeral.color=name.color=new Color(.61f,.59f,.54f);}
-            CampaignChoiceTooltip.Attach(button,agents>i?"Intelligence level "+tiers[i]+" · "+EspionageSystem.IntelligenceLabels[i]:"Requires "+(i+1)+" agents in the Ottoman camp.");
+            CampaignChoiceTooltip.Attach(button,agents>i?"Intelligence level "+tiers[i]+" · "+EspionageSystem.IntelligenceLabels[i]:EspionageSystem.Locked(i));
             button.name="Select intelligence report "+i;
         }
         select(0);
@@ -85,20 +85,20 @@ public partial class CouncilUI
         IntelligenceText(panel,"OTTOMAN FIELD ARMY",new Vector2(.05f,.87f),new Vector2(.95f,.97f),23).color=ImperialTheme.Gold;
         if(!known)
         {
-            IntelligenceText(panel,"Requires one agent in the Ottoman camp to report troop strength.",new Vector2(.05f,.52f),new Vector2(.95f,.82f),22);
+            IntelligenceText(panel,EspionageSystem.Locked(0),new Vector2(.05f,.52f),new Vector2(.95f,.82f),22);
             return;
         }
         IntelligenceText(panel,"Reported strength",new Vector2(.05f,.72f),new Vector2(.65f,.85f),22);
         var total=IntelligenceText(panel,EspionageSystem.IntelligenceValue(0),new Vector2(.67f,.72f),new Vector2(.95f,.85f),31);
         total.alignment=TextAlignmentOptions.MidlineRight;
-        for(int i=0;i<EspionageSystem.ArmyKeys.Length;i++)
+        for(int i=0;i<OttomanFormations.Groups.Length;i++)
         {
             float top=.69f-i*.118f;
-            var row=CampaignHUD.Panel(panel,EspionageSystem.ArmyNames[i],new Vector2(.045f,top-.105f),new Vector2(.955f,top));
+            var row=CampaignHUD.Panel(panel,OttomanFormations.Groups[i],new Vector2(.045f,top-.105f),new Vector2(.955f,top));
             row.GetComponent<Image>().color=ImperialTheme.Surface;
-            var name=IntelligenceText(row.transform,EspionageSystem.ArmyNames[i],new Vector2(.035f,.06f),new Vector2(.70f,.94f),20);
+            var name=IntelligenceText(row.transform,OttomanFormations.Groups[i],new Vector2(.035f,.06f),new Vector2(.70f,.94f),20);
             name.alignment=TextAlignmentOptions.MidlineLeft;name.enableWordWrapping=false;
-            var count=IntelligenceText(row.transform,CouncilActions.Int(EspionageSystem.ArmyKeys[i]).ToString("N0"),new Vector2(.72f,.06f),new Vector2(.965f,.94f),22);
+            var count=IntelligenceText(row.transform,OttomanFormations.GroupCount(i).ToString("N0"),new Vector2(.72f,.06f),new Vector2(.965f,.94f),22);
             count.alignment=TextAlignmentOptions.MidlineRight;count.enableWordWrapping=false;
         }
         var button=IntelligenceButton(panel,"Assault strengths",new Vector2(.05f,.045f),new Vector2(.95f,.165f),()=>EnemyTroops(Spies));

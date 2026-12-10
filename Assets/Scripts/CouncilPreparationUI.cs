@@ -9,7 +9,7 @@ public partial class CouncilUI
         int[] sequence={3,2,4,1,0};for(int n=0;n<sequence.Length;n++){int mission=sequence[n];float top=.91f-n*.158f;var row=CompactCard(pane,"Fleet mission "+mission,top-.15f,top);
         CompactText(row,FleetMissionRules.Names[mission],.025f,.66f,.975f,.98f,23);
         CompactText(row,FleetMissionRules.Descriptions[mission],.025f,.06f,.73f,.65f,19);
-        bool current=CouncilActions.Int("iFleet")==mission;bool closed=mission==2&&!VariableSingleton.GetBoolVariable("bStraitsOpen");var button=CampaignHUD.MakeButton(row,FleetMissionRules.Restricted(mission)?"Sea dominance required":closed?"Straits closed":current?"Current orders":"Review",new Vector2(.76f,.08f),new Vector2(.975f,.61f),()=>ReviewFleetMission(mission));button.interactable=!current&&!FleetMissionRules.Restricted(mission)&&!closed&&CouncilActions.Int("iShips")>0;}
+        bool current=CouncilActions.Int("iFleet")==mission;bool closed=mission==2&&!VariableSingleton.GetBoolVariable("bStraitsOpen");var button=CampaignHUD.MakeButton(row,FleetMissionRules.Restricted(mission)?"Contest the seas first":closed?"Straits closed":current?"Current orders":"Review",new Vector2(.76f,.08f),new Vector2(.975f,.61f),()=>ReviewFleetMission(mission));button.interactable=!current&&!FleetMissionRules.Restricted(mission)&&!closed&&CouncilActions.Int("iShips")>0;}
         CampaignHUD.MakeButton(pane,"Return",new Vector2(.04f,.025f),new Vector2(.48f,.095f),Fleet);
         CampaignHUD.MakeButton(pane,"Naval battle",new Vector2(.52f,.025f),new Vector2(.96f,.095f),ReviewNavalBattle);
     }

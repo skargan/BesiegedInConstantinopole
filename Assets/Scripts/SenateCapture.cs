@@ -27,12 +27,23 @@ public sealed class SenateCapture:MonoBehaviour
             Check(GameObject.Find("Senate title").GetComponent<TMP_Text>().alignment==TextAlignmentOptions.Center,"centred title");
             Check(Painting().GetComponentsInChildren<LocationHotspot>().Length==12,"separate officer and noble silhouettes, connected Galata flag and four distinct shortcuts");
             Check(Target("Officers",105,565).OutlinePeers.Length==2,"officers highlight together");
+            Target("Officers",136,424);
+            Target("Officers",175,490);
+            Target("Officers",209,426);
+            Check(Hit(Point(166,516))?.name!="Hotspot · Officers","gap between faces and cloaks stays inactive");
+            Check(Hit(Point(83,760))?.name!="Hotspot · Officers","floor between the left officer’s boots stays inactive");
+            var hand=Target("Bribe the podestà",1335,519);
+            Check(hand.OutlinePeers==null&&hand.OutlineTint is Color tint&&tint.r>tint.g*2,"hand has an independent red outline");
+            hand.OnPointerEnter(new PointerEventData(EventSystem.current){position=Point(1355,523)});
+            EventPresentationCapture.CaptureCanvas(Path.Combine(folder,"red-hand-"+size.x+".png"));
+            hand.SetHighlighted(false);
+            Check(Hit(Point(1341,511))?.name!="Hotspot · Bribe the podestà","space above the fingers is inactive");
             Check(Target("Noble households",780,590).OutlinePeers.Length==2,"noble households highlight together");
             Check(Hit(Point(854,644))?.name!="Hotspot · Noble households","open stairs between nobles are excluded");
             string[] names={"Officers","Townspeople","Noble households","Clergy","Galata delegation"};float[] px={210,491,960,1257,1510};float[] py={541,552,555,563,569};
             for(int i=0;i<5;i++){
                 var target=Target(names[i],px[i],py[i]);Check(target.Shape.Length>25,"traced silhouette "+names[i]);Check(!target.Contains(new Vector2(.4f,.85f)),"sky outside delegation");
-                target.OnPointerEnter(new PointerEventData(EventSystem.current){position=Point(px[i],py[i])});Canvas.ForceUpdateCanvases();if(i==0||i==4){ScreenCapture.CaptureScreenshot(Path.Combine(folder,"outline-"+i+"-"+size.x+".png"));yield return new WaitForSecondsRealtime(.15f);}target.SetHighlighted(false);
+                target.OnPointerEnter(new PointerEventData(EventSystem.current){position=Point(px[i],py[i])});Canvas.ForceUpdateCanvases();if(i==0||i==4){EventPresentationCapture.CaptureCanvas(Path.Combine(folder,"outline-"+i+"-"+size.x+".png"));yield return new WaitForSecondsRealtime(.15f);}target.SetHighlighted(false);
                 Click(target,px[i],py[i]);yield return null;Canvas.ForceUpdateCanvases();
                 var detail=GameObject.Find("Senate selected delegation");Check(detail.GetComponentsInChildren<TMP_Text>().Any(t=>t.text==names[i]),"correct delegation selected");foreach(var label in detail.GetComponentsInChildren<TMP_Text>())Check(!label.isTextOverflowing,"detail fits "+label.text);
                 Check(CouncilActions.Int("iMoney")==gold,"selection does not spend");
@@ -42,10 +53,10 @@ public sealed class SenateCapture:MonoBehaviour
                 Check(GameObject.Find("Confirm society action").GetComponent<Button>().interactable,"actual choices enable a legal confirmation for "+i);
                 if(size.x==1600)EventPresentationCapture.CaptureCanvas(Path.Combine(folder,"audience-"+i+".png"));Check(CouncilActions.Int("iMoney")==gold,"review does not spend");council.CivicRelations();yield return null;
             }
-            var flag=Target("Galata delegation",1560,365);Check(flag.OutlinePeers!=null&&flag.OutlinePeers.Length==2,"flag and delegation share outline highlight");
+            var flag=Target("Galata delegation",1560,365);Check(flag.OutlinePeers!=null&&flag.OutlinePeers.Length==2&&!flag.OutlinePeers.Contains(hand),"flag and delegation highlight without the hand");
             string[] portals={"Research tower","Shipyard","Hagia Sophia","Bribe the podestà"};float[] x={465,620,1250,1355},y={300,398,303,523};
             for(int i=0;i<4;i++){
-                var target=Target(portals[i],x[i],y[i]);target.OnPointerEnter(new PointerEventData(EventSystem.current){position=Point(x[i],y[i])});if(size.x==1600){ScreenCapture.CaptureScreenshot(Path.Combine(folder,"landmark-"+i+".png"));yield return new WaitForSecondsRealtime(.15f);}target.SetHighlighted(false);Click(target,x[i],y[i]);yield return null;
+                var target=Target(portals[i],x[i],y[i]);target.OnPointerEnter(new PointerEventData(EventSystem.current){position=Point(x[i],y[i])});if(size.x==1600){EventPresentationCapture.CaptureCanvas(Path.Combine(folder,"landmark-"+i+".png"));yield return new WaitForSecondsRealtime(.15f);}target.SetHighlighted(false);Click(target,x[i],y[i]);yield return null;
                 Check(i==0?GameObject.Find("Technology desk")!=null:i==1?GameObject.Find("Shipyard screen")!=null:i==2?GameObject.Find("Location painting")!=null:GameObject.Find("Galata confirm 0")!=null,"shortcut destination "+portals[i]);
                 Check(CouncilActions.Int("iMoney")==gold,"shortcut opens without debit");
                 if(i==3){GameObject.Find("Galata return").GetComponent<Button>().onClick.Invoke();}else ControlSingleton.Instance.GoBack();yield return null;Check(GameObject.Find("Senate scene")!=null,"shortcut returns to Senate");
@@ -58,7 +69,7 @@ public sealed class SenateCapture:MonoBehaviour
         Check(giovanni.OutlinePeers.Length==3,"Giovanni, guards and flag highlight together");
         Check(GameObject.Find("Hotspot · Bribe the podestà")==null,"autonomous delegation has no bribe shortcut");
         giovanni.OnPointerEnter(new PointerEventData(EventSystem.current){position=Point(1401,550)});
-        ScreenCapture.CaptureScreenshot(Path.Combine(folder,"giovanni-outline.png"));yield return new WaitForSecondsRealtime(.2f);
+        EventPresentationCapture.CaptureCanvas(Path.Combine(folder,"giovanni-outline.png"));yield return new WaitForSecondsRealtime(.2f);
         ControlSingleton.Instance.GoBack();
         council.PrivateChamber();yield return null;Check(GameObject.Find("Private chamber painting").GetComponent<Image>().sprite!=null,"private chamber painting loads without former null reference");ControlSingleton.Instance.GoBack();yield return null;
         Check(errors.Count==0,"no runtime exceptions: "+string.Join("; ",errors));

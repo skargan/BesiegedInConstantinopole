@@ -50,11 +50,40 @@ public sealed class MarketCapture : MonoBehaviour
         while((!VariableSingleton.IsInitialized||FindObjectOfType<ManagerUI>()==null)&&Time.realtimeSinceStartup<deadline)yield return null;
         Check(VariableSingleton.IsInitialized,"campaign initialized");yield return new WaitForSecondsRealtime(.5f);
         CampaignHUD.Instance.DismissReport();council=CouncilUI.For(FindObjectOfType<ManagerUI>());baseline=VariableSingleton.Instance.CaptureState();
+        Check(SiegeTreasury.GrainCost(1250)==2500 && SiegeTreasury.GrainCost(2500)==6250 &&
+            SiegeTreasury.GrainCost(5000)==17500,"four grain price bands are quoted incrementally");
+        SiegeTreasury.BuyGrain(1251);
+        Check(SiegeTreasury.GrainCost(1249)==3747 && SiegeTreasury.GrainCost(1250)==3751,"thresholds follow remaining stock");
+        SiegeTreasury.Replenish(30,100);
+        Check(SiegeTreasury.Grain==5000,"refilled stock cannot exceed market capacity");
+        VariableSingleton.SetInt("iPopulation",100000);
+        SiegeTreasury.OrderRation(1);
+        SharedProvisions.Set(SharedProvisions.City,82);
+        double issued=SiegeTreasury.IssueRations(100,out _,out bool hunger);
+        Check(issued==75 && !hunger && SiegeTreasury.Ration==2 && SharedProvisions.Stock(SharedProvisions.City)==7,"ration falls to affordable band and preserves remainder");
+        issued=SiegeTreasury.IssueRations(100,out _,out hunger);
+        Check(issued==7 && hunger && SharedProvisions.Stock(SharedProvisions.City)==0,"last grain goes to partial ration");
+        SiegeTreasury.PlanTax(0);
+        SiegeTreasury.CompleteTaxDay(1);
+        SiegeTreasury.PlanTax(2);
+        SiegeTreasury.CompleteTaxDay(7);
+        SiegeTreasury.CompleteTaxDay(7);
+        Check(SiegeTreasury.PendingAudiences==1 && SiegeTreasury.ReceiveDelegation(1) &&
+            !SiegeTreasury.ReceiveDelegation(1),"week is locked and Lenient grants one election");
+        SiegeTreasury.CompleteTaxDay(8);
+        int startGold=CouncilActions.Int("iMoney");
+        SiegeTreasury.CompleteTaxDay(14);
+        Check(CouncilActions.Int("iMoney")==startGold+200,"Heavy tax settles on the seventh day");
+        VariableSingleton.Instance.RestoreValidated(baseline);
         foreach(var size in new[]{new Vector2Int(1600,900),new Vector2Int(1280,720)}){
             Screen.SetResolution(size.x,size.y,false);yield return new WaitForSecondsRealtime(.5f);string suffix=size.x+"x"+size.y;
             Check(Screen.width==size.x&&Screen.height==size.y,suffix+" resolution applied");
             var fixture=JsonUtility.FromJson<VariableSingleton.CampaignSave>(JsonUtility.ToJson(baseline));fixture.turn=1;
             VariableSingleton.Instance.RestoreValidated(fixture);MarketPurchaseLimits.ResetForRestore();VariableSingleton.SetInt("iMoney",1234567);
+            council.TreasuryAndGranaries();yield return null;Canvas.ForceUpdateCanvases();
+            var treasury=GameObject.Find("Treasury and Granaries");
+            Check(treasury!=null && treasury.GetComponentsInChildren<Button>().Length>=12,suffix+" treasury opens with policies and navigation");
+            yield return Capture("treasury-"+suffix);
             string before=State(),rng=Rng();council.Market();yield return null;Canvas.ForceUpdateCanvases();
             Check(before==State()&&rng==Rng(),suffix+" opening market preserves campaign and RNG");
             var bounds=Bounds(Desk().GetComponent<RectTransform>());
@@ -65,9 +94,12 @@ public sealed class MarketCapture : MonoBehaviour
             var stepPanel=Desk().transform.Find("Market quantity step");
             Check(stepPanel!=null&&stepPanel.GetComponentsInChildren<Button>().Length==3&&new[]{1,10,100}.All(n=>Button("Market step "+n).transform.parent==stepPanel),suffix+" quantity label and all steps share their compact panel");
             Check(Desk().GetComponentsInChildren<TMP_Text>().Any(t=>t.text.StartsWith("Food reserves:")&&t.text.Contains("1 Vitality")),suffix+" food horizon and order cost shown together");
-            Check(Button("Market emergency levy").GetComponent<TurnActionButton>()!=null && new[]{"iProvisions","iMaterials","iAmmunition"}.All(k=>Button("Market buy "+k).GetComponent<TurnActionButton>()==null),suffix+" only levy commits time");
+            Check(GameObject.Find("Market emergency levy")==null && new[]{"iProvisions","iMaterials","iAmmunition"}.All(k=>Button("Market buy "+k).GetComponent<TurnActionButton>()==null),suffix+" purchases spend no turn and the emergency levy is retired");
             yield return Capture("market-"+suffix);
             var merchant=FindObjectsOfType<LocationHotspot>().First(h=>h.name=="Hotspot · Merchant");Check(merchant.Shape.Length>=35,suffix+" merchant silhouette retains fine contour points");merchant.SetHighlighted(true);yield return Capture("market-merchant-outline-"+suffix);merchant.SetHighlighted(false);
+            Input().text="2500";Canvas.ForceUpdateCanvases();
+            Check(Button("Market buy iProvisions").GetComponentInChildren<TMP_Text>().text.Contains("6,250") &&
+                Desk().GetComponentsInChildren<TMP_Text>().Any(t=>t.text.Contains("1,250 gold above base")),suffix+" surcharge visible before purchase");
             Input().text="1";int gold=DailyLifeEvents.I("iMoney"),food=DailyLifeEvents.I("iProvisions"),turn=VariableSingleton.Turn;
             Button("Market buy iProvisions").onClick.Invoke();yield return null;
             Check(DailyLifeEvents.I("iProvisions")==food+1&&DailyLifeEvents.I("iMoney")==gold-2&&MarketPurchaseLimits.Remaining("iProvisions")==MarketPurchaseLimits.ProvisionsPerTurn-1&&VariableSingleton.Turn==turn,suffix+" real quantity-one button buys exact amount without ending month");

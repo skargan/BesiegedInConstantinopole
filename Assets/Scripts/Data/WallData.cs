@@ -43,6 +43,8 @@ public class WallData
 
     public void Abandon() 
     {
+        VariableSingleton.ChangePercentFloat("fSiegeRamp",-1);
+        if (enduringWallName=="OuterWall") VariableSingleton.ChangePercentFloat("fMoat",-1);
         if (WallRepairRules.InnerWallsSalvaged) CityLost = true;
         else if (enduringWallName == "OuterWall") enduringWallName = "MiddleWall";
         else if (enduringWallName == "MiddleWall") enduringWallName = "InnerWall";
