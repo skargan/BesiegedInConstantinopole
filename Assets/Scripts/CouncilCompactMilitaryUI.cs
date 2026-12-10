@@ -49,7 +49,7 @@ public partial class CouncilUI
         {
             int unit=i,rank=TroopTraining.Rank(i);float top=.88f-i*.22f;
             var row=CompactCard(pane,"Upgrade "+TroopTraining.Units[i],top-.21f,top);
-            CompactText(row,TroopTraining.Units[i]+" Â· "+TroopTraining.Ranks[rank],.025f,.78f,.69f,.99f,26);
+            CompactText(row,TroopTraining.Units[i]+" · "+TroopTraining.Ranks[rank],.025f,.78f,.69f,.99f,26);
             CompactText(row,TroopTraining.Lethality(i).ToString("0%")+" lethality",.70f,.78f,.975f,.99f,23).alignment=TextAlignmentOptions.MidlineRight;
             for(int j=0;j<5;j++)
             {
@@ -60,18 +60,18 @@ public partial class CouncilUI
             string tech=names[i]+": "+(TechnologySystem.Has(keys[i])?"active (+25%)":"not researched");
             string extra=i==0?"Grenades":i==1?"Handcannons":"DismountedChampions";
             string extraName=i==2?"Dismounted Champions":extra;
-            tech+=" Â· "+extraName+": "+(TechnologySystem.Has(extra)?"active":"not researched");
+            tech+=" · "+extraName+": "+(TechnologySystem.Has(extra)?"active":"not researched");
             CompactText(row,tech,.025f,.43f,.975f,.63f,19);
             CompactText(row,TroopTraining.Breakdown(i),.025f,.035f,.625f,.43f,20);
             string reason=TroopTraining.Unavailable(i);
-            string label=TroopTraining.Due(i)>0?"Training Â· "+Mathf.Max(0,TroopTraining.Due(i)-TrainingPool.Day(VariableSingleton.GetDate()))+" days left":reason??"Upgrade training\n5,000 gold Â· 5 days";
+            string label=TroopTraining.Due(i)>0?"Training · "+Mathf.Max(0,TroopTraining.Due(i)-TrainingPool.Day(VariableSingleton.GetDate()))+" days left":reason??"Upgrade training\n5,000 gold · 5 days";
             var button=CampaignHUD.MakeButton(row,label,new Vector2(.65f,.025f),new Vector2(.975f,.425f),()=>ReviewTraining(unit));
             button.name="Review training "+unit;button.interactable=reason==null;
         }
         var specialists=CompactCard(pane,"Specialist equipment",.075f,.215f);
         CompactText(specialists,"SPECIALIST EQUIPMENT",.025f,.70f,.97f,.97f,23);
         string special="Varangian Drills: "+(TechnologySystem.Has("VarangianDrills")?"+20% lethality":"not researched")
-            +"\nGrapeshot: "+(TechnologySystem.Has("Grapeshot")?"cannon lethality Ã—3.5":"not researched")
+            +"\nGrapeshot: "+(TechnologySystem.Has("Grapeshot")?"cannon lethality ×3.5":"not researched")
             +"\nArtillery Ships: "+(TechnologySystem.Has("ArtilleryShips")?"8":"4")+" casualties per ship in harbour reports";
         CompactText(specialists,special,.025f,.04f,.65f,.73f,20);
         CampaignHUD.MakeButton(specialists,"Technologies",new Vector2(.67f,.12f),new Vector2(.975f,.62f),Technologies);
@@ -101,14 +101,14 @@ public partial class CouncilUI
         AttachLedgerHint(control,rule);
         FleetText(strength,"OTTOMAN WARSHIPS",.71f,.60f,.98f,.92f,19);
         var enemy=FleetText(strength,known?NavalState.EnemyShips.ToString("N0"):"Unknown",.71f,.08f,.98f,.62f,36);
-        if(!known)AttachLedgerHint(enemy,"At least two agents in the Ottoman camp are needed to report the enemy fleetâ€™s strength.");
+        if(!known)AttachLedgerHint(enemy,"At least two agents in the Ottoman camp are needed to report the enemy fleet’s strength.");
 
         var mission=CompactCard(pane,"Current mission",.40f,.67f);
         CompactText(mission,"STANDING ORDERS",.025f,.73f,.975f,.96f,19);
         var current=CompactText(mission,ships==0?"No warships available":FleetMissionRules.Names[order],.025f,.39f,.66f,.73f,25);
         if(ships>0)AttachLedgerHint(current,FleetMissionRules.Descriptions[order]);
-        string missionStatus=ships==0||order>=5?"":FleetMissionRules.Restricted(order)?"Suspended Â· Contest the seas first":
-            order==2&&!VariableSingleton.GetBoolVariable("bStraitsOpen")?"Suspended Â· Bosphorus closed":
+        string missionStatus=ships==0||order>=5?"":FleetMissionRules.Restricted(order)?"Suspended · Contest the seas first":
+            order==2&&!VariableSingleton.GetBoolVariable("bStraitsOpen")?"Suspended · Bosphorus closed":
             order==3?"":"Report in "+FleetOperations.DaysRemaining+" active siege days";
         if(missionStatus.Length>0)CompactText(mission,missionStatus,.025f,.08f,.66f,.40f,19);
         CampaignHUD.MakeButton(mission,"Change mission",new Vector2(.665f,.16f),new Vector2(.975f,.73f),FleetOrders);
