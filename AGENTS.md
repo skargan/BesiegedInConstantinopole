@@ -45,6 +45,12 @@ Current source code establishes what is implemented; approved specifications est
 
 Use targeted searches, selective reads and proportional testing. Reuse valid previous evidence until relevant changes invalidate it.
 
+### Unattended development
+
+Use the [routine build and isolated QA paths](PROJECT_COORDINATION.md#unattended-windows-workflow). Keep local runs offline by default. Enable remote diagnostics only for a specific need. Recheck startup, network listeners and repeat launches after build, dependency or networking changes. Resolve recurring prompts at their source while preserving Windows protections. Seek approval for any required security change.
+
+Bound unattended jobs, isolate player data and record logs, exit status and failures. Treat interruptions as incomplete verification. Resolve routine issues within existing authority, group necessary questions and continue independent work while waiting.
+
 ## 4. Multi-Agent Coordination
 
 One accountable owner per shared modification.

@@ -36,14 +36,26 @@ def digest(path):
     return h.hexdigest()
 
 
+def offline_runtime(source_hash):
+    variants = UNITY / "PlaybackEngines/WindowsStandaloneSupport/Variations"
+    runtime = variants / "win64_player_nondevelopment_mono/UnityPlayer.dll"
+    fingerprint = digest(runtime)
+    if source_hash != fingerprint and source_hash != digest(
+            variants / "win64_player_development_mono/UnityPlayer.dll"):
+        raise ValueError("UnityPlayer mismatch. Set UNITY_EDITOR_DATA to the matching Windows Mono Editor Data directory.")
+    return runtime, fingerprint
+
+
 def prepare(balance=None, worker=0, manifest=None):
     # Fingerprint actual shipped bytes, including scene/Yarn data and native dependencies.
     files = sorted(p for p in BUILD.rglob("*") if p.is_file() and
                    p.relative_to(BUILD).parts[0] != "Saves")
     manifest = manifest or {p.relative_to(BUILD).as_posix(): digest(p) for p in files}
+    runtime, runtime_hash = offline_runtime(manifest["UnityPlayer.dll"])
     sources = [ROOT / "Assets/Scripts" / name for name in PROBES]
     identity = {"version": BUILD.name, "base_files": manifest, "harness": {
         p.name: digest(p) for p in [*sources, Path(__file__).resolve()]}}
+    identity["harness"]["offline_UnityPlayer.dll"] = runtime_hash
     if balance:
         extra = ROOT/"Tools/balance"
         sources.extend([extra/"BalanceTrace.cs", extra/"Historian.cs", extra/"Smoke.cs"])
@@ -54,12 +66,22 @@ def prepare(balance=None, worker=0, manifest=None):
     target = BASE / "players" / key[:24]
     ready = target / "verified.json"
     if ready.is_file() and json.loads(ready.read_bytes())["base_files"] == manifest:
+        if digest(target/"UnityPlayer.dll") != runtime_hash:
+            raise RuntimeError("Private QA runtime changed. Quarantine this player before retrying.")
         return target, key
     target.mkdir(parents=True, exist_ok=True)
     # Only this private copy receives the QA assembly and a separate Unity preference identity.
     for p in files:
         dst = target / p.relative_to(BUILD)
         dst.parent.mkdir(parents=True, exist_ok=True)
+        if p == BUILD/"UnityPlayer.dll":
+            # Never write through a link into the original build.
+            tmp = target / (uuid.uuid4().hex + ".tmp")
+            shutil.copyfile(runtime, tmp)
+            if digest(tmp) != runtime_hash:
+                raise RuntimeError("Runtime changed during preparation")
+            tmp.replace(dst)
+            continue
         if balance and p.name not in {"globalgamemanagers","app.info","ScriptingAssemblies.json","RuntimeInitializeOnLoads.json","Assembly-CSharp.dll"}:
             if not dst.exists():os.link(p,dst)
             continue
@@ -67,6 +89,12 @@ def prepare(balance=None, worker=0, manifest=None):
         if digest(dst) != manifest[p.relative_to(BUILD).as_posix()]:
             raise RuntimeError(f"Build changed during copy: {p.name}")
     data = target / DATA
+    boot = data / "boot.config"
+    if boot.exists():
+        settings = boot.read_bytes().splitlines(keepends=True)
+        tmp = target / (uuid.uuid4().hex + ".tmp")
+        tmp.write_bytes(b"".join(line for line in settings if not line.startswith(b"player-connection-")))
+        tmp.replace(boot)
     for name in ("globalgamemanagers", "app.info"):
         p = data / name
         raw = p.read_bytes()
@@ -81,15 +109,15 @@ def prepare(balance=None, worker=0, manifest=None):
         mono=UNITY/"MonoBleedingEdge"
         cecil=next((mono/"lib/mono/gac/Mono.Cecil").glob("0.11.*/Mono.Cecil.dll"))
         adapter=target/"checkpoint-adapter.exe"
-        subprocess.run([mono/"bin/mono.exe",mono/"lib/mono/4.5/mcs.exe","-r:"+str(cecil),"-out:"+str(adapter),extra/"BalanceCheckpoint.cs"],check=True)
-        subprocess.run([mono/"bin/mono.exe",adapter,original,original.with_suffix(".new")],check=True)
+        subprocess.run([mono/"bin/mono.exe",mono/"lib/mono/4.5/mcs.exe","-r:"+str(cecil),"-out:"+str(adapter),extra/"BalanceCheckpoint.cs"],check=True,timeout=120)
+        subprocess.run([mono/"bin/mono.exe",adapter,original,original.with_suffix(".new")],check=True,timeout=120)
         original.with_suffix(".new").replace(original)
     dll = managed / "AgainstFateQA.dll"
     rsp = target / "qa.rsp"
     rsp.write_text("\n".join(["/target:library", "/nostdlib+", "/define:DEVELOPMENT_BUILD;AF_QA_OVERLAY"+(";AF_BALANCE" if balance else ""),
         f'/out:"{dll}"', *[f'/reference:"{p}"' for p in sorted(managed.glob("*.dll")) if p!=dll],
         *[f'"{p}"' for p in sources]]), encoding="utf-8")
-    subprocess.run([UNITY/"NetCoreRuntime/dotnet.exe", UNITY/"DotNetSdkRoslyn/csc.dll", "@"+str(rsp)],check=True)
+    subprocess.run([UNITY/"NetCoreRuntime/dotnet.exe", UNITY/"DotNetSdkRoslyn/csc.dll", "@"+str(rsp)],check=True,timeout=120)
     p = data / "ScriptingAssemblies.json"
     registry = json.loads(p.read_bytes())
     registry["types"].append(registry["types"][registry["names"].index("Assembly-CSharp.dll")])
@@ -206,6 +234,9 @@ def run_case(player, key, session, spec, tag, preset=None):
                                     [x["detail"] for x in issues]==["iInfantry=-1"])
     if spec.get("fixture")=="stall":
         result["expected_detected"]=(status=="timeout" and bool(trace) and trace[-1]["kind"]=="start")
+    log = folder/"unity.log"
+    if log.exists() and b"Multi-casting" in log.read_bytes():
+        result.update(status="failed", expected_detected=False, error="Unexpected Unity discovery traffic")
     save(folder/"result.json",result)
     return result
 
@@ -268,6 +299,9 @@ def main():
         key=json.loads((original/"case.json").read_text())["build"]
         player=BASE/"players"/key[:24]
         if not (player/"verified.json").exists():raise ValueError("Original private player is unavailable")
+        identity = json.loads((player/"verified.json").read_bytes())
+        if identity["harness"].get("offline_UnityPlayer.dll") != digest(player/"UnityPlayer.dll"):
+            raise ValueError("Legacy or modified player. Record a fresh offline run before replay.")
     else:
         player,key=prepare()
     session=BASE/("run-"+time.strftime("%Y%m%d-%H%M%S")+"-"+uuid.uuid4().hex[:6])

@@ -24,6 +24,18 @@ Meaningful handovers distinguish proposed, approved, staged, integrated, compile
 
 ## 3. Architecture and Technical Authorities
 
+### Unattended Windows workflow
+
+12 December 2026 · ConstantineX owns builds. Reserve the active checkout and close its routine player before rebuilding. Use Unity 2022.3.15f1 **Build → Routine Windows Player** or invoke the matching Editor with `-batchmode -quit -projectPath "<checkout>" -executeMethod BuildRoutine.Build -logFile "<absolute log path>"` under a bounded job. Check exit status and the build log before launching `Builds/Routine/Saving Constantinople.exe`. This [visual build](Assets/Scripts/UI/Editor/BuildRoutine.cs) uses a private preference identity and local Saves. Keep graphics for visual checks. Use separate Development builds for opt-in captures or diagnostics. Preserve numbered release procedures.
+
+For automated campaigns use `Tools/balance.ps1 SmokeTest` and the [campaign runner](Documentation/BALANCE-RUNS.md). Use V51 or a compatible development assembly with QA hooks. The visual build omits those hooks. [Private workers](Tools/headless.py) use fingerprinted output/h51/players slots, isolated preferences and per-case saves. Set UNITY_EDITOR_DATA to the matching Editor Data directory if installed elsewhere. Record fresh runs after harness changes. Preserve historical caches for evidence.
+
+V51 advertised Unity PlayerConnection even in headless mode with its boot entries removed. Private QA now verifies the source runtime against the installed Win64 Mono pair and uses the matching nondevelopment runtime. Missing or unmatched runtime files fail preparation. Inspect verification.json, per-case result.json and unity.log. Recheck process endpoints and repeated launches after platform changes. Keep public builds and firewall policy intact.
+
+Local verification on 12 December · SmokeTest passed (output/h51/verify-1ae361). Four workers reproduced all eight archived q4 campaign traces in output/offline-final4. Three private QA assembly rebuilds and campaign launches passed. Runtime sources and the editor entry compiled separately. Unity activation remains necessary for a fresh routine export and clean-machine prompt testing.
+
+### System authorities
+
 | Area | Authority and boundaries |
 | --- | --- |
 | Campaign | VariableSingleton and capture/restore; SaveGames persistence. Preserve stable IDs and serialized references. |
