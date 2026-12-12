@@ -57,18 +57,26 @@ internal static class SiegeEngineeringChecks
     }
     static void CheckFormations(VariableSingleton v){
         var start=v.CaptureState();
-        Check(OttomanFormations.Total==61000 && OttomanFormations.GroupCount(3)==2700,"opening muster and support");
+        Check(OttomanFormations.Total==59000 && OttomanFormations.GroupCount(3)==1700,"opening muster and support");
+        var retired=v.CaptureState();
+        retired.ints.Add(new VariableSingleton.IntValue{key="iOttUnitVoynuk",value=1700});
+        v.RestoreValidated(retired);
+        var migrated=v.CaptureState();
+        Check(OttomanFormations.Total==60700 && !migrated.ints.Any(x=>x.key=="iOttUnitVoynuk"),"retired formation survivors preserved");
+        v.RestoreValidated(migrated);
+        Check(OttomanFormations.Total==60700,"retired formation transferred once");
+        v.RestoreValidated(start);
         OttomanFormations.DeliverMuster(0,12567);
         var enRoute=v.CaptureState();
         v.RestoreValidated(enRoute);
         OttomanFormations.DeliverMuster(12567,17433);
-        Check(OttomanFormations.Total==91000 && OttomanFormations.All.Select((f,i)=>OttomanFormations.Count(i)==f.Start).All(x=>x),"complete provincial muster across save and split arrivals");
+        Check(OttomanFormations.Total==89000 && OttomanFormations.All.Select((f,i)=>OttomanFormations.Count(i)==f.Start).All(x=>x),"complete provincial muster across save and split arrivals");
         v.RestoreValidated(start);
         foreach(int agents in new[]{0,1}){
             VariableSingleton.SetInt("iSpies",agents);
             Check((EspionageSystem.IntelligenceValue(0)=="Unknown")==(agents==0),"roster intelligence gate");
         }
-        Check(SharedProvisions.OttomanDemand==61,"only arrived camp mouths counted");
+        Check(SharedProvisions.OttomanDemand==59,"only arrived camp mouths counted");
         foreach(int engineers in new[]{0,250,500,750}){
             VariableSingleton.SetInt("iOttUnitEngineer",engineers);
             Check(Mathf.Approximately(OttomanFormations.Productivity,.5f+engineers/1000f),"engineer productivity");
@@ -84,14 +92,14 @@ internal static class SiegeEngineeringChecks
         Check(OttomanFormations.Total==58300-3000+17 && DailyLifeEvents.I("iJanissaries")==17,"legacy aggregate migration conserves survivors");
         v.RestoreValidated(start);
         OttomanFormations.Reinforce(1000);
-        Check(OttomanFormations.Total==62000 && OttomanFormations.Count(9)==1500 && OttomanFormations.Count(3)>1800,"legacy convoy replenishes formations");
+        Check(OttomanFormations.Total==60000 && OttomanFormations.Count(9)==1500 && OttomanFormations.Count(3)>1800,"legacy convoy replenishes formations");
         v.RestoreValidated(start);
         foreach(SiegeEngineering.Doctrine doctrine in Enum.GetValues(typeof(SiegeEngineering.Doctrine))){
             var b=new PhasedAssault(4530){InitialInfantry=5000,Infantry=5000,InitialArchers=2000,Archers=2000,ArcherBudget=900,Wall=.5f};
             b.DeployRoster(30000,doctrine);
             float pressure=0;for(int i=0;i<b.FormationCount;i++)pressure+=b.RoleStrength(i)*OttomanFormations.All[i].Pressure;
             Check(Mathf.Approximately(b.InitialPressure,pressure/80) && b.Attackers<=30000,"weighted pressure and capacity "+doctrine);
-            Check(b.RoleStrength(10)+b.RoleStrength(11)+b.RoleStrength(12)==0,"auxiliaries excluded");
+            Check(b.RoleStrength(10)+b.RoleStrength(11)==0,"auxiliaries excluded");
             var auto=new PhasedAssault(4530){InitialInfantry=5000,Infantry=5000,InitialArchers=2000,Archers=2000,ArcherBudget=900,Wall=.5f};
             auto.DeployRoster(30000,doctrine);auto.Approach(0,0);
             for(int volley=0;volley<3;volley++)b.Volley(0);

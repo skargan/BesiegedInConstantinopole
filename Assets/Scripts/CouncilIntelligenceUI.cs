@@ -11,7 +11,7 @@ public partial class CouncilUI
         int agents=CouncilActions.Int("iSpies");
         var network=CampaignHUD.Panel(desk.transform,"Intelligence network",new Vector2(.025f,.72f),new Vector2(.975f,.98f));
         ImperialTheme.Panel(network,false);
-        IntelligenceStat(network.transform,"Our agents in camp",agents.ToString("N0"),0,0,"Agents embedded in the Ottoman camp unlock reports and carry out operations.");
+        IntelligenceStat(network.transform,"Our agents in the camp",agents.ToString("N0"),0,0,"Agents embedded in the Ottoman camp unlock reports and carry out operations.");
         IntelligenceStat(network.transform,"Our agents abroad",ProvinceCampaign.Assigned.ToString("N0"),0,1,"Agents assigned to provincial networks beyond Constantinople.");
         IntelligenceStat(network.transform,"Enemy operations delay",CouncilActions.Int("iEnemyDelay")+" days",1,0,"Days of delay secured against Ottoman operations.");
         IntelligenceStat(network.transform,"Secrets",CouncilActions.Int("iSecrets").ToString("N0"),0,2,"Knowledge available for research and covert operations.");
@@ -62,11 +62,18 @@ public partial class CouncilUI
         select=(i)=>{
             foreach(Transform child in detail.transform){child.gameObject.SetActive(false);Destroy(child.gameObject);}
             bool known=agents>i;
-            if(i==0){IntelligenceArmyReport(detail.transform,known);return;}
+            if(!known){
+                IntelligenceText(detail.transform,EspionageSystem.IntelligenceLabels[i],new Vector2(.05f,.72f),new Vector2(.95f,.91f),25, TextAlignmentOptions.Center).color=ImperialTheme.Gold;
+                var source=IntelligenceText(detail.transform,"<i>"+EspionageSystem.Source(i)+"</i>",new Vector2(.07f,.40f),new Vector2(.93f,.72f),22, TextAlignmentOptions.Center);
+                source.color=new Color(.74f,.82f,.86f);
+                IntelligenceText(detail.transform,EspionageSystem.Locked(i),new Vector2(.04f,.16f),new Vector2(.96f,.37f),23, TextAlignmentOptions.Center).color=new Color(1f,.83f,.44f);
+                return;
+            }
+            if(i==0){IntelligenceArmyReport(detail.transform);return;}
             IntelligenceText(detail.transform,EspionageSystem.IntelligenceLabels[i],new Vector2(.05f,.82f),new Vector2(.95f,.97f),25).color=ImperialTheme.Gold;
-            var report=IntelligenceText(detail.transform,known?EspionageSystem.IntelligenceValue(i):EspionageSystem.Locked(i),new Vector2(.05f,.20f),new Vector2(.95f,.80f),23);
+            var report=IntelligenceText(detail.transform,EspionageSystem.IntelligenceValue(i),new Vector2(.05f,.20f),new Vector2(.95f,.80f),23);
             report.alignment=TextAlignmentOptions.TopLeft;
-            if(i==9){var attempt=IntelligenceButton(detail.transform,"Review attempt",new Vector2(.04f,.025f),new Vector2(.96f,.18f),ReviewAssassination);attempt.name="Intelligence assassination";attempt.interactable=known;}
+            if(i==9){var attempt=IntelligenceButton(detail.transform,"Review attempt",new Vector2(.04f,.025f),new Vector2(.96f,.18f),ReviewAssassination);attempt.name="Intelligence assassination";}
         };
         for(int i=0;i<10;i++){int tier=i;float top=.985f-i*.097f;
             var button=IntelligenceButton(ledger.transform,"",new Vector2(.015f,top-.09f),new Vector2(.475f,top),()=>select(tier));
@@ -74,20 +81,17 @@ public partial class CouncilUI
             var numeral=IntelligenceText(button.transform,tiers[i],new Vector2(.035f,.06f),new Vector2(.14f,.94f),18);
             var name=IntelligenceText(button.transform,EspionageSystem.IntelligenceLabels[i],new Vector2(.16f,.06f),new Vector2(.965f,.94f),18);name.alignment=TextAlignmentOptions.Center;name.fontSizeMin=14;name.enableWordWrapping=false;
             if(agents<=i){numeral.color=name.color=new Color(.61f,.59f,.54f);}
-            CampaignChoiceTooltip.Attach(button,agents>i?"Intelligence level "+tiers[i]+" · "+EspionageSystem.IntelligenceLabels[i]:EspionageSystem.Locked(i));
+            var hint=button.gameObject.AddComponent<CampaignChoiceTooltip>();
+            hint.Hint="<i>"+EspionageSystem.Source(i)+"</i>";
+            button.onClick.AddListener(()=>hint.OnPointerExit(null));
             button.name="Select intelligence report "+i;
         }
         select(0);
     }
 
-    void IntelligenceArmyReport(Transform panel,bool known)
+    void IntelligenceArmyReport(Transform panel)
     {
         IntelligenceText(panel,"OTTOMAN FIELD ARMY",new Vector2(.05f,.87f),new Vector2(.95f,.97f),23).color=ImperialTheme.Gold;
-        if(!known)
-        {
-            IntelligenceText(panel,EspionageSystem.Locked(0),new Vector2(.05f,.52f),new Vector2(.95f,.82f),22);
-            return;
-        }
         IntelligenceText(panel,"Reported strength",new Vector2(.05f,.72f),new Vector2(.65f,.85f),22);
         var total=IntelligenceText(panel,EspionageSystem.IntelligenceValue(0),new Vector2(.67f,.72f),new Vector2(.95f,.85f),31);
         total.alignment=TextAlignmentOptions.MidlineRight;
@@ -101,7 +105,7 @@ public partial class CouncilUI
             var count=IntelligenceText(row.transform,OttomanFormations.GroupCount(i).ToString("N0"),new Vector2(.72f,.06f),new Vector2(.965f,.94f),22);
             count.alignment=TextAlignmentOptions.MidlineRight;count.enableWordWrapping=false;
         }
-        var button=IntelligenceButton(panel,"Assault strengths",new Vector2(.05f,.045f),new Vector2(.95f,.165f),()=>EnemyTroops(Spies));
+        var button=IntelligenceButton(panel,"Detailed report",new Vector2(.05f,.045f),new Vector2(.95f,.165f),()=>EnemyTroops(Spies));
         button.name="Intelligence troop details";
     }
 
@@ -156,9 +160,9 @@ public partial class CouncilUI
         });TurnActionButton.Mark(confirm);confirm.name="Confirm spy mission "+mission;confirm.interactable=SpyMissionUnavailable(mission)==null;
     }
 
-    private TMP_Text IntelligenceText(Transform parent,string text,Vector2 min,Vector2 max,float size)
+    private TMP_Text IntelligenceText(Transform parent,string text,Vector2 min,Vector2 max,float size,TextAlignmentOptions alignment=TextAlignmentOptions.MidlineLeft)
     {
-        var label=CampaignHUD.Label(parent,text,min,max,size);label.alignment=TextAlignmentOptions.MidlineLeft;
+        var label=CampaignHUD.Label(parent,text,min,max,size);label.alignment=alignment;
         label.enableAutoSizing=true;label.fontSizeMin=Mathf.Min(18,size);label.fontSizeMax=size;label.raycastTarget=false;
         return label;
     }

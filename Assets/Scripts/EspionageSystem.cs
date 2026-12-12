@@ -28,7 +28,8 @@ public static class EspionageSystem
         "Interpreters learn which campaign strategy the Sultan favours.",
         "A contact inside the household can bring an agent within reach of Mehmed."
     };
-    public static string Locked(int level)=>Sources[level]+"\\n"+(level==5?"Requires six agents in the Ottoman camp.":$"Requires {level+1} {(level==0?"agent":"agents")} in the Ottoman camp.");
+    public static string Source(int level) => Sources[level];
+    public static string Locked(int level) => $"Requires {level+1} {(level==0?"agent":"agents")} in the Ottoman camp.";
     public const int DetailedIntelligenceAgents = 6;
     public static bool HasDetailedIntelligence => CouncilActions.Int("iSpies")>=DetailedIntelligenceAgents;
     public static int AlertFloor => MehmedAssassination.HasFailed ? 50 : 0;

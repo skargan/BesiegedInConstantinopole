@@ -19,11 +19,11 @@ public partial class CouncilUI
         LabelCouncilReturn(back==Spies?"Spies and intelligence":"Siege overview");
         bool known=CouncilActions.Int("iSpies")>=1;
         Canvas.ForceUpdateCanvases();BodyHeight(Mathf.Max(650,((RectTransform)body.parent).rect.height));
-        var heading=CampaignHUD.Label(body,known?(VariableSingleton.HasSiegeStarted()?"Reported strength":"Forces mobilising")+" · "+OttomanFormations.Total.ToString("N0"):"Strength unknown · Requires one camp agent",new Vector2(.025f,.92f),new Vector2(.97f,1),25);
+        var heading=CampaignHUD.Label(body,known?"Reported strength"+" · "+OttomanFormations.Total.ToString("N0"):"Strength unknown · Requires one camp agent",new Vector2(.025f,.92f),new Vector2(.97f,1),25);
         heading.color=ImperialTheme.Gold;
         float top=.92f;
-        for(int group=0;group<4;group++){
-            ArmyCell(body,OttomanFormations.Groups[group],.025f,.96f,top-.045f,top,21,false).color=ImperialTheme.Gold;
+        for(int group=0;group<OttomanFormations.Groups.Length;group++){
+            ArmyCell(body,OttomanFormations.Groups[group]+(known?"  ·  "+OttomanFormations.GroupCount(group).ToString("N0"):""),.025f,.96f,top-.045f,top,21,false).color=ImperialTheme.Gold;
             top-=.045f;
             for(int i=0;i<OttomanFormations.All.Length;i++){
                 var f=OttomanFormations.All[i];if(f.Group!=group)continue;

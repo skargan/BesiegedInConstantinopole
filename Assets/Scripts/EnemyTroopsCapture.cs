@@ -28,7 +28,7 @@ public class EnemyTroopsCapture:MonoBehaviour
   ControlSingleton.Instance.ReturnAction();yield return null;Check(GameObject.Find("Enemy report 0")!=null,"Return to overview failed");
   VariableSingleton.SetInt("iSpies",0);c.EnemyTroops(c.Overview);yield return Capture("enemy-troops-unknown");
   Check(!Visible().Contains("12,345")&&!Visible().Contains("23,456"),"Hidden counts leaked");Check(Visible().Contains("Unknown"),"Unknown status missing");
-  VariableSingleton.SetInt("iSpies",1);VariableSingleton.SetInt("iJanissaries",0);c.EnemyTroops(c.Overview);yield return null;Check(GameObject.Find("Storm Janissaries").GetComponentsInChildren<TMPro.TMP_Text>().Any(t=>t.text=="0"),"Zero-force wave incorrect");
+  VariableSingleton.SetInt("iSpies",1);VariableSingleton.SetInt("iJanissaries",0);c.EnemyTroops(c.Overview);yield return null;Check(GameObject.Find("Assault Janissaries").GetComponentsInChildren<TMPro.TMP_Text>().Any(t=>t.text=="0"),"Zero-force wave incorrect");
   Check(CouncilActions.Int("iMoney")==money&&VariableSingleton.Turn==turn,"Inspection changed campaign");
   File.WriteAllText(Path.Combine(output,"checks.txt"),passed+" exported-player checks passed.");Application.Quit();
  }
