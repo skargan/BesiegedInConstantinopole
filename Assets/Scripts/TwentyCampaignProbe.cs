@@ -140,6 +140,9 @@ public partial class TwentyCampaignProbe:MonoBehaviour
             if(next==null && FinalStand.Active)next=buttons.FirstOrDefault(b=>b.GetComponentInChildren<TMPro.TMP_Text>()?.text==FinalStand.Order(0));
             if(next!=null){Write(tracePath,run+1,Groups[group],lastTurn,node,"modal",next.name);next.onClick.Invoke();}return "";
         }
+#if AF_BALANCE
+        if(Historian && HandleAudience())return "";
+#endif
         var options=FindObjectsOfType<OptionButton>().Where(o=>o.IsInteractable()&&o.Option!=null).OrderBy(o=>o.Option.Line.Text.Text,StringComparer.Ordinal).ToArray();
         if(options.Length>0){var ev=FindObjectOfType<EventUI>();node=ev?.Node??"";if(seenNodes.Add(node))events++;var option=options[policy.Next(options.Length)];
             if(Batch && options.Any(o=>o.Option.Line.Metadata?.Contains("opening-focus")==true))

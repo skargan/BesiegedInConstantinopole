@@ -4,6 +4,8 @@
 
 ## 0. Current Snapshot
 
+12 December 2026 — [V51 campaign panel](Documentation/V51-CAMPAIGN-PANEL.md) completed. The private runner handles automatic tax audiences. All 20 SmokeTest suites passed.
+
 12 December 2026 — [Campaign QA](Documentation/BALANCE-RUNS.md#smoketest-and-comparisons) now includes SmokeTest, Machiavelli, four isolated workers and strict cross-build comparisons. Use output/h51 for these private players only. Other build verification can use separate tools and output. No distribution or gameplay change.
 
 Development branch `main-current-november-2026` and GitHub release tag `v51` matched `8bed0ce21f6261e88f6764a440c7f795a25429d7` at takeover. Use the saving-constantinople-current checkout. Earlier November records below are historical. The desktop installation was not updated during this audit.
@@ -145,6 +147,8 @@ For game releases, retain actual source revision, checks, package identity and p
 [Historical records](ARCHIVE.md) preserve earlier versions. Stale PROJECT_STATUS Version32 is not the current release.
 
 ## 10. Current Handover
+
+12 December — Historian 57/100, Machiavelli 52/100 including 25 matched controls. Local output/d12/h3 and m3 supersede partial runs. Test alternative final stand orders and intermediate repair thresholds before tuning. No balance change.
 
 12 December — SmokeTest passed in output/h51/verify-820c7d. V51 has eight guide details and the source rebuild nine. Include the Yarn source generator in external builds to register dialogue commands. One 82-turn reference campaign matched across these builds (output/candidate51.json). This was a managed rebuild using V51 assets, not an editor export.
 

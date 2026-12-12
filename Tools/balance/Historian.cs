@@ -58,8 +58,35 @@ public partial class TwentyCampaignProbe {
     }
 
     static readonly string[] SupportKeys={"fTroopRep","fPeopleRep","fPriestRep","fNobleRep"};
+    static int Weakest() => Enumerable.Range(0,SupportKeys.Length)
+        .OrderBy(i=>VariableSingleton.GetFloatVariable(SupportKeys[i])).First();
+
+    bool returningFromAudience;
+    bool HandleAudience() {
+        // Dismissing an arrival report can open the treasury before the council is actionable.
+        if(!returningFromAudience && SiegeTreasury.PendingAudiences==0)return false;
+        var desk=UnityEngine.GameObject.Find("A week without taxes");
+        if(desk!=null && !returningFromAudience) {
+            string faction=SiegeTreasury.Groups[Weakest()];
+            var button=desk.GetComponentsInChildren<Button>().Single(b=>
+                b.IsInteractable() && b.GetComponentInChildren<TMPro.TMP_Text>()?.text==faction+" \u00b7 +1 support");
+            button.onClick.Invoke();
+            LogOrder("delegation",faction);
+            returningFromAudience=true;
+            return true;
+        }
+        if(!returningFromAudience)return false;
+        var back=FindObjectsOfType<Button>().FirstOrDefault(b=>b.transform.parent.name=="Treasury and Granaries"
+            && b.IsInteractable() && b.GetComponentInChildren<TMPro.TMP_Text>()?.text=="Return");
+        if(back!=null) {
+            back.onClick.Invoke();
+            returningFromAudience=false;
+        }
+        return true;
+    }
+
     void Govern(int days) {
-        int weakest=Enumerable.Range(0,4).OrderBy(i=>VariableSingleton.GetFloatVariable(SupportKeys[i])).First();
+        int weakest=Weakest();
         if(SiegeTreasury.PendingAudiences>0 && SiegeTreasury.ReceiveDelegation(weakest)) {
             DecisionJournal.Record("tax-audience-"+VariableSingleton.Turn+"-"+SiegeTreasury.PendingAudiences,
                 "A week without taxes", SiegeTreasury.Groups[weakest]+" support +1.");
