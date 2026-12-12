@@ -32,13 +32,13 @@ public partial class CampaignHUD
         ("Fleet",
          "Access to the sea has helped Constantinople survive for centuries. While the army holds the walls, your ships can defend the harbour, bring in grain and volunteers, or raid Ottoman shipping. New warships are costly, and a risky battle can cost you ships and crews you still need to survive the siege.",
          "<b>The harbour chain</b>\nThe chain blocks the entrance to the Golden Horn while its defences hold. The Ottomans can try to breach the anchorage or bring ships overland behind it. The Bosphorus is a separate passage, and the Crimean grain mission depends on it staying open.\n\n"
-         + "<b>Mission commitments</b>\nYour whole fleet takes one order at a time. Ships sent to raid or bring supplies are unavailable to support the walls.\n\n"
+         + "<b>Mission commitments</b>\nOne standing order commits the whole fleet. To raid or collect volunteers, you must at least contest the seas. If the Ottomans gain control, those missions pause. Only ships defending the Golden Horn support the walls.\n\n"
          + "<b>Fleet reports</b>\nReporting missions deliver results after 14–21 active siege days. Changing orders restarts that interval. Defending the Golden Horn produces no routine reports.\n\n"
          + "<b>Land defence and sea dominance</b>\nSet the fleet to defend the Golden Horn to support the walls with arrows and cannon fire. Either side dominates at sea when it has more than one and a half times the other side’s operational ships. Otherwise the waters are contested."),
         ("Spies and intelligence",
          "Reports from the camp. Orders from the shadows.\n\nThe Roman Empire has long relied on spies. So have its enemies. Keep track of three groups.\n\n"
          + "• <b>Our agents in the Ottoman camp.</b> Each agent reveals more about the army and its plans. An attempt on Mehmed’s life requires deep infiltration and can fail with serious consequences.\n"
-         + "• <b>Our agents in Ottoman provinces.</b> In former imperial lands, Greek-speaking communities and people loyal to the Emperor can be sources of information. Agents track what the provinces send to the siege, disrupt preparations and can help raise a rebellion.\n"
+         + "• <b>Our agents in Ottoman provinces.</b> In former imperial lands, Greek-speaking communities and people loyal to the Emperor can be sources of information. Provincial reinforcements take time to reach the camp. Agents can track supplies and troops, disrupt preparations and help raise a rebellion.\n"
          + "• <b>Enemy spies in Constantinople.</b> The Ottomans may send new infiltrators during the siege to sabotage the city. Their numbers are initially hidden. Use counter-espionage to hunt them.",
          "<b>Launching operations</b>\nReview the cost, risk of losing an agent and effect on camp alert before committing. Camp operations can cost 1,000 gold or one Secret. A more alert camp makes most future operations riskier.\n\n"
          + "<b>Preparing a rebellion</b>\nUse War Beyond the Walls to build provincial networks and review local conditions. Prepare support before you commit to an uprising.\n\n"
@@ -48,7 +48,7 @@ public partial class CampaignHUD
          + "• <b>1.</b> Ottoman field army strength and counts by troop type.\n"
          + "• <b>2.</b> Ottoman fleet strength.\n"
          + "• <b>3.</b> Camp provisions, daily rations and estimated days of food.\n"
-         + "• <b>4.</b> The camp’s engineering works, guns and capacity for an assault.\n"
+         + "• <b>4.</b> Guns, siege works, ladders and shields. Compare stocks with what the enemy can deploy in one assault.\n"
          + "• <b>5.</b> The Sultan’s fury.\n"
          + "• <b>6.</b> Detailed intelligence on informed choices, including exact odds and known commitments or rewards.\n"
          + "• <b>7.</b> Ottoman morale and their next operation.\n"
@@ -59,13 +59,13 @@ public partial class CampaignHUD
          "Visit the palace rooms and speak with your advisers, companions and guests. Conversations reveal what each person wants and where their loyalties lie. Court appointments and favours can bear fruit well after the conversation in which you make them. The Senate tracks the support of wider groups in the city.",
          null),
         ("Rest",
-         "Rest when the Emperor needs to recover or you are ready to move on. Rest advances the turn, so check your supplies and pending orders first. Dated orders and arrivals come due as time passes, and during the siege the Ottomans take their own turn.",
+         "Rest restores 5–10 vitality and ends council business for the turn. Make your purchases first. During the siege, resolve the day’s event and face the Ottoman response. As each day passes, the city draws on its stores and relief draws nearer.",
          "Some events appear automatically as the campaign advances. Others need a certain date, situation or earlier decision. Read the choices and select one. It can change resources, relationships, or what happens later. Watch for the hourglass on choices that advance time."),
         ("Defence of the walls",
          "Inspect the active line, its garrison and its condition before the next assault. Repair orders use engineers and materials. The landward defence has outer, middle and inner lines, so check where the army will fall back before ordering a retreat. The sea walls have their own garrison and integrity.",
-         "<b>The moat</b>\nThe moat slows attackers on the approach and gives defenders more time to fire. At full depth it adds 30% to archer and land gun fire. Send a work party through Special actions to deepen it. If the Ottomans have built a ramp, disrupt the earthworks first.\n\n"
+         "<b>The moat</b>\nThe moat slows attackers on the approach and gives defenders more time to fire. At full depth it adds 30% to archer and land gun fire. While you hold the outer wall, send infantry or paid citizens through Special actions to restore the moat. If a ramp occupies the ditch, ride out to break it up first.\n\n<b>Sally out</b>\nUnder Special actions, choose a cavalry contingent and an objective. Raid provisions, disrupt the siege works or cover a work party. A sally ends the day. Larger parties risk being cut off on the way home.\n\n"
          + "<b>The sea walls</b>\nAssign troops to the coast and track its integrity separately from the land walls. Review both the garrison and access to the Golden Horn when a coastal assault threatens.\n\n"
-         + "<b>Ottoman siege engines</b>\nSiege ramps and towers help assault troops reach the defenders. Battering rams threaten the gates, and arrow shields protect troops on the approach. Check the progress of the works before deciding where to reinforce.\n\n"
+         + "<b>Ottoman siege engines</b>\nThe Ottomans gather ladders and shields before an assault. Ramps and towers help their men reach the defenders. Battering rams threaten the gates, and arrow shields protect troops on the approach. Check the progress of the works before deciding where to reinforce.\n\n"
          + "<b>Cannons</b>\nYour guns help break up assaults. Keep ammunition in reserve, and use counter-battery fire when you have unlocked it to destroy Ottoman guns. Ottoman bombardment damages the walls, so track their batteries and repair the line while you have time."),
         ("The Senate",
          "The Senate is where you manage relations with the city’s four factions and with Galata. Each delegation can attend one Imperial Audience every ten days. Hear its concerns before choosing your response. A collapse in domestic support can end the campaign before the walls give way.",
@@ -83,10 +83,12 @@ public partial class CampaignHUD
          + "<b>War Beyond the Walls</b>\nForeign allies and provincial networks can bring the war to Ottoman territory. Check who is mobilising, where enemy supplies and reinforcements come from, and where a new front might divert them."),
         ("Research and Rediscovery",
          "Greek scholars and manuscripts helped accelerate the Renaissance. Here in Constantinople, scholars and libraries still preserve remarkable knowledge, though much has been lost or left unused. Set monks to search the old manuscripts at Blachernae and invite inventors and travellers from Italy and beyond. Put what they rediscover or invent to work in the city’s defence.",
-         "Unlocking a technology spends the displayed Secrets immediately. During the siege, each assigned monk contributes one research point per day at the standard rate. Every 1,000 points yield a Secret. Divide your monks between research and care for the wounded."),
+         "New duties begin the following day. A monk in the library leaves one fewer to tend the wounded. Research begins with the siege. At the standard rate each monk earns one point a day, and 1,000 points yield one Secret. Unlocking a technology spends its Secrets immediately."),
         ("Treasury and Granaries",
-         "Set siege taxes and choose the city’s daily ration. Visit the Market for grain, materials and ammunition. Once the siege begins, the blockade limits merchant arrivals. Compare the imperial stores with your daily ration and the arrival dates of relief ships.",
-         null),
+         "The city eats from the imperial stores. Grain held by merchants must be bought at the Market. Before the siege, prices rise as stocks fall. Lay in supplies while grain is plentiful.",
+         "<b>The Market</b>\nA large purchase can cross several price bands. Check the total. During the siege each provision costs 10 gold. Control of the sea determines how much grain reaches the Market. Ottoman dominance stops imports.\n\n"
+         + "<b>Taxation</b>\nThe rate at the start of each siege week governs that week’s collection. Heavy taxes cost support across all four factions. Forgo the levy to gain favour with one.\n\n"
+         + "<b>Daily rations</b>\nCompare days of food with the next delivery. Reduced rations stretch your stores at the cost of public support. If grain runs short, the city issues what it can."),
         ("Decision Journal",
          "Use the journal to check where the campaign stands and what brought you there.\n\n"
          + "• <b>Strategic Status.</b> Check ongoing conditions, such as whether you accepted the Union of Florence or stayed on the Orthodox path.\n"
@@ -143,7 +145,9 @@ public partial class CampaignHUD
         ImperialTheme.Panel(card);
 
         string title = step < 0 ? "Imperial Council" : CouncilGuide[step].Title;
-        string copy = step == -2
+        string copy = step == -2 && VariableSingleton.HasSiegeStarted()
+            ? "Each turn of the siege lasts one day. Orders marked with this hourglass move time forward."
+            : step == -2
             ? "The campaign begins in January 1452 with one turn per month. When the siege begins on 6 April 1453, each turn becomes one day.\n\nOrders marked with this hourglass move time forward."
             : step == -1 ? "Tour the council to see what each room is for."
             : detail ? GuideDetails(step) : CouncilGuide[step].Brief;
@@ -202,7 +206,8 @@ public partial class CampaignHUD
             case 2: return "Deeper troop mechanics";
             case 3:
             case 4:
-            case 7: return "Deeper mechanics";
+            case 7:
+            case 11: return "Deeper mechanics";
             case 6: return "About events";
             case 8: return "More about factions";
             case 9: return "More about diplomacy";

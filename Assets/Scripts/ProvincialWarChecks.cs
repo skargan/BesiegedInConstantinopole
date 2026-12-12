@@ -8,7 +8,12 @@ public static class ProvincialWarChecks
 {
     static int count;static VariableSingleton.CampaignSave baseline;
     static void Check(bool ok,string name){if(!ok)throw new Exception("PROVINCIAL: "+name);count++;}
-    static string State()=>JsonUtility.ToJson(VariableSingleton.Instance.CaptureState());
+    static string State(){
+        var state=VariableSingleton.Instance.CaptureState();
+        // Restoring formations can change dictionary insertion order without changing a value.
+        state.ints=state.ints.OrderBy(v=>v.key,StringComparer.Ordinal).ToList();
+        return JsonUtility.ToJson(state);
+    }
     static void Reset(int seed=1701){VariableSingleton.Instance.RestoreValidated(baseline);UnityEngine.Random.InitState(seed);}
     static void Move(int days){typeof(VariableSingleton).GetField("turn",BindingFlags.Static|BindingFlags.NonPublic).SetValue(null,baseline.turn+days);ProvincialWar.Advance(VariableSingleton.GetDate());}
     static ProvincialWar.Province P=>ProvincialWar.Find("thrace");

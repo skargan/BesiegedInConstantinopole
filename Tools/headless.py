@@ -13,8 +13,8 @@ import uuid
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-BUILD = ROOT / "Builds/Version-50"
-BASE = ROOT / "output/headless-v50"
+BUILD = ROOT / "Builds/Version-51"
+BASE = ROOT / "output/h51"
 EXE = "Saving Constantinople.exe"
 DATA = "Saving Constantinople_Data"
 PROBES = ["TwentyCampaignProbe.cs", "HeadlessAssaultChecks.cs"]
@@ -41,7 +41,7 @@ def prepare(balance=None, worker=0, manifest=None):
                    p.relative_to(BUILD).parts[0] != "Saves")
     manifest = manifest or {p.relative_to(BUILD).as_posix(): digest(p) for p in files}
     sources = [ROOT / "Assets/Scripts" / name for name in PROBES]
-    identity = {"version": 50, "base_files": manifest, "harness": {
+    identity = {"version": 51, "base_files": manifest, "harness": {
         p.name: digest(p) for p in [*sources, Path(__file__).resolve()]}}
     if balance:
         extra = ROOT/"Tools/balance"
@@ -50,9 +50,9 @@ def prepare(balance=None, worker=0, manifest=None):
         for path in [*extra.glob("*.cs"),ROOT/"Tools/balance.py"]:
             identity["harness"][path.name]=digest(path)
     key = hashlib.sha256(json.dumps(identity, sort_keys=True).encode()).hexdigest()
-    target = BASE / "players" / key
+    target = BASE / "players" / key[:24]
     ready = target / "verified.json"
-    if ready.is_file():
+    if ready.is_file() and json.loads(ready.read_bytes())["base_files"] == manifest:
         return target, key
     target.mkdir(parents=True, exist_ok=True)
     # Only this private copy receives the QA assembly and a separate Unity preference identity.
@@ -75,8 +75,8 @@ def prepare(balance=None, worker=0, manifest=None):
     managed = data / "Managed"
     if balance=="light":
         original=managed/"Assembly-CSharp.dll"
-        if digest(original)!="63555f0b72a55b2fc521e7634734caf739496abe51eb605817b4d370e093f71b":
-            raise ValueError("Checkpoint adapter requires the reviewed V50 assembly")
+        if digest(original)!="332b8332d8de5ce03dd1d08abe03207f96faad69333092dd676b8e472ad8f679":
+            raise ValueError("Checkpoint adapter requires the reviewed V51 assembly")
         mono=UNITY/"MonoBleedingEdge"
         cecil=next((mono/"lib/mono/gac/Mono.Cecil").glob("0.11.*/Mono.Cecil.dll"))
         adapter=target/"checkpoint-adapter.exe"
@@ -96,6 +96,10 @@ def prepare(balance=None, worker=0, manifest=None):
     save(p, registry)
     p = data / "RuntimeInitializeOnLoads.json"
     registry = json.loads(p.read_bytes())
+    # V51 already ships the opt-in driver. Register exactly one driver in this copy.
+    registry["root"] = [entry for entry in registry["root"] if not (
+        entry["assemblyName"] == "Assembly-CSharp" and entry["className"] == "TwentyCampaignProbe"
+        and entry["methodName"] in ("IsolateSaves", "Boot"))]
     for method, phase in [("Boot",0), ("IsolateSaves",1)]:
         registry["root"].append(dict(assemblyName=dll.stem,nameSpace="AgainstFateQA",className="TwentyCampaignProbe",
                                      methodName=method,loadTypes=phase,isUnityClass=False))
@@ -123,6 +127,14 @@ def peak_working_set(proc):
     if ctypes.windll.psapi.GetProcessMemoryInfo(wintypes.HANDLE(int(proc._handle)),ctypes.byref(data),data.size):
         return data.peak
     return 0
+
+
+def cpu_seconds(proc):
+    import ctypes
+    from ctypes import wintypes
+    times = [ctypes.c_ulonglong() for _ in range(4)]
+    if ctypes.windll.kernel32.GetProcessTimes(wintypes.HANDLE(int(proc._handle)), *(ctypes.byref(t) for t in times)):
+        return round((times[2].value + times[3].value) / 10000000, 3)
 
 
 def run_case(player, key, session, spec, tag, preset=None):
@@ -182,7 +194,7 @@ def run_case(player, key, session, spec, tag, preset=None):
             status="passed"
     trace=rows(folder/"trace.csv")
     result=dict(tag=tag,status=status,exit=proc.returncode,elapsed=round(time.monotonic()-started,2),
-                peak_bytes=peak, issues=issues, last_action=trace[-1] if trace else None,case=spec)
+                cpu_seconds=cpu_seconds(proc), peak_bytes=peak, issues=issues, last_action=trace[-1] if trace else None,case=spec)
     if spec.get("fixture")=="invalid-resource":
         result["expected_detected"]=(status=="failed" and complete and proc.returncode==1 and
                                     [x["detail"] for x in issues]==["iInfantry=-1"])
@@ -248,7 +260,7 @@ def main():
         if opts.path is None:parser.error("replay requires the original case folder")
         original=opts.path.resolve()
         key=json.loads((original/"case.json").read_text())["build"]
-        player=BASE/"players"/key
+        player=BASE/"players"/key[:24]
         if not (player/"verified.json").exists():raise ValueError("Original private player is unavailable")
     else:
         player,key=prepare()

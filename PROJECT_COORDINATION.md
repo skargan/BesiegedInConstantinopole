@@ -1,14 +1,12 @@
 # Project Coordination
 
-> Canonical operating state — 6 November 2026. Cutover authorised by the Director and ConstantineX. ConstantineX owns future maintenance and integration.
+> Canonical operating state — 12 December 2026. ConstantineX owns integration.
 
 ## 0. Current Snapshot
 
-Migration base: `b1e12b1771cf154456729be602f2dfcb8015a3f6`; old state preserved on `archive/pre-three-document-migration`. Development continues on `main-current-november-2026` after cutover; `main` is retained, not deleted. Latest lead-confirmed main revision: `b1e12b1`, committed and pushed on 6 November. Public and Desktop release remains **Version 43**. Private preview verification is not publication.
+Development branch `main-current-november-2026` and GitHub release tag `v51` matched `8bed0ce21f6261e88f6764a440c7f795a25429d7` at takeover. Use the saving-constantinople-current checkout. Earlier November records below are historical. The desktop installation was not updated during this audit.
 
-ConstantineX reports a successful VicinityPresentationPreview Windows export, 57 editor checks and 2,226 focused player assertions: research 52, vicinity/native names 189, ship 75, eagle 1,436, court/map 474. Final selected screenshots inspected. This is not a full campaign balance test. Latest handover: [latest verified handover](Documentation/VICINITY-RESEARCH-MOTION-HANDOFF.md).
-
-Next milestone: resume bounded development under this structure, then consider a separately authorised combined publication. No gameplay edits belong to this migration.
+The [Version 51 audit](Documentation/V51-AUDIT.md) covers the revised Imperial Council tour, verification, runner fixes and next steps. Unity 2022.3.15f1 editor activation remains outstanding here. Source compilation and private player tests passed. No new release. Prioritise active council decision coverage before changing difficulty.
 
 ## 1. Project Identity and Vision
 
@@ -68,7 +66,7 @@ Source inspection, compilation, automated checks, runtime tests and visual revie
 
 ## 5. Current Project State
 
-Public43 and later private work must remain distinct. Recent private changes include journal presentation, palace contours, Ottoman activity presentation, chain scrapping state, relation tile layout, ship masking and eagle motion. The latest combined preview adds vicinity navigation, native-name presentation and preparation-phase research gating.
+See [Version 51 release notes](Documentation/Version51%20release%20notes.md) for the published baseline. Local changes cover guidance and QA only.
 
 Monastic research produces no progress during monthly preparations; existing progress and allocations persist. Siege-day production retains the 1,000-point threshold. Golden Horn chain state and Bosphorus interdiction are separate systems; scrapping the harbour chain must affect its own depiction and protection, not imply removal of the strait fortress.
 
@@ -78,8 +76,8 @@ Longer Isidore theology, Orban philosophy and the Notaras/Giustiniani frenemy ar
 
 | Owner | Scope/location | Confirmed state | Next action |
 | --- | --- | --- | --- |
-| ConstantineX | Main integration/build/release | b1e12b1 pushed; private preview verified; public43 unchanged; freeze released | Review documentation cutover and own next release |
-| JohanX | main-current-november-2026; isolated coordination-migration worktree | Documentation cutover authorised; root documents, evidence audit and legacy exporter safeguards only | Hand over canonical maintenance to ConstantineX |
+| ConstantineX | Main integration/build/release | V51 verified, audit complete | Restore editor access before next export |
+| JohanX | main-current-november-2026; isolated coordination-migration worktree | November cutover historical | No active assignment confirmed |
 | OrbanX | Historical specialist stream | Inactive; no new assignment confirmed | Preserve historical handovers; do not assume active ownership |
 
 Other historical agent names are not evidence of live assignments. Verify before allocating shared files.
@@ -125,13 +123,18 @@ For game releases, retain actual source revision, checks, package identity and p
 
 | State | Revision/evidence | Scope |
 | --- | --- | --- |
-| Public43 | 04ed197a648b7bdb4a0af68d3a2c49978590093c; [publication record](Documentation/Version43%20publication.json) | Last recorded public/Desktop release |
+| GitHub v51 | 8bed0ce | [Release](https://github.com/skargan/BesiegedInConstantinopole/releases/tag/v51) |
+| Public43 | 04ed197a648b7bdb4a0af68d3a2c49978590093c; [publication record](Documentation/Version43%20publication.json) | Historical release |
 | Private journal | 6e07f60; lead reports 1,130 runtime +57 editor checks | Journal/palace presentation integration |
 | Private combined | b1e12b1; latest lead handover | Vicinity, research phase, names, ship and eagle; 2,226 focused player assertions |
 
 [Historical records](ARCHIVE.md) preserve earlier versions. Stale PROJECT_STATUS Version32 is not the current release.
 
 ## 10. Current Handover
+
+12 December — ConstantineX verified both tutorial routes, Ironman skip, 40 matched campaigns, fault injection, replay and targeted suites. The passive bot rested on every council turn. See the audit before interpreting losses. No publication authorised for this audit.
+
+### Historical November handovers
 
 The Director and ConstantineX authorised cutover on6November; no source/build work was active. Original Word/text/JSON evidence remains unchanged; archival branch preserves the full pre-cutover tree. Preserve unrelated `.vscode/settings.json` and `Tools/__pycache__/` in consolidation. ConstantineX resumes current-state maintenance and development on the new branch after handover.
 

@@ -89,7 +89,7 @@ public static class MonasticResearchChecks
             Fixture(1);MedicalRecovery.AdmitWoundedEngineers(1);
             daily=CampaignPersonnelCalendar.Advance(Date,Date.AddDays(30));
             Check(MedicalRecovery.Total==0&&MedicalRecovery.RecoveredFor("iEngineers")==1&&Food(999.25),"month advance completes actual treatmentdays once");
-            Check(daily.Contains("1 recovered patients")&&daily.Contains("0.75 provisions used"),"month-end report retains returns that happened before final day");
+            Check(daily.Contains("1 recovered patients")&&daily.Contains(SharedProvisions.Format(.75)+" provisions used"),"month-end report retains returns that happened before final day");
             Fixture(10);MonasticResearch.ApplyAllocation(6,out report);Set("iMonasticProgress",98);
             var pendingSave=VariableSingleton.Instance.CaptureState();VariableSingleton.Instance.RestoreValidated(pendingSave);
             Check(MonasticResearch.HasPending&&MonasticResearch.PendingResearchMonks==6&&MonasticResearch.Progress==98,"pending allocation and progress survive save-load");

@@ -1,4 +1,4 @@
-"""V50 campaign balance survey. See Documentation/BALANCE-RUNS.md."""
+"""V51 campaign balance survey. See Documentation/BALANCE-RUNS.md."""
 import argparse
 import base64
 from collections import Counter, defaultdict
@@ -71,7 +71,7 @@ def records(folder,case,result):
         status="failed"
         issues.append(dict(issue="settings-or-final-state",actual_focus=actual,actual_route=route))
     yield dict(type="run",**case,actual_focus=actual,actual_route=route,
-               difficulty_evidence="V50 Normal start handler; sole enabled difficulty")
+               difficulty_evidence="V51 Normal start handler; sole enabled difficulty")
     stats={}
     zeros=set()
     opportunities=Counter(action[2].rsplit(" ",1)[-1] for turn in actions.values() for action in turn if action[1]=="focus-option")
@@ -96,7 +96,7 @@ def records(folder,case,result):
                reached_siege=any(s["siege"] for s in turns),siege_days=final["siegeDay"] if final else None,
                focus_opportunities=opportunities,last_turn=raw[-1]["turn"] if raw else None,zero_resources=sorted(zeros),
                final_stats={k:int(stats.get(k,0)) for k in ("iMoney","iProvisions","iInfantry","iArchers","iShips")},
-               elapsed=result["elapsed"],peak_bytes=result.get("peak_bytes"))
+               elapsed=result["elapsed"],cpu_seconds=result.get("cpu_seconds"),peak_bytes=result.get("peak_bytes"))
 
 def summary(header,footers,elapsed):
     by=defaultdict(dict)
@@ -162,7 +162,7 @@ def compare(a,b):
         if left is None or right is None:return ["record-count",left,right]
         left=left.copy();right=right.copy()
         for d in (left,right):
-            for k in ("run","elapsed","peak_bytes"):d.pop(k,None)
+            for k in ("run","elapsed","peak_bytes","cpu_seconds"):d.pop(k,None)
         if left!=right:
             if "changes" in left and "changes" in right:
                 diff=h.first_diff({c["field"]:c["value"] for c in left["changes"]},{c["field"]:c["value"] for c in right["changes"]})
@@ -213,7 +213,7 @@ def player_set(mode,workers):
     return players,identity,time.monotonic()-started
 
 def new_batch(label):
-    path=h.BASE/(label+"-"+time.strftime("%Y%m%d-%H%M%S")+"-"+uuid.uuid4().hex[:6])
+    path=h.BASE/(label.removeprefix('balance-')+"-"+uuid.uuid4().hex[:6])
     path.mkdir(parents=True)
     return path
 

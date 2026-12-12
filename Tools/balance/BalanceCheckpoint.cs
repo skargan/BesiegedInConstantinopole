@@ -1,4 +1,4 @@
-// Private V50 balance player only. The launcher checks the input DLL hash.
+// Private V51 balance player only. The launcher checks the input DLL hash.
 // Keep production guards, PalaceAdministration.Checkpoint, Written and all completion bookkeeping.
 using System;
 using System.Linq;

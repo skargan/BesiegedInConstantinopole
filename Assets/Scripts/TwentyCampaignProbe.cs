@@ -164,15 +164,11 @@ public partial class TwentyCampaignProbe:MonoBehaviour
         var evui=FindObjectOfType<EventUI>();if(evui!=null){node=evui.Node;seenNodes.Add(node);return "";}
         var assault=FindObjectOfType<AssaultUI>();if(assault!=null){
             var b=AI.Instance.PendingPhased;if(b!=null&&!b.Committed){assaults++;float score=group==8?-.25f:group==7?.25f:0;b.Shelter(group==8?1:.65f);for(int i=b.Shots;i<3 && !b.ApproachResolved;i++)b.Volley(score);b.Approach(VariableSingleton.GetFloatVariable("fMoat"),TechnologySystem.Has("GreekFire")?b.Attackers*.05f:0);b.Sortie(0,0);b.AssignReserve(50);for(int i=0;i<3;i++)b.Clash();if(b.Frontline)b.Emergency(false);b.Resolve(b.Guards>=b.GuardsNeeded);AI.Instance.CommitPhased(b);ourLoss+=b.OurDead;enemyLoss+=b.Dead;Write(tracePath,run+1,Groups[group],lastTurn,"","assault",b.Outcome.Ledger);
-#if !AF_QA_OVERLAY
             if(b.Engineering)Write(tracePath,run+1,Groups[group],lastTurn,"","engineering",b.EngineeringLedger);
             if(b.Dead>1000&&b.OurDead>0&&b.Dead/(float)b.OurDead>100){
                 if(b.Engineering)Write(tracePath,run+1,Groups[group],lastTurn,"","extreme-casualty-ratio","Enemy "+b.Dead+" / defenders "+b.OurDead);
                 else Issue("extreme-casualty-ratio","Enemy "+b.Dead+" / defenders "+b.OurDead);
             }
-#else
-            if(b.Dead>1000&&b.OurDead>0&&b.Dead/(float)b.OurDead>100)Issue("extreme-casualty-ratio","Enemy "+b.Dead+" / defenders "+b.OurDead);
-#endif
 }
             if(AI.Instance.AwaitingBreachDecision)AI.Instance.BreachingAssaultAftermath(AI.Instance.CanDeployGuards);assault.ContinueToEmperorAction();return "";
         }
