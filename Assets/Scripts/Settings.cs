@@ -47,6 +47,9 @@ public class Settings : MonoBehaviour
             displayChange=StartCoroutine(InitialDisplay());
         DontDestroyOnLoad(gameObject);
         SceneManager.sceneLoaded += ConnectSettings;
+        audioSource = gameObject.AddComponent<AudioSource>();
+        audioSource.playOnAwake = false;
+        ApplyVolume();
         var soundtrack=SoundtrackLibrary.Instance;
         gameObject.AddComponent<CouncilMusic>();
     }
@@ -60,13 +63,21 @@ public class Settings : MonoBehaviour
     private void OnDestroy() { SceneManager.sceneLoaded -= ConnectSettings; }
     private void ConnectSettings(Scene scene, LoadSceneMode mode)
     {
-        audioSource = FindObjectsOfType<AudioSource>().FirstOrDefault(a=>a.GetComponent<AudioSingleton>()!=null)
-            ??FindObjectsOfType<AudioSource>().FirstOrDefault(a=>a.gameObject.name=="Audio"&&a.playOnAwake)??audioSource;
+        // The menu and campaign share the persistent score, including custom tracks.
+        // Silence the old campaign-only player before it can double the opening theme.
+        foreach (var source in FindObjectsOfType<AudioSource>())
+        {
+            if (source == audioSource || source.gameObject.scene != scene) continue;
+            if (source.GetComponent<AudioSingleton>() == null &&
+                !(source.gameObject.name == "Audio" && source.playOnAwake)) continue;
+            source.playOnAwake = false;
+            source.Stop();
+            source.enabled = false;
+        }
         ApplyVolume();
     }
     private void ApplyVolume()
     {
-        if(audioSource==null) audioSource=FindObjectsOfType<AudioSource>().FirstOrDefault(a=>a.GetComponent<AudioSingleton>()!=null);
         if (audioSource != null) {audioSource.volume = MasterVolume * MusicVolume;audioSource.mute=!MusicEnabled;}
     }
 }

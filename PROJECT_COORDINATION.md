@@ -4,6 +4,8 @@
 
 ## 0. Current Snapshot
 
+Menu theme in source — The Last Ison opens the shared Council playlist and continues into play. Desktop V51 unchanged.
+
 12 December 2026 — [V51 campaign panel](Documentation/V51-CAMPAIGN-PANEL.md) completed. The private runner handles automatic tax audiences. All 20 SmokeTest suites passed.
 
 12 December 2026 — [Campaign QA](Documentation/BALANCE-RUNS.md#smoketest-and-comparisons) now includes SmokeTest, Machiavelli, four isolated workers and strict cross-build comparisons. Use output/h51 for these private players only. Other build verification can use separate tools and output. No distribution or gameplay change.
@@ -147,6 +149,8 @@ For game releases, retain actual source revision, checks, package identity and p
 [Historical records](ARCHIVE.md) preserve earlier versions. Stale PROJECT_STATUS Version32 is not the current release.
 
 ## 10. Current Handover
+
+12 December — Menu and campaign use one persistent music source. Private offline runtime checked the opening clip, mute and volume, single source and advancing playback across Menu, Continue Game and Menu. Test listener muted. No animation changes.
 
 12 December — Historian 57/100, Machiavelli 52/100 including 25 matched controls. Local output/d12/h3 and m3 supersede partial runs. Test alternative final stand orders and intermediate repair thresholds before tuning. No balance change.
 

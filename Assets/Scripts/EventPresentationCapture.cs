@@ -31,10 +31,13 @@ public sealed class EventPresentationCapture : MonoBehaviour
     }
     void Fixture(bool war){var data=JsonUtility.FromJson<VariableSingleton.CampaignSave>(JsonUtility.ToJson(baseline));data.turn=war?VariableSingleton.EffectiveSiegeTurn+1:0;VariableSingleton.Instance.RestoreValidated(data);
         VariableSingleton.SetInt("iMoney",999999);VariableSingleton.SetInt("iPopulation",999999);VariableSingleton.SetInt("iMaterials",999999);VariableSingleton.SetInt("iProvisions",999999);}
-    IEnumerator Run(){AudioListener.volume=0;Application.runInBackground=true;yield return null;SaveMenu.StartCampaign(false);yield return new WaitForSecondsRealtime(.8f);
+    IEnumerator Run(){AudioListener.volume=0;Application.runInBackground=true;yield return null;yield return null;
+        var menuMusic=Settings.Instance.audioSource;
+        Check(menuMusic!=null && menuMusic.clip!=null && menuMusic.clip.name=="The Last Ison","menu opens with The Last Ison");
+        SaveMenu.StartCampaign(false);yield return new WaitForSecondsRealtime(.8f);
         Check(VariableSingleton.IsInitialized,"campaign initialised");Check(SaveGames.Automated,"isolated saves enabled");
         var music=Settings.Instance.audioSource;
-        Check(music!=null&&music.clip!=null&&music.clip.name=="The Last Ison"&&music.loop,"campaign theme is The Last Ison and loops");
+        Check(music==menuMusic && music.clip!=null && music.clip.name=="The Last Ison","campaign retains the menu score");
         CampaignHUD.Instance.DismissReport();baseline=VariableSingleton.Instance.CaptureState();
         foreach(var size in new[]{new Vector2Int(1280,720),new Vector2Int(1600,900)}){
             Screen.SetResolution(size.x,size.y,false);yield return new WaitForSecondsRealtime(.35f);
