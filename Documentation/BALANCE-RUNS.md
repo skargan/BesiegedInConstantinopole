@@ -37,3 +37,19 @@ Extract the [Windows release](https://github.com/skargan/BesiegedInConstantinopo
 The five-focus smoke used seed 4530, the 1452 start and the baseline policy. All five configurations were observed in game state and reached endings. Two workers completed 342 turns in 142.28 seconds after 42.64 seconds of preparation. The consolidated JSONL was 1,198,855 bytes. Peak sampled working set for an individual worker was 279,306,240 bytes. All five runs ended in defeat. Three ended through loss of popular support, one in the final stand and one through loss of army morale. Treat these as observations from one seed.
 
 The reference check compared the disk-backed campaign and lightweight campaign on seed 4530. All 76 turn records, actions, final state and ending agreed, including four assaults and a chosen focus-specific option. The worker times were 73.27 and 26.67 seconds. Seed 4531 also matched from a real siege preset, including its unusually early death on the starting turn. Both cases reproduced alone in reversed order and on two workers. For this uneven pair, wall time was 33.19 seconds serial and 31.53 seconds parallel. The deliberate invalid infantry count and stalled process were both detected. The 100-case survey remains a separate explicit command.
+
+## Historian · Version 51
+
+Run from the checkout with a fresh output directory.
+
+```powershell
+.\Tools\balance.ps1 run --policy historian --workers 2 --seeds 4530,4531,921,1453 --batch output/historian
+.\Tools\balance.ps1 --replay output/historian/balance-runs.jsonl --run 003
+python Tools/campaign_metrics.py output/historian/balance-runs.jsonl > output/historian.csv
+```
+
+This opt-in QA policy models a cautious steward. It buys the least expensive available grain band during preparation, aiming for 150 days at current normal demand with 25,000 gold held back. Siege buying starts below 25 days, targeting 35 while preserving 2,000 gold. It replenishes materials, responds to support and reserves with taxes and rations, and receives delegations for the weakest faction. These thresholds describe the bot only.
+
+The steward rests to recover vitality, prioritises the active wall below 80%, maintains harbour defence, selects defensive research, and ranks eligible appeals by cargo, travel time and acceptance. It can expedite a late grain convoy. Monthly priorities use available projects. Five event nodes have explicit English choice preferences. Other options use the focus-aware policy with seeded fallback. Combat and the final stand use the same scripted decisions as the baseline. This is a strategy comparison, not a reconstruction of Constantine XI or a human difficulty estimate.
+
+Trace entries distinguish free council business from turn-ending orders. Use rest_orders to count deliberate rests. The older rest column counts every transition through the rest screen, including after an order. Replay feeds recorded event and preparation choices back to the same policy and verifies the recomputed council orders and observed state. Keep the matching player, harness and manifest available.

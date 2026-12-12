@@ -6,7 +6,7 @@
 
 Development branch `main-current-november-2026` and GitHub release tag `v51` matched `8bed0ce21f6261e88f6764a440c7f795a25429d7` at takeover. Use the saving-constantinople-current checkout. Earlier November records below are historical. The desktop installation was not updated during this audit.
 
-The [Version 51 audit](Documentation/V51-AUDIT.md) covers the revised Imperial Council tour, verification, runner fixes and next steps. Unity 2022.3.15f1 editor activation remains outstanding here. Source compilation and private player tests passed. No new release. Prioritise active council decision coverage before changing difficulty.
+The [Version 51 audit](Documentation/V51-AUDIT.md) covers the revised Imperial Council tour, verification, runner fixes and next steps. Unity 2022.3.15f1 editor activation remains outstanding here. Source compilation and private player tests passed. No new release. Historian v1 is now available in the private runner. Validate it on fresh seeds before changing difficulty.
 
 ## 1. Project Identity and Vision
 
@@ -131,6 +131,11 @@ For game releases, retain actual source revision, checks, package identity and p
 [Historical records](ARCHIVE.md) preserve earlier versions. Stale PROJECT_STATUS Version32 is not the current release.
 
 ## 10. Current Handover
+
+12 December — Historian v1 is an opt-in QA policy. See [running Historian](Documentation/BALANCE-RUNS.md#historian--version-51). Normal, 1452 start, all five focuses and seeds 4530, 4531, 921, 1453. All 20 finished in 92.52 seconds with two workers after setup. Ten final stand victories, eight final stand losses, one poisoning and one public support loss. Mean 133.5 days, median 152. Previous passive baseline recorded 0/20 wins and median 55 days. Hunger occurred in 4/20 versus 13/20. Opening median provisions 17,125 versus 6,000. Computed on the same release with different policies, so later random draws can diverge.
+
+307 purchases, 678 repairs, 432 relief actions, 78 research orders, 22 tax changes and 64 ration orders. Fleet already defended the Golden Horn throughout. No delegation was received. Case 003 scripted replay and case 002 full-save versus lightweight comparison matched. Local evidence in output/historian-comparison.csv and output/historian. Next test fresh seeds and vary the scripted final stand before inferring balance. No gameplay changes or publication.
+
 
 12 December — ConstantineX verified both tutorial routes, Ironman skip, 40 matched campaigns, fault injection, replay and targeted suites. The passive bot rested on every council turn. See the audit before interpreting losses. No publication authorised for this audit.
 

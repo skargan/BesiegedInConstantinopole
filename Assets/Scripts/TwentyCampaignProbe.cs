@@ -145,6 +145,7 @@ public partial class TwentyCampaignProbe:MonoBehaviour
             if(Survey){
                 var matching=options.Where(o=>o.Option.Line.Metadata?.Contains("focus:"+focus)==true && !o.Option.Line.Metadata.Contains("opening-focus")).ToArray();
                 if(Args.Contains("-prefer-focus") && matching.Length>0)option=matching[0];
+                if(Historian)option=Deliberate(options,option);
                 foreach(var candidate in FindObjectsOfType<OptionButton>().Where(o=>o.Option?.Line.Metadata?.Contains("focus:"+focus)==true && !o.Option.Line.Metadata.Contains("opening-focus")).OrderBy(o=>o.Option.Line.TextID,StringComparer.Ordinal))
                     Write(tracePath,run+1,Groups[group],lastTurn,node,"focus-option",candidate.Option.Line.TextID+" "+(candidate==option?"taken":candidate.IsInteractable()?"declined":"unavailable"));
                 string requested=Decision("choice-id",node,option.Option.Line.TextID);
@@ -156,6 +157,7 @@ public partial class TwentyCampaignProbe:MonoBehaviour
         var prep=GameObject.Find("Preparation choices");if(prep!=null){var available=prep.GetComponentsInChildren<Button>().Where(b=>b.interactable).OrderBy(b=>b.transform.parent.name,StringComparer.Ordinal).ToArray();if(available.Length==0){Issue("no-preparation","No unlocked preparation");return "blocked preparation";}var chosen=available[policy.Next(available.Length)];
 #if AF_BALANCE
             if(Survey){
+                if(Historian)chosen=Prepare(available,chosen);
                 string requested=Decision("preparation","",chosen.transform.parent.name);
                 chosen=available.Single(button=>button.transform.parent.name==requested);
             }
@@ -177,6 +179,9 @@ public partial class TwentyCampaignProbe:MonoBehaviour
         return "";
     }
     void Manage(ManagerUI manager){string report="";bool acted=false;
+#if AF_BALANCE
+        if(Historian){Reign(manager);return;}
+#endif
         if(group==1&&SupplyEconomy.DailyNeed>0)SupplyEconomy.Buy("iProvisions",SupplyEconomy.DailyNeed,out report);
         if(group==2)acted=TrainingPool.Place(VariableSingleton.Turn%2==0?"iInfantry":"iArchers",100,10);
         if(group==3){if(I("iShips")<NavalState.EnemyShips)acted=TrainingPool.Place("iShips",1,1000);else if(I("iShips")>0&&VariableSingleton.Turn%7==0){NavalState.Battle(policy.Next(100)<NavalState.VictoryChance);acted=true;}else VariableSingleton.SetInt("iFleet",policy.Next(5));acted=true;}

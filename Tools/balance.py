@@ -16,7 +16,7 @@ import headless as h
 
 PANEL = Path(__file__).with_name("balance")/"balance-20-v1.json"
 FOCUSES = ["Fortifications and Artillery","Mobilisation","War Economy","Faith and Unity","Diplomacy and Spycraft"]
-POLICIES = ["baseline", "focus-aware"]
+POLICIES = ["baseline", "focus-aware", "historian"]
 
 def read(path):
     return json.loads(path.read_text(encoding="utf-8-sig"))
@@ -145,7 +145,7 @@ def report(batch,header,elapsed):
 def execute(batch,player,key,case,mode,preset=None,fixture="",decisions=None):
     attempt=case["run"]+"-"+uuid.uuid4().hex[:8]
     spec=h.spec(case["seed"],focus=case["focus"],route=case["route"],fixture=fixture)
-    spec.update(mode=mode,prefer_focus=case["policy"]=="focus-aware")
+    spec.update(mode=mode,prefer_focus=case["policy"] in ("focus-aware","historian"),historian=case["policy"]=="historian")
     if decisions:spec["decision_script"]=str(decisions)
     with lock(h.BASE/("balance-slot-"+str(read(player/"verified.json")["worker"])+".lock")):
         result=h.run_case(player,key,batch,spec,attempt,preset)

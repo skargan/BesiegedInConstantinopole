@@ -21,6 +21,11 @@ def campaigns(path):
                 for item in row["changes"]:
                     state[item["field"]] = item["value"] or "0"
                 actions.update(a[1] for a in row["actions"])
+                for _, kind, detail in row["actions"]:
+                    if kind == "order" and detail == "rest":
+                        actions["rest_orders"] += 1
+                    if kind == "action":
+                        actions["major_" + detail.split(" / ", 1)[0]] += 1
                 for item in row["changes"]:
                     key = item["field"]
                     if key.startswith("iWbw37C") and key.endswith("_Done") and item["value"] == "1":
@@ -43,6 +48,9 @@ def campaigns(path):
                             first_zero_whole_food=first_empty, convoys=state.get("iWbw37ConvoyCount", 0),
                             arrivals=sum(int(v) for k,v in state.items() if k.startswith("iWbw37C") and k.endswith("_Done")))
                 for key in ("preparation", "choice", "order", "rest", "action", "assault", "engineering", "extreme-casualty-ratio"):
+                    case[key] = actions[key]
+                for key in ("rest_orders", "purchase", "tax", "ration", "delegation",
+                            "major_repair", "major_research", "major_relief", "major_fleet"):
                     case[key] = actions[key]
                 yield case
 

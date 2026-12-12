@@ -45,7 +45,7 @@ def prepare(balance=None, worker=0, manifest=None):
         p.name: digest(p) for p in [*sources, Path(__file__).resolve()]}}
     if balance:
         extra = ROOT/"Tools/balance"
-        sources.append(extra/"BalanceTrace.cs")
+        sources.extend([extra/"BalanceTrace.cs", extra/"Historian.cs"])
         identity.update(mode=balance,worker=worker)
         for path in [*extra.glob("*.cs"),ROOT/"Tools/balance.py"]:
             identity["harness"][path.name]=digest(path)
@@ -154,6 +154,7 @@ def run_case(player, key, session, spec, tag, preset=None):
     if spec.get("mode"):
         args.append("-balance-trace")
         if spec["mode"]=="light":args.append("-balance-light")
+        if spec.get("historian"):args.append("-historian")
         if spec.get("prefer_focus"):args.append("-prefer-focus")
     if spec.get("fixture"):
         args.extend(["-fixture",spec["fixture"]])
