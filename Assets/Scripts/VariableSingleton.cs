@@ -39,7 +39,7 @@ public class VariableSingleton : MonoBehaviour
         if(CompletedSiegeDays>0 && TechnologySystem.Has("RomanTaxation"))
         {
             int income=PopulationAccounting.Tax(); ChangeInt("iMoney",income);
-            ArrivalNotice="Fiscal administration: +"+income.ToString("N0")+" gold. Treasury now "+GetIntVariable("iMoney").ToString("N0")+".\n\n";
+            ArrivalNotice="Imperial Tax Rolls: +"+income.ToString("N0")+" gold. Treasury now "+GetIntVariable("iMoney").ToString("N0")+".\n\n";
         }
         else ArrivalNotice="";
         SiegeTreasury.Replenish(Math.Max(0,(GetDate()-previousDate).Days),grainImports);

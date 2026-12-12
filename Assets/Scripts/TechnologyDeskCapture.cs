@@ -25,7 +25,7 @@ public sealed class TechnologyDeskCapture : MonoBehaviour
     void Layout(string context){Canvas.ForceUpdateCanvases();
         Check(Root().GetComponentsInChildren<ScrollRect>().Length==0,context+" entire catalogue visible without scrolling");
         Check(Root().GetComponentsInChildren<RawImage>().Count(t=>t.texture!=null&&t.name=="Uncropped mosaic")==1,context+" only one technology illustration");
-        Check(Root().GetComponentsInChildren<RawImage>().Any(t=>t.texture!=null&&t.texture.name=="technologies"),context+" generated background loaded");
+        Check(Root().GetComponentsInChildren<RawImage>().Any(t=>t.texture!=null&&t.texture.name=="technologies-compact"),context+" generated background loaded");
         foreach(var text in Root().GetComponentsInChildren<TMP_Text>()){text.ForceMeshUpdate();if(text.isTextOverflowing)layoutErrors.Add(context+" | "+text.text+" | rect="+text.rectTransform.rect+" font="+text.fontSize+" preferred="+text.preferredHeight);else Check(true,context+" text fits");}
         var buttons=Root().GetComponentsInChildren<Button>();
         foreach(var button in buttons){var r=(RectTransform)button.transform;Check(r.rect.width>60&&r.rect.height>25,context+" usable target "+button.name);}
@@ -64,15 +64,27 @@ public sealed class TechnologyDeskCapture : MonoBehaviour
                 var tech=TechnologySystem.All[i];Check(Root().GetComponentsInChildren<TMP_Text>().Any(t=>t.text.Contains(tech.Effect)),"selected effects match authority");
                 Check(Root().GetComponentsInChildren<RawImage>().Any(t=>t.texture==TechnologyArtwork.Load(tech.Key)),"selected art maps to stable key");
             }
+            var grenades=TechnologySystem.All[5];
+            VariableSingleton.ChangeBool(grenades.Key,true);
+            Button("Select technology 5").onClick.Invoke();yield return null;
+            var done=Button("Research selected technology");
+            var benefit=GameObject.Find("Technology benefit").GetComponent<TMP_Text>();
+            Check(!done.interactable && done.transform.Find("Turn hourglass")==null &&
+                done.GetComponentInChildren<TMP_Text>().text=="Researched","completed research is a status");
+            Check(benefit.alignment==TextAlignmentOptions.Center && benefit.color.g>benefit.color.r && benefit.text.Contains(grenades.Effect),"earned bonus is centered and green");
+            yield return Capture("researched-"+size.x+"x"+size.y);
+            VariableSingleton.ChangeBool(grenades.Key,false);
             Button("Select technology 0").onClick.Invoke();yield return null;yield return Capture("technology-desk-"+size.x+"x"+size.y);
         }
         Button("Select technology 0").onClick.Invoke();yield return null;
         Root().GetComponentsInChildren<Button>().Single(b=>b.name.StartsWith("Technology artwork ")).onClick.Invoke();yield return null;
         Check(GameObject.Find("Technology artwork enlarged")!=null,"art enlargement opens");Check(TechnologyArtwork.ClosePreview(),"enlargement closes");yield return null;
         VariableSingleton.SetInt("iSecrets",0);council.Technologies();yield return null;Check(!Button("Research selected technology").interactable,"unaffordable research disabled");
-        VariableSingleton.SetInt("iSecrets",3);council.Technologies();yield return null;Check(Button("Research selected technology").interactable,"affordable research enabled");
+        Check(Button("Research selected technology").transform.Find("Turn hourglass")==null,"unaffordable research has no hourglass");
+        VariableSingleton.SetInt("iSecrets",3);yield return null;yield return null;
+        Check(Button("Research selected technology").transform.Find("Turn hourglass")!=null,"affordability restores hourglass");Check(Button("Research selected technology").interactable,"affordable research enabled");
         Button("Technology monasteries").onClick.Invoke();yield return null;Check(GameObject.Find("Infirmary desk")!=null,"monastery link opens infirmary");
-        Button("Medical return").onClick.Invoke();yield return null;Check(GameObject.Find("Technology desk")!=null,"monastery return restores technology desk");
+        GameObject.Find("Infirmary desk").GetComponentsInChildren<Button>().Single(b=>b.GetComponentInChildren<TMP_Text>().text=="Return").onClick.Invoke();yield return null;Check(GameObject.Find("Technology desk")!=null,"monastery return restores technology desk");
         Button("Research selected technology").onClick.Invoke();yield return null;
         Check(TechnologySystem.Has("GreekFire")&&CouncilActions.Int("iSecrets")==0,"actual research button unlocks exactly once at the displayed price");
         Check(!TechnologySystem.Unlock(0,out _)&&CouncilActions.Int("iSecrets")==0,"repeat unlock spends nothing");

@@ -42,20 +42,22 @@ public partial class CouncilUI
         }
         var detail=CampaignHUD.Panel(desk.transform,"Selected technology",new Vector2(.385f,.34f),new Vector2(.975f,.88f));
         ImperialTheme.Panel(detail,false);
-        var tech=TechnologySystem.All[selectedTechnology];bool unlocked=VariableSingleton.GetBoolVariable(tech.Key);
+        var tech=TechnologySystem.All[selectedTechnology];
         MedicalText(detail.transform,tech.Name,new Vector2(.04f,.85f),new Vector2(.96f,.985f),28,TextAlignmentOptions.Center);
         TechnologyArtwork.Attach(detail.transform,tech.Key,new Vector2(.035f,.025f),new Vector2(.965f,.84f));
-        var description=MedicalText(desk.transform,tech.Effect+"\n\n<color=#B8CFDA><i>"+tech.History+"</i></color>",new Vector2(.395f,.115f),new Vector2(.965f,.33f),22);
-        description.name="Technology description";description.fontSizeMin=18;
+        var benefit=MedicalText(desk.transform,"<b>"+tech.Effect+"</b>",new Vector2(.395f,.242f),new Vector2(.965f,.333f),24,TextAlignmentOptions.Center);
+        benefit.name="Technology benefit";
+        benefit.fontSizeMin=17;
+        var description=MedicalText(desk.transform,"<color=#B8CFDA><i>"+tech.History+"</i></color>",new Vector2(.395f,.108f),new Vector2(.965f,.238f),22);
+        description.name="Technology description";description.fontSizeMin=17;
         int choice=selectedTechnology;bool submitted=false;
-        string caption=unlocked?"Active":CouncilActions.Int("iSecrets")<tech.Cost?"Requires "+tech.Cost+" secrets":"Research · "+tech.Cost+" secrets";
-        var research=CampaignHUD.MakeTurnButton(desk.transform,caption,new Vector2(.66f,.025f),new Vector2(.975f,.095f),()=>{
+        var research=CampaignHUD.MakeButton(desk.transform,"Research",new Vector2(.66f,.025f),new Vector2(.975f,.095f),()=>{
             if(submitted)return;submitted=true;
             bool ok=TechnologySystem.Unlock(choice,out var report);Finish(ok,report);
             if(!ok)submitted=false;
         });
-        research.name="Research selected technology";research.interactable=!unlocked&&CouncilActions.Int("iSecrets")>=tech.Cost;ImperialTheme.Button(research);
-        TechnologyResearchAvailability.Attach(research,choice);
+        research.name="Research selected technology";
+        TechnologyResearchAvailability.Attach(research,choice,benefit);
         var summary=MedicalText(desk.transform,MonasticResearch.ResearchMonks+" monks assigned\n"+(MonasticResearch.ProductionEnabled?"+"+MonasticResearch.DailyProgress+"/day · "+MonasticResearch.Progress+"/"+MonasticResearch.Rules.ProgressPerSecret+" next secret":"Research begins with the siege"),new Vector2(.025f,.105f),new Vector2(.365f,.18f),20);
         summary.name="Technology monastery summary";
         var monastery=CampaignHUD.MakeButton(desk.transform,"Monastic research",new Vector2(.025f,.025f),new Vector2(.325f,.095f),()=>{
@@ -72,11 +74,35 @@ public partial class CouncilUI
 // Discoveries can change affordability while the desk remains open.
 public sealed class TechnologyResearchAvailability:MonoBehaviour
 {
-    Button button;int index,lastSecrets=int.MinValue;bool lastUnlocked;
-    public static void Attach(Button button,int index){var view=button.gameObject.AddComponent<TechnologyResearchAvailability>();view.button=button;view.index=index;view.Update();}
-    void Update(){if(!VariableSingleton.IsInitialized)return;var tech=TechnologySystem.All[index];int secrets=CouncilActions.Int("iSecrets");bool unlocked=VariableSingleton.GetBoolVariable(tech.Key);
-        if(secrets==lastSecrets&&unlocked==lastUnlocked)return;lastSecrets=secrets;lastUnlocked=unlocked;
+    Button button;
+    TMP_Text benefit,caption;
+    int index,lastSecrets=int.MinValue;
+    bool lastUnlocked;
+    static readonly Color Researched=new Color(.40f,1f,.57f);
+
+    public static void Attach(Button button,int index,TMP_Text benefit)
+    {
+        var view=button.gameObject.AddComponent<TechnologyResearchAvailability>();
+        view.button=button;
+        view.index=index;
+        view.benefit=benefit;
+        view.caption=button.GetComponentInChildren<TMP_Text>();
+        view.Update();
+    }
+
+    void Update()
+    {
+        if(!VariableSingleton.IsInitialized)return;
+        var tech=TechnologySystem.All[index];
+        int secrets=CouncilActions.Int("iSecrets");
+        bool unlocked=VariableSingleton.GetBoolVariable(tech.Key);
+        if(secrets==lastSecrets&&unlocked==lastUnlocked)return;
+        lastSecrets=secrets;
+        lastUnlocked=unlocked;
         button.interactable=!unlocked&&secrets>=tech.Cost;
-        button.GetComponentInChildren<TMP_Text>().text=unlocked?"Active":secrets<tech.Cost?"Requires "+tech.Cost+" secrets":"Research · "+tech.Cost+" secrets";
+        if(button.interactable)TurnActionButton.Mark(button);
+        else TurnActionButton.Unmark(button);
+        caption.text=unlocked?"Researched":secrets<tech.Cost?"Requires "+tech.Cost+" secrets":"Research · "+tech.Cost+" secrets";
+        caption.color=benefit.color=unlocked?Researched:ImperialTheme.Ivory;
     }
 }
