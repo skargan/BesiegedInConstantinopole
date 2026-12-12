@@ -83,6 +83,7 @@ public sealed class MarketCapture : MonoBehaviour
             council.TreasuryAndGranaries();yield return null;Canvas.ForceUpdateCanvases();
             var treasury=GameObject.Find("Treasury and Granaries");
             Check(treasury!=null && treasury.GetComponentsInChildren<Button>().Length>=12,suffix+" treasury opens with policies and navigation");
+            Check(treasury.GetComponentsInChildren<Button>().Count(b=>b.transform.Find("Chosen")!=null)==2,suffix+" two policies highlighted");
             yield return Capture("treasury-"+suffix);
             string before=State(),rng=Rng();council.Market();yield return null;Canvas.ForceUpdateCanvases();
             Check(before==State()&&rng==Rng(),suffix+" opening market preserves campaign and RNG");
@@ -93,7 +94,12 @@ public sealed class MarketCapture : MonoBehaviour
             Check(Desk().GetComponentsInChildren<TMP_InputField>().Length==3 && !Desk().GetComponentsInChildren<TMP_Text>().Any(t=>t.text.Contains("1,234,567")),suffix+" all resources editable without duplicate treasury");
             var stepPanel=Desk().transform.Find("Market quantity step");
             Check(stepPanel!=null&&stepPanel.GetComponentsInChildren<Button>().Length==3&&new[]{1,10,100}.All(n=>Button("Market step "+n).transform.parent==stepPanel),suffix+" quantity label and all steps share their compact panel");
-            Check(Desk().GetComponentsInChildren<TMP_Text>().Any(t=>t.text.StartsWith("Food reserves:")&&t.text.Contains("1 Vitality")),suffix+" food horizon and order cost shown together");
+            Check(Desk().GetComponentsInChildren<TMP_Text>().Any(t=>t.text.StartsWith("Food reserves:")&&!t.text.Contains("Vitality")),suffix+" food horizon");
+            var hint=Button("Market buy iProvisions").GetComponent<CampaignChoiceTooltip>();
+            Check(hint!=null && hint.Icon!=null && hint.Hint=="−1%",suffix+" vitality cost on buy");
+            hint.OnPointerEnter(null);
+            yield return Capture("market-cost-"+suffix);
+            hint.OnPointerExit(null);
             Check(GameObject.Find("Market emergency levy")==null && new[]{"iProvisions","iMaterials","iAmmunition"}.All(k=>Button("Market buy "+k).GetComponent<TurnActionButton>()==null),suffix+" purchases spend no turn and the emergency levy is retired");
             yield return Capture("market-"+suffix);
             var merchant=FindObjectsOfType<LocationHotspot>().First(h=>h.name=="Hotspot · Merchant");Check(merchant.Shape.Length>=35,suffix+" merchant silhouette retains fine contour points");merchant.SetHighlighted(true);yield return Capture("market-merchant-outline-"+suffix);merchant.SetHighlighted(false);
@@ -117,7 +123,23 @@ public sealed class MarketCapture : MonoBehaviour
             Button("Market step 100").onClick.Invoke();yield return null;Button("Market increase iProvisions").onClick.Invoke();Check(Input().text=="113",suffix+" hundred-step adjustment");
             Input().text="";Check(!Button("Market buy iProvisions").interactable,suffix+" empty draft cannot buy");
             Input().text="2147483648";Check(Input().text==MarketPurchaseLimits.Remaining("iProvisions").ToString(),suffix+" large typed quantity capped to stock");
-            Input().text="13";yield return Capture("market-after-purchases-"+suffix);council.Hide();
+            Input().text="13";yield return Capture("market-after-purchases-"+suffix);
+            fixture.turn=VariableSingleton.EffectiveSiegeTurn;
+            VariableSingleton.Instance.RestoreValidated(fixture);
+            VariableSingleton.SetInt("iShips",NavalState.EnemyShips*2+1);
+            council.TreasuryAndGranaries();yield return null;
+            yield return Capture("siege-treasury-"+suffix);
+            fixture.turn++;
+            VariableSingleton.Instance.RestoreValidated(fixture);
+            SiegeTreasury.PlanTax(2);
+            council.TreasuryAndGranaries();yield return null;
+            yield return Capture("pending-tax-"+suffix);
+            VariableSingleton.SetInt("iShips",NavalState.EnemyShips*2+1);
+            council.Market();yield return null;
+            var fill=Desk().transform.Find("Blockade rim/Blockade track/Blockade fill") as RectTransform;
+            Check(fill!=null && fill.anchorMax.x==.5f && SiegeTreasury.DailyImports==50,suffix+" half blockade matches daily imports");
+            yield return Capture("siege-market-"+suffix);
+            council.Hide();
         }
     }
     IEnumerator Capture(string name)

@@ -19,7 +19,7 @@ public partial class CouncilUI
         var panel=CampaignHUD.Panel(screen.transform,"Market desk",new Vector2(.515f,.025f),new Vector2(.985f,.975f));
         ImperialTheme.Panel(panel,false);
         MarketText(panel.transform,"MARKET",new Vector2(.04f,.93f),new Vector2(.96f,.985f),29);
-        var horizon=MarketText(panel.transform,"Food reserves: "+SupplyEconomy.DaysLeft+" full days   ·   Each purchase costs 1 Vitality",new Vector2(.04f,.845f),new Vector2(.96f,.93f),21);
+        var horizon=MarketText(panel.transform,"Food reserves: "+SupplyEconomy.DaysLeft+" full days",new Vector2(.04f,.845f),new Vector2(.96f,.93f),21);
         var stepPanel=CampaignHUD.Panel(panel.transform,"Market quantity step",new Vector2(.025f,.78f),new Vector2(.975f,.84f));
         ImperialTheme.Panel(stepPanel,false);
         MarketText(stepPanel.transform,"Quantity step",new Vector2(.025f,.09f),new Vector2(.42f,.91f),21);
@@ -28,10 +28,10 @@ public partial class CouncilUI
             int step=steps[i];float x=.44f+i*.18f;
             var button=CampaignHUD.MakeButton(stepPanel.transform,step.ToString(),new Vector2(x,.09f),new Vector2(x+.16f,.91f),()=>{marketStep=step;Market();});
             button.gameObject.name="Market step "+step;
-            button.interactable=marketStep!=step;
+            LedgerChoice(button, marketStep==step);
             MarketButtonText(button,21);
         }
-        string[] resources={"iProvisions","iMaterials","iAmmunition"},names={"Imperial stores","Materials","Ammunition"};
+        string[] resources={"iProvisions","iMaterials","iAmmunition"},names={"Imperial food stores","Materials","Ammunition"};
         for(int i=0;i<resources.Length;i++) {
             int index=i;string resource=resources[i];float top=.77f-i*.185f;
             var row=CampaignHUD.Panel(panel.transform,"Market "+resource,new Vector2(.025f,top-.175f),new Vector2(.975f,top));
@@ -60,6 +60,8 @@ public partial class CouncilUI
                 Market();notice.text=report;
             });
             buy.gameObject.name="Market buy "+resource;MarketButtonText(buy,22);
+            var costHint=buy.gameObject.AddComponent<CampaignChoiceTooltip>();
+            costHint.Icon=CampaignStatArt.Get(CampaignStatArt.Stat.Health);
             int stock=MarketPurchaseLimits.Remaining(resource);
             int affordable=SupplyEconomy.AffordableQuantity(resource);
             int space=int.MaxValue-CouncilActions.Int(resource);
@@ -96,21 +98,35 @@ public partial class CouncilUI
                     int days=SupplyEconomy.DaysLeft;
                     double demand=SiegeTreasury.OrderedDemand;
                     double projected=demand>0?Math.Floor((SharedProvisions.Stock(resource)+quantity)/demand):days;
-                    horizon.text=(demand<=0?"No ration ordered":"Food reserves: "+days+(projected>days?" → "+projected.ToString("N0"):"")+" full days")+" · Each purchase costs 1 Vitality";
+                    horizon.text=(demand<=0?"No ration ordered":"Food reserves: "+days+(projected>days?" → "+projected.ToString("N0"):"")+" full days");
                 }
                 less.interactable=quantity>1;more.interactable=quantity<limit;
                 buy.interactable=quantity>0 && SupplyEconomy.PurchaseUnavailable(resource,quantity)==null;
+                costHint.Hint=buy.interactable ? (costHint.Icon!=null ? "−1%" : "−1% vitality") : null;
                 buy.GetComponentInChildren<TMP_Text>(true).text=limit==0?(stock==0?"Sold out":affordable==0?"Insufficient gold":"Stores full"):
                     quantity==0?"Enter quantity":"Buy · "+SupplyEconomy.Cost(resource,quantity).ToString("N0")+" gold";
             };
             input.onValueChanged.AddListener(_=>refresh());
             refresh();
         }
-        var blockade=MarketText(panel.transform,SiegeTreasury.Blockade+"% blockaded · "+SiegeTreasury.DailyImports+" grain arriving daily",new Vector2(.04f,.169f),new Vector2(.96f,.218f),21);
-        var track=CampaignHUD.Panel(panel.transform,"Blockade track",new Vector2(.04f,.15f),new Vector2(.96f,.165f));
-        track.GetComponent<Image>().color=ImperialTheme.Surface;
+        var blockade=MarketText(panel.transform,"Food blockade  "+SiegeTreasury.Blockade+"%",new Vector2(.04f,.174f),new Vector2(.49f,.218f),21);
+        var arrivals=MarketText(panel.transform,SiegeTreasury.DailyImports+" grain arriving daily",new Vector2(.49f,.174f),new Vector2(.96f,.218f),21);
+        arrivals.alignment=TextAlignmentOptions.MidlineRight;
+        var rim=CampaignHUD.Panel(panel.transform,"Blockade rim",new Vector2(.04f,.142f),new Vector2(.96f,.171f));
+        rim.GetComponent<Image>().color=ImperialTheme.Gold;
+        var track=CampaignHUD.Panel(rim.transform,"Blockade track",Vector2.zero,Vector2.one);
+        var inset=(RectTransform)track.transform;
+        inset.offsetMin=new Vector2(2,2);
+        inset.offsetMax=-inset.offsetMin;
+        track.GetComponent<Image>().color=new Color(.065f,.18f,.24f);
         if(SiegeTreasury.Blockade>0)
-            CampaignHUD.Panel(track.transform,"Blockade fill",Vector2.zero,new Vector2(SiegeTreasury.Blockade/100f,1)).GetComponent<Image>().color=new Color(.65f,.34f,.23f);
+        {
+            var fill=CampaignHUD.Panel(track.transform,"Blockade fill",Vector2.zero,new Vector2(SiegeTreasury.Blockade/100f,1));
+            fill.GetComponent<Image>().color=new Color(.65f,.21f,.14f);
+            CampaignHUD.Panel(fill.transform,"Burnished edge",new Vector2(0,.66f),Vector2.one).GetComponent<Image>().color=new Color(.89f,.40f,.19f);
+        }
+        for(int i=1;i<4;i++)
+            CampaignHUD.Panel(track.transform,"Quarter",new Vector2(i*.25f-.002f,0),new Vector2(i*.25f+.002f,1)).GetComponent<Image>().color=ImperialTheme.Gold;
         AttachLedgerHint(blockade,"The blockade limits fresh merchant arrivals. Grain already for sale remains in the market.");
         notice.transform.SetParent(panel.transform,false);notice.gameObject.SetActive(true);
         var noticeRect=notice.rectTransform;noticeRect.anchorMin=new Vector2(.04f,.082f);noticeRect.anchorMax=new Vector2(.96f,.135f);noticeRect.offsetMin=noticeRect.offsetMax=Vector2.zero;
