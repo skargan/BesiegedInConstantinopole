@@ -50,6 +50,26 @@ public sealed class MarketCapture : MonoBehaviour
         while((!VariableSingleton.IsInitialized||FindObjectOfType<ManagerUI>()==null)&&Time.realtimeSinceStartup<deadline)yield return null;
         Check(VariableSingleton.IsInitialized,"campaign initialized");yield return new WaitForSecondsRealtime(.5f);
         CampaignHUD.Instance.DismissReport();council=CouncilUI.For(FindObjectOfType<ManagerUI>());baseline=VariableSingleton.Instance.CaptureState();
+        Check(MonasticResearchChecks.Run()>0,"monastic research regression suite");
+        VariableSingleton.SetInt("iPopulation",100000);
+        int[] levels={0,19,20,39,40,59,60,79,80,100};
+        int[] income={70,70,85,85,100,100,110,110,125,125};
+        for(int i=0;i<levels.Length;i++){
+            VariableSingleton.ChangePercentFloat("fNobleRep",levels[i]/100f-VariableSingleton.GetFloatVariable("fNobleRep"));
+            Check(SiegeTreasury.TaxIncome(1)==income[i] && SiegeTreasury.TaxIncome(0)==0 &&
+                PopulationAccounting.ForecastTax(7)==21*income[i] && PopulationAccounting.Tax()==3*income[i]
+                && SiegeTreasury.LevyGold==5000,"tax efficiency at "+levels[i]);
+        }
+        VariableSingleton.SetInt("iPopulation",100200);
+        VariableSingleton.SetInt("iPopulationTaxCarry",500);
+        Check(PopulationAccounting.ForecastTax(2)==752 && PopulationAccounting.Tax()==376 && PopulationAccounting.Tax()==376,"legacy half-gold carry and forecast");
+        int[] clergy={0,5,40,45,46,50,54,55,60,95,100};
+        int[] rates={-10,-9,-2,-1,0,0,0,1,2,9,10};
+        for(int i=0;i<clergy.Length;i++){
+            VariableSingleton.ChangePercentFloat("fPriestRep",clergy[i]/100f-VariableSingleton.GetFloatVariable("fPriestRep"));
+            Check(MonasticResearch.ClergyModifier==rates[i],"clergy speed at "+clergy[i]);
+        }
+        VariableSingleton.Instance.RestoreValidated(baseline);
         Check(SiegeTreasury.GrainCost(1250)==2500 && SiegeTreasury.GrainCost(2500)==6250 &&
             SiegeTreasury.GrainCost(5000)==17500,"four grain price bands are quoted incrementally");
         SiegeTreasury.BuyGrain(1251);
@@ -129,6 +149,15 @@ public sealed class MarketCapture : MonoBehaviour
             VariableSingleton.SetInt("iShips",NavalState.EnemyShips*2+1);
             council.TreasuryAndGranaries();yield return null;
             yield return Capture("siege-treasury-"+suffix);
+            foreach(int index in new[]{10,11,12,13}){
+                var cell=FindObjectsOfType<CampaignStatTooltip>().First(t=>t.Index==index);
+                cell.OnPointerEnter(null);yield return null;
+                var detail=GameObject.Find("Statistic detail").GetComponentInChildren<TMP_Text>();
+                detail.ForceMeshUpdate();
+                Check(!detail.isTextOverflowing && detail.text.Contains(CampaignStatistics.Header[index].Name),suffix+" support hover "+index);
+                if(index>=12)yield return Capture("support-"+index+"-"+suffix);
+                cell.OnPointerExit(null);yield return null;
+            }
             fixture.turn++;
             VariableSingleton.Instance.RestoreValidated(fixture);
             SiegeTreasury.PlanTax(2);

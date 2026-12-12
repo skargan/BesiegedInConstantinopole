@@ -12,7 +12,7 @@ public static class MonasticResearch
         balance.ProgressPerSecret=Math.Max(1,balance.ProgressPerSecret);balance.ProgressPerMonkPerDay=Math.Max(1,balance.ProgressPerMonkPerDay);return balance;
     } }
     const string Prefix="iMonastic";
-    static readonly string[] Fields={"Version","Active","Pending","PendingDay","Progress","LastDay"};
+    static readonly string[] Fields={"Version","Active","Pending","PendingDay","Progress","Hundredths","LastDay"};
     static int I(string key)=>Math.Max(0,DailyLifeEvents.I(Prefix+key));
     static void Set(string key,int value)=>VariableSingleton.SetInt(Prefix+key,Math.Max(0,value));
     static int Clamp(long value)=>(int)Math.Min(int.MaxValue,Math.Max(0L,value));
@@ -25,15 +25,19 @@ public static class MonasticResearch
     public static DateTime ResearchStart=>PreparationCampaign.Date(PreparationCampaign.SiegeTurn).Date;
     public static bool CanResearchOn(DateTime date)=>date.Date>=ResearchStart;
     public static bool ProductionEnabled=>VariableSingleton.HasSiegeStarted()&&CanResearchOn(VariableSingleton.GetDate());
-    public static int DailyProgress=>ProductionEnabled?ProgressFor(ResearchMonks):0;
-    public static int ProgressFor(int monks)=>Clamp((long)Math.Max(0,monks)*Rules.ProgressPerMonkPerDay);
+    public static int ClergyModifier => (Mathf.RoundToInt(100 * VariableSingleton.GetFloatVariable("fPriestRep")) - 50) / 5;
+    static long DailyUnits(int monks) => (long)Clamp((long)Math.Max(0,monks)*Rules.ProgressPerMonkPerDay) * (100 + ClergyModifier);
+    public static double DailyProgress=>ProductionEnabled?ProgressFor(ResearchMonks):0;
+    public static double ProgressFor(int monks)=>DailyUnits(monks)/100d;
     public static bool HasPending {get {Ensure();return I("PendingDay")>0;}}
     public static int PendingResearchMonks {get {Ensure();ValidateAllocation();return HasPending?I("Pending"):ResearchMonks;}}
     public static DateTime PendingDate=>new DateTime((long)I("PendingDay")*TimeSpan.TicksPerDay);
     public static int LastProcessedDay=>I("LastDay");
     public static int DaysToDiscovery(int monks) {
         if(!ProductionEnabled)return 0;
-        long daily=ProgressFor(monks);return daily==0?0:(int)Math.Max(1,((long)Rules.ProgressPerSecret-Progress+daily-1)/daily);
+        long daily=DailyUnits(monks);
+        long remaining=(Rules.ProgressPerSecret-(long)Progress)*100-I("Hundredths");
+        return daily==0?0:Clamp(Math.Max(1,(remaining+daily-1)/daily));
     }
     public static void ResetForRestore(){foreach(string field in Fields)Set(field,0);}
     // New campaigns share the starting roster equally; an odd monk stays in care.
@@ -67,7 +71,9 @@ public static class MonasticResearch
         Ensure();int day=TrainingPool.Day(date);if(day<=LastProcessedDay)return 0;
         AllocationsForDay(date);
         if(!CanResearchOn(date)){Set("LastDay",day);return 0;}
-        long total=(long)Progress+ProgressFor(ResearchMonks);
+        long units=DailyUnits(ResearchMonks)+I("Hundredths");
+        Set("Hundredths",(int)(units%100));
+        long total=Progress+units/100;
         int discoveries=Clamp(total/Rules.ProgressPerSecret);
         Set("Progress",(int)(total%Rules.ProgressPerSecret));Set("LastDay",day);
         if(discoveries>0)VariableSingleton.SetInt("iSecrets",Clamp((long)DailyLifeEvents.I("iSecrets")+discoveries));

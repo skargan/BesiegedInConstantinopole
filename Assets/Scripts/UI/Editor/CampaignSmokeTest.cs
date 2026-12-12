@@ -379,9 +379,9 @@ public class CampaignSmokeProbe : MonoBehaviour
         VariableSingleton.Instance.overrideTurn=23;VariableSingleton.IncrementTurn();
         int oldAmmo=CouncilActions.Int("iAmmunition");int oldCannons=CouncilActions.Int("iTurkCannons");
         Check(TechnologySystem.CounterBattery(out technologyReport) && CouncilActions.Int("iAmmunition")==oldAmmo-3 && CouncilActions.Int("iTurkCannons")<oldCannons,"Counterbattery spends ammunition and destroys actual cannons");
-        VariableSingleton.ChangeBool("bTechRomanTaxation",true);int treasuryBefore=CouncilActions.Int("iMoney");
+        VariableSingleton.ChangeBool("bTechRomanTaxation",true);int treasuryBefore=CouncilActions.Int("iMoney"),expectedTax=PopulationAccounting.ForecastTax(1);
         VariableSingleton.IncrementTurn();
-        Check(CouncilActions.Int("iMoney")==treasuryBefore+CouncilActions.Int("iPopulation")*3/1000,"Taxation adds one daily siege income");
+        Check(CouncilActions.Int("iMoney")==treasuryBefore+expectedTax,"Taxation adds one daily siege income");
         Check(CourtRoster.InService(4),"Sphrantzes serves before the wardrobe audience");
         yield return EventChoice("story7","Sell the collection");
         Check(VariableSingleton.GetBoolVariable("bCharDiplomat4"),"Sphrantzes remains in service after the wardrobe audience");

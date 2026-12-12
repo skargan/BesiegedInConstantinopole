@@ -16,6 +16,7 @@ public static class MonasticResearchChecks
     static void Fixture(int monks)
     {
         TrainingPool.Orders.Clear();SpecialistPersonnel.ResetForRestore();MedicalRecovery.ResetForRestore();MonasticResearch.ResetForRestore();CountryDiplomacy.ResetForRestore();
+        VariableSingleton.ChangePercentFloat("fPriestRep",.5f-VariableSingleton.GetFloatVariable("fPriestRep"));
         Set("iHealers",monks);Set("iMoney",100000);Set("iProvisions",1000);Set("iSecrets",0);Set("iEngineers",10);Set("iInfantry",100);
         Set("iLifeMentorDue",0);Set("iMedicalLastDay",Day);
         SpecialistPersonnel.EnsureInitialized();MonasticResearch.Ensure();CountryDiplomacy.Ensure();
@@ -60,6 +61,18 @@ public static class MonasticResearchChecks
             CampaignPersonnelCalendar.Advance(Date,Date.AddDays(1));
             Check(I("iSecrets")==secrets&&MonasticResearch.Progress==progress,"same date cannot duplicate discoveries");
 
+            Fixture(1);Set("iMonasticActive",1);Set("iMonasticProgress",89);
+            VariableSingleton.ChangePercentFloat("fPriestRep",.5f);
+            Check(MonasticResearch.DaysToDiscovery(1)==10,"clergy-adjusted discovery date");
+            for(int i=1;i<=5;i++)MonasticResearch.Advance(Date.AddDays(i));
+            var fractional=VariableSingleton.Instance.CaptureState();
+            VariableSingleton.Instance.RestoreValidated(fractional);
+            Check(MonasticResearch.DaysToDiscovery(1)==5 && I("iMonasticHundredths")==50,"fractional research survives restore");
+            for(int i=6;i<=10;i++)MonasticResearch.Advance(Date.AddDays(i));
+            Check(I("iSecrets")==1 && MonasticResearch.Progress==0,"one monk earns eleven points over ten days");
+            Fixture(1);Set("iMonasticActive",1);VariableSingleton.ChangePercentFloat("fPriestRep",-.5f);
+            for(int i=1;i<=10;i++)MonasticResearch.Advance(Date.AddDays(i));
+            Check(MonasticResearch.Progress==9,"one monk earns nine points at minimum support");
             Fixture(250);Set("iMonasticProgress",98);MonasticResearch.ApplyAllocation(250,out report);
             CampaignPersonnelCalendar.Advance(Date,Date.AddDays(1));
             Check(I("iSecrets")==3&&MonasticResearch.Progress==48,"multiple discoveries and surplus are all retained");

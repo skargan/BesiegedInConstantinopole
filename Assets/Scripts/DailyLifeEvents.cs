@@ -34,8 +34,17 @@ public static class PopulationAccounting
     [YarnCommand("AddResidents")] public static void Add(int people)=>VariableSingleton.SetInt("iPopulation",(int)System.Math.Min(int.MaxValue,System.Math.Max(0,People+people)));
     public static int RoundedFood(long people)=>(int)((System.Math.Max(0,people)+500)/1000);
     public static int Food(bool advance)=>RoundedFood(People);
-    // Preserve the existing three-gold-per-thousand tax rate and fractional carry.
-    public static int Tax(){long amount=People*3+DailyLifeEvents.I("iPopulationTaxCarry");VariableSingleton.SetInt("iPopulationTaxCarry",(int)(amount%1000));return (int)(amount/1000);}
+    // Keep legacy thousandths in their original unit. Save finer fractions separately.
+    static long TaxUnits(int days) => People * 3 * (100 + SiegeTreasury.NobleModifier) * days
+        + DailyLifeEvents.I("iPopulationTaxCarry") * 100L + DailyLifeEvents.I("iPopulationTaxFine");
+    public static int ForecastTax(int days) => (int)(TaxUnits(days) / 100000);
+    public static int Tax()
+    {
+        long amount = TaxUnits(1);
+        VariableSingleton.SetInt("iPopulationTaxCarry", (int)(amount / 100 % 1000));
+        VariableSingleton.SetInt("iPopulationTaxFine", (int)(amount % 100));
+        return (int)(amount / 100000);
+    }
     public static long Count(VariableSingleton.CampaignSave s){long population=s.ints.FirstOrDefault(v=>v!=null&&v.key=="iPopulation")?.value??0;return s.version<2?population*1000+(s.ints.FirstOrDefault(v=>v!=null&&v.key=="iPopulationRemainder")?.value??0):population;}
     public static string Report(VariableSingleton.CampaignSave before,VariableSingleton.CampaignSave after){long a=Count(before),b=Count(after);return a==b?"":"City population: "+(b>a?"+":"")+(b-a).ToString("N0")+" → now "+b.ToString("N0")+"\n";}
 }

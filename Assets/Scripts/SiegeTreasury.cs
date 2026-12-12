@@ -31,9 +31,21 @@ public static class SiegeTreasury
             Set(key, 0);
     }
     public static int CollectionIn => 7 - VariableSingleton.CompletedSiegeDays % 7;
-    public static int TaxIncome(int policy) => (int)Math.Ceiling(PopulationAccounting.People / 1000d) * TaxRates[policy];
+    public static int NobleModifier
+    {
+        get
+        {
+            int support = UnityEngine.Mathf.RoundToInt(100 * VariableSingleton.GetFloatVariable("fNobleRep"));
+            return support >= 80 ? 25 : support >= 60 ? 10 : support >= 40 ? 0 : support >= 20 ? -15 : -30;
+        }
+    }
+    public static int TaxIncome(int policy)
+    {
+        long gross = ((PopulationAccounting.People + 999) / 1000) * TaxRates[policy];
+        return (int)((gross * (100 + NobleModifier) + 50) / 100);
+    }
     public static int WeeklyIncome => VariableSingleton.HasSiegeStarted()
-        ? TaxIncome(CurrentTax) + 7 * (I("iIncome") + (TechnologySystem.Has("RomanTaxation") ? (int)(PopulationAccounting.People * 3 / 1000) : 0))
+        ? TaxIncome(CurrentTax) + 7 * I("iIncome") + (TechnologySystem.Has("RomanTaxation") ? PopulationAccounting.ForecastTax(7) : 0)
         : 0;
     public static int Grain => I("iMarketGrainReady") == 0 ? GrainCapacity : I("iMarketGrain");
     public static int Blockade => !VariableSingleton.HasSiegeStarted() ? 0

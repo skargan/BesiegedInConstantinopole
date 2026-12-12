@@ -32,7 +32,8 @@ public class DailyLifeSmokeProbe:MonoBehaviour
         foreach(var n in DailyLifeEvents.Roots.Concat(new[]{"lifeFalseHope","lifeMorea","lifeMercenaries","lifeRefugees","lifeBarrelOwner","lifeSurprise","lifeSaintsDebate","lifeSaintsQuestion","combatAssassin","lifeGunnerResult"}))Check(runner.yarnProject.NodeNames.Contains(n),"Compiled "+n);
         var counts=Enumerable.Range(0,100).GroupBy(DailyLifeEvents.SailsOutcome).ToDictionary(g=>g.Key,g=>g.Count());
         Check(counts[0]==55&&counts[1]==15&&counts[2]==15&&counts[3]==15,"Exact 55/15/15/15 distribution");
-        Set("iPopulation",100000);Set("iPopulationRemainder",0);Set("iPopulationFoodCarry",0);Set("iPopulationTaxCarry",0);
+        Set("iPopulation",100000);Set("iPopulationRemainder",0);Set("iPopulationFoodCarry",0);Set("iPopulationTaxCarry",0);Set("iPopulationTaxFine",0);
+        VariableSingleton.ChangePercentFloat("fNobleRep",.5f-VariableSingleton.GetFloatVariable("fNobleRep"));
         var before=VariableSingleton.Instance.CaptureState();PopulationAccounting.Add(200);
         Check(PopulationAccounting.People==100200,"Exactly 200 refugees");
         Check(EventOutcome.Describe(before,VariableSingleton.Instance.CaptureState()).Contains("+200"),"Outcome shows +200 residents");
