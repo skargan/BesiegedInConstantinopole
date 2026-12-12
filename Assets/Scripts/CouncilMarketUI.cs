@@ -112,6 +112,12 @@ public partial class CouncilUI
         var blockade=MarketText(panel.transform,"Food blockade  "+SiegeTreasury.Blockade+"%",new Vector2(.04f,.174f),new Vector2(.49f,.218f),21);
         var arrivals=MarketText(panel.transform,SiegeTreasury.DailyImports+" grain arriving daily",new Vector2(.49f,.174f),new Vector2(.96f,.218f),21);
         arrivals.alignment=TextAlignmentOptions.MidlineRight;
+        if(SiegeTreasury.ImportPenaltyDays>0)
+        {
+            int days=SiegeTreasury.ImportPenaltyDays;
+            arrivals.text=SiegeTreasury.DailyImports+" today · Half imports for "+days+(days==1?" day":" days");
+            AttachLedgerHint(arrivals,"After the seizure, merchants bring half the usual grain through the blockade.");
+        }
         var rim=CampaignHUD.Panel(panel.transform,"Blockade rim",new Vector2(.04f,.142f),new Vector2(.96f,.171f));
         rim.GetComponent<Image>().color=ImperialTheme.Gold;
         var track=CampaignHUD.Panel(rim.transform,"Blockade track",Vector2.zero,Vector2.one);

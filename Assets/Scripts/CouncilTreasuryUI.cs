@@ -128,13 +128,60 @@ public partial class CouncilUI
     {
         var desk = TreasuryDesk("Special actions");
         ControlSingleton.Instance.ReturnAction = TreasuryAndGranaries;
-        var levy = CampaignHUD.MakeButton(desk, "Emergency tax levy\n<size=80%>Under development</size>",
-            new Vector2(.08f,.65f), new Vector2(.92f,.8f), () => {});
-        var seize = CampaignHUD.MakeButton(desk, "Seize the grain\n<size=80%>Under development</size>",
-            new Vector2(.08f,.47f), new Vector2(.92f,.62f), () => {});
-        LedgerChoice(levy, false, "Under development");
-        LedgerChoice(seize, false, "Under development");
+        EmergencyChoice(desk, SiegeTreasury.Emergency.Levy, .79f);
+        EmergencyChoice(desk, SiegeTreasury.Emergency.Seizure, .60f);
         CampaignHUD.MakeButton(desk, "Return", new Vector2(.29f,.025f), new Vector2(.71f,.12f), TreasuryAndGranaries);
+    }
+
+    static string EmergencyTitle(SiegeTreasury.Emergency order) =>
+        order == SiegeTreasury.Emergency.Levy ? "Emergency tax levy" : "Seize the grain";
+
+    void EmergencyChoice(Transform desk, SiegeTreasury.Emergency order, float top)
+    {
+        string blocked = SiegeTreasury.Blocked(order);
+        string detail = blocked ?? (order == SiegeTreasury.Emergency.Levy
+            ? "+" + SiegeTreasury.LevyGold.ToString("N0") + " gold"
+            : "+" + SiegeTreasury.RecoveredGrain.ToString("N0") + " provisions");
+        var button = CampaignHUD.MakeButton(desk, EmergencyTitle(order) + "\n<size=80%>" + detail + "</size>",
+            new Vector2(.08f,top-.15f), new Vector2(.92f,top), () => ReviewEmergency(order));
+        button.name = EmergencyTitle(order);
+        LedgerChoice(button,false,blocked);
+    }
+
+    void ReviewEmergency(SiegeTreasury.Emergency order)
+    {
+        if (SiegeTreasury.Blocked(order)!=null) { TreasurySpecialActions(); return; }
+        string title = EmergencyTitle(order);
+        var desk = TreasuryDesk(title);
+        ControlSingleton.Instance.ReturnAction = TreasurySpecialActions;
+        bool levy = order == SiegeTreasury.Emergency.Levy;
+        string story = levy
+            ? "The wealth of Constantinople has hardly disappeared. Much of it has merely found its way into cellars, strongboxes and the keeping of men who have suddenly discovered themselves to be impoverished."
+            : "Imperial soldiers have been ordered to enter the merchants’ warehouses and requisition grain for the defence of the City. Some merchants cooperate while others are forced to.";
+        MarketText(desk,story,new Vector2(.07f,.65f),new Vector2(.93f,.89f),24);
+        var panel = CampaignHUD.Panel(desk,"Consequences",new Vector2(.06f,.42f),new Vector2(.94f,.63f));
+        ImperialTheme.Panel(panel,false);
+        var effects = MarketText(panel.transform,SiegeTreasury.Effects(order),new Vector2(.035f,.06f),new Vector2(.965f,.94f),22);
+        effects.alignment = TextAlignmentOptions.Center;
+        string terms = SiegeTreasury.Uses(order)==0
+            ? "Once more after 30 days" + (levy ? " at 75% of the rate" : "")
+            : "Last use this siege";
+        bool danger = ImperialAudiences.Support(2) <= (levy ? 10 : 20) ||
+            (levy && (ImperialAudiences.Support(3)<=5 || ImperialAudiences.Support(1)<=3));
+        if (danger) terms += "\n<color=#FF8976>A faction will withdraw its support. Your reign will end.</color>";
+        MarketText(desk,terms,new Vector2(.05f,.255f),new Vector2(.95f,.415f),21).alignment=TextAlignmentOptions.Center;
+        var confirm = CampaignHUD.MakeTurnButton(desk,levy ? "Collect the levy" : "Send the soldiers",
+            new Vector2(.1f,.14f),new Vector2(.9f,.24f),() => {
+                if (!desk.gameObject.activeInHierarchy) return;
+                if (!SiegeTreasury.CarryOut(order,out string report)) { TreasurySpecialActions(); return; }
+                PalaceAdministration.RecordOrder(title,report);
+                Achievements.CheckCampaign();
+                ActionResults.Instance.Message = title + "\n\n" + report;
+                manager.CompleteAction();
+                if (danger) CampaignHUD.Instance.CheckEnding();
+            });
+        confirm.name = "Confirm emergency order";
+        CampaignHUD.MakeButton(desk,"Return",new Vector2(.29f,.025f),new Vector2(.71f,.115f),TreasurySpecialActions);
     }
 
     public void TreasuryDelegation()

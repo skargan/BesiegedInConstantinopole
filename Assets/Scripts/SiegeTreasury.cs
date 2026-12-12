@@ -26,7 +26,8 @@ public static class SiegeTreasury
     static int ActiveTax => I("iSiegeTaxActive") == 0 ? 1 : I("iSiegeTaxActive") - 1;
     public static void ResetForRestore()
     {
-        foreach (string key in new[]{"iSiegeTaxPlan","iSiegeTaxActive","iSiegeTaxCollected","iSiegeTaxAudiences"})
+        foreach (string key in new[]{"iSiegeTaxPlan","iSiegeTaxActive","iSiegeTaxCollected","iSiegeTaxAudiences",
+            "iEmergencyLevies","iLastLevyDay","iGrainSeizures","iLastSeizureDay"})
             Set(key, 0);
     }
     public static int CollectionIn => 7 - VariableSingleton.CompletedSiegeDays % 7;
@@ -38,7 +39,73 @@ public static class SiegeTreasury
     public static int Blockade => !VariableSingleton.HasSiegeStarted() ? 0
         : NavalState.Dominance == NavalState.Control.Ottoman ? 100
         : NavalState.Dominance == NavalState.Control.Contested ? 75 : 50;
-    public static int DailyImports => 100 - Blockade;
+    public static int ImportPenaltyDays => I("iGrainSeizures") == 0 ? 0 :
+        Math.Max(0, I("iLastSeizureDay") + 14 - VariableSingleton.SiegeDay);
+    public static int DailyImports
+    {
+        get
+        {
+            int normal = 100 - Blockade;
+            // Alternate 12 and 13 for contested seas so fourteen days yield exactly half.
+            return ImportPenaltyDays == 0 ? normal : (normal + ImportPenaltyDays % 2) / 2;
+        }
+    }
+
+    public enum Emergency { Levy, Seizure }
+    static string UsesKey(Emergency order) => order == Emergency.Levy ? "iEmergencyLevies" : "iGrainSeizures";
+    static string DayKey(Emergency order) => order == Emergency.Levy ? "iLastLevyDay" : "iLastSeizureDay";
+    public static int Uses(Emergency order) => I(UsesKey(order));
+    public static int LevyGold => (int)(PopulationAccounting.People * 50 * (Uses(Emergency.Levy)==0 ? 4 : 3) / 4000);
+    public static int RecoveredGrain => Grain * 3 / 5;
+
+    public static string Blocked(Emergency order)
+    {
+        bool levy = order == Emergency.Levy;
+        if (I("iFocus") != (levy ? 2 : 1))
+            return levy ? "Requires War Economy" : "Requires Mobilisation";
+        if (!VariableSingleton.HasSiegeStarted()) return "Available during the siege";
+        if (Uses(order) >= 2) return "Both orders used this siege";
+        int wait = I(DayKey(order)) + 30 - VariableSingleton.SiegeDay;
+        if (Uses(order) > 0 && wait > 0) return "Available in " + wait + (wait == 1 ? " day" : " days");
+        if (levy && LevyGold <= 0) return "No tax to collect";
+        if (levy && I("iMoney") > int.MaxValue - LevyGold) return "Treasury full";
+        if (!levy && RecoveredGrain <= 0) return "Too little market grain";
+        if (!levy && SharedProvisions.Stock(SharedProvisions.City) > int.MaxValue - RecoveredGrain) return "Granaries full";
+        return null;
+    }
+
+    public static string Effects(Emergency order)
+    {
+        if (order == Emergency.Levy)
+            return "+" + LevyGold.ToString("N0") + " gold" + (Uses(order)>0 ? "  (second levy, −25%)" : "") +
+                "\nNoble support −10   ·   Clergy support −5   ·   Public morale −3";
+        return Grain.ToString("N0") + " market grain seized\n+" + RecoveredGrain.ToString("N0") +
+            " provisions   ·   " + (Grain-RecoveredGrain).ToString("N0") +
+            " lost\nNoble support −20   ·   Grain imports halved for 14 days";
+    }
+
+    public static bool CarryOut(Emergency order, out string report)
+    {
+        report = Blocked(order);
+        if (report != null) return false;
+        report = Effects(order);
+        if (order == Emergency.Levy)
+        {
+            VariableSingleton.ChangeInt("iMoney", LevyGold);
+            VariableSingleton.ChangePercentFloat("fNobleRep", -.10f);
+            VariableSingleton.ChangePercentFloat("fPriestRep", -.05f);
+            VariableSingleton.ChangePercentFloat("fPeopleRep", -.03f);
+        }
+        else
+        {
+            SharedProvisions.Add(SharedProvisions.City, RecoveredGrain);
+            SetGrain(0);
+            VariableSingleton.ChangePercentFloat("fNobleRep", -.20f);
+        }
+        Set(UsesKey(order), Uses(order)+1);
+        Set(DayKey(order), VariableSingleton.SiegeDay);
+        return true;
+    }
     public static int GrainUnitPrice => VariableSingleton.HasSiegeStarted() ? 10 : PreparationPrice(Grain);
 
     static int PreparationPrice(int remaining) => 5 - Math.Min(3, Math.Max(0, (remaining - 1) / 1250));

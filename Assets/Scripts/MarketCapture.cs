@@ -139,6 +139,54 @@ public sealed class MarketCapture : MonoBehaviour
             var fill=Desk().transform.Find("Blockade rim/Blockade track/Blockade fill") as RectTransform;
             Check(fill!=null && fill.anchorMax.x==.5f && SiegeTreasury.DailyImports==50,suffix+" half blockade matches daily imports");
             yield return Capture("siege-market-"+suffix);
+            bool levy=size.x==1600;
+            var order=levy?SiegeTreasury.Emergency.Levy:SiegeTreasury.Emergency.Seizure;
+            VariableSingleton.SetInt("iFocus",levy?2:1);
+            VariableSingleton.SetInt("iPopulation",100000);
+            Check(SiegeTreasury.Blocked(levy?SiegeTreasury.Emergency.Seizure:SiegeTreasury.Emergency.Levy)!=null,"wrong focus blocked");
+            int money=CouncilActions.Int("iMoney"),stock=SiegeTreasury.Grain;
+            double stores=SharedProvisions.Stock(SharedProvisions.City);
+            float health=VariableSingleton.GetFloatVariable("fHealth");
+            var support=Enumerable.Range(0,4).Select(ImperialAudiences.Support).ToArray();
+            council.TreasuryAndGranaries();yield return null;
+            GameObject.Find("Special actions").GetComponent<Button>().onClick.Invoke();yield return null;
+            var choice=GameObject.Find(levy?"Emergency tax levy":"Seize the grain").GetComponent<Button>();
+            Check(choice.interactable,"eligible decision available");
+            choice.onClick.Invoke();yield return null;
+            var confirm=GameObject.Find("Confirm emergency order").GetComponent<Button>();
+            Check(confirm.GetComponent<TurnActionButton>()!=null && SiegeTreasury.Uses(order)==0,"review before end-turn commitment");
+            yield return Capture("emergency-"+suffix);
+            confirm.onClick.Invoke();confirm.onClick.Invoke();yield return null;
+            Check(GameObject.Find("Completed order")!=null && SiegeTreasury.Uses(order)==1 && health==VariableSingleton.GetFloatVariable("fHealth"),"ends council once without vitality loss");
+            Check(CouncilActions.Int("iMoney")==money+(levy?5000:0) && SiegeTreasury.Grain==(levy?stock:0)
+                && SharedProvisions.Stock(SharedProvisions.City)==stores+(levy?0:stock*3/5),"exact emergency receipts");
+            int[] penalties=levy?new[]{0,3,10,5}:new[]{0,0,20,0};
+            Check(Enumerable.Range(0,4).All(j=>Mathf.Abs(support[j]-ImperialAudiences.Support(j)-penalties[j])<.001f),"only intended factions affected");
+            Check(SaveGames.Load(VariableSingleton.SavePath,out string loadError) && SiegeTreasury.Uses(order)==1 && !SiegeTreasury.CarryOut(order,out _),"saved cooldown blocks repetition "+loadError);
+            var after=VariableSingleton.Instance.CaptureState();
+            int start=after.turn;
+            if(!levy){
+                VariableSingleton.SetInt("iShips",NavalState.EnemyShips);
+                after=VariableSingleton.Instance.CaptureState();
+                int total=0;
+                for(int day=0;day<14;day++){
+                    after.turn=start+day;VariableSingleton.Instance.RestoreValidated(after);
+                    total+=SiegeTreasury.DailyImports;
+                }
+                after.turn=start+14;VariableSingleton.Instance.RestoreValidated(after);
+                Check(total==175 && SiegeTreasury.DailyImports==25,"14 contested days halve arrivals then recover");
+            }
+            after.turn=start+29;VariableSingleton.Instance.RestoreValidated(after);
+            SiegeTreasury.Replenish(30,50);
+            Check(SiegeTreasury.Blocked(order)!=null,"day 29 locked");
+            after.turn=start+30;VariableSingleton.Instance.RestoreValidated(after);
+            SiegeTreasury.Replenish(30,50);
+            Check((!levy||SiegeTreasury.LevyGold==3750) && SiegeTreasury.CarryOut(order,out _),"second order after thirty days");
+            after=VariableSingleton.Instance.CaptureState();after.turn+=30;VariableSingleton.Instance.RestoreValidated(after);
+            SiegeTreasury.Replenish(30,50);
+            Check(!SiegeTreasury.CarryOut(order,out _),"third use rejected");
+            FindObjectOfType<RestUI>().gameObject.SetActive(false);
+            FindObjectOfType<ManagerUI>(true).gameObject.SetActive(true);
             council.Hide();
         }
     }
