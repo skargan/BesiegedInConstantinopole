@@ -1,5 +1,7 @@
 """V51 campaign balance survey. See Documentation/BALANCE-RUNS.md."""
 import argparse
+import hashlib
+import re
 import base64
 from collections import Counter, defaultdict
 from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
@@ -16,7 +18,22 @@ import headless as h
 
 PANEL = Path(__file__).with_name("balance")/"balance-20-v1.json"
 FOCUSES = ["Fortifications and Artillery","Mobilisation","War Economy","Faith and Unity","Diplomacy and Spycraft"]
-POLICIES = ["baseline", "focus-aware", "historian"]
+POLICIES = ["baseline", "focus-aware", "historian", "machiavelli"]
+STRATEGIES = ("control","reserve","granary","envoys")
+
+def ending_id(cause):
+    for text,key in (("The Ottoman host breaks","final-stand-win"),
+                     ("The last defenders lose","final-stand-loss"),
+                     ("The people have lost faith","popular-support"),
+                     ("Assassinated by poison","poison"),
+                     ("The Ottoman field army has been destroyed","field-victory"),
+                     ("After 240 days","siege-lifted")):
+        if (cause or "").startswith(text):return key
+    return re.sub("[^a-z]+","-", (cause or "unknown").split(".")[0].lower()).strip("-") or "unknown"
+
+def fingerprint(obj):
+    return hashlib.sha256(json.dumps(obj,sort_keys=True).encode()).hexdigest()
+
 
 def read(path):
     return json.loads(path.read_text(encoding="utf-8-sig"))
@@ -44,6 +61,8 @@ def matrix(args):
     focuses=range(5) if args.focus is None else [args.focus]
     cases=[dict(seed=s,focus=f,route=args.route,difficulty="Normal",policy=args.policy)
            for s in seeds for f in focuses]
+    if args.policy=="machiavelli":
+        cases=[dict(c,strategy=v) for c in cases for v in STRATEGIES]
     for i,c in enumerate(cases,1):c["run"]=f"{i:03}"
     return dict(type="batch",format=1,panel=panel,master_seed=args.master_seed,seeds=seeds,cases=cases)
 
@@ -52,6 +71,7 @@ def records(folder,case,result):
     for row in h.rows(folder/"trace.csv"):
         if row["kind"] not in ("turn","start"):
             actions[int(row["turn"])].append([row["node"],row["kind"],row["detail"]])
+    ordered=list(actions.values())
     samples=folder/"samples.jsonl"
     raw=[]
     if samples.exists():
@@ -71,15 +91,19 @@ def records(folder,case,result):
         status="failed"
         issues.append(dict(issue="settings-or-final-state",actual_focus=actual,actual_route=route))
     yield dict(type="run",**case,actual_focus=actual,actual_route=route,
-               difficulty_evidence="V51 Normal start handler; sole enabled difficulty")
+               difficulty_evidence="Normal start handler; sole enabled difficulty")
     stats={}
     zeros=set()
+    hunger=None
+    tech=set()
     opportunities=Counter(action[2].rsplit(" ",1)[-1] for turn in actions.values() for action in turn if action[1]=="focus-option")
     for sample in raw:
         for change in sample["changes"]:
             if change["value"]=="":stats.pop(change["field"],None)
             else:stats[change["field"]]=change["value"]
+        tech.update(k for k in stats if k.startswith("bTech") and stats[k]=="true")
         if sample["siege"]:
+            if hunger is None and int(stats.get("iHungerDays",0))>0:hunger=sample["siegeDay"]
             zeros.update(k for k in ("iMoney","iProvisions","iMaterials","iInfantry","iArchers") if int(stats.get(k,0))==0)
         yield dict(type="terminal-state" if sample["id"]=="final" else "turn",
                    run=case["run"],**sample,actions=actions.pop(sample["turn"],[]))
@@ -92,24 +116,52 @@ def records(folder,case,result):
         won=final["won"] or any((cause or "").startswith(v) for v in (
             "The Ottoman field army has been destroyed.", "After 240 days, the Ottoman siege collapses."))
     yield dict(type="end",run=case["run"],status=status,issues=issues,cause=cause,won=won,
+               ending_id=ending_id(cause),first_hunger=hunger,technologies=sorted(tech),
+               orders=Counter(a[2].split(" / ")[0] for group in ordered for a in group if a[1]=="action"),
                preparation_turns=sum(not s["siege"] for s in turns),turns=len(turns),
                reached_siege=any(s["siege"] for s in turns),siege_days=final["siegeDay"] if final else None,
                focus_opportunities=opportunities,last_turn=raw[-1]["turn"] if raw else None,zero_resources=sorted(zeros),
                final_stats={k:int(stats.get(k,0)) for k in ("iMoney","iProvisions","iInfantry","iArchers","iShips")},
                elapsed=result["elapsed"],cpu_seconds=result.get("cpu_seconds"),peak_bytes=result.get("peak_bytes"))
 
+def strategies(header,footers):
+    cases=header["cases"]
+    if "strategy" not in cases[0]:return []
+    paired=defaultdict(dict)
+    for c in cases:
+        e=footers.get(c["run"])
+        if e and e["status"]=="passed":paired[c["seed"],c["focus"]][c["strategy"]]=e
+    rows=[]
+    planned=set(c["strategy"] for c in cases)
+    for name in STRATEGIES:
+        if name not in planned:continue
+        pairs=[(g["control"],g[name]) for g in paired.values() if set(g)==planned]
+        if not pairs:continue
+        changes=[dict(run=b["run"],control=a["run"],wins=int(b["won"])-int(a["won"]),
+                      days=b["siege_days"]-a["siege_days"],gold=b["final_stats"]["iMoney"]-a["final_stats"]["iMoney"],
+                      orders=b["orders"],won=b["won"]) for a,b in pairs]
+        rows.append(dict(strategy=name,matched=len(pairs),wins=sum(b["won"] for a,b in pairs),
+                         median_days=statistics.median(c["days"] for c in changes),
+                         median_winning_days=statistics.median([b["siege_days"] for a,b in pairs if b["won"]]) if any(b["won"] for a,b in pairs) else None,
+                         technology_campaigns=Counter(t for a,b in pairs for t in b["technologies"]),
+                         outliers=sorted(changes,key=lambda c:(c["wins"],-c["days"] if c["won"] else c["days"],c["gold"]),reverse=True)[:5]))
+    return sorted(rows,key=lambda x:(-x["wins"],x["median_winning_days"] if x["wins"] else -x["median_days"]))
+
+def match_key(c):
+    return (c["seed"],c["strategy"]) if "strategy" in c else c["seed"]
+
 def summary(header,footers,elapsed):
     by=defaultdict(dict)
     for c in header["cases"]:
         e=footers.get(c["run"])
-        if e and e["status"]=="passed":by[c["focus"]][c["seed"]]=e
+        if e and e["status"]=="passed":by[c["focus"]][match_key(c)]=e
     groups={}
     for f in sorted(set(c["focus"] for c in header["cases"])):
         es=list(by[f].values())
         siege=[e for e in es if e["reached_siege"]]
         wins=sum(e["won"] for e in es)
         groups[FOCUSES[f]]=dict(completed=len(es),wins=wins,win_rate=f"{wins}/{len(es)}" + (f" ({wins/len(es):.0%})" if es else ""),
-            missing=[c["seed"] for c in header["cases"] if c["focus"]==f and c["seed"] not in by[f]],
+            missing=[match_key(c) for c in header["cases"] if c["focus"]==f and match_key(c) not in by[f]],
             focus_opportunities=sum((Counter(e.get("focus_opportunities",{})) for e in es),Counter()),
             endings=Counter(e["cause"] for e in es),reached_siege=len(siege),
             median_siege_days=statistics.median([e["siege_days"] for e in siege]) if siege else None,
@@ -121,7 +173,7 @@ def summary(header,footers,elapsed):
         pairs.append(dict(focuses=[a,b],eligible=len(common),different_winners=[s for s in common if by[a][s]["won"]!=by[b][s]["won"]],
                           both_reached_siege=len(days),median_paired_days=statistics.median(days) if days else None))
     total=sum(e["turns"] for e in footers.values() if e["status"]=="passed")
-    return dict(type="summary",groups=groups,paired=pairs,status=Counter(e["status"] for e in footers.values()),
+    return dict(type="summary",groups=groups,strategies=strategies(header,footers),paired=pairs,status=Counter(e["status"] for e in footers.values()),
                 turns_per_second=round(total/elapsed,3) if elapsed else None,
                 campaigns_per_hour=round(3600*sum(e["status"]=="passed" for e in footers.values())/elapsed,2) if elapsed else None,
                 peak_individual_worker_bytes=max((e.get("peak_bytes") or 0 for e in footers.values()),default=0),
@@ -145,7 +197,7 @@ def report(batch,header,elapsed):
 def execute(batch,player,key,case,mode,preset=None,fixture="",decisions=None):
     attempt=case["run"]+"-"+uuid.uuid4().hex[:8]
     spec=h.spec(case["seed"],focus=case["focus"],route=case["route"],fixture=fixture)
-    spec.update(mode=mode,prefer_focus=case["policy"] in ("focus-aware","historian"),historian=case["policy"]=="historian")
+    spec.update(mode=mode,prefer_focus=case["policy"] in ("focus-aware","historian","machiavelli"),historian=case["policy"] in ("historian","machiavelli"),strategy=case.get("strategy","control"))
     if decisions:spec["decision_script"]=str(decisions)
     with lock(h.BASE/("balance-slot-"+str(read(player/"verified.json")["worker"])+".lock")):
         result=h.run_case(player,key,batch,spec,attempt,preset)
@@ -219,7 +271,10 @@ def new_batch(label):
 
 def run_batch(batch,header,workers,resume=False):
     with lock(batch/"batch.lock"):
-        players,identity,cold=player_set("light",workers)
+        mode=header.get("mode","light")
+        players,identity,cold=player_set(mode,workers)
+        header.update(build=h.BUILD.name,workers=workers,build_hash=fingerprint(identity["base_files"]),
+                      policy_hash=fingerprint({k:identity["harness"][k] for k in ("Historian.cs","TwentyCampaignProbe.cs")}))
         revision=dict(build_files=identity["base_files"],tester=identity["harness"])
         if resume and revision!=header["revision"]:raise ValueError("Build or tester differs")
         header["revision"]=revision
@@ -247,7 +302,7 @@ def run_batch(batch,header,workers,resume=False):
                     preset=batch/("preset-"+str(c["focus"])+".json") if c["route"]=="siege" else None
                     if preset and h.digest(preset)!=header["preset_hashes"][str(c["focus"])]:
                         raise ValueError("Preparation preset differs from manifest")
-                    future=pool.submit(execute,batch,*players[slot],c,"light",preset)
+                    future=pool.submit(execute,batch,*players[slot],c,mode,preset)
                     active[future]=slot
                 if not active:break
                 done,_=wait(active,return_when=FIRST_COMPLETED)
@@ -282,12 +337,13 @@ def run_batch(batch,header,workers,resume=False):
             return 0
         return 1
 
-def replay(path,run):
+def replay(path,run,full=False):
     stream=lines(path)
     header=next(stream)
     case=next(c for c in header["cases"] if c["run"]==run)
     batch=new_batch("balance-replay")
-    players,identity,_=player_set("light",1)
+    mode="reference" if full else header.get("mode","light")
+    players,identity,_=player_set(mode,1)
     if header["revision"]!=dict(build_files=identity["base_files"],tester=identity["harness"]):
         raise ValueError("Original build or tester differs")
     preset=path.parent/("preset-"+str(case["focus"])+".json") if case["route"]=="siege" else None
@@ -300,18 +356,21 @@ def replay(path,run):
                 if kind in ("choice-id","preparation"):
                     encoded=base64.b64encode(value.encode()).decode()
                     print(record["turn"],kind,node,encoded,sep="\t",file=out)
-    footer,_=execute(batch,*players[0],case,"light",preset,decisions=script)
+    footer,_=execute(batch,*players[0],case,mode,preset,decisions=script)
     diff=compare(expected,lines(batch/(run+".part")))
     h.save(batch/"comparison.json",dict(run=run,difference=diff))
     print(batch,diff or "Exact trace match")
     return int(bool(diff) or footer["status"]!="passed")
 
-def verify():
+def verify(smoke=False):
     batch=new_batch("balance-verify")
     print(batch,flush=True)
     full,identity,cold=player_set("reference",1)
-    light,_,cold2=player_set("light",2)
-    result=dict(preparation_seconds=cold+cold2,checks=[])
+    workers=4 if smoke else 2
+    mode="light" if identity["base_files"][h.DATA+"/Managed/Assembly-CSharp.dll"]==h.V51_DLL else "reference"
+    light,_,cold2=player_set(mode,workers)
+    result=dict(preparation_seconds=cold+cold2,checks=[],comparison_mode=mode,
+                build_hash=fingerprint(identity["base_files"]),tester=fingerprint(identity["harness"]))
     def record(label,**kw):
         result["checks"].append(dict(label=label,**kw))
         h.save(batch/"verification.json",result)
@@ -323,47 +382,62 @@ def verify():
         return d,footer,raw
     def case(seed,focus,route="normal",policy="baseline"):
         return dict(run="001",seed=seed,focus=focus,route=route,difficulty="Normal",policy=policy)
+    if smoke:
+        with lock(h.BASE/"balance-slot-0.lock"):
+            tour=h.run_case(*full[0],batch,dict(h.spec(1,fixture="tour"),mode="reference"),"t")
+        record("tour-and-archive",status=tour["status"],issues=tour["issues"])
+        if tour["status"]!="passed":return 1
     for fixture in ("invalid-resource","stall"):
-        _,_,r=test(fixture,case(4530,0),"light",light[0],fixture=fixture)
+        _,_,r=test(fixture,case(4530,0),mode,light[0],fixture=fixture)
         record(fixture,detected=r.get("expected_detected",False),elapsed=r["elapsed"])
         if not r.get("expected_detected"):return 1
     scenarios=[case(4530,0),case(4531,2,"siege","focus-aware")]
-    presets=[None,None]
+    if smoke:
+        scenarios.extend([case(1,0,"siege"),case(4530,1,"normal","historian")])
+    presets=[None]*workers
     refs=[]
     for i,c in enumerate(scenarios):
-        if i:
+        if c["route"]=="siege":
             # Use a genuine preparation export with its actual focus. Never invent siege state.
             presets[i]=next(refs[0].glob("*/Saves/preparation-preset-v1.json"))
             c["focus"]=next(v["value"] for v in read(presets[i])["ints"] if v["key"]=="iFocus")
         d,f,_=test("reference-"+str(i),c,"reference",full[0],presets[i])
         record("reference-"+str(i),status=f["status"],turns=f["turns"],elapsed=f["elapsed"])
         if f["status"]!="passed":return 1
+        if i==2 and f["turns"]<30:
+            record("long-siege",status="too short")
+            return 1
         refs.append(d)
     def checked(i,label,slot):
-        d,f,_=test(label,scenarios[i],"light",light[slot],presets[i])
+        d,f,_=test(label,scenarios[i],mode,light[slot],presets[i])
         diff=compare(lines(refs[i]/"001.part"),lines(d/"001.part"))
         return dict(status=f["status"],difference=diff,turns=f["turns"],elapsed=f["elapsed"],
                     peak_bytes=f["peak_bytes"],output_bytes=(d/"001.part").stat().st_size)
     started=time.monotonic()
-    for i in (1,0):
+    for i in reversed(range(workers)):
         evidence=checked(i,"serial-"+str(i),0)
         record("serial-"+str(i),**evidence)
         if evidence["difference"] or evidence["status"]!="passed":return 1
     result["serial_seconds"]=time.monotonic()-started
     started=time.monotonic()
-    with ThreadPoolExecutor(2) as pool:
-        futures=[pool.submit(checked,i,"parallel-"+str(i),i) for i in (0,1)]
+    with ThreadPoolExecutor(workers) as pool:
+        futures=[pool.submit(checked,i,"parallel-"+str(i),i) for i in range(workers)]
         for i,future in enumerate(futures):
             evidence=future.result()
             record("parallel-"+str(i),**evidence)
             if evidence["difference"] or evidence["status"]!="passed":return 1
+    result["passed"]=True
     result["parallel_seconds"]=time.monotonic()-started
     h.save(batch/"verification.json",result)
     return 0
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command",choices=["preview","run","resume","stop","verify"],nargs="?",default="preview")
+    parser.add_argument("command",choices=["preview","run","resume","stop","verify","smoke","smoketest","compare"],type=str.lower,nargs="?",default="preview")
+    parser.add_argument("--build",type=Path)
+    parser.add_argument("--reference",action="store_true")
+    parser.add_argument("--reports",type=Path,nargs=2)
+    parser.add_argument("--out",type=Path)
     parser.add_argument("--batch",type=Path)
     parser.add_argument("--replay",type=Path)
     parser.add_argument("--run",dest="number",type=int)
@@ -372,14 +446,21 @@ def main():
     parser.add_argument("--focus",type=int,choices=range(5))
     parser.add_argument("--route",choices=["normal","siege"],default="normal")
     parser.add_argument("--difficulty",choices=["Normal"],default="Normal")
-    parser.add_argument("--policy",choices=POLICIES,default="baseline")
-    parser.add_argument("--workers",type=int,choices=[1,2],default=1)
+    parser.add_argument("--policy",type=str.lower,choices=POLICIES,default="baseline")
+    parser.add_argument("--workers",type=int,choices=range(1,5),default=1)
     parser.add_argument("--presets",type=Path,help="Directory containing focus-0.json through focus-4.json as needed")
     args=parser.parse_args()
+    if args.command=="compare":
+        from compare_versions import compare_reports
+        if not args.reports:parser.error("--reports OLD NEW required")
+        return compare_reports(*args.reports,args.out)
+    if args.build:
+        h.BUILD=args.build.resolve()
+        if not (h.BUILD/h.EXE).is_file() or h.BUILD in h.BASE.parents or h.BUILD==h.BASE:parser.error("Supply a player directory")
     if args.replay:
         if args.number is None:parser.error("--replay requires --run")
-        return replay(args.replay.resolve(),f"{args.number:03}")
-    if args.command=="verify":return verify()
+        return replay(args.replay.resolve(),f"{args.number:03}",args.reference)
+    if args.command in ("verify","smoke","smoketest"):return verify(args.command!="verify")
     if args.command in ("stop","resume"):
         if not args.batch or not (args.batch/"manifest.json").is_file():parser.error("Supply existing --batch directory")
         if args.command=="stop":
@@ -388,12 +469,13 @@ def main():
         return run_batch(args.batch.resolve(),read(args.batch/"manifest.json"),args.workers,True)
     header=matrix(args)
     if args.command=="preview":
-        for c in header["cases"]:print(c["run"],c["seed"],FOCUSES[c["focus"]],c["route"],c["policy"])
+        for c in header["cases"]:print(c["run"],c["seed"],FOCUSES[c["focus"]],c["route"],c["policy"],c.get("strategy",""))
         print(len(header["cases"]),"campaigns")
         return 0
     batch=(args.batch.resolve() if args.batch else new_batch("balance"))
     if args.batch:batch.mkdir(parents=True,exist_ok=False)
     print(batch,flush=True)
+    header["mode"]="reference" if args.reference or h.digest(h.BUILD/h.DATA/"Managed/Assembly-CSharp.dll")!=h.V51_DLL else "light"
     header["preset_hashes"]={}
     if args.route=="siege":
         if not args.presets:parser.error("Siege route requires --presets")

@@ -6,6 +6,7 @@ using Yarn.Unity;
 
 namespace AgainstFateQA {
 public partial class TwentyCampaignProbe {
+    readonly string strategy=Arg("-strategy","control");
     bool Historian => Survey && Args.Contains("-historian");
     static readonly string[] Projects = {
         "story2","story6","story8","story10","story19","story14","prepIntelligence",
@@ -110,7 +111,7 @@ public partial class TwentyCampaignProbe {
         float vitality=VariableSingleton.GetFloatVariable("fHealth");
         if(vitality>.2f) {
             if(!siege)Stock("iProvisions",Math.Min(need*150,I("iProvisions")+Math.Max(0,SiegeTreasury.Grain-3750)),25000);
-            else if(I("iProvisions")<need*25)Stock("iProvisions",need*35,2000);
+            else if(I("iProvisions")<need*(strategy=="granary"?55:25))Stock("iProvisions",need*(strategy=="granary"?75:35),2000);
             if(I("iMaterials")<80)Stock("iMaterials",120,4000);
         }
         int days=I("iProvisions")/need;
@@ -118,7 +119,7 @@ public partial class TwentyCampaignProbe {
         if(VariableSingleton.GetFloatVariable("fHealth")>.55f) {
             string report;
             var wall=VariableSingleton.Instance.EnduringWall;
-            if(siege && wall.GetHealth()<.8f) {
+            if(siege && wall.GetHealth()<(strategy=="reserve"?.35f:.8f)) {
                 string key="f"+wall.GetCodeName();
                 var plan=WallRepairRules.Preview(key,TechnologySystem.WallRepairEngineerCap);
                 if(plan.CanRepair && WallRepairRules.TryRepair(key,plan.Engineers,out report)) {
@@ -134,10 +135,10 @@ public partial class TwentyCampaignProbe {
             if(I("iSecrets")>=2)foreach(string tech in Discoveries) {
                 int index=Array.FindIndex(TechnologySystem.All,t=>t.Key=="bTech"+tech);
                 if(index>=0 && TechnologySystem.Unlock(index,out report)) {
-                    Major(manager,"research",report);return;
+                    Major(manager,"research",tech+" / "+report);return;
                 }
             }
-            if(siege && I("iMoney")>=5000 && (days<25 || VariableSingleton.CompletedSiegeDays%4==0)
+            if(siege && I("iMoney")>=5000 && (days<25 || VariableSingleton.CompletedSiegeDays%(strategy=="envoys"?1:4)==0)
                 && Relief(days,out report)) {
                 Major(manager,"relief",report);return;
             }

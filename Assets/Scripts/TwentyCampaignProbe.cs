@@ -88,6 +88,9 @@ public partial class TwentyCampaignProbe:MonoBehaviour
         for(run=diagnostic?18:0;run<(diagnostic?19:count);run++){
             group=run/2;seed=460000+run;policy=new System.Random(seed);fatal="";node="";seenNodes.Clear();runIssues.Clear();lastTurn=-1;still=turnActions=assaults=choices=events=saveChecks=0;lastState="";ourLoss=enemyLoss=0;
             if(Batch){group=selectedPolicy;seed=checked(firstSeed+run);policy=new System.Random(seed);UnityEngine.Random.InitState(seed);SeedDialogue(seed);}
+#if AF_BALANCE
+            if(Batch && fixture=="tour"){yield return SmokeTour();yield break;}
+#endif
             if(Batch && route=="siege") {
                 if(!VariableSingleton.HasPreparationPreset) { Issue("missing-preset",route);Application.Quit(2);yield break; }
                 SaveMenu.StartSiegeCampaign(false);

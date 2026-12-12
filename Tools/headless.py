@@ -17,6 +17,7 @@ BUILD = ROOT / "Builds/Version-51"
 BASE = ROOT / "output/h51"
 EXE = "Saving Constantinople.exe"
 DATA = "Saving Constantinople_Data"
+V51_DLL = "332b8332d8de5ce03dd1d08abe03207f96faad69333092dd676b8e472ad8f679"
 PROBES = ["TwentyCampaignProbe.cs", "HeadlessAssaultChecks.cs"]
 UNITY = Path(os.environ.get("UNITY_EDITOR_DATA", "C:/Program Files/Unity/Hub/Editor/2022.3.15f1/Editor/Data"))
 
@@ -41,11 +42,11 @@ def prepare(balance=None, worker=0, manifest=None):
                    p.relative_to(BUILD).parts[0] != "Saves")
     manifest = manifest or {p.relative_to(BUILD).as_posix(): digest(p) for p in files}
     sources = [ROOT / "Assets/Scripts" / name for name in PROBES]
-    identity = {"version": 51, "base_files": manifest, "harness": {
+    identity = {"version": BUILD.name, "base_files": manifest, "harness": {
         p.name: digest(p) for p in [*sources, Path(__file__).resolve()]}}
     if balance:
         extra = ROOT/"Tools/balance"
-        sources.extend([extra/"BalanceTrace.cs", extra/"Historian.cs"])
+        sources.extend([extra/"BalanceTrace.cs", extra/"Historian.cs", extra/"Smoke.cs"])
         identity.update(mode=balance,worker=worker)
         for path in [*extra.glob("*.cs"),ROOT/"Tools/balance.py"]:
             identity["harness"][path.name]=digest(path)
@@ -75,7 +76,7 @@ def prepare(balance=None, worker=0, manifest=None):
     managed = data / "Managed"
     if balance=="light":
         original=managed/"Assembly-CSharp.dll"
-        if digest(original)!="332b8332d8de5ce03dd1d08abe03207f96faad69333092dd676b8e472ad8f679":
+        if digest(original)!=V51_DLL:
             raise ValueError("Checkpoint adapter requires the reviewed V51 assembly")
         mono=UNITY/"MonoBleedingEdge"
         cecil=next((mono/"lib/mono/gac/Mono.Cecil").glob("0.11.*/Mono.Cecil.dll"))
@@ -154,10 +155,12 @@ def run_case(player, key, session, spec, tag, preset=None):
     if spec.get("mode"):
         args.append("-balance-trace")
         if spec["mode"]=="light":args.append("-balance-light")
-        if spec.get("historian"):args.append("-historian")
+        if spec.get("historian"):args.extend(["-historian","-strategy",spec.get("strategy","control")])
         if spec.get("prefer_focus"):args.append("-prefer-focus")
     if spec.get("fixture"):
         args.extend(["-fixture",spec["fixture"]])
+    if spec.get("fixture")=="tour" and digest(player/DATA/"Managed/Assembly-CSharp.dll")==V51_DLL:
+        args.extend(["-details","8"])
     started=time.monotonic()
     proc=subprocess.Popen(args,cwd=player,creationflags=getattr(subprocess,"CREATE_NO_WINDOW",0))
     status="failed"
@@ -193,6 +196,8 @@ def run_case(player, key, session, spec, tag, preset=None):
     if status=="failed" and complete and proc.returncode==0 and not issues:
         if spec["suite"]=="assault" or result_rows[0]["end"].startswith("campaign ended"):
             status="passed"
+    if spec.get("fixture")=="tour" and status=="failed" and proc.returncode==0 and not issues and (folder/"tour.ok").is_file():
+        status="passed"
     trace=rows(folder/"trace.csv")
     result=dict(tag=tag,status=status,exit=proc.returncode,elapsed=round(time.monotonic()-started,2),
                 cpu_seconds=cpu_seconds(proc), peak_bytes=peak, issues=issues, last_action=trace[-1] if trace else None,case=spec)

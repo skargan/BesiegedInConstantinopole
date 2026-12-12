@@ -4,6 +4,8 @@
 
 ## 0. Current Snapshot
 
+12 December 2026 — [Campaign QA](Documentation/BALANCE-RUNS.md#smoketest-and-comparisons) now includes SmokeTest, Machiavelli, four isolated workers and strict cross-build comparisons. Use output/h51 for these private players only. Other build verification can use separate tools and output. No distribution or gameplay change.
+
 Development branch `main-current-november-2026` and GitHub release tag `v51` matched `8bed0ce21f6261e88f6764a440c7f795a25429d7` at takeover. Use the saving-constantinople-current checkout. Earlier November records below are historical. The desktop installation was not updated during this audit.
 
 The [Version 51 audit](Documentation/V51-AUDIT.md) covers the revised Imperial Council tour, verification, runner fixes and next steps. Unity 2022.3.15f1 editor activation remains outstanding here. Source compilation and private player tests passed. No new release. Historian v1 is now available in the private runner. Validate it on fresh seeds before changing difficulty.
@@ -131,6 +133,10 @@ For game releases, retain actual source revision, checks, package identity and p
 [Historical records](ARCHIVE.md) preserve earlier versions. Stale PROJECT_STATUS Version32 is not the current release.
 
 ## 10. Current Handover
+
+12 December — SmokeTest passed in output/h51/verify-820c7d. V51 has eight guide details and the source rebuild nine. Include the Yarn source generator in external builds to register dialogue commands. One 82-turn reference campaign matched across these builds (output/candidate51.json). This was a managed rebuild using V51 assets, not an editor export.
+
+Machiavelli matched 993 turns on two and four workers in 33.23 and 18.89 seconds respectively, excluding preparation (output/parallel51.json). Normal, Mobilisation, seeds 3119 and 8039, all four strategies. Case 008 won four days earlier with 55,591 more gold than its control. Full-save replay matched. Two held-out seeds 8191 and 9409 showed no outcome change or comparable gold gain. Do not tune from this sample. Next expand to all focuses and new seeds. Keep full-save comparisons for unreviewed assemblies.
 
 12 December — Historian v1 is an opt-in QA policy. See [running Historian](Documentation/BALANCE-RUNS.md#historian--version-51). Normal, 1452 start, all five focuses and seeds 4530, 4531, 921, 1453. All 20 finished in 92.52 seconds with two workers after setup. Ten final stand victories, eight final stand losses, one poisoning and one public support loss. Mean 133.5 days, median 152. Previous passive baseline recorded 0/20 wins and median 55 days. Hunger occurred in 4/20 versus 13/20. Opening median provisions 17,125 versus 6,000. Computed on the same release with different policies, so later random draws can diverge.
 

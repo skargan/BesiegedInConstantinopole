@@ -13,6 +13,7 @@ def campaigns(path):
             row = json.loads(line)
             if row["type"] == "run":
                 case = {k: row[k] for k in ("run", "seed", "focus", "route", "difficulty", "policy")}
+                case["strategy"]=row.get("strategy","")
                 state, actions = {}, Counter()
                 first_empty = first_hunger = None
                 off_schedule = 0
@@ -42,7 +43,7 @@ def campaigns(path):
                     if first_empty is None and int(state.get("iProvisions", 0)) == 0:
                         first_empty = day
             if row["type"] == "end":
-                case.update({k: row.get(k) for k in ("status", "won", "siege_days", "cause", "elapsed", "cpu_seconds", "peak_bytes")})
+                case.update({k: row.get(k) for k in ("ending_id", "status", "won", "siege_days", "cause", "elapsed", "cpu_seconds", "peak_bytes")})
                 case.update(row["final_stats"])
                 case.update(first_hunger=first_hunger, off_schedule=off_schedule,
                             first_zero_whole_food=first_empty, convoys=state.get("iWbw37ConvoyCount", 0),
