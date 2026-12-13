@@ -135,7 +135,7 @@ public partial class CampaignHUD : MonoBehaviour
             }
         }
 
-        else if (VariableSingleton.GetFloatVariable("fHealth") <= 0) reason = DailyLifeEvents.I("iLifeShahPoisonFatal")==1 ? "The Emperor dies after Shaherezade poisons his evening wine." : DailyLifeEvents.I("iCombatAssassinationFatal")==1 ? "Assassinated in the palace. The Emperor dies of wounds sustained fighting his attacker." : DailyLifeEvents.I("iLifePoisonEnding")==1 ? "Assassinated by poison. The Emperor dies after eating a poisoned loaf." : "The Emperor has died.";
+        else if (VariableSingleton.GetFloatVariable("fHealth") <= 0) reason = DailyLifeEvents.I("iMoatRescueFatal")==1 ? "The Emperor died with honour in the battle to save the prisoners at the moat." : DailyLifeEvents.I("iLifeShahPoisonFatal")==1 ? "The Emperor dies after Shaherezade poisons his evening wine." : DailyLifeEvents.I("iCombatAssassinationFatal")==1 ? "Assassinated in the palace. The Emperor dies of wounds sustained fighting his attacker." : DailyLifeEvents.I("iLifePoisonEnding")==1 ? "Assassinated by poison. The Emperor dies after eating a poisoned loaf." : "The Emperor has died.";
 
         else if (VariableSingleton.GetFloatVariable("fTroopRep") <= 0) reason = "Your army has lost the will to defend the city.";
 

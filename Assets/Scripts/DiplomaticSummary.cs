@@ -25,12 +25,16 @@ public static class DiplomaticSummary
         if(!IonianDiplomacy.IsCountry(country)){text.raycastTarget=true;text.gameObject.AddComponent<CampaignChoiceTooltip>().Hint=CountryDiplomacy.ChanceBreakdown(country);}text.gameObject.name="Court attitude text";
         var seal=CampaignHUD.Panel(sealSlot??row.transform,"Envoy standing",sealSlot==null?Vector2.zero:new Vector2(.11f,.11f),sealSlot==null?Vector2.one:new Vector2(.89f,.89f));
         var image=seal.GetComponent<Image>();
+        if(sealSlot!=null){
+            image.color=Color.clear;
+            image=CampaignHUD.Panel(seal.transform,"Envoy scroll",Vector2.one*.06f,Vector2.one*.94f).GetComponent<Image>();
+        }
         image.sprite=Resources.Load<Sprite>("UI/Diplomacy/envoy-seal");
         image.type=Image.Type.Simple;
         image.preserveAspect=true;
         image.color=CountryDiplomacy.EnvoyState(country)==CountryDiplomacy.EnvoyAssignment.None
             ? new Color(.54f,.56f,.59f,.78f) : Color.white;
-        image.raycastTarget=true;
+        image.raycastTarget=sealSlot==null;
         if(image.sprite==null){
             image.color=Color.clear;
             var fallback=CampaignHUD.Label(seal.transform,EnvoyLabel(country),Vector2.zero,Vector2.one,16);

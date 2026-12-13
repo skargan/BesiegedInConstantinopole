@@ -850,34 +850,57 @@ title: story23
 ===
 title: story24
 ---
-<b>The Prisoners at the Moat</b><br>“That is my brother.”<br>One of your archers is pointing to a man in a torn blue coat. As you watch, a Turkish guard strikes him across the shoulders. He picks up his basket and empties it into the moat.<br>Behind him come thousands more. Some were taken in the villages outside the City, others in the fighting. The first men are already on their way back for a second load of earth.<br>“My Emperor,” your commander says quietly, “if we let them go on, the Turks will walk dry-shod to the walls.”<br>The archer beside you is still watching the man in blue.
--> We have no choice. Order the archers to fire on our enslaved people. #cost:severe_army_morale_loss #reward:little_of_the_moat_filled
-    The order passes down the wall. It has to be given twice.<br>Within minutes the surviving prisoners have fled, leaving little more than a bank of loose earth in the moat. The archer beside you lays his bow against the parapet and sits down. No one asks him to stand.
+<b>The Ottomans Use Prisoners to Fill the Moat</b> <br> The moat protecting the Theodosian Walls is a serious issue for the Ottoman war machine and they have to deal with it before they can hope to breach the walls themselves. <br>Unfortunately, the Ottomans have managed to capture enough prisoners, primarily refugees from the countryside, some slaves and soldiers captured in the skirmishes to form a labour detachment a few thousand strong, which they are sending now towards the walls. <br> The Ottoman state is run with a whip and brutal discipline – even their elite Janissaries are slave-soldiers, so there is no mercy to be expected. Their plan is clear. The Turks are herding the prisoners towards the moat and will force them to fill it with earth or their own bodies, both options acceptable. <br> You hear your soldiers murmuring atop the walls – the archers anxiously play with arrows in their quivers, waiting for your orders. It is one thing to shoot at the invaders, but entirely another to shoot at your own countrymen, taken prisoner and forced to labour on the enemy’s behalf. Your siege commander turns to you. <br> “Emperor, we cannot let the moat be filled. God forgive us, but we need to order our archers to fire on the enslaved labourers. Otherwise we shall all soon be slaves. What are your orders?”
+-> We have no choice. Order the archers to fire indiscriminately, killing both Turks and our enslaved people. #cost:severe_army_morale_loss #reward:Ottoman_losses__minimal_filling
+    The order passes down the wall. It has to be given twice.<br>Turks and Romans fall together. The survivors flee, leaving little more than a bank of loose earth in the moat. When the order comes to cease fire, some of the archers are already sitting with their backs to the parapet, their faces in their hands.
     <<Change fTroopRep -0.15>>
+    <<RndChange iBazouks -800 -200>>
     <<RndChange fMoat -0.10 -0.05>>
--> Fire only at the Turkish guards. Spare the labourers. May God save their souls. #cost:part_of_the_moat_filled #reward:Ottoman_losses__slight_army_morale_gain
+-> Fire only at the Turkish guards. Spare the labourers. May God save their souls. #cost:moderate_filling #reward:Ottoman_losses__slight_army_morale_gain
     The guards fall in considerable numbers. A few prisoners break away and your men throw ropes down to them. Others keep carrying earth until the Turks sound the recall.<br>Part of the moat is filled. That evening the archers share their supper with the men they pulled up over the wall.
     <<Change fTroopRep 0.05>>
     <<RndChange iBazouks -800 -200>>
     <<RndChange fMoat -0.20 -0.10>>
--> Open the gates for the labourers to escape. Ignore the Ottoman works. #cost:heavy_moat_filling #reward:a_few_thousand_refugees__slight_army_morale_gain
+-> Open the gates for the labourers to escape. Ignore the Ottoman works. #cost:heavy_filling #reward:a_few_thousand_refugees__slight_army_morale_gain
     At first nobody moves. Then a man drops his basket and runs. In the confusion a few of the fugitives are shot before an Ottoman captain rides along the line, shouting at his men to stop.<br>You understand why as you watch the crowd pour through the gates. A few thousand more mouths to feed, and the same grain in your granaries.<br>Your soldiers cheer until they are hoarse. All the while the Ottoman work gangs tip cartload after cartload of earth into the moat.
     <<Change fTroopRep 0.05>>
     <<RndChange iPopulation 1000 3000>>
     <<RndChange fMoat -0.45 -0.30>>
--> An emperor cannot abandon his people. Sally out! #cost:riders_and_Emperor_at_risk
+-> An emperor cannot abandon his people. Sally out! <<if GetInt("iCavalry") >= 100>> #need:iCavalry:100 #cost:cavalry_losses__risk_of_death
     <<set $chance = dice(100)>>
-    <<if $chance <= 50>>
-    Your cavalry drives the guards away. The prisoners scatter across the fields, and the Ottoman work gangs abandon their carts. At the gate your captain counts his riders twice, then grins. Every man is back.
-    <<elseif $chance <= 80>>
-    The prisoners scatter as your riders break through the guards. By the time you regain the gate, dozens of saddles are empty. Across the moat the Turks have kept their carts moving. A long stretch lies buried under fresh earth.
-    <<RndChange iCavalry -90 -30>>
-    <<Change fMoat -0.3>>
+    <<if $chance <= 30>>
+    <b>The rescue succeeds</b><br>For a time the fighting is so close that you lose sight of the gate. Then the Turkish infantry gives way. Your riders hold the passage open until the last of the prisoners are through. The carts stand abandoned, still full of earth.<br>You ride home bleeding. From the walls to the harbour the bells are ringing, and the whole City rejoices.
+    <<RndChange iCavalry -80 -40>>
+    <<RndChange iBazouks -900 -300>>
+    <<RndChange iPopulation 1000 5000>>
+    <<RndChange fHealth -0.20 -0.01>>
+    <<Change fTroopRep 0.05>>
+    <<Change fPeopleRep 0.05>>
+    <<Change fPriestRep 0.05>>
+    <<Change fNobleRep 0.05>>
+    <<elseif $chance <= 60>>
+    <b>A partial rescue</b><br>Your cavalry breaks through the Turkish infantry and a great crowd of prisoners runs for the gates. The gap closes before you can reach the rest. Wounded and short of riders, you give the order to withdraw.<br>Work resumes at the moat. Inside the gates, families search the faces of the rescued. Every few moments you hear a cry of recognition.
+    <<RndChange iCavalry -90 -45>>
+    <<RndChange iBazouks -900 -300>>
+    <<RndChange iPopulation 1000 2000>>
+    <<RndChange fHealth -0.35 -0.05>>
+    <<RndChange fMoat -0.20 -0.10>>
+    <<Change fTroopRep 0.03>>
+    <<Change fPeopleRep 0.03>>
+    <<Change fPriestRep 0.03>>
+    <<Change fNobleRep 0.03>>
+    <<elseif $chance <= 90>>
+    <b>The rescue fails</b><br>The Turkish infantry closes ranks around the prisoners. Despite heavy losses, the ring holds. Your men bring you back wounded, with dozens of their comrades left on the field.<br>Not a single prisoner has made it to the gates. Even as the surgeons tend to you, you can hear the carts tipping earth into the moat.
+    <<RndChange iCavalry -80 -40>>
+    <<RndChange iBazouks -500 -250>>
+    <<RndChange fHealth -0.50 -0.10>>
+    <<RndChange fMoat -0.30 -0.15>>
     <<else>>
-    Your horse comes down hard. Two of your men drag you back through the gate, barely conscious. Many of the riders who followed you out are missing. By dusk the Turks have filled a long stretch of the moat.
-    <<RndChange iCavalry -90 -30>>
-    <<RndChange fHealth -0.5 -0.1>>
-    <<Change fMoat -0.3>>
+    <b>The Emperor falls in battle</b><br>Your standard goes down in the press of men. The riders who fight their way back to you find you on foot, still shielding a handful of prisoners. You fall before they can reach you.<br>That evening the herald reads the names of the fallen. He begins with yours.
+    <<ChangeFraction fHealth -1>>
+    <<endif>>
+    <<if GetFloat("fHealth") <= 0>>
+    <<SetInt iMoatRescueFatal 1>>
     <<endif>>
 -> Blessed be the martyrs in the fire. Let the holy flame take invader and captive alike. <<if GetBool("bTechGreekFire") and GetInt("iAmmunition") >= 10 and (GetInt("iFocus") == 3 or GetInt("iCommander") == 203)>> #locked:Requires_Greek_Fire,_10_ammunition_and_either_Faith_and_Unity_or_Gennadios_as_commander #cost:10_ammunition__heavy_vitality_loss #reward:moat_unharmed
     <<EventOutcomeArt story24Fire>>

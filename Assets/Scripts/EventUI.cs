@@ -79,7 +79,7 @@ public class EventUI : UIWindowFam
     }
     void MarkCalendarProgression()
     {
-        if(Node==ChurchCourt.ArrivalNode || (Node=="shah3" && DailyLifeEvents.I("iLifeShahPoisonFatal")==1))return;
+        if((Node=="story24" && VariableSingleton.GetFloatVariable("fHealth")<=0) || Node==ChurchCourt.ArrivalNode || (Node=="shah3" && DailyLifeEvents.I("iLifeShahPoisonFatal")==1))return;
         // Follow-up dialogue is still part of this decision; only the final report progresses time.
         if((PreparationCampaign.Followup(Node)??SupplyEconomy.PendingNode??PoliticalDemands.PendingNode??SultanGifts.PendingNode)!=null)return;
         CampaignHUD.Instance.MarkReportAdvance(VariableSingleton.HasSiegeStarted()?"Proceed to the Ottoman siege activity.":"Proceed to the next month.");
