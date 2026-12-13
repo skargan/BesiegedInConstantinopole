@@ -31,8 +31,8 @@ public sealed class CouncilChamberCapture : MonoBehaviour
         string before=State(),rng=JsonUtility.ToJson(UnityEngine.Random.state);var quote=manager.GetComponentInChildren<CouncilQuoteView>();string quoteId=quote.QuoteId;
         foreach(var size in new[]{new Vector2Int(1600,900),new Vector2Int(1280,720),new Vector2Int(1280,960)}){
             Screen.SetResolution(size.x,size.y,false);yield return new WaitForSecondsRealtime(.3f);Canvas.ForceUpdateCanvases();
-            var painting=(RectTransform)chamber.transform;Check(Mathf.Abs(painting.rect.width-painting.rect.height)<1,"painting keeps square proportions");
-            foreach(var g in chamber.transform.parent.GetComponentsInChildren<Graphic>())Check(!g.raycastTarget,"decoration cannot intercept clicks");
+            var painting=(RectTransform)chamber.transform;Check(Mathf.Abs(painting.rect.width-painting.rect.height*1341f/1173)<1,"painting keeps art proportions");
+            foreach(var g in chamber.transform.parent.GetComponentsInChildren<Graphic>())Check(!g.raycastTarget||g is CouncilArtwork,"decoration cannot intercept clicks");
             for(int i=0;i<2;i++){
                 var flame=(RectTransform)chamber.transform.Find("Candle effects/Anchored flame "+i);var point=i==0?chamber.settings.left:chamber.settings.right;
                 Check(Vector2.Distance(flame.anchorMin,point)<.0001f&&flame.anchoredPosition==Vector2.zero&&flame.pivot==new Vector2(.5f,0),"flame anchored to reference wick");
@@ -45,8 +45,8 @@ public sealed class CouncilChamberCapture : MonoBehaviour
             var haze=(RectTransform)chamber.transform.Find("Candle effects/Exterior window layers/Window haze 0");var hazeBefore=haze.anchorMin;
             yield return new WaitForSecondsRealtime(.5f);Check(chamber.IsStill||haze.anchorMin!=hazeBefore,"window haze moves when animation enabled");
             yield return Capture("chamber-motion-"+size.x+"x"+size.y);
-            float elapsed=chamber.Elapsed;manager.gameObject.SetActive(false);yield return new WaitForSecondsRealtime(.25f);Check(chamber.Elapsed==elapsed,"hidden chamber stops animation");
-            manager.gameObject.SetActive(true);yield return null;Check(chamber.Elapsed-elapsed<=.051f,"reopen has no time jump");Check(manager.GetComponentsInChildren<CouncilChamber>(true).Length==1,"no duplicate animation component");
+            council.Overview();yield return null;float elapsed=chamber.Elapsed;yield return new WaitForSecondsRealtime(.25f);Check(!chamber.isActiveAndEnabled&&chamber.Elapsed==elapsed,"hidden chamber stops animation");
+            council.ReturnToImperialCouncil();yield return null;Check(chamber.isActiveAndEnabled&&chamber.Elapsed-elapsed<=.051f,"reopen has no time jump");Check(manager.GetComponentsInChildren<CouncilChamber>(true).Length==1,"no duplicate animation component");
             chamber.ForceStill=true;yield return null;elapsed=chamber.Elapsed;yield return new WaitForSecondsRealtime(.15f);Check(chamber.Elapsed==elapsed,"reduced-motion frame stays still");yield return Capture("chamber-still-"+size.x);chamber.ForceStill=false;
         }
         var ship=chamber.GetComponentsInChildren<RawImage>(true).Single(i=>i.name=="Passing merchantman");Check(ship.texture!=null,"passing ship artwork loaded");
@@ -57,11 +57,12 @@ public sealed class CouncilChamberCapture : MonoBehaviour
         Check(CouncilChamber.ShipPoint(1).x>1&&CouncilChamber.ShipPoint(1).y>CouncilChamber.ShipPoint(0).y,"ship exits beyond frame and recedes");
         Screen.SetResolution(1600,900,false);yield return new WaitForSecondsRealtime(.3f);
         foreach(float time in new[]{0f,10f,22f,43.99f,44.01f,63.99f,64.01f}){elapsedField.SetValue(chamber,time);chamber.SendMessage("Render");if(time>44&&time<64)Check(!ship.enabled,"quiet interval has no visible reset");yield return Capture("layered-ship-"+time.ToString("F2").Replace('.', '-'));}
-        var cloud=chamber.transform.Find("Candle effects/Exterior window layers/Window haze 0").GetComponent<RawImage>();elapsedField.SetValue(chamber,41.999f);chamber.SendMessage("Render");float alphaBefore=cloud.color.a;elapsedField.SetValue(chamber,42.001f);chamber.SendMessage("Render");Check(alphaBefore<.00001f&&cloud.color.a<.00001f,"cloud reset occurs invisible");
+        var cloud=chamber.transform.Find("Candle effects/Exterior window layers/Window haze 0").GetComponent<RawImage>();elapsedField.SetValue(chamber,145.999f);chamber.SendMessage("Render");float alphaBefore=cloud.color.a;elapsedField.SetValue(chamber,146.001f);chamber.SendMessage("Render");Check(alphaBefore<.00001f&&cloud.color.a<.00001f,"cloud reset occurs invisible");
         Check(quote.QuoteId==quoteId,"quotation preserved through resize and reopen");Check(State()==before&&JsonUtility.ToJson(UnityEngine.Random.state)==rng,"decoration preserves campaign state and RNG");
         chamber.EffectsAvailable=false;chamber.SendMessage("Render");yield return Capture("chamber-static-fallback");Check(chamber.GetComponentsInChildren<RawImage>().Where(i=>i.name.StartsWith("Anchored flame")).All(i=>!i.enabled),"effect failure leaves static painting");chamber.EffectsAvailable=true;
         council.CivicRelations();yield return null;ControlSingleton.Instance.GoBack();yield return null;Check(manager.gameObject.activeInHierarchy&&manager.GetComponentsInChildren<CouncilChamber>().Length==1,"menu Return restores same chamber");
         yield return JournalChecks(manager);
+        yield return DeskChecks(manager,chamber);
         float total=0,max=0;int frames=240;for(int i=0;i<frames;i++){yield return null;total+=Time.unscaledDeltaTime;max=Mathf.Max(max,Time.unscaledDeltaTime);}results.Add("OBSERVED frame milliseconds mean="+(total/frames*1000).ToString("F2")+" max="+(max*1000).ToString("F2")+" in exported capture process; not a controlled benchmark.");
     }
     GameObject JournalRoot()=>FindObjectsOfType<Canvas>().FirstOrDefault(c=>c.name=="Decision Journal")?.gameObject;
@@ -85,9 +86,9 @@ public sealed class CouncilChamberCapture : MonoBehaviour
         var journal=JournalRoot();
         Check(journal!=null&&journal.GetComponentsInChildren<TMP_Text>().Any(t=>t.text.Contains("convoy reaches")),"daily notes tab displays public history");
         yield return Capture("journal-daily-notes");
-        journal.GetComponentsInChildren<Button>().Single(b=>b.name=="Decisions and affairs").onClick.Invoke();yield return null;
+        journal.GetComponentsInChildren<Button>().Single(b=>b.name=="Journal tab Emperor’s Decisions").onClick.Invoke();yield return null;
         journal=JournalRoot();
-        Check(journal.GetComponentsInChildren<TMP_Text>().Any(t=>t.text.Contains("THE GOLDEN HORN")&&t.text.Contains("Harbour watch")),"decisions tab shows chain status and recorded decisions");
+        Check(journal.GetComponentsInChildren<TMP_Text>().Any(t=>t.text.Contains("Harbour watch")),"decisions tab shows recorded decisions");
         yield return Capture("journal-decisions");
         journal.GetComponentsInChildren<Button>().Single(b=>b.name=="Return").onClick.Invoke();yield return null;
         Check(JournalRoot()==null&&manager.gameObject.activeInHierarchy,"journal Return preserves council");
@@ -115,6 +116,50 @@ public sealed class CouncilChamberCapture : MonoBehaviour
         bool rejected=false;try{SaveGames.Read(tamperedPath);}catch(InvalidDataException){rejected=true;}
         Check(rejected,"pre-journal compatibility still rejects changed archive contents");
         VariableSingleton.Instance.RestoreValidated(original);VariableSingleton.ArrivalNotice=notice;Check(SaveGames.Checkpoint(),"test restores campaign checkpoint after journal checks");
+    }
+    IEnumerator DeskChecks(ManagerUI manager,CouncilChamber chamber){
+        var original=VariableSingleton.Instance.CaptureState();
+        var desk=chamber.GetComponent<CouncilDesk>();
+        var visitor=chamber.transform.Find("Visitor by the window").GetComponent<CouncilArtwork>();
+        var scroll=chamber.transform.Find("Rolled chart").GetComponent<CouncilTouch>();
+        var day=typeof(VariableSingleton).GetField("turn",BindingFlags.Static|BindingFlags.NonPublic);
+        int start=VariableSingleton.EffectiveSiegeTurn;
+        CampaignHUD.Instance.DismissReport();
+        manager.gameObject.SetActive(true);
+        yield return new WaitForSecondsRealtime(.55f);
+        Check(!visitor.gameObject.activeSelf&&!scroll.gameObject.activeSelf,"no preparation siege overlays");
+        var quote=chamber.GetComponentInParent<ManagerUI>().GetComponentInChildren<CouncilQuoteView>();
+        var overlay=quote.transform.parent.GetComponent<CanvasGroup>();
+        var inscription=chamber.transform.Find("Gospel inscription").GetComponent<CouncilTouch>();
+        string id=quote.QuoteId;inscription.click();inscription.click();
+        Check(overlay.alpha==1&&!overlay.blocksRaycasts&&id==quote.QuoteId,"repeatable quotation");
+        typeof(CouncilDesk).GetField("until",BindingFlags.Instance|BindingFlags.NonPublic).SetValue(desk,Time.unscaledTime-1);
+        yield return null;yield return null;Check(overlay.alpha==0,"quotation expires");
+        day.SetValue(null,start+4);
+        for(int i=0;i<3;i++){VariableSingleton.ChangeBool(CourtRoster.Keys[i],true);VariableSingleton.SetInt("iHardOfficerReturn"+i,0);}
+        VariableSingleton.SetInt("iShips",1);VariableSingleton.SetInt("iTurkShips",50);VariableSingleton.SetInt("iProvisions",950);
+        var wall=VariableSingleton.Instance.EnduringWall;
+        VariableSingleton.ChangeFloat("f"+wall.GetCodeName(),.26f-wall.GetHealth());
+        desk.SendMessage("Refresh");
+        Check(visitor.gameObject.activeSelf&&visitor.visitor==0,"walls before grain and fleet");
+        scroll.click();scroll.tip.OnPointerExit(null);
+        Check(SaveGames.Checkpoint(),"save siege chart and warning");
+        VariableSingleton.SetInt("iCouncilCleanChart",0);VariableSingleton.SetInt("iCounselWalls",-2);
+        Check(SaveGames.Load(VariableSingleton.SavePath,out var error),"load siege chart and warning "+error);
+        CampaignHUD.Instance.DismissReport();manager.gameObject.SetActive(true);yield return new WaitForSecondsRealtime(.6f);
+        Check(VariableSingleton.CouncilValue("iCouncilCleanChart")==1&&VariableSingleton.CouncilValue("iCounselWalls")==5,"restored chart and pending warning");
+        day.SetValue(null,start+6);desk.SendMessage("Refresh");Check(visitor.visitor==0,"third day inclusive");
+        day.SetValue(null,start+7);desk.SendMessage("Refresh");Check(visitor.visitor==2&&VariableSingleton.CouncilValue("iCounselWalls")==-2,"fourth day expires and queues food");
+        var hover=visitor.GetComponent<CouncilTouch>();hover.OnPointerEnter(null);hover.OnPointerExit(null);
+        yield return new WaitForSecondsRealtime(.5f);
+        Check(!DecisionJournal.Entries.Any(e=>e.id.StartsWith("counsel_")),"no diary on brief hover");
+        hover.OnPointerEnter(null);yield return new WaitForSecondsRealtime(.6f);hover.OnPointerExit(null);
+        Check(DecisionJournal.Entries.Count(e=>e.id=="counsel_2")==1&&visitor.visitor==2,"heard visitor remains until exit");
+        day.SetValue(null,start+8);desk.SendMessage("Refresh");Check(visitor.visitor==1,"blockade queued");
+        VariableSingleton.SetInt("iShips",90);desk.SendMessage("Refresh");Check(!visitor.gameObject.activeSelf,"relief ends warning");
+        VariableSingleton.Instance.RestoreValidated(original);desk.SendMessage("Refresh");
+        Check(VariableSingleton.CouncilValue("iCounselFood")==0&&VariableSingleton.CouncilValue("iCouncilDamage")==0,"legacy restore clears siege overlays");
+        Check(SaveGames.Checkpoint(),"restore original after desk checks");
     }
     IEnumerator Capture(string name){yield return new WaitForSecondsRealtime(.1f);Canvas.ForceUpdateCanvases();var go=new GameObject("Diplomacy capture camera",typeof(Camera));var camera=go.GetComponent<Camera>();camera.orthographic=true;camera.clearFlags=CameraClearFlags.SolidColor;camera.backgroundColor=ImperialTheme.Navy;camera.nearClipPlane=.1f;camera.farClipPlane=100;
         var canvases=FindObjectsOfType<Canvas>().Where(c=>c.isRootCanvas).ToArray();var modes=canvases.Select(c=>c.renderMode).ToArray();var cameras=canvases.Select(c=>c.worldCamera).ToArray();var distances=canvases.Select(c=>c.planeDistance).ToArray();var target=RenderTexture.GetTemporary(Screen.width,Screen.height,24);var previous=RenderTexture.active;Texture2D shot=null;

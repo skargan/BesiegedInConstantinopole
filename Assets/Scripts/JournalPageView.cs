@@ -15,7 +15,7 @@ public static class JournalPageView
         viewport.AddComponent<RectMask2D>();
         var content=CampaignHUD.Panel(viewport.transform,"Chronological entries",Vector2.zero,Vector2.one);content.GetComponent<Image>().color=Color.clear;
         var rect=(RectTransform)content.transform;rect.anchorMin=new Vector2(0,1);rect.anchorMax=Vector2.one;rect.pivot=new Vector2(.5f,1);
-        var entries=DecisionJournal.Entries.Where(e=>e.decision==(tab==DecisionJournal.Tab.Decisions))
+        var entries=DecisionJournal.Entries.Where(e=>((e.id??"").StartsWith("counsel_")== (tab==DecisionJournal.Tab.Diary)) && e.decision==(tab==DecisionJournal.Tab.Decisions))
             .Where(e=>{var record=EventDecisionHistory.Read(e);return string.IsNullOrEmpty(record?.parent)||!DecisionJournal.Entries.Any(p=>p.id==record.parent);}).Reverse().ToArray();
         float width=((RectTransform)page).rect.width*.885f;float used=8;
         string lastDate=null;

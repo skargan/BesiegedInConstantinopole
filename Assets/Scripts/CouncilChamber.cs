@@ -14,16 +14,19 @@ public sealed class CouncilChamber : MonoBehaviour
     bool platformStill;float preferenceTimer;RawImage[] flames=new RawImage[2],glows=new RawImage[2],lights=new RawImage[2],shadows=new RawImage[2];
     static Texture2D soft,flame,vignette;RawImage shade,sailingShip,wake;Transform exterior;RawImage[] clouds=new RawImage[6];bool painted;
     public static CouncilChamber Create(Transform parent){
-        var panel=CampaignHUD.Panel(parent,"Council chamber",new Vector2(.29f,.025f),new Vector2(.71f,.84f));panel.GetComponent<Image>().color=ImperialTheme.Navy;panel.GetComponent<Image>().raycastTarget=false;panel.AddComponent<RectMask2D>();
+        var panel=CampaignHUD.Panel(parent,"Council chamber",new Vector2(.239f,.012f),new Vector2(.761f,.942f));panel.GetComponent<Image>().color=ImperialTheme.Navy;panel.GetComponent<Image>().raycastTarget=false;panel.AddComponent<RectMask2D>();
         var image=new GameObject("Chamber painting",typeof(RectTransform),typeof(RawImage),typeof(AspectRatioFitter));image.transform.SetParent(panel.transform,false);
         var rect=(RectTransform)image.transform;rect.anchorMin=rect.anchorMax=new Vector2(.5f,.5f);rect.anchoredPosition=Vector2.zero;
         var painting=image.GetComponent<RawImage>();painting.raycastTarget=false;
-        painting.texture=Resources.Load<Texture2D>("UI/MidnightMosaic/Scenes/council-chamber-clean");
+        painting.texture=CouncilArtwork.Load("Room");
         if(painting.texture==null)painting.texture=Resources.Load<Texture2D>("UI/MidnightMosaic/Scenes/council-chamber");bool dedicated=painting.texture!=null;
         if(!dedicated)painting.texture=Resources.Load<Texture2D>("UI/MidnightMosaic/Locations/palace-interior");
         var fit=image.GetComponent<AspectRatioFitter>();fit.aspectMode=AspectRatioFitter.AspectMode.FitInParent;fit.aspectRatio=painting.texture==null?1:(float)painting.texture.width/painting.texture.height;
         image.AddComponent<RectMask2D>();var component=image.AddComponent<CouncilChamber>();
         var config=Resources.Load<TextAsset>("Content/CouncilChamber");if(config!=null)component.settings=JsonUtility.FromJson<Settings>(config.text);
+        component.settings.left=new Vector2(197f/1341,1-440f/1173);
+        component.settings.right=new Vector2(1241f/1341,1-675f/1173);
+        component.settings.flameHeight=.038f;
         component.EffectsAvailable=dedicated;component.Initialise();return component;
     }
     void Initialise(){
@@ -44,14 +47,20 @@ public sealed class CouncilChamber : MonoBehaviour
         var windows=new GameObject("Exterior window layers",typeof(RectTransform),typeof(CanvasRenderer),typeof(ChamberWindowMask),typeof(Mask));windows.transform.SetParent(field.transform,false);var windowRect=(RectTransform)windows.transform;windowRect.anchorMin=Vector2.zero;windowRect.anchorMax=Vector2.one;windowRect.offsetMin=windowRect.offsetMax=Vector2.zero;windows.GetComponent<ChamberWindowMask>().raycastTarget=false;windows.GetComponent<Mask>().showMaskGraphic=false;exterior=windows.transform;
         // Independent full-frame exterior plate: replacement views keep identical UV alignment.
         var view=Layer(exterior,"Exterior city and water",GetComponent<RawImage>().texture);view.rectTransform.anchorMin=Vector2.zero;view.rectTransform.anchorMax=Vector2.one;view.rectTransform.offsetMin=view.rectTransform.offsetMax=Vector2.zero;
-        for(int i=0;i<clouds.Length;i++)clouds[i]=Layer(exterior,"Window haze "+i,Resources.Load<Texture2D>("UI/MidnightMosaic/Scenes/council-cloud-wisp")??soft);
+        var atlas=CouncilArtwork.Load("Harbour");
+        for(int i=0;i<clouds.Length;i++){
+            clouds[i]=Layer(exterior,"Window haze "+i,atlas);
+            clouds[i].uvRect=new Rect(i%2*.5f,0,.5f,.39f);
+        }
+        weather=Layer(exterior,"Sea haze",soft);
+        for(int i=0;i<smoke.Length;i++)smoke[i]=Layer(exterior,"Distant smoke "+i,soft);
+        for(int i=0;i<glints.Length;i++)glints[i]=Layer(exterior,"Sun on water "+i,soft);
         for(int i=0;i<2;i++){
             shadows[i]=Layer(field.transform,"Candle shadow "+i,soft);lights[i]=Layer(field.transform,"Table light "+i,soft);glows[i]=Layer(field.transform,"Candle glow "+i,soft);flames[i]=Layer(field.transform,"Anchored flame "+i,flame);
         }
-        var water=new GameObject("Passing ship water mask",typeof(RectTransform),typeof(RectMask2D));water.transform.SetParent(exterior,false);
-        var wr=(RectTransform)water.transform;wr.anchorMin=new Vector2(.747f,0);wr.anchorMax=Vector2.one;wr.offsetMin=wr.offsetMax=Vector2.zero;
-        wake=Layer(water.transform,"Merchantman wake",soft);
-        var boat=new GameObject("Passing merchantman",typeof(RectTransform),typeof(CanvasRenderer),typeof(ChamberShipGraphic));boat.transform.SetParent(water.transform,false);sailingShip=boat.GetComponent<ChamberShipGraphic>();sailingShip.texture=Resources.Load<Texture2D>("UI/MidnightMosaic/Scenes/council-chamber");sailingShip.raycastTarget=false;
+        wake=Layer(exterior,"Merchantman wake",soft);
+        reflection=Layer(exterior,"Broken reflection",soft);
+        sailingShip=Layer(exterior,"Passing merchantman",atlas);
         windows.transform.SetSiblingIndex(0);
         ReadPreference();Render();
     }
@@ -60,36 +69,90 @@ public sealed class CouncilChamber : MonoBehaviour
         int w=64,h=fire?128:64;var t=new Texture2D(w,h,TextureFormat.RGBA32,false);t.name=fire?"Chamber flame":"Chamber soft light";t.wrapMode=TextureWrapMode.Clamp;t.filterMode=FilterMode.Bilinear;
         for(int y=0;y<h;y++)for(int x=0;x<w;x++){
             float u=(x+.5f)/w,v=(y+.5f)/h,a;
-            if(fire){float width=.36f*Mathf.Pow(Mathf.Sin(Mathf.PI*v),.7f)*(1-.65f*v);a=Mathf.Clamp01((1-Mathf.Abs(u-.5f)/Mathf.Max(.001f,width))*4)*Mathf.Clamp01(v*16)*Mathf.Clamp01((1-v)*12);t.SetPixel(x,y,new Color(1,Mathf.Lerp(.65f,.96f,1-v),Mathf.Lerp(.12f,.68f,1-v),a));}
+            if(fire){float width=.36f*Mathf.Pow(Mathf.Sin(Mathf.PI*v),.7f)*(1-.65f*v);a=Mathf.Clamp01((1-Mathf.Abs(u-.5f)/Mathf.Max(.001f,width))*4)*Mathf.Clamp01(v*16)*Mathf.Clamp01((1-v)*12);t.SetPixel(x,y,new Color(1,Mathf.Lerp(.59f,1,1-v),Mathf.Lerp(.08f,.85f,1-v),a));}
             else {float d=Vector2.Distance(new Vector2(u,v),new Vector2(.5f,.5f))*2;a=Mathf.Pow(Mathf.Clamp01(1-d*d),3);t.SetPixel(x,y,new Color(1,1,1,a));}
         }t.Apply(false,true);return t;
     }
     void Place(RawImage im,Vector2 point,Vector2 size,Color tint,bool anchored=false){var r=im.rectTransform;Vector2 area=((RectTransform)transform).rect.size;r.anchorMin=r.anchorMax=point;r.pivot=anchored?new Vector2(.5f,0):new Vector2(.5f,.5f);r.anchoredPosition=Vector2.zero;r.sizeDelta=Vector2.Scale(size,area);im.color=tint;im.enabled=EffectsAvailable;}
     void Render(){if(flames[0]==null)return;
         shade.enabled=EffectsAvailable;
-        // Clouds become completely invisible before recycling; no visible wrap or texture swaps.
-        for(int i=0;i<clouds.Length;i++){
-            bool left=i<3;int n=i%3;float phase=Mathf.Repeat(Elapsed/(42+i*3)+n*.333f,1);float fade=Mathf.Pow(Mathf.Sin(Mathf.PI*phase),2);
-            Place(clouds[i],new Vector2((left?.456f:.725f)+phase*.255f,.855f+n*.023f),new Vector2(.145f,.045f),new Color(1,1,1,.28f*fade));
-        }
-        if(sailingShip!=null){float phase=Mathf.Repeat(Elapsed,64);float u=Mathf.Clamp01(phase/44);Vector2 point=ShipPoint(u);float scale=Mathf.Lerp(1,.57f,u);bool visible=phase<44;
-            Place(sailingShip,new Vector2((point.x-.747f)/.253f,point.y),new Vector2(.067f,.051f)*scale,Color.white,true);sailingShip.rectTransform.localRotation=Quaternion.Euler(0,0,Mathf.Sin(Elapsed*1.7f)*.5f);sailingShip.enabled=EffectsAvailable&&sailingShip.texture!=null&&visible;
-            Place(wake,new Vector2((point.x-.747f-.019f*scale)/.253f,point.y+.001f),new Vector2(.046f,.003f)*scale,new Color(.96f,.75f,.46f,.12f));wake.enabled=sailingShip.enabled;
-        }
+        float wind=Mathf.Sin(Elapsed*.79f)*.6f+Mathf.Sin(Elapsed*2.7f)*.23f;
+        Harbour(wind);
         for(int i=0;i<2;i++){
         float phase=i*2.73f,t=Elapsed;float signal=.55f*Mathf.Sin(t*2.37f+phase)+.3f*Mathf.Sin(t*4.11f+phase*.7f)+.15f*Mathf.Sin(t*.63f+phase*1.9f);
         float gust=Mathf.Exp(-Mathf.Pow((Mathf.Repeat(t+i*.32f,27f)-18f)/.8f,2));
-        float strength=1+signal*.10f-gust*.28f;Vector2 wick=i==0?settings.left:settings.right;
-        Place(glows[i],wick+new Vector2(i==0?.015f:-.015f,.015f),i==0?new Vector2(.34f,.40f):new Vector2(.27f,.30f),new Color(1,.62f,.23f,settings.glowIntensity*strength));
+        signal+=Mathf.Sin(t*10.1f+phase)*.24f+Mathf.Sin(t*17.9f+phase)*.14f;
+        float strength=1+signal*.14f-gust*.25f;Vector2 wick=i==0?settings.left:settings.right;
+        Place(glows[i],wick+new Vector2(i==0?.015f:-.015f,.015f),i==0?new Vector2(.22f,.28f):new Vector2(.20f,.24f),new Color(1,.62f,.23f,settings.glowIntensity*.66f*strength));
         Place(lights[i],i==0?new Vector2(.25f,.47f):new Vector2(.79f,.36f),i==0?new Vector2(.47f,.34f):new Vector2(.48f,.32f),new Color(1,.68f,.31f,settings.glowIntensity*.36f*strength));
         Place(shadows[i],i==0?new Vector2(.045f,.64f):new Vector2(.43f,.10f),i==0?new Vector2(.24f,.87f):new Vector2(.98f,.24f),new Color(.015f,.012f,.025f,settings.shadowIntensity*(1+gust*.12f)));
-        Place(flames[i],wick,new Vector2(.013f*(1+signal*.06f+gust*.18f),settings.flameHeight*strength),Color.white,true);flames[i].rectTransform.localRotation=Quaternion.Euler(0,0,signal*3+gust*(i==0?-15:-12));
+        Place(flames[i],wick,new Vector2(.018f*(1+signal*.06f+gust*.18f),settings.flameHeight*strength),Color.white,true);flames[i].rectTransform.localRotation=Quaternion.Euler(0,0,wind*7+signal*6+gust*(i==0?-15:-12));
     }painted=true;}
     // Art-profile hook: callers can replace the exterior without replacing the room or moving UI.
     public void SetExterior(Texture2D plate){if(exterior==null)return;var view=exterior.Find("Exterior city and water").GetComponent<RawImage>();view.texture=plate??GetComponent<RawImage>().texture;}
-    public static Vector2 ShipPoint(float u){Vector2 a=new Vector2(.70f,.602f),b=new Vector2(.87f,.608f),c=new Vector2(1.055f,.637f);return (1-u)*(1-u)*a+2*(1-u)*u*b+u*u*c;}
+    RawImage weather,reflection;
+    readonly RawImage[] glints=new RawImage[18],smoke=new RawImage[12];
+    int blockade,damage,severity,age,month,weatherBand;
+    bool hungry;
+    float refreshAt;
+    void ReadCity(){
+        if(!VariableSingleton.IsInitialized)return;
+        var date=VariableSingleton.GetDate();
+        month=date.Month;
+        weatherBand=((date.DayOfYear/3)*17+date.Year)%7;
+        blockade=SiegeTreasury.Blockade;
+        int hit=VariableSingleton.CouncilValue("iCouncilImpact");
+        age=hit>0?VariableSingleton.SiegeDay-hit:100;
+        damage=VariableSingleton.CouncilValue("iCouncilDamage");
+        severity=VariableSingleton.CouncilValue("iCouncilSeverity");
+        hungry=SharedProvisions.CityDays<14;
+    }
+    public static Vector2 ShipPoint(float u)=>new Vector2(.455f+.575f*u,.559f+.049f*u*u);
+    void Harbour(float wind){
+        if(Time.unscaledTime>=refreshAt){ReadCity();refreshAt=Time.unscaledTime+.5f;}
+        float t=Elapsed;
+        bool winter=month==12||month<=2;
+        float haze=weatherBand==0?.23f:weatherBand<3?.12f:.045f;
+        Place(weather,new Vector2(.57f,.735f),new Vector2(1.35f,.86f),
+            new Color(winter?.67f:.95f,.77f,winter?.98f:.64f,haze+(winter?.05f:0)));
+        for(int i=0;i<clouds.Length;i++){
+            float phase=Mathf.Repeat(t/(146+i*11)+i*.38197f,1);
+            float fade=Mathf.SmoothStep(0,1,Mathf.Min(phase,1-phase)*6);
+            Place(clouds[i],new Vector2(-.19f+phase*1.52f,.808f+(i%3)*.035f),
+                new Vector2(.39f+i*.022f,.075f),new Color(.97f,.81f,.82f,fade*(.31f+haze)));
+        }
+        for(int i=0;i<glints.Length;i++){
+            float x=.863f+.036f*Mathf.Sin(53*i+wind*.22f);
+            Place(glints[i],new Vector2(x,.581f+i*.0051f),new Vector2(.02f+.019f*Mathf.Sin(i*7+t),.0025f),
+                new Color(1,.75f,.36f,.25f+.22f*Mathf.Sin(t*2.1f+i*5)));
+        }
+        for(int i=0;i<smoke.Length;i++){
+            int group=i/4;
+            float p=Mathf.Repeat(t/8+i*.25f,1);
+            float x=group==0?.316f:group==1?.41f:.764f;
+            float y=group==0?.664f:group==1?.69f:.65f;
+            bool plume=age>=0&&age<3&&severity>group*5;
+            if(i%4==0){
+                Place(smoke[i],new Vector2(x,y),new Vector2(.065f,.052f),new Color(.11f,.065f,.08f,
+                    Mathf.Clamp01((damage-group*40)/50f)*.53f+(hungry?.1f:0)));
+            }else Place(smoke[i],new Vector2(x+p*(.034f+.01f*wind),y+.128f*p),new Vector2(.036f+.056f*p,.09f),
+                new Color(.2f,.15f,.19f,plume?.44f*(1-age/3f)*Mathf.Sin(p*Mathf.PI):0));
+        }
+        float period=blockade>=75?164:blockade>0?95:64;
+        float phaseShip=Mathf.Repeat(t,period),u=Mathf.Clamp01(phaseShip/44);
+        var point=ShipPoint(u);point.y+=.00085f*Mathf.Sin(t*1.83f);
+        float scale=(1-.39f*u)*Mathf.SmoothStep(.31f,1,Mathf.Clamp01(u*8));
+        var uv=new Rect(Mathf.FloorToInt(t/period)%2*.5f,.437f,.5f,.563f);
+        if(sailingShip.uvRect!=uv)sailingShip.uvRect=uv;
+        Place(sailingShip,point,new Vector2(.087f,.055f)*scale,Color.white,true);
+        sailingShip.rectTransform.localRotation=Quaternion.Euler(0,0,Mathf.Sin(t*1.7f)*.6f+wind*.75f);
+        sailingShip.enabled=EffectsAvailable&&sailingShip.texture&&phaseShip<44&&blockade<100;
+        Place(wake,point-new Vector2(.046f*scale,0),new Vector2(.061f+.004f*wind,.004f)*scale,new Color(1,.84f,.61f,.48f));
+        Place(reflection,point-Vector2.up*.004f,new Vector2(.069f,.011f)*scale,new Color(.19f,.1f,.12f,.58f));
+        wake.enabled=reflection.enabled=sailingShip.enabled;
+    }
     void Update(){preferenceTimer+=Time.unscaledDeltaTime;if(preferenceTimer>2){preferenceTimer=0;ReadPreference();}if(!IsStill&&EffectsAvailable){Elapsed+=Mathf.Min(Time.unscaledDeltaTime,.05f);Render();}else if(!painted)Render();}
-    void OnEnable(){ReadPreference();painted=false;}
+    void OnEnable(){refreshAt=0;ReadPreference();painted=false;}
     void OnRectTransformDimensionsChange(){painted=false;if(flames[0]!=null)Render();}
     void ReadPreference(){
 #if UNITY_STANDALONE_WIN || UNITY_EDITOR_WIN

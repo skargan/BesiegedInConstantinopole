@@ -46,11 +46,15 @@ public partial class CouncilUI
 
     private void FocusCard(float top)
     {
-        var row=SpyPanel("Strategic focus",top,220);
-        ImperialTheme.Icon(row.transform,Mathf.Clamp(CouncilActions.Int("iFocus"),0,4),new Vector2(.02f,.10f),new Vector2(.14f,.90f));
-        CampaignHUD.Label(row.transform,"STRATEGIC FOCUS\n"+FocusIcon.Names[Mathf.Clamp(CouncilActions.Int("iFocus"),0,4)],new Vector2(.17f,.45f),new Vector2(.70f,.94f),26);
-        CampaignHUD.Explanation(row.transform,FocusReorganisation.AdviserAvailable?"Sphrantzes: 2,000 gold · 30 days between changes":"One change per campaign · 5,000 gold",new Vector2(.17f,.08f),new Vector2(.70f,.43f),21);
-        CampaignHUD.MakeButton(row.transform,"Review focus",new Vector2(.74f,.20f),new Vector2(.97f,.80f),ReviewFocus);
+        var row=SpyPanel("Siege focus",top,220);
+        int focus=DailyLifeEvents.I("iFocus",-1);
+        bool chosen=focus>=0&&focus<FocusIcon.Names.Length;
+        if(chosen)ImperialTheme.Icon(row.transform,focus,new Vector2(.02f,.10f),new Vector2(.14f,.90f));
+        CampaignHUD.Label(row.transform,"SIEGE FOCUS · "+(chosen?FocusIcon.Names[focus]:"Undecided"),new Vector2(.17f,.67f),new Vector2(.72f,.96f),25);
+        var summary=CampaignHUD.Explanation(row.transform,chosen?FocusIcon.Descriptions[focus]:"",new Vector2(.17f,.05f),new Vector2(.72f,.65f),21);
+        summary.enableAutoSizing=true;summary.fontSizeMin=17;summary.fontSizeMax=21;
+        var review=CampaignHUD.MakeButton(row.transform,"Review focus",new Vector2(.74f,.20f),new Vector2(.97f,.80f),ReviewFocus);
+        CampaignChoiceTooltip.Attach(review,FocusReorganisation.Terms);
     }
     public void ReviewFocus()
     {

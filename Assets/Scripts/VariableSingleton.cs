@@ -221,6 +221,14 @@ public class VariableSingleton : MonoBehaviour
         // Equipment quality is a lethality multiplier; other campaign floats are fractions.
         if (delta > 0 && WallRepairRules.Dismantled(varName)) return;
         float value=fDict[varName]+delta;
+        if(delta<0 && varName.EndsWith("Wall",StringComparison.Ordinal) && IsInitialized && HasSiegeStarted() && varName=="f"+Instance.EnduringWall.GetCodeName()){
+            int loss=Mathf.RoundToInt(Mathf.Min(-delta,Mathf.Max(0,fDict[varName]))*100);
+            if(loss>0){
+                SetInt("iCouncilDamage",Mathf.Min(300,DailyLifeEvents.I("iCouncilDamage")+loss));
+                SetInt("iCouncilImpact",SiegeDay);
+                SetInt("iCouncilSeverity",loss);
+            }
+        }
         Achievements.WallChanged(varName,fDict[varName],Mathf.Clamp01(value));
         fDict[varName]=varName.EndsWith("Quality")?Mathf.Max(0,value):Mathf.Clamp01(value);
     }
@@ -434,8 +442,12 @@ public class VariableSingleton : MonoBehaviour
     }
     public void Load(){string path=SaveGames.RequestedFile??SaveGames.LatestPath();if(path!=null)SaveGames.Load(path,out var error);}
     public void RestoreValidated(CampaignSave data){RestoreState(data);}
+    internal static int CouncilValue(string key)=>iDict.TryGetValue(key,out var value)?value:0;
+    internal static int CouncilLoad {get;private set;}
     private void RestoreState(CampaignSave data)
     {
+        CouncilLoad++;
+        foreach(string key in new[]{"iCounselWalls","iCounselFood","iCounselSea","iCouncilCleanChart","iCouncilDamage","iCouncilImpact","iCouncilSeverity"})iDict.Remove(key);
         iDict["iCouncilGuideSeen"] = 0;
         foreach(string key in new[]{BisevoDiscovery.EncounterKey,BisevoDiscovery.SecretKey}) iDict[key]=0;
         KjoldCourtOrders.ResetForRestore();

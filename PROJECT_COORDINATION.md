@@ -4,6 +4,8 @@
 
 ## 0. Current Snapshot
 
+13 December 2026 — Living Imperial Council composition review. Local archive branch `archive/council-before-living-c563ed8` retains both original chamber textures, importer settings and source. Private Unity captures in `output/living/` include Original.png, Baseline.mp4 (two 64-second cycles sampled at 10 fps) and A/B/C-Council.png. Director approved B/C hybrid with exactly three arches. Hybrid.png corrects the fourth scallop. Chart.html is a private interactive desk-map proposal with illustrative states only. Desktop V51 unchanged.
+
 Menu theme in source — The Last Ison opens the shared Council playlist and continues into play. Desktop V51 unchanged.
 
 12 December 2026 — [V51 campaign panel](Documentation/V51-CAMPAIGN-PANEL.md) completed. The private runner handles automatic tax audiences. All 20 SmokeTest suites passed.
@@ -132,6 +134,20 @@ Additional approved decisions, reconciled against later handovers:
 Dates and original approval wording are recoverable through the [coverage audit](Documentation/COORDINATION-MIGRATION-AUDIT.md). Source decisions about maintaining Word/TXT and the sole-main-branch policy are superseded only for this expressly approved migration.
 
 ## 8. Priorities and Release Plan
+
+**Living Imperial Council** — At 1600×900 the preview uses an 835×729 painting and 20% narrower menus. The old square fit, separate haze loops and right-window ship clipping constrain motion. Build one continuous exterior behind foreground architecture, with independent sky, drifting clouds, skyline, water, shipping and wakes. Keep visitors behind the desk. Use separate manuscript overlays and traced page targets. Replace square and two-window capture assumptions. Check full crossings, scaling, save compatibility and simulation equivalence. Keep ambient time and random draws independent of campaign logic. Read existing campaign state for seasonal detail, siege changes and visitors. Keep the sunset.
+
+**13 December implementation** — Oblique three-bay room, adviser space, candles, harbour, illuminated focus, temporary quote and two desk charts integrated. Chart ink uses elapsed days and cumulative damage to the active defence. Current public siege works and blockade update independently. Rolled chart switches views during siege. The diary is an additional Decision Journal tab. Hover for 0.45 seconds. Eligibility follows GardenConversations availability and active wall under 40%, city provisions under 14 days or 100% blockade in that order. Unseen candidates re-evaluate. A presented visitor expires after three siege days inclusive, sooner on loss of eligibility. Saved negative flags close acknowledged or expired encounters.
+
+Private QA at output/living, base V51 plus recompiled scripts and StreamingAssets/Council. 251 Council assertions, 75 ship and stencil assertions, three guest captures, signed checkpoint restore, chart raycast and 24s sampled recording. Local uGUI references in the 2022.3.15f1 installation include Canvas, Basic Layout, Rect Transform, Canvas Scaler, Mask and Raw Image. No public release. Remaining art work includes clean city and sky separation, convincing district destruction beyond the current smoke and darkening, and greater seasonal variety. Before release repeat the campaign suite and fresh Editor export including Yarn QA.
+
+**Council backlog**
+
+- Siege correspondence from European rulers and thinkers. An intact wax seal on the foreground letter indicates unread correspondence. Click to break the seal and read an offer of support, counsel or a warning. Keep it distinct from mandatory events. Reserve the scroll coffer for possible archives.
+
+- **Critical narrative and cinematic priority** — The apparition of the Virgin Mary above Constantinople. Reserve a dedicated night scene with the city silhouette, bells, candles going out and a moment of silence. Reserve other night treatments for exceptional events.
+- After soundtrack development, test location-specific ambience against the music, starting with the harbour and shipyard.
+- Reserve space for personal objects, achievements and discoveries. Expand visitor encounters after the three siege warnings. Audit character deaths across events, roster and saves before introducing keepsakes and visible absences.
 
 Finish and polish coherent work before adding scope. ConstantineX approved documentation-only cutover on6November. Preserve originals for evidence; legacy exporters require explicit archival output and cannot overwrite canonical state. New operational updates belong here, not in legacy JSON/Word. Completed work and superseded decisions receive concise archival entries at meaningful checkpoints.
 

@@ -3,8 +3,10 @@ using System;
 public static class FocusReorganisation
 {
     public static bool AdviserAvailable=>CourtRoster.InService(4)&&DailyLifeEvents.I("iHardOfficerReturn4")<=TrainingPool.Day(VariableSingleton.GetDate());
+    public const int Interval=30;
+    public static string Terms => (AdviserAvailable?"With George Sphrantzes":"Without George Sphrantzes")+"\n"+Cost.ToString("N0")+" gold · "+(AdviserAvailable?Interval+" days between changes":DailyLifeEvents.I("iFocusChanges")>0?"Ordinary change already used":"One change per campaign")+(DaysRemaining>0?"\n"+PlayerCount.Days(DaysRemaining)+" remaining":"");
     public static int Cost=>AdviserAvailable?2000:5000;
-    public static int DaysRemaining=>DailyLifeEvents.I("iFocusChanges")==0?0:Math.Max(0,DailyLifeEvents.I("iFocusChangedDay")+30-TrainingPool.Day(VariableSingleton.GetDate()));
+    public static int DaysRemaining=>DailyLifeEvents.I("iFocusChanges")==0?0:Math.Max(0,DailyLifeEvents.I("iFocusChangedDay")+Interval-TrainingPool.Day(VariableSingleton.GetDate()));
     public static string Unavailable(int focus)
     {
         if(focus<0||focus>=FocusIcon.Names.Length)return "Unknown focus.";

@@ -112,7 +112,7 @@ public partial class CouncilUI : MonoBehaviour
 
         var backdrop=CampaignHUD.Panel(manager.transform,"Council backdrop",Vector2.zero,Vector2.one);
         ImperialTheme.Panel(backdrop);
-        CouncilChamber.Create(manager.transform);
+        var chamber=CouncilChamber.Create(manager.transform);
 
         var rect=manager.GetComponent<RectTransform>();
 
@@ -126,7 +126,7 @@ public partial class CouncilUI : MonoBehaviour
 
 
 
-        var heading=CampaignHUD.Label(manager.transform,"THE IMPERIAL COUNCIL",new Vector2(.30f,.85f),new Vector2(.70f,.98f),32);heading.alignment=TextAlignmentOptions.Center;
+        var heading=CampaignHUD.Label(manager.transform,"THE IMPERIAL COUNCIL",new Vector2(.28f,.943f),new Vector2(.72f,1f),28);heading.alignment=TextAlignmentOptions.Center;
 
 
 
@@ -141,6 +141,7 @@ public partial class CouncilUI : MonoBehaviour
 
         briefing=CampaignHUD.Label(briefingPanel.transform,"",new Vector2(.075f,.12f),new Vector2(.925f,.88f),22);
         CouncilQuoteView.Attach(briefing);
+        chamber.gameObject.AddComponent<CouncilDesk>().Bind(briefingPanel.gameObject);
 
 
 
@@ -161,11 +162,11 @@ public partial class CouncilUI : MonoBehaviour
 
 
 
-            int row=i<6?i:i-6;float x=i<6?.025f:.72f;float top=.82f-row*.128f;
+            int row=i<6?i:i-6;float x=i<6?.025f:.771f;float top=.904f-row*.1465f;
 
 
 
-            var button=CampaignHUD.MakeButton(manager.transform,labels[i],new Vector2(x,top-.105f),new Vector2(x+.255f,top),actions[i]);
+            var button=CampaignHUD.MakeButton(manager.transform,labels[i],new Vector2(x,top-.112f),new Vector2(x+.204f,top),actions[i]);
 
 
 
@@ -186,10 +187,14 @@ public partial class CouncilUI : MonoBehaviour
 
 
 
-        var journalButton=CampaignHUD.MakeButton(manager.transform,"Decision Journal",new Vector2(.72f,.075f),new Vector2(.975f,.18f),()=>DecisionJournal.Show());
+        var journalButton=CampaignHUD.MakeButton(manager.transform,"Decision Journal",new Vector2(.771f,.0595f),new Vector2(.975f,.1715f),()=>DecisionJournal.Show());
         CouncilEmblems.Add(journalButton.transform,11);
         var journalCaption=journalButton.GetComponentInChildren<TMP_Text>();
         journalCaption.rectTransform.anchorMin=new Vector2(.23f,.03f);journalCaption.rectTransform.anchorMax=new Vector2(.96f,.97f);
+        foreach(var label in manager.GetComponentsInChildren<Button>()){
+            var text=label.GetComponentInChildren<TMP_Text>();if(text==null)continue;
+            text.enableWordWrapping=false;text.enableAutoSizing=true;text.fontSizeMin=17;text.fontSizeMax=26;
+        }
         CampaignHUD.Instance.ObserveCouncilForGuide(manager, restControl);
     }
 
