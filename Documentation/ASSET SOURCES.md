@@ -199,6 +199,8 @@ OpenAI ImageGen produced the vicinity paintings. Anadolu Hisarı (99205364) foll
 
 The calm-watch revision (4bd81784) uses the existing Ottoman activity painting as its source and replaces the extraneous wall with open ground. The audience selection lozenge is an original transparent geometric ornament of nested gold and garnet tesserae.
 
+The next-release calm-watch revision uses OpenAI image generation, 13 December 2026 (1cdec1ce-712c-4787-b844-7937fb9e8b18, revised as 2e51def8-a437-462b-a3dc-c694d3de8be0). It adds a moat, defenders and an exchange of arrows around the Ottoman siege works.
+
 - Ottoman assault command paintings, assault-watch.png and assault-reserves.png. Generated for the game with OpenAI image generation, 5 December 2026. A watchman sees the Ottoman approach, and an officer calls up the reserve at the gate.
 - The 6 December 2026 OpenAI revision of the assault watch painting fits the watchman's helmet to the brow and nape. The revised painting uses the existing assault-watch resource identity.
 
