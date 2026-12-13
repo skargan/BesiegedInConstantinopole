@@ -1,7 +1,11 @@
 @echo off
+setlocal
 cd /d "%~dp0"
-if exist "Builds\Version-39.1\Saving Constantinople.exe" (
-    start "Against Fate: Saving Constantinople" "Builds\Version-39.1\Saving Constantinople.exe" %*
-) else (
-    start "Saving Constantinople - legacy Version 39" "Builds\Version-39\Besieged.exe" %*
+for %%B in (Routine Version-51) do (
+    if exist "Builds\%%B\Saving Constantinople.exe" (
+        start "" /D "%~dp0Builds\%%B" "%~dp0Builds\%%B\Saving Constantinople.exe" %*
+        exit /b 0
+    )
 )
+echo Build the Windows player via Build / Routine Windows Player in Unity.
+exit /b 1

@@ -4,6 +4,18 @@
 
 Historical evidence is preserved for selective retrieval. Historical proposals and superseded instructions are not current requirements. Current operating state belongs in [PROJECT_COORDINATION.md](PROJECT_COORDINATION.md). Canonical archive index, 6 November 2026. Legacy files are retained as historical evidence, not active governing instructions.
 
+### Studio migration
+
+13 December 2026. ConstantineX froze a95a538b4541887a21f10515a9ed52ed9d0b64b0 and accepted the permanent root in [Current Snapshot](PROJECT_COORDINATION.md#0-current-snapshot). The former Codex project folder saving-constantinople-current was a shallow checkout. GitHub supplied its missing ancestors. The migration preserved 17 unpublished commits, the Council archive branch, upstream settings and Git metadata. No changes were pushed.
+
+Recovery root is Desktop/Aeonwright Games/Historical Archives/Saving Constantinople. **Legacy Development/Repositories.json** records original absolute locations, refs, upstream and dirty status. Current-a95a538.zip restores the frozen source, Git database and QA evidence. Extract to an empty folder, verify SHA-256 using _migration_sha256.json and recreate each _migration_links.json key as a hard link to its relative value inside that folder. Remove the two manifest files from the recovered working tree. Verify Git status and fsck. Fetch missing ancestors from origin if restoring this shallow snapshot. The restored copy passed 23,527 file hashes and 1,129 internal links.
+
+Legacy Development holds release18.zip (detached fc5ad71), consolidation.zip (bd173e0) and coordination-migration.zip (72165a7). Restore the three together and run git worktree repair from the restored release18 root with the two restored linked paths. Their shared history contains ten commits outside the new branch. candar.zip and consolidation-next.zip preserve two and five additional distinct-from-current commits respectively. game-repo.zip and murder.zip preserve local edits. These archives include Git metadata and untracked files. Inspect before selectively porting anything. Never develop directly from a restored archive.
+
+Original Prototype 2025/original.zip preserves the programmer checkout at f560bc1. The original remains in Documents/GitHub/BesiegedInConstantinopole. desktop-prototype.zip and studio-v38.zip preserve early project materials. Supplement.zip includes the last 36.20 and 36.21 exports, auxiliary diagnostics and legacy QA reports. Retained players holds 36.22, 38, 39.1, 40 and 44. restore-staging.zip preserves the former temporary script staging area. Historical archives exclude disposable caches and most expanded players.
+
+Verification under the new root used Unity 2022.3.15f1. See output/studio-export.log, studio-recheck.log, studio-smoke.log, h51/verify-bdd509/verification.json and StudioCheck/Captures. The ordinary Windows player launched. The separate offline QA player checked 83 views and 3,320 labels, 300 Council and 75 ship checks. The initial storm fixture omitted expedition timers. Correcting the fixture to mirror accepted aid produced 2,840 completed paths with no errors and 465 selectable choices. All 1,178 imported strings matched. Market purchase and reload passed. V51 SmokeTest passed separately. Historical user saves were outside test scope.
+
 ## 2. Chronological decision history
 
 The original [coordination content](Documentation/agent_coordination_content.json) preserves dated decisions and changelog entries. The migration must distinguish approved intent from speculative messages. October Isidore arrival supersedes the earlier both-clerics-at-start proposal; later implemented discovery achievements supersede their original planned status.

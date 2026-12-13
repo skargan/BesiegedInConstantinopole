@@ -1,8 +1,12 @@
 # Project Coordination
 
-> Canonical operating state — 12 December 2026. ConstantineX owns integration.
+> Canonical operating state — 13 December 2026. ConstantineX owns integration.
 
 ## 0. Current Snapshot
+
+**13 December 2026 · Studio cutover**
+Open **C:/Users/Dainius/Desktop/Aeonwright Games/Against Fate/Saving Constantinople**. ConstantineX accepted this as the sole integration root. Origin remains skargan/BesiegedInConstantinopole, branch **main-current-november-2026**. Migration baseline a95a538, full branch history restored. No publication. Open Unity 2022.3.15f1 via Launch-Unity.cmd. Play-Saving-Constantinople.cmd launches the current local routine export. Use Builds/Version-51 separately for the existing release. See [migration evidence](ARCHIVE.md#studio-migration) and [build workflow](#unattended-windows-workflow).
+
 
 13 December 2026 — Council harbour revision in source. The foreground tower represents the active wall, using intact, battered below 75% and ruined below 40% artwork. Anchor towers remain when the chain is absent. Ottoman patrols require siege and Ottoman dominance. Private Unity player passed 300 Council and 75 window/ship checks. Captures in output/living/Captures/Chamber and ChamberShip. Approved painting reference in output/living/Harbour. No release. Later work includes evolving civilian districts, broader seasonal effects, correspondence and exceptional night and apparition scenes.
 
@@ -16,7 +20,7 @@ Menu theme in source — The Last Ison opens the shared Council playlist and con
 
 12 December 2026 — [Campaign QA](Documentation/BALANCE-RUNS.md#smoketest-and-comparisons) now includes SmokeTest, Machiavelli, four isolated workers and strict cross-build comparisons. Use output/h51 for these private players only. Other build verification can use separate tools and output. No distribution or gameplay change.
 
-Development branch `main-current-november-2026` and GitHub release tag `v51` matched `8bed0ce21f6261e88f6764a440c7f795a25429d7` at takeover. Use the saving-constantinople-current checkout. Earlier November records below are historical. The desktop installation was not updated during this audit.
+Development branch `main-current-november-2026` and GitHub release tag `v51` matched `8bed0ce21f6261e88f6764a440c7f795a25429d7` at takeover. The former checkout is retired. Earlier November records below are historical. The desktop installation was not updated during this audit.
 
 The [Version 51 audit](Documentation/V51-AUDIT.md) covers the revised Imperial Council tour, verification, runner fixes and next steps. Unity 2022.3.15f1 editor activation remains outstanding here. Source compilation and private player tests passed. No new release. Historian v1 is now available in the private runner. Validate it on fresh seeds before changing difficulty.
 
@@ -100,7 +104,7 @@ Longer Isidore theology, Orban philosophy and the Notaras/Giustiniani frenemy ar
 
 | Owner | Scope/location | Confirmed state | Next action |
 | --- | --- | --- | --- |
-| ConstantineX | Main integration/build/release | V51 verified, audit complete | Restore editor access before next export |
+| ConstantineX | Main integration/build/release | Studio workspace verified | Resume pending Council ship work here |
 | JohanX | main-current-november-2026; isolated coordination-migration worktree | November cutover historical | No active assignment confirmed |
 | OrbanX | Historical specialist stream | Inactive; no new assignment confirmed | Preserve historical handovers; do not assume active ownership |
 
@@ -169,6 +173,9 @@ For game releases, retain actual source revision, checks, package identity and p
 [Historical records](ARCHIVE.md) preserve earlier versions. Stale PROJECT_STATUS Version32 is not the current release.
 
 ## 10. Current Handover
+
+13 December · The studio checkout supersedes all previous locations. Offline Windows export and private QA passed. Council development materials are in output/living, including Harbour, Study, Reel and Watch. Pending ship variants remain separate from the integrated harbour revision. Coordinate any external art import with ConstantineX. A running pre-cutover V51 session may still write saves under the previous Builds/Version-51. Reconcile any further session saves before retiring that folder.
+
 
 12 December — Menu and campaign use one persistent music source. Private offline runtime checked the opening clip, mute and volume, single source and advancing playback across Menu, Continue Game and Menu. Test listener muted. No animation changes.
 

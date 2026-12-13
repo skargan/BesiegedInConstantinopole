@@ -18,6 +18,8 @@ Explicit current user instructions take precedence over earlier project decision
 
 ## 2. Mandatory Session Orientation
 
+The permanent studio checkout is identified in [Current Snapshot](PROJECT_COORDINATION.md#0-current-snapshot). Verify its path, origin and active branch before edits. Use paths relative to the repository root in tools. Keep unpublished work, source assets and handovers recoverable outside agent sessions. Use application-managed folders only for temporary experiments. Coordinate migrations and shared builds with the Lead Integrator and keep one authoritative checkout.
+
 Before substantive work:
 
 1. Read the current snapshot, active assignments and applicable decisions in PROJECT_COORDINATION.md.

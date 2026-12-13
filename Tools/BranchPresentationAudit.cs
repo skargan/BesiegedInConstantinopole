@@ -110,7 +110,11 @@ public sealed class BranchPresentationAudit : MonoBehaviour
                         VariableSingleton.ChangeBool("bCharArchitect6",true);
                         VariableSingleton.SetInt("iAdventurerChoice",1);
                         VariableSingleton.SetInt("iAdventurerArrived",1);
-                        if(attempt>=15)for(int i=0;i<CouncilActions.Allies.Length;i++)VariableSingleton.SetInt("iAidState"+i,1);
+                        if(attempt>=15)for(int i=0;i<CouncilActions.Allies.Length;i++){
+                            // Mirror an accepted expedition, including the timer used by storm delays.
+                            VariableSingleton.SetInt("iAidState"+i,1);
+                            VariableSingleton.SetInt("iAidDays"+i,CouncilActions.Allies[i].Days);
+                        }
                     }
                     done=false;selection=-1;current=node;
                     vm.SetNode(node);
