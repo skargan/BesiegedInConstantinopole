@@ -18,8 +18,15 @@ public partial class CouncilUI
         ImperialTheme.Panel(desk,false);
         var title=MedicalText(desk.transform,ImperialAudiences.Titles[index],new Vector2(.04f,.885f),new Vector2(.96f,.975f),34);
         title.color=ImperialTheme.Gold;
-        MedicalText(desk.transform,session.briefing,new Vector2(.04f,.67f),new Vector2(.96f,.88f),24);
-        MedicalText(desk.transform,ImperialAudiences.Directions[index],new Vector2(.04f,.60f),new Vector2(.96f,.67f),22);
+        if(index==2){
+            MedicalText(desk.transform,
+                "Three nobles are vying for your attention. You can honour one in public and favour another in private. Weigh who will be most pleased by your words, and who will be most offended if you pass them over.",
+                new Vector2(.04f,.75f),new Vector2(.96f,.885f),22);
+            MedicalText(desk.transform,session.briefing,new Vector2(.04f,.595f),new Vector2(.96f,.75f),23);
+        }else{
+            MedicalText(desk.transform,session.briefing,new Vector2(.04f,.67f),new Vector2(.96f,.88f),24);
+            MedicalText(desk.transform,ImperialAudiences.Directions[index],new Vector2(.04f,.60f),new Vector2(.96f,.67f),22);
+        }
         int first=-1,second=-1;bool submitted=false;
         var controls=new List<Action>();
         var terms=MedicalText(desk.transform,"",new Vector2(.04f,.135f),new Vector2(.96f,.22f),20);
@@ -29,7 +36,7 @@ public partial class CouncilUI
             int cost=ImperialAudiences.Cost(session,second);
             string blocked=ImperialAudiences.Unavailable(index);
             bool affordable=CouncilActions.Int("iMoney")>=cost;
-            terms.text=blocked??("−1% vitality"+(cost>0?" · "+cost+" gold":"")+(affordable?"":" · Insufficient gold"));
+            terms.text=blocked??((index==2?"On confirmation · ":"")+"−1% vitality"+(cost>0?" · "+cost+" gold":"")+(affordable?"":" · Insufficient gold"));
             confirm.interactable=!submitted && blocked==null && affordable && ImperialAudiences.Valid(session,first,second);
         }
         void Choice(string label,float left,float right,float top,float height,Action choose,Func<bool> active,Func<bool> enabled){

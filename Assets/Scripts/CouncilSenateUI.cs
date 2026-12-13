@@ -7,14 +7,20 @@ using UnityEngine.Events;
 // A view over existing civic measures; selecting a delegation never spends resources.
 public partial class CouncilUI
 {
-    int senateSelection;
+    int senateSelection=-1;
     static Sprite senatePainting, senateGiovanni;
     static readonly string[] SenateGroups={"Officers","Townspeople","Noble households","Clergy","Galata delegation"};
+
     void ShowSenate()
+    {
+        senateSelection=-1;
+        DrawSenate();
+    }
+    void DrawSenate()
     {
         Open("The Senate", "");
         foreach(Transform child in screen.transform) child.gameObject.SetActive(false);
-        ControlSingleton.Instance.ReturnAction=()=>{Hide();manager.gameObject.SetActive(true);};
+        ControlSingleton.Instance.ReturnAction=()=>{senateSelection=-1;Hide();manager.gameObject.SetActive(true);};
         var region=CampaignHUD.Panel(screen.transform,"Senate scene",Vector2.zero,Vector2.one);
         region.GetComponent<Image>().color=ImperialTheme.Navy;
         var painting=CampaignHUD.Panel(region.transform,"Senate painting",Vector2.zero,Vector2.one);
@@ -41,7 +47,7 @@ public partial class CouncilUI
         for(int i=0;i<5;i++){
             int choice=i;
             bool ruler = i == 4 && autonomous;
-            UnityAction select = () => { senateSelection=choice; ShowSenate(); };
+            UnityAction select = () => { senateSelection=choice; DrawSenate(); };
             var peers = new List<LocationHotspot>();
             if (ruler)
             {
@@ -86,21 +92,25 @@ public partial class CouncilUI
         var back=CampaignHUD.MakeButton(screen.transform,"Imperial Council",new Vector2(.83f,.94f),new Vector2(.98f,.995f),()=>ControlSingleton.Instance.GoBack());ImperialTheme.Button(back);
         for(int i=0;i<5;i++){
             int choice=i;float x=.02f+i*.194f;
-            var button=CampaignHUD.MakeButton(screen.transform,(i==4?PreparationCampaign.GalataMeasure:CouncilActions.FactionNames[i])+" · "+VariableSingleton.GetPercentFloat(CouncilActions.FactionKeys[i]),new Vector2(x,.89f),new Vector2(x+.188f,.935f),()=>{senateSelection=choice;ShowSenate();});
+            var button=CampaignHUD.MakeButton(screen.transform,(i==4?PreparationCampaign.GalataMeasure:CouncilActions.FactionNames[i])+" · "+VariableSingleton.GetPercentFloat(CouncilActions.FactionKeys[i]),new Vector2(x,.89f),new Vector2(x+.188f,.935f),()=>{senateSelection=choice;DrawSenate();});
             button.name="Senate delegation "+i;ImperialTheme.Button(button);
             var label=button.GetComponentInChildren<TMP_Text>();label.fontSize=21;label.enableAutoSizing=true;label.fontSizeMin=16;label.fontSizeMax=21;label.margin=new Vector4(4,0,4,0);
             if(i==senateSelection)label.color=ImperialTheme.Gold;
             CampaignChoiceTooltip.Attach(button,CouncilActions.FactionDescriptions[i]);
         }
-        var panel=CampaignHUD.Panel(screen.transform,"Senate selected delegation",new Vector2(.02f,.015f),new Vector2(.98f,.16f));ImperialTheme.Panel(panel,false);
-        int selected=Mathf.Clamp(senateSelection,0,4);
-        MedicalText(panel.transform,selected==4 && autonomous ? giovanni : SenateGroups[selected],new Vector2(.02f,.67f),new Vector2(.61f,.96f),25);
-        var audience=ImperialAudiences.Open(selected);
-        string reason=ImperialAudiences.Unavailable(selected);
-        string summary=selected==2?"Three households seek imperial recognition.":audience.briefing.Split(new[]{(char)10},2)[0];
-        MedicalText(panel.transform,summary,new Vector2(.02f,.06f),new Vector2(.60f,.65f),19);
-        var action=CampaignHUD.MakeButton(panel.transform,ImperialAudiences.Titles[selected]+"\n"+(reason??"Available now"),new Vector2(.63f,selected==4?.46f:.17f),new Vector2(.98f,.95f),()=>ReviewFaction(selected));
-        action.name="Senate review action";action.interactable=reason==null;ImperialTheme.Button(action);
-        if(selected==4){var diplomacy=CampaignHUD.MakeButton(panel.transform,"Galata relations",new Vector2(.63f,.06f),new Vector2(.98f,.40f),Galata);ImperialTheme.Button(diplomacy);}
+        if(senateSelection<0)return;
+        int selected=senateSelection;
+        var action=CampaignHUD.MakeButton(screen.transform,ImperialAudiences.Titles[selected],
+            new Vector2(.35f,.025f),new Vector2(.65f,.095f),()=>ReviewFaction(selected));
+        action.name="Senate review action";
+        var reason=ImperialAudiences.Unavailable(selected);
+        action.interactable=reason==null;
+        ImperialTheme.Button(action);
+        if(reason!=null)CampaignChoiceTooltip.Attach(action,reason);
+        if(selected==4){
+            var diplomacy=CampaignHUD.MakeButton(screen.transform,"Galata relations",
+                new Vector2(.67f,.025f),new Vector2(.88f,.095f),Galata);
+            ImperialTheme.Button(diplomacy);
+        }
     }
 }

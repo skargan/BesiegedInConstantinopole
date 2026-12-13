@@ -24,7 +24,7 @@ public sealed class SenateCapture:MonoBehaviour
     IEnumerator Run(){Application.runInBackground=true;yield return null;SaveMenu.StartCampaign(false);yield return new WaitForSecondsRealtime(2);CampaignHUD.Instance.DismissReport();var council=FindObjectOfType<CouncilUI>(true);Check(council!=null,"council exists");ImperialAudienceChecks.Run(Check,folder);int gold=CouncilActions.Int("iMoney");
         foreach(var size in new[]{new Vector2Int(1280,720),new Vector2Int(1600,900),new Vector2Int(1440,1080)}){
             Screen.SetResolution(size.x,size.y,false);yield return new WaitForSecondsRealtime(.4f);council.CivicRelations();yield return null;Canvas.ForceUpdateCanvases();
-            Check(GameObject.Find("Senate title").GetComponent<TMP_Text>().alignment==TextAlignmentOptions.Center,"centred title");
+            Check(GameObject.Find("Senate review action")==null,"Senate opens without a delegation action");Check(GameObject.Find("Senate title").GetComponent<TMP_Text>().alignment==TextAlignmentOptions.Center,"centred title");
             Check(Painting().GetComponentsInChildren<LocationHotspot>().Length==12,"separate officer and noble silhouettes, connected Galata flag and four distinct shortcuts");
             Check(Target("Officers",105,565).OutlinePeers.Length==2,"officers highlight together");
             Target("Officers",136,424);
@@ -32,7 +32,7 @@ public sealed class SenateCapture:MonoBehaviour
             Target("Officers",209,426);
             Check(Hit(Point(166,516))?.name!="Hotspot · Officers","gap between faces and cloaks stays inactive");
             Check(Hit(Point(83,760))?.name!="Hotspot · Officers","floor between the left officer’s boots stays inactive");
-            var hand=Target("Bribe the podestà",1335,519);
+            Target("Hagia Sophia",1252,272);Check(Hit(Point(1252,263))?.name!="Hotspot · Hagia Sophia","sky above dome finial stays inactive");var hand=Target("Bribe the podestà",1335,519);
             Check(hand.OutlinePeers==null&&hand.OutlineTint is Color tint&&tint.r>tint.g*2,"hand has an independent red outline");
             hand.OnPointerEnter(new PointerEventData(EventSystem.current){position=Point(1355,523)});
             EventPresentationCapture.CaptureCanvas(Path.Combine(folder,"red-hand-"+size.x+".png"));
@@ -45,7 +45,7 @@ public sealed class SenateCapture:MonoBehaviour
                 var target=Target(names[i],px[i],py[i]);Check(target.Shape.Length>25,"traced silhouette "+names[i]);Check(!target.Contains(new Vector2(.4f,.85f)),"sky outside delegation");
                 target.OnPointerEnter(new PointerEventData(EventSystem.current){position=Point(px[i],py[i])});Canvas.ForceUpdateCanvases();if(i==0||i==4){EventPresentationCapture.CaptureCanvas(Path.Combine(folder,"outline-"+i+"-"+size.x+".png"));yield return new WaitForSecondsRealtime(.15f);}target.SetHighlighted(false);
                 Click(target,px[i],py[i]);yield return null;Canvas.ForceUpdateCanvases();
-                var detail=GameObject.Find("Senate selected delegation");Check(detail.GetComponentsInChildren<TMP_Text>().Any(t=>t.text==names[i]),"correct delegation selected");foreach(var label in detail.GetComponentsInChildren<TMP_Text>())Check(!label.isTextOverflowing,"detail fits "+label.text);
+                var detail=GameObject.Find("Senate review action");Check(detail.GetComponentInChildren<TMP_Text>().text==ImperialAudiences.Titles[i],"selected delegation displays its action alone");
                 Check(CouncilActions.Int("iMoney")==gold,"selection does not spend");
                 GameObject.Find("Senate review action").GetComponent<Button>().onClick.Invoke();yield return null;Check(GameObject.Find("Confirm society action")!=null,"existing confirmation reached");var audience=GameObject.Find("Imperial audience");Check(audience!=null && !GameObject.Find("Confirm society action").GetComponent<Button>().interactable,"confirmation awaits complete selections");foreach(var label in audience.GetComponentsInChildren<TMP_Text>()){label.ForceMeshUpdate();Check(!label.isTextOverflowing,"audience fits "+label.text);}var picks=audience.GetComponentsInChildren<Button>().Where(b=>b.name!="Confirm society action"&&b.name!="Return to Senate").ToArray();
                 picks[0].onClick.Invoke();
@@ -72,6 +72,16 @@ public sealed class SenateCapture:MonoBehaviour
         EventPresentationCapture.CaptureCanvas(Path.Combine(folder,"giovanni-outline.png"));yield return new WaitForSecondsRealtime(.2f);
         ControlSingleton.Instance.GoBack();
         council.PrivateChamber();yield return null;Check(GameObject.Find("Private chamber painting").GetComponent<Image>().sprite!=null,"private chamber painting loads without former null reference");ControlSingleton.Instance.GoBack();yield return null;
+        council.ReviewFaction(2);yield return null;
+        float vitality=VariableSingleton.GetFloatVariable("fHealth");
+        int treasury=CouncilActions.Int("iMoney");
+        var patronage=GameObject.Find("Imperial audience");
+        var choices=patronage.GetComponentsInChildren<Button>().Where(b=>b.name!="Confirm society action"&&b.name!="Return to Senate").ToArray();
+        choices[0].onClick.Invoke();choices[3].onClick.Invoke();
+        Check(CouncilActions.Int("iMoney")==treasury&&VariableSingleton.GetFloatVariable("fHealth")==vitality,"patronage selections are free");
+        GameObject.Find("Confirm society action").GetComponent<Button>().onClick.Invoke();yield return null;
+        Check(CouncilActions.Int("iMoney")==treasury-100,"confirmation deducts exactly 100 gold");
+        Check(Mathf.Abs(VariableSingleton.GetFloatVariable("fHealth")-(vitality-.01f))<.0001f,"confirmation deducts one vitality point");
         Check(errors.Count==0,"no runtime exceptions: "+string.Join("; ",errors));
     }
 }
