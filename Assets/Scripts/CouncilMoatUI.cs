@@ -22,10 +22,25 @@ public partial class CouncilUI
             CampaignHUD.Label(panel.transform,titles[col],new Vector2(left,.78f),new Vector2(right,.99f),21);
             for(int i=0;i<choices[col].Length;i++){
                 int pick=i;float top=.77f-i*.25f;
-                var b=CampaignHUD.MakeButton(panel.transform,choices[col][i],new Vector2(left,top-.24f),new Vector2(right,top),()=>
-                    MoatOrders(cavalry,column==0?pick==1:citizens,column==1?pick==1:night,column==2?pick:size));
-                b.interactable=selected[col]!=i;
-                if(col==1 && i==1 && !MoatRecovery.NightAvailable){b.interactable=false;CampaignChoiceTooltip.Attach(b,"Night work requires Grant in command or the Fortifications and Artillery focus.");}
+                var b=CampaignHUD.MakeButton(panel.transform,choices[col][i],new Vector2(left,top-.24f),new Vector2(right,top),()=>{
+                    if(selected[column]!=pick)
+                        MoatOrders(cavalry,column==0?pick==1:citizens,column==1?pick==1:night,column==2?pick:size);
+                });
+                if(col==1 && i==1 && !MoatRecovery.NightAvailable){
+                    b.interactable=false;
+                    b.GetComponentInChildren<TMPro.TMP_Text>().color=Color.gray;
+                    CampaignChoiceTooltip.Attach(b,"Night work requires Grant in command or the Fortifications and Artillery focus.");
+                }
+                else if(selected[col]==i){
+                    var fill=CampaignHUD.Panel(b.transform,"Selected choice",Vector2.zero,Vector2.one);
+                    var rect=(RectTransform)fill.transform;
+                    rect.offsetMin=new Vector2(6,4);rect.offsetMax=new Vector2(-6,-4);
+                    rect.SetAsFirstSibling();
+                    var tint=fill.GetComponent<UnityEngine.UI.Image>();
+                    tint.color=new Color(.01f,.43f,1f,.84f);
+                    tint.raycastTarget=false;
+                    b.GetComponentInChildren<TMPro.TMP_Text>().color=Color.white;
+                }
             }
         }
         var detail=Row(2,140);
