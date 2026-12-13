@@ -715,46 +715,44 @@ public partial class CouncilUI : MonoBehaviour
     public void Overview()
     {
         Open("Siege overview",VariableSingleton.HasSiegeStarted()?"Siege day "+VariableSingleton.SiegeDay+" · "+VariableSingleton.GetDate().ToString("d MMMM yyyy"):"Preparing the City · "+VariableSingleton.GetDate().ToString("d MMMM yyyy"));
-        float offset=CityStatistics()-204;
-        var defence=SpyPanel("Defences",offset+204,260);
-        CampaignHUD.Label(defence.transform,"DEFENCES",new Vector2(.025f,.81f),new Vector2(.97f,.98f),28);
-        var meters=CampaignHUD.Panel(defence.transform,"Wall and moat integrity",new Vector2(.015f,.02f),new Vector2(.985f,.80f));meters.GetComponent<Image>().color=Color.clear;
+        var viewport=(RectTransform)body.parent;
+        viewport.anchorMax=new Vector2(viewport.anchorMax.x,.83f);
+        var command=SpyPanel("Siege command",0,170);
+        FocusCard(command.transform);
+        int commander=CouncilActions.Int("iCommander");
+        var divider=CampaignHUD.Panel(command.transform,"Division",new Vector2(.51f,.10f),new Vector2(.511f,.90f));
+        divider.GetComponent<Image>().color=ImperialTheme.Gold;
+        CampaignHUD.Label(command.transform,"SIEGE COMMANDER",new Vector2(.535f,.70f),new Vector2(.97f,.95f),21).color=ImperialTheme.Gold;
+        CampaignHUD.Label(command.transform,CourtRoster.CommanderName(commander),new Vector2(.535f,.43f),new Vector2(.79f,.71f),27);
+        CampaignHUD.Label(command.transform,CourtRoster.CommanderBenefit(commander),new Vector2(.535f,.06f),new Vector2(.98f,.43f),22);
+        CampaignHUD.MakeButton(command.transform,"Change commander",new Vector2(.79f,.50f),new Vector2(.98f,.88f),CommanderSelection);
+
+        var defence=SpyPanel("Defences",184,125);
         string wall=VariableSingleton.Instance.EnduringWall.GetCodeName();
         wall=wall=="OuterWall"?"Theodosian Wall":wall=="MiddleWall"?"Constantinian Wall":wall=="InnerWall"?"Severan Wall":wall;
-        OverviewMeter(meters.transform,"ACTIVE DEFENCE · "+wall,VariableSingleton.Instance.EnduringWall.GetHealth(),.03f,.48f);
-        OverviewMeter(meters.transform,"MOAT",VariableSingleton.GetFloatVariable("fMoat"),.52f,.97f);
-        var command=SpyPanel("Siege commander",offset+478,100);
-        int commander=CouncilActions.Int("iCommander");
-        var commandName=CampaignHUD.Label(command.transform,"SIEGE COMMANDER · "+CourtRoster.CommanderName(commander),new Vector2(.025f,.53f),new Vector2(.72f,.96f),26);
-        var commandBonus=CampaignHUD.Label(command.transform,CourtRoster.CommanderBenefit(commander),new Vector2(.025f,.06f),new Vector2(.72f,.52f),23);
-        foreach(var label in new[]{commandName,commandBonus}){label.enableAutoSizing=true;label.fontSizeMin=17;label.fontSizeMax=label.fontSize;}
-        CampaignHUD.MakeButton(command.transform,"Change commander",new Vector2(.75f,.18f),new Vector2(.975f,.82f),CommanderSelection);
-        FocusCard(offset+592);
-        var links=SpyPanel("Defence navigation",offset+826,90);
-        CampaignHUD.MakeButton(links.transform,"Spies and intelligence",new Vector2(.03f,.12f),new Vector2(.48f,.88f),Spies);
-        CampaignHUD.MakeButton(links.transform,"Defence of the walls",new Vector2(.52f,.12f),new Vector2(.97f,.88f),()=>{Hide();manager.BringUpSiegeUI();});
-        var camp=SpyPanel("Enemy camp",offset+944,200);
-        CampaignHUD.Label(camp.transform,"ENEMY CAMP",new Vector2(.025f,.76f),new Vector2(.97f,.97f),28);
-        int delay=CouncilActions.Int("iEnemyDelay");
-        CampaignHUD.Label(camp.transform,"Operations delay: "+delay+(delay==1?" day":" days")+" · Agents in camp: "+CouncilActions.Int("iSpies")+" · Secrets: "+CouncilActions.Int("iSecrets")+" · Alert: "+EspionageSystem.Alert+"%",new Vector2(.025f,.43f),new Vector2(.97f,.73f),24);
-        CampaignHUD.Label(camp.transform,"Siege ramp: "+VariableSingleton.GetPercentFloat("fSiegeRamp")+" · Siege tower: "+(VariableSingleton.GetBoolVariable("bSiegeTower")?"ready":"none")+" · Battering ram: "+(VariableSingleton.GetBoolVariable("bBatteringRam")?"ready":"none"),new Vector2(.025f,.08f),new Vector2(.97f,.40f),24);
-        float top=offset+1158;
-        for(int row=0;row<5;row++){
-            float height=row>=3?240:120;
-            for(int col=0;col<2;col++){
-                int n=row*2+col;bool known=CouncilActions.Int("iSpies")>n;
-                var item=SpyPanel("Enemy report "+n,top,height);var rect=item.GetComponent<RectTransform>();rect.anchorMin=new Vector2(col*.5f,1);rect.anchorMax=new Vector2(col*.5f+.5f,1);
-                var label=CampaignHUD.Label(item.transform,EspionageSystem.IntelligenceLabels[n],new Vector2(.04f,.71f),new Vector2(.96f,.96f),24);
-                var value=CampaignHUD.Label(item.transform,known?EspionageSystem.IntelligenceValue(n):"Requires "+PlayerCount.Of(n+1,"agent"),new Vector2(.04f,.06f),new Vector2(.96f,.69f),23);
-                value.enableAutoSizing=true;value.fontSizeMin=19;value.fontSizeMax=23;
-                if(!known){label.color=value.color=new Color(.55f,.60f,.63f);value.fontStyle|=FontStyles.Italic;}
-                if(n==0){label.text="Enemy soldiers · View types";EnemyTroopsLink(item,Overview);ButtonAudio.Attach(item.GetComponent<Button>());label.margin=Vector4.zero;}
-            }
-            top+=height+14;
+        OverviewMeter(defence.transform,"ACTIVE DEFENCE · "+wall,VariableSingleton.Instance.EnduringWall.GetHealth(),.03f,.48f);
+        OverviewMeter(defence.transform,"MOAT",VariableSingleton.GetFloatVariable("fMoat"),.54f,.97f);
+
+        var camp=SpyPanel("Enemy camp",323,94);
+        int spies=CouncilActions.Int("iSpies"),delay=CouncilActions.Int("iEnemyDelay");
+        string report="Food remaining · "+CampaignStatistics.FoodDays+"    ·    Agents in camp · "+spies;
+        if(delay>0)report+="    ·    Operations delayed by "+PlayerCount.Of(delay,"day");
+        if(spies>=2)report+="    ·    Siege tower "+SiegeEngineering.TowerPercent+"%";
+        CampaignHUD.Label(camp.transform,report,new Vector2(.02f,.10f),new Vector2(.40f,.90f),22).alignment=TextAlignmentOptions.MidlineLeft;
+        if(spies>0){
+            var army=CampaignHUD.Panel(camp.transform,"Enemy report 0",new Vector2(.41f,.14f),new Vector2(.60f,.86f));
+            CampaignHUD.Label(army.transform,"Enemy soldiers · "+EspionageSystem.IntelligenceValue(0),new Vector2(.04f,0),new Vector2(.96f,1),22).alignment=TextAlignmentOptions.Center;
+            EnemyTroopsLink(army,Overview);ButtonAudio.Attach(army.GetComponent<Button>());
         }
-        var briefingLink=SpyPanel("Intelligence briefing",top,90);
-        CampaignHUD.MakeButton(briefingLink.transform,"Read the latest enemy action",new Vector2(.03f,.12f),new Vector2(.97f,.88f),IntelligenceBriefing);
-        BodyHeight(top+104);
+        CampaignHUD.MakeButton(camp.transform,"Spies and intelligence",new Vector2(.61f,.16f),new Vector2(.79f,.84f),Spies);
+        CampaignHUD.MakeButton(camp.transform,"Defence of the walls",new Vector2(.80f,.16f),new Vector2(.98f,.84f),()=>{Hide();manager.BringUpSiegeUI();});
+        float top=CityStatistics(431);
+        if(VariableSingleton.HasSiegeStarted()){
+            var briefing=SpyPanel("Intelligence briefing",top,86);
+            CampaignHUD.MakeButton(briefing.transform,"Read the latest enemy action",new Vector2(.03f,.12f),new Vector2(.97f,.88f),IntelligenceBriefing);
+            top+=100;
+        }
+        BodyHeight(top);
         foreach(var label in body.GetComponentsInChildren<TMP_Text>()) {
             if(label.enableAutoSizing)continue;
             label.enableAutoSizing=true;label.fontSizeMax=label.fontSize;label.fontSizeMin=Mathf.Min(18,label.fontSize);

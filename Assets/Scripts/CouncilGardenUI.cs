@@ -119,16 +119,15 @@ public partial class CouncilUI
     private void FitConversation(){Canvas.ForceUpdateCanvases();BodyHeight(((RectTransform)body.parent).rect.height);}
     private void ConversationText(string text,Vector2 min,Vector2 max){var label=CampaignHUD.Explanation(body,text,min,max,25);label.enableAutoSizing=true;label.fontSizeMin=18;label.fontSizeMax=25;}
 
-    private void FocusCard(float top)
+    private void FocusCard(Transform row)
     {
-        var row=SpyPanel("Siege focus",top,220);
         int focus=DailyLifeEvents.I("iFocus",-1);
         bool chosen=focus>=0&&focus<FocusIcon.Names.Length;
-        if(chosen)ImperialTheme.Icon(row.transform,focus,new Vector2(.02f,.10f),new Vector2(.14f,.90f));
-        CampaignHUD.Label(row.transform,"SIEGE FOCUS · "+(chosen?FocusIcon.Names[focus]:"Undecided"),new Vector2(.17f,.67f),new Vector2(.72f,.96f),25);
-        var summary=CampaignHUD.Explanation(row.transform,chosen?FocusIcon.Descriptions[focus]:"",new Vector2(.17f,.05f),new Vector2(.72f,.65f),21);
-        summary.enableAutoSizing=true;summary.fontSizeMin=17;summary.fontSizeMax=21;
-        var review=CampaignHUD.MakeButton(row.transform,"Review focus",new Vector2(.74f,.20f),new Vector2(.97f,.80f),ReviewFocus);
+        if(chosen)ImperialTheme.Icon(row,focus,new Vector2(.012f,.09f),new Vector2(.103f,.91f));
+        CampaignHUD.Label(row,"SIEGE FOCUS",new Vector2(.115f,.70f),new Vector2(.34f,.95f),21).color=ImperialTheme.Gold;
+        CampaignHUD.Label(row,chosen?FocusIcon.Names[focus]:"Undecided",new Vector2(.115f,.43f),new Vector2(.36f,.71f),27);
+        CampaignHUD.Explanation(row,chosen?FocusIcon.Descriptions[focus]:"",new Vector2(.115f,.04f),new Vector2(.498f,.43f),21);
+        var review=CampaignHUD.MakeButton(row,"Review focus",new Vector2(.36f,.50f),new Vector2(.49f,.88f),ReviewFocus);
         CampaignChoiceTooltip.Attach(review,FocusReorganisation.Terms);
     }
     public void ReviewFocus()

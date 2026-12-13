@@ -21,13 +21,16 @@ public class FocusIcon : MaskableGraphic
     {
         vh.Clear();
         if(mainTexture==ivory && ivory!=null) {
+            // Measured gutters on the 2172 x 724 ivory sheet. Keep the original aspect ratio.
+            int[] edges={0,453,878,1282,1730,2172};
             int[] cells={4,1,0,3,2};int cell=cells[Mathf.Clamp(Focus,0,4)];
             var r=rectTransform.rect;float size=Mathf.Min(r.width,r.height);var c=r.center;
-            float u=cell/5f,uu=(cell+1)/5f;
-            vh.AddVert(c+new Vector2(-size/2,-size/2),Color.white,new Vector2(u,.18f));
-            vh.AddVert(c+new Vector2(size/2,-size/2),Color.white,new Vector2(uu,.18f));
-            vh.AddVert(c+new Vector2(size/2,size/2),Color.white,new Vector2(uu,.84f));
-            vh.AddVert(c+new Vector2(-size/2,size/2),Color.white,new Vector2(u,.84f));
+            float u=edges[cell]/2172f,uu=edges[cell+1]/2172f;
+            float width=size*(uu-u)*3f/.66f;
+            vh.AddVert(c+new Vector2(-width/2,-size/2),Color.white,new Vector2(u,.18f));
+            vh.AddVert(c+new Vector2(width/2,-size/2),Color.white,new Vector2(uu,.18f));
+            vh.AddVert(c+new Vector2(width/2,size/2),Color.white,new Vector2(uu,.84f));
+            vh.AddVert(c+new Vector2(-width/2,size/2),Color.white,new Vector2(u,.84f));
             vh.AddTriangle(0,1,2);vh.AddTriangle(0,2,3);return;
         }
         switch (Focus)

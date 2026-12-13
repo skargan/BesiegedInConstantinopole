@@ -127,14 +127,10 @@ public sealed class CampaignStatisticsCapture : MonoBehaviour
         Check(Ledgers.All(n=>transforms.Count(t=>t.name==n)==1)&&!transforms.Any(t=>t.name=="FACTION INFLUENCE"),suffix+" five retained ledgers present; retired faction ledger absent");
         string text=Text(root.transform);
         Check(CampaignStatistics.Header.All(s=>text.Contains(s.Name)&&text.Contains(s.Value)),suffix+" all permanent statistics also present in overview");
-        Check(new[]{"Engineers available","Monks","Agents in camp","Agents abroad","Characters in service","Available manpower","Ammunition","Wounded:","Food remaining","Galata relations"}.All(text.Contains),suffix+" specialists, logistics, medical and secondary statistics retained");
+        Check(new[]{"Engineers available","Monks","Agents in camp","Agents in enemy provinces","Characters in service","Available manpower","Ammunition","Wounded:","Food remaining","Galata relations"}.All(text.Contains),suffix+" specialists, logistics, medical and secondary statistics retained");
         Check(transforms.Any(t=>t.name=="Defences")&&transforms.Any(t=>t.name=="Enemy camp"),suffix+" existing defence and enemy sections retained");
-        bool gated=true;
-        for(int i=0;i<10;i++){
-            var row=transforms.FirstOrDefault(t=>t.name=="Enemy report "+i);
-            if(row==null||!Text(row).Contains("Requires "+(i+1)+" agents"))gated=false;
-        }
-        Check(gated,suffix+" zero-agent fixture keeps all ten enemy intelligence values locked");
+        Check(!transforms.Any(t=>t.name.StartsWith("Enemy report "))&&!text.Contains("Siege tower "),suffix+" zero agents reveal no enemy details");
+        Check(transforms.Any(t=>t.name=="Siege command")&&text.Contains("Review focus")&&text.Contains("Change commander"),suffix+" shared command panel");
         TextFits(root,suffix+" overview");
     }
     IEnumerator Run()
@@ -166,7 +162,7 @@ public sealed class CampaignStatisticsCapture : MonoBehaviour
             var scroll=Overview().GetComponentsInChildren<ScrollRect>().FirstOrDefault(s=>s.isActiveAndEnabled);
             Check(scroll!=null,suffix+" longer statistics remain scrollable");
             float range=Mathf.Max(1,scroll.content.rect.height-scroll.viewport.rect.height);
-            scroll.verticalNormalizedPosition=Mathf.Clamp01(1-370f/range);Canvas.ForceUpdateCanvases();
+            scroll.verticalNormalizedPosition=Mathf.Clamp01(1-790f/range);Canvas.ForceUpdateCanvases();
             yield return Capture("overview-lower-stats-"+suffix);
             Check(state==State()&&rng==RandomState(),suffix+" scrolling preserves campaign and RNG");
             council.Hide();
