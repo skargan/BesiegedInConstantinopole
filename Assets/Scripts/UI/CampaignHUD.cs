@@ -16,6 +16,8 @@ public partial class CampaignHUD : MonoBehaviour
 
 {
 
+    const string InfantryExhausted = "The Ottoman infantry is spent. The Sultan lifts the siege.";
+
     public static CampaignHUD Instance { get; private set; }
 
     private Canvas canvas;
@@ -149,15 +151,15 @@ public partial class CampaignHUD : MonoBehaviour
 
         else if (VariableSingleton.GetIntVariable("iBalkans") + VariableSingleton.GetIntVariable("iBazouks") +
 
-            VariableSingleton.GetIntVariable("iJanissaries") == 0) reason = "The Ottoman field army has been destroyed. The siege is broken.";
+            VariableSingleton.GetIntVariable("iJanissaries") == 0) reason = InfantryExhausted;
 
         else if (VariableSingleton.CompletedSiegeDays >= 240) reason = "After 240 days, the Ottoman siege collapses. Constantinople endures.";
 
         if(!MehmedAssassination.Victory && VariableSingleton.GetIntVariable("iDeposed")>0)reason="Giovanni has seized the imperial throne. Your reign ends; the defence continues under another emperor.";
         if (reason == null) return;
 
-        if(!SaveGames.Terminal && (FinalStand.Won || MehmedAssassination.Victory || reason=="The Ottoman field army has been destroyed. The siege is broken." || reason=="After 240 days, the Ottoman siege collapses. Constantinople endures.")) { PreparationCampaign.HonourVictory(); Achievements.Unlock(0); Achievements.Victory(); }
-        bool ionianVictory=FinalStand.Won || MehmedAssassination.Victory || reason=="The Ottoman field army has been destroyed. The siege is broken." || reason=="After 240 days, the Ottoman siege collapses. Constantinople endures.";
+        if(!SaveGames.Terminal && (FinalStand.Won || MehmedAssassination.Victory || reason==InfantryExhausted || reason=="After 240 days, the Ottoman siege collapses. Constantinople endures.")) { PreparationCampaign.HonourVictory(); Achievements.Unlock(0); Achievements.Victory(); }
+        bool ionianVictory=FinalStand.Won || MehmedAssassination.Victory || reason==InfantryExhausted || reason=="After 240 days, the Ottoman siege collapses. Constantinople endures.";
         reason+=IonianDiplomacy.EndingReflection(ionianVictory);
         if(!SaveGames.Terminal)Achievements.CampaignEnded();
         string title=FinalStand.Stage>=4?FinalStand.Title:"Campaign ended";

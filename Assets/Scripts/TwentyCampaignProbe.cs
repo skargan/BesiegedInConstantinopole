@@ -224,6 +224,10 @@ public partial class TwentyCampaignProbe:MonoBehaviour
     void CheckInteger(string key,int value) {
         if(value>=0 || (key=="iOttLastLandAssault" && value>=-100))return;
         switch(key){
+            // CouncilDesk closes one-time visits with -1 (heard) or -2 (expired).
+            case "iCounselSea": case "iCounselWalls": case "iCounselFood":
+                if(value==-1 || value==-2)return;
+                break;
             case "iCommander": case "iOttomanResolvedTurn": case "iOttPlanTurn":
             case "iOttExecutedTurn": case "iOttLastObservationTurn": case "iWbw37SupplyTick":
                 if(value==-1)return;

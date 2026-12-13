@@ -51,7 +51,8 @@ public class FinalStandChecks : MonoBehaviour
         for(int wave=1;wave<=3;wave++){
             var panel=GameObject.Find("Final stand wave "+wave);
             Check(panel!=null && panel.GetComponentInChildren<RawImage>().texture!=null,"illustrated wave "+wave);
-            panel.GetComponentsInChildren<Button>().First(b=>b.name.StartsWith("Hold the square")).onClick.Invoke();
+            if(wave==3)Check(FinalStand.Description.Contains("70%"),"last wave explains the rout threshold");
+            panel.GetComponentsInChildren<Button>().First(b=>b.name==FinalStand.Order(0)).onClick.Invoke();
         }
         Check(FinalStand.Stage==6&&CampaignHUD.Instance.HasEnded&&SaveGames.Terminal,"all three UI orders reach living Emperor ending");
         Check(SaveGames.Read(VariableSingleton.SavePath).phase=="ended","terminal checkpoint recorded");

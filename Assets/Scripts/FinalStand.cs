@@ -11,7 +11,7 @@ public static class FinalStand
     static readonly string[] Scenes = {"",
         "Dust rolls across the square. The first men through the breach are already among the defenders.",
         "Fresh Ottoman ranks close around the defenders. The imperial reserve can still turn the fight.",
-        "Byzantine and Italian shields gather in the streets. The Sultan has committed every soldier he has left. Break this wave and the siege is over.",
+        "Byzantine and Italian shields gather in the streets. The Sultan has committed every soldier he has left. Stop 70% of this wave to break the siege.",
         "The last defenders lose sight of one another in the smoke. By dusk the imperial standard has come down. Constantinople has fallen.",
         "The Ottoman host leaves the field. When the bells begin to ring, the men who carried the Emperor from the square lay his crown beside him.",
         "The Ottoman host breaks. The Emperor stands beneath the battered standard while, one by one, the bells of Constantinople answer each other."};
@@ -64,7 +64,7 @@ public static class FinalStand
     }
     public static string Order(int choice)
     {
-        if(choice==0)return "Hold the square · conserve supplies";
+        if(choice==0)return Stage==1?"Hold the square · save ammunition":Stage==2?"Hold the square · keep the guard in reserve":"Hold the square · stay behind the line";
         if(Stage==1 && choice==1 && Count("iCannons")>0 && Count("iAmmunition")>=3)return "Fire the guns · spend 3 ammunition";
         if(Stage==2 && choice==1 && Ready(3)>0)return "Commit the Varangians · heavier guard losses";
         if(Stage==2 && choice==2 && Evacuees>0)return "Cover the evacuation of "+Evacuees+" civilians · reduced fighting strength";

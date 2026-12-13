@@ -27,6 +27,7 @@ def ending_id(cause):
                      ("The people have lost faith","popular-support"),
                      ("Assassinated by poison","poison"),
                      ("The Ottoman field army has been destroyed","field-victory"),
+                     ("The Ottoman infantry is spent.","field-victory"),
                      ("After 240 days","siege-lifted")):
         if (cause or "").startswith(text):return key
     return re.sub("[^a-z]+","-", (cause or "unknown").split(".")[0].lower()).strip("-") or "unknown"
@@ -114,7 +115,7 @@ def records(folder,case,result):
     won=None
     if status=="passed":
         won=final["won"] or any((cause or "").startswith(v) for v in (
-            "The Ottoman field army has been destroyed.", "After 240 days, the Ottoman siege collapses."))
+            "The Ottoman field army has been destroyed.", "The Ottoman infantry is spent.", "After 240 days, the Ottoman siege collapses."))
     yield dict(type="end",run=case["run"],status=status,issues=issues,cause=cause,won=won,
                ending_id=ending_id(cause),first_hunger=hunger,technologies=sorted(tech),
                orders=Counter(a[2].split(" / ")[0] for group in ordered for a in group if a[1]=="action"),
