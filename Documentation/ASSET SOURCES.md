@@ -235,3 +235,6 @@ Assets/Resources/UI/MidnightMosaic/RepairSeal.png is an original transparent Ope
 ## Sunset of an Empire · 13 December 2026
 
 OpenAI image edit of the existing Assets/Resources/UI/PalaceLibrary/sunset.png. Generation exec-3de8475a-35fc-4ba0-a05b-19b4f2baff10 harmonised the chessboard with the sepia manuscript. The conversation panel samples the blank parchment on the same sheet. SHA-256 e8ba3141a8c0962a31ea056bff805aedf2a2f6ebbe6fe41f56e005a5dee7b0cc.
+
+
+The two chess compositions use OpenAI image edits, 13 December 2026. Main-menu garden (c29c0c2c-454e-46cb-8623-eab8dda4c66c) revises the terrace. Sunset of an Empire (7b93be2b-b422-425a-bdac-074ff4fd39e5) retains the two advisers, city and cannon studies. Both put the ivory king behind his infantry pawns.
