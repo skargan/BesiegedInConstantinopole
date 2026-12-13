@@ -21,6 +21,18 @@ public sealed class ChamberShipMaskCapture:MonoBehaviour
             foreach(float x in new[]{.49f,.61f,.77f,.81f,.86f,.90f})foreach(float y in new[]{.60f,.62f,.66f})Check(Covered(mesh,mask.rectTransform.rect,new Vector2(x,y)),"lower window has no diagonal clipping hole "+x+" "+y);
             Check(!Covered(mesh,mask.rectTransform.rect,new Vector2(.653f,.65f))&&!Covered(mesh,mask.rectTransform.rect,new Vector2(.985f,.65f)),"window jambs still occlude");
             foreach(float time in new[]{0f,14f,22f,26.4f,30.8f,34f,38f,43.99f,44.01f,63.99f,64.01f}){elapsed.SetValue(chamber,time);chamber.SendMessage("Render");bool sailing=Mathf.Repeat(time,64)<44;Check(ship.enabled==sailing,"no mid-journey renderer switch "+time);if(time>=14&&time<=30.8f){var point=CouncilChamber.ShipPoint(time/44);Check(Covered(mesh,mask.rectTransform.rect,point+new Vector2(0,.01f)),"ship crosses visible water before exit "+time);}if(time==22||time==26.4f||time==30.8f||time==34||time==44.01f)yield return Capture(width+"-ship-"+time.ToString("0.00",System.Globalization.CultureInfo.InvariantCulture));}
+            bool clear=true;
+            var corners=new Vector3[4];
+            for(int tick=0;tick<440;tick++){
+                elapsed.SetValue(chamber,tick*.1f);chamber.SendMessage("Render");
+                ship.rectTransform.GetWorldCorners(corners);
+                foreach(var corner in corners){
+                    var rect=(RectTransform)chamber.transform;
+                    float x=(rect.InverseTransformPoint(corner).x-rect.rect.xMin)/rect.rect.width;
+                    clear &= x>.393f;
+                }
+            }
+            Check(clear,"merchant sprite never enters the tower arch");
             var end=CouncilChamber.ShipPoint(1);Check(end.x-.087f*.61f*.5f>.914f,"entire ship exits behind right jamb before quiet interval");Destroy(mesh);
         }
         Check(state==JsonUtility.ToJson(VariableSingleton.Instance.CaptureState())&&rng==JsonUtility.ToJson(UnityEngine.Random.state),"presentation preserves campaign and random stream");

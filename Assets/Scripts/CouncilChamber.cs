@@ -49,8 +49,18 @@ public sealed class CouncilChamber : MonoBehaviour
         var view=Layer(exterior,"Exterior city and water",GetComponent<RawImage>().texture);view.rectTransform.anchorMin=Vector2.zero;view.rectTransform.anchorMax=Vector2.one;view.rectTransform.offsetMin=view.rectTransform.offsetMax=Vector2.zero;
         // Both harbour and wall variants use the original 1341 x 1173 registration.
         var ruins=CouncilArtwork.Load("Ruins");
-        battered=Patch("Damaged wall",CouncilArtwork.Load("Battered"),249,351,518,571);
-        broken=Patch("Ruined wall",ruins,249,351,518,571);
+        intact=Tower("Sound wall",CouncilArtwork.Load("Intact"),
+            249,462,263,462,263,458,284,458,284,462,304,462,304,457,325,457,325,461,345,461,
+            345,369,372,366,372,381,382,380,382,364,394,362,394,378,401,377,401,360,417,357,
+            417,353,442,353,442,370,452,373,452,358,466,362,466,378,475,379,475,364,488,366,
+            488,384,494,385,494,368,511,371,511,516,518,528);
+        battered=Tower("Damaged wall",CouncilArtwork.Load("Battered"),
+            249,464,262,464,262,460,284,460,284,477,298,477,300,489,321,477,328,466,345,465,
+            345,369,371,367,371,379,391,384,399,376,401,363,430,354,442,358,442,378,454,378,
+            467,393,484,389,487,369,510,369,511,520,518,532);
+        broken=Tower("Ruined wall",ruins,
+            249,452,293,452,293,469,310,480,328,481,329,466,355,449,368,454,380,417,
+            388,409,406,421,431,401,435,353,463,362,485,384,485,419,504,461,512,539,518,553);
         openWater=Patch("Open channel",ruins,1048,380,1182,425);
         var atlas=CouncilArtwork.Load("Harbour");
         for(int i=0;i<clouds.Length;i++){
@@ -64,10 +74,11 @@ public sealed class CouncilChamber : MonoBehaviour
             shadows[i]=Layer(field.transform,"Candle shadow "+i,soft);lights[i]=Layer(field.transform,"Table light "+i,soft);glows[i]=Layer(field.transform,"Candle glow "+i,soft);flames[i]=Layer(field.transform,"Anchored flame "+i,flame);
         }
         var galley=CouncilArtwork.Load("Galley");
-        for(int i=0;i<patrol.Length;i++){
-            trails[i]=Layer(exterior,"Patrol wake "+i,soft);
-            patrol[i]=Layer(exterior,"Ottoman patrol "+i,galley);
+        for(int i=0;i<formation.Length;i++){
+            shadowsOnWater[i]=Layer(exterior,"Anchorage reflection "+i,soft);
+            formation[i]=Layer(exterior,"Ottoman station "+i,galley);
         }
+        for(int i=0;i<embers.Length;i++)embers[i]=Layer(exterior,"Harbour spark "+i,soft);
         wake=Layer(exterior,"Merchantman wake",soft);
         reflection=Layer(exterior,"Broken reflection",soft);
         sailingShip=Layer(exterior,"Passing merchantman",atlas);
@@ -100,8 +111,22 @@ public sealed class CouncilChamber : MonoBehaviour
     }painted=true;}
     // Art-profile hook: callers can replace the exterior without replacing the room or moving UI.
     public void SetExterior(Texture2D plate){if(exterior==null)return;var view=exterior.Find("Exterior city and water").GetComponent<RawImage>();view.texture=plate??GetComponent<RawImage>().texture;}
-    RawImage battered,broken,openWater;
-    readonly RawImage[] patrol=new RawImage[2],trails=new RawImage[2];
+    CouncilArtwork intact,battered,broken;
+    RawImage openWater;
+    CouncilArtwork Tower(string label,Texture plate,params int[] trace){
+        var tower=new GameObject(label,typeof(RectTransform),typeof(CouncilArtwork)).GetComponent<CouncilArtwork>();
+        tower.transform.SetParent(exterior,false);
+        tower.raycastTarget=false;
+        tower.texture=plate;
+        tower.skyline=new Vector2[trace.Length/2];
+        for(int i=0;i<trace.Length;i+=2)tower.skyline[i/2]=new Vector2(trace[i],trace[i+1]);
+        var r=tower.rectTransform;
+        r.anchorMin=new Vector2(249/CouncilArtwork.W,1-571/CouncilArtwork.H);
+        r.anchorMax=r.anchorMin+new Vector2(269/CouncilArtwork.W,221/CouncilArtwork.H)*.85f;
+        r.offsetMin=r.offsetMax=Vector2.zero;
+        return tower;
+    }
+    readonly RawImage[] formation=new RawImage[3],shadowsOnWater=new RawImage[3];
     bool besieged,chain=true;
     NavalState.Control control;
     float health=1;
@@ -119,17 +144,59 @@ public sealed class CouncilChamber : MonoBehaviour
     void RenderDefences(float t){
         battered.enabled=EffectsAvailable&&battered.texture&&health<.75f&&health>=.4f;
         broken.enabled=EffectsAvailable&&broken.texture&&health<.4f;
+        intact.enabled=intact.texture&&!battered.enabled&&!broken.enabled;
         openWater.enabled=EffectsAvailable&&openWater.texture&&!chain;
-        // Two offset journeys. The outer lane stays seaward of the floating chain.
-        for(int i=0;i<patrol.Length;i++){
-            bool visible=EffectsAvailable&&patrol[i].texture&&besieged&&control==NavalState.Control.Ottoman;
-            if(!visible){patrol[i].enabled=trails[i].enabled=false;continue;}
-            float u=Mathf.Repeat(t/72f+.19f+i*.5f,1);
-            float scale=i==0?1:.76f;
-            var point=new Vector2(.99f-.63f*u,.545f+.015f*i-.016f*u+.0009f*Mathf.Sin(t*1.6f+i));
-            Place(patrol[i],point,new Vector2(.104f,.044f)*scale,new Color(1,.87f,.73f,.98f),true);
-            Place(trails[i],point+new Vector2(.054f,.003f)*scale,new Vector2(.06f,.004f)*scale,new Color(1,.82f,.62f,.42f));
+        bool deployed=EffectsAvailable&&besieged&&control==NavalState.Control.Ottoman&&formation[0].texture;
+        for(int i=0;i<formation.Length;i++){
+            if(!deployed){formation[i].enabled=shadowsOnWater[i].enabled=false;continue;}
+            var hull=formation[i];
+            var tex=hull.texture;
+            var frame=frames[i];
+            hull.uvRect=new Rect(frame.x/tex.width,1-frame.yMax/tex.height,frame.width/tex.width,frame.height/tex.height);
+            var position=Station(i,t);
+            var size=dimensions[i];
+            Place(shadowsOnWater[i],Pixel(position+new Vector2(0,size.y*.39f)),Scale(size.x*.96f,9),
+                  new Color(.19f,.065f,.045f,.62f));
+            Place(hull,Pixel(position),Scale(size.x,size.y),new Color(1,.89f,.82f,1));
+            hull.rectTransform.localRotation=Quaternion.Euler(0,0,.8f*Mathf.Sin(t*1.14f+2*i));
         }
+        Signals(deployed&&!IsStill,t);
+    }
+
+    // Top-left artwork coordinates. The entire hull, sail and shadow stay below the chain.
+    static readonly Rect[] frames={new Rect(422,4,515,416),new Rect(280,426,768,402),new Rect(420,830,460,420)};
+    static readonly Vector2[] anchors={new Vector2(981,529),new Vector2(1106,512),new Vector2(1165,450)};
+    static readonly Vector2[] dimensions={new Vector2(76,60),new Vector2(99,51),new Vector2(52,48)};
+    static Vector2 Pixel(Vector2 p)=>new Vector2(p.x/CouncilArtwork.W,1-p.y/CouncilArtwork.H);
+    static Vector2 Scale(float x,float y)=>new Vector2(x/CouncilArtwork.W,y/CouncilArtwork.H);
+    static Vector2 Station(int i,float t)=>anchors[i]+new Vector2(2.1f*Mathf.Sin(.31f*t+3*i),1.25f*Mathf.Sin(t*1.33f+i*2));
+
+    // Fixed visual score with staggered pairs. No campaign RNG, timers or combat effects.
+    static readonly float[] cues={1.7f,5.78f,7.23f,7.76f,13.2f,16.3f,22.85f,23.44f,27.5f,29.03f,35.8f,40.5f,41.1f,41.62f,49.5f};
+    static readonly Vector2[] parapets={new Vector2(962,405),new Vector2(1039,392),new Vector2(827,400),new Vector2(909,408)};
+    const int Dots=6;
+    readonly RawImage[] embers=new RawImage[Dots*3];
+    void Signals(bool active,float t){
+        int n=0;
+        if(active){
+            float phase=Mathf.Repeat(t,54f);
+            for(int i=0;i<cues.Length;i++){
+                float age=phase-cues[i];
+                if(age<0||age>1.3f)continue;
+                int index=i%3;
+                var a=parapets[i%4];
+                var b=Station(index,t)+new Vector2(-9,6);
+                if(i%2==1){var temp=a;a=b;b=temp;}
+                for(int j=0;j<Dots;j++){
+                    float u=(age-j*.016f)/(1.02f+.08f*index);
+                    if(u<0||u>1)continue;
+                    var p=Vector2.Lerp(a,b,u)-Vector2.up*(4*u*(1-u)*(31+7*index));
+                    float r=j==0?10:7-j*.6f;
+                    Place(embers[n++],Pixel(p),Scale(r,r),new Color(1,.89f-j*.12f,j==0?.48f:.08f,1-j*.14f));
+                }
+            }
+        }
+        for(;n<embers.Length;n++)embers[n].enabled=false;
     }
 
     RawImage weather,reflection;
@@ -153,7 +220,7 @@ public sealed class CouncilChamber : MonoBehaviour
         severity=VariableSingleton.CouncilValue("iCouncilSeverity");
         hungry=SharedProvisions.CityDays<14;
     }
-    public static Vector2 ShipPoint(float u)=>new Vector2(.39f+.64f*u,.527f+.048f*u*u);
+    public static Vector2 ShipPoint(float u)=>new Vector2(.374f+.656f*u,.524f+.048f*u*u);
     void Harbour(float wind){
         if(Time.unscaledTime>=refreshAt){ReadCity();refreshAt=Time.unscaledTime+.5f;}
         float t=Elapsed;
@@ -176,8 +243,8 @@ public sealed class CouncilChamber : MonoBehaviour
         for(int i=0;i<smoke.Length;i++){
             int group=i/4;
             float p=Mathf.Repeat(t/8+i*.25f,1);
-            float x=group==0?.32f:group==1?.276f:.35f;
-            float y=group==0?.655f:group==1?.609f:.685f;
+            float x=group==0?.298f:group==1?.255f:.313f;
+            float y=group==0?.637f:group==1?.596f:.655f;
             bool plume=besieged&&health<.99f&&age>=0&&age<3&&severity>group*5;
             if(i%4==0){
                 Place(smoke[i],new Vector2(x,y),new Vector2(.065f,.052f),new Color(.11f,.065f,.08f,
@@ -188,15 +255,22 @@ public sealed class CouncilChamber : MonoBehaviour
         float period=blockade>=75?164:(blockade>0||(hungry&&besieged))?95:64;
         float phaseShip=Mathf.Repeat(t,period),u=Mathf.Clamp01(phaseShip/44);
         var point=ShipPoint(u);point.y+=.00085f*Mathf.Sin(t*1.83f);
-        float scale=(1-.39f*u)*Mathf.SmoothStep(.31f,1,Mathf.Clamp01(u*8));
-        var uv=new Rect(Mathf.FloorToInt(t/period)%2*.5f,.437f,.5f,.563f);
+        // The left column hides the entrance. Keep the rigging below the piers.
+        float scale=.54f+.14f*Mathf.SmoothStep(0,1,Mathf.InverseLerp(.22f,.45f,u))-.11f*u;
+        // Crop the incoming sprite at the near edge of the centre arch, including its
+        // transparent margin. The sail can emerge without ever crossing the land layer.
+        float width=.087f*scale;
+        float trim=Mathf.Clamp(.394f-point.x+width*.5f,0,width);
+        var uv=new Rect(Mathf.FloorToInt(t/period)%2*.5f+.5f*trim/width,.437f,.5f*(1-trim/width),.563f);
         if(sailingShip.uvRect!=uv)sailingShip.uvRect=uv;
-        Place(sailingShip,point,new Vector2(.087f,.055f)*scale,Color.white,true);
+        Place(sailingShip,point+Vector2.right*(trim*.5f),new Vector2(width-trim,.055f*scale),Color.white,true);
         sailingShip.rectTransform.localRotation=Quaternion.Euler(0,0,Mathf.Sin(t*1.7f)*.6f+wind*.75f);
-        sailingShip.enabled=EffectsAvailable&&sailingShip.texture&&phaseShip<44&&blockade<100;
+        sailingShip.enabled=EffectsAvailable&&sailingShip.texture&&phaseShip<44&&blockade<100&&!(besieged&&control==NavalState.Control.Ottoman);
         Place(wake,point-new Vector2(.046f*scale,0),new Vector2(.061f+.004f*wind,.004f)*scale,new Color(1,.84f,.61f,.48f));
         Place(reflection,point-Vector2.up*.004f,new Vector2(.069f,.011f)*scale,new Color(.19f,.1f,.12f,.58f));
-        wake.enabled=reflection.enabled=sailingShip.enabled;
+        // Wake follows behind the stern and must never leak through the left arch.
+        wake.enabled=sailingShip.enabled&&point.x-.08f*scale>.394f;
+        reflection.enabled=sailingShip.enabled&&point.x-.035f*scale>.394f;
     }
     void Update(){preferenceTimer+=Time.unscaledDeltaTime;if(preferenceTimer>2){preferenceTimer=0;ReadPreference();}if(!IsStill&&EffectsAvailable){Elapsed+=Mathf.Min(Time.unscaledDeltaTime,.05f);Render();}else if(!painted||Time.unscaledTime>=refreshAt)Render();}
     void OnEnable(){refreshAt=0;ReadPreference();painted=false;}

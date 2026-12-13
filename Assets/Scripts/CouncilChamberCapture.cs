@@ -148,7 +148,7 @@ public sealed class CouncilChamberCapture : MonoBehaviour
         bool chain=VariableSingleton.GetBoolVariable("bGoldenHornChain");
         VariableSingleton.SetInt("iTurkShips",500);
         SyncView();
-        Check(!Visible("Ottoman patrol 0"),"preparation hides hostile patrols");
+        Check(!Visible("Ottoman station 0"),"preparation hides hostile patrols");
         day.SetValue(null,start+4);
         VariableSingleton.ChangeBool("bGoldenHornChain",true);
         foreach(var line in new[]{"OuterWall","MiddleWall","InnerWall"}){
@@ -159,7 +159,7 @@ public sealed class CouncilChamberCapture : MonoBehaviour
                 SyncView();
                 Check(Visible("Ruined wall")== (activeWall.GetHealth()<.4f)&&
                       Visible("Damaged wall")== (activeWall.GetHealth()>=.4f&&activeWall.GetHealth()<.75f),line+" health "+hp);
-                Check(!Visible("Open channel")&&Visible("Ottoman patrol 0"),"patrol outside chain");
+                Check(!Visible("Open channel")&&Visible("Ottoman station 0"),"formation outside chain");
                 if(line=="OuterWall"&&hp==.4f)yield return Capture("battered");
             }
             VariableSingleton.ChangeFloat("f"+line,old-activeWall.GetHealth());
@@ -168,6 +168,29 @@ public sealed class CouncilChamberCapture : MonoBehaviour
         VariableSingleton.ChangeBool("bGoldenHornChain",false);
         SyncView();
         Check(Visible("Open channel"),"chain absent");
+        var field=typeof(CouncilChamber).GetField("<Elapsed>k__BackingField",BindingFlags.Instance|BindingFlags.NonPublic);
+        float previous=chamber.Elapsed;
+        var hulls=Enumerable.Range(0,3).Select(i=>exterior.Find("Ottoman station "+i).GetComponent<RawImage>()).ToArray();
+        // Conservative water-only rectangles include the rocking margin and exclude the floats.
+        var water=new[]{new Rect(929,484,101,84),new Rect(1040,465,125,93),new Rect(1128,419,84,66)};
+        var bounds=(RectTransform)chamber.transform;
+        var corners=new Vector3[4];
+        bool safe=true;
+        for(int sample=0;sample<540;sample++){
+            field.SetValue(chamber,sample/10f);chamber.SendMessage("Render");
+            safe &= !Visible("Passing merchantman")&&!Visible("Harbour spark 0");
+            for(int j=0;j<hulls.Length;j++){
+                safe &= hulls[j].enabled;
+                hulls[j].rectTransform.GetWorldCorners(corners);
+                foreach(var corner in corners){
+                    var local=bounds.InverseTransformPoint(corner);
+                    safe &= water[j].Contains(new Vector2((local.x-bounds.rect.xMin)*1341/bounds.rect.width,
+                        (bounds.rect.yMax-local.y)*1173/bounds.rect.height));
+                }
+            }
+        }
+        field.SetValue(chamber,previous);SyncView();
+        Check(safe,"all three ship bounds stay on open water across a full cycle, still mode suppresses sparks");
         yield return Capture("open-channel");
         VariableSingleton.ChangeBool("bGoldenHornChain",chain);
         VariableSingleton.SetInt("iTurkShips",ships);
@@ -201,7 +224,7 @@ public sealed class CouncilChamberCapture : MonoBehaviour
         day.SetValue(null,start+8);desk.SendMessage("Refresh");Check(visitor.visitor==1,"blockade queued");
         yield return Capture("diedo");
         VariableSingleton.SetInt("iShips",90);desk.SendMessage("Refresh");Check(!visitor.gameObject.activeSelf,"relief ends warning");
-        SyncView();Check(!Visible("Ottoman patrol 0"),"patrol leaves after relief");
+        SyncView();Check(!Visible("Ottoman station 0"),"formation leaves after relief");
         VariableSingleton.Instance.RestoreValidated(original);desk.SendMessage("Refresh");
         Check(VariableSingleton.CouncilValue("iCounselFood")==0&&VariableSingleton.CouncilValue("iCouncilDamage")==0,"legacy restore clears siege overlays");
         Check(SaveGames.Checkpoint(),"restore original after desk checks");

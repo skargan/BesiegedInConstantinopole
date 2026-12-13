@@ -21,6 +21,21 @@ public class CouncilArtwork : RawImage, ICanvasRaycastFilter
     public bool lit;
     public int visitor=-1;
     public bool chart;
+    public Vector2[] skyline;
+
+    // Top outline in source pixels, traced left to right. Bottom is hidden at the sill.
+    void DrawFortification(VertexHelper h){
+        var r=rectTransform.rect;
+        foreach(var p in skyline){
+            float x=r.xMin+r.width*(p.x-249)/269;
+            h.AddVert(new Vector2(x,r.yMax-r.height*(p.y-350)/221),color,new Vector2(p.x/W,1-p.y/H));
+            h.AddVert(new Vector2(x,r.yMin),color,new Vector2(p.x/W,1-571/H));
+        }
+        for(int i=2;i<h.currentVertCount;i+=2){
+            h.AddTriangle(i-2,i,i+1);
+            h.AddTriangle(i-2,i+1,i-1);
+        }
+    }
     public int days,damage,blockade,line;
     public bool tower,ram;
     public float ramp;
@@ -110,6 +125,7 @@ public class CouncilArtwork : RawImage, ICanvasRaycastFilter
     }
     protected override void OnPopulateMesh(VertexHelper h){
         h.Clear();
+        if(skyline!=null){DrawFortification(h);return;}
         if(chart){DrawChart(h);return;}
         if(visitor>=0){
             for(int i=0;i<Width;i++){
