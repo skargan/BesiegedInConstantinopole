@@ -47,7 +47,7 @@ public sealed class CouncilDesk : MonoBehaviour
         quotation=panel.AddComponent<CanvasGroup>();quotation.blocksRaycasts=false;quotation.interactable=false;quotation.alpha=0;
         guest=Art("Visitor by the window");guest.texture=CouncilArtwork.Load("Visitors");
         Touch(guest,null,null).dwell=Acknowledge;guest.gameObject.SetActive(false);
-        chart=Art("Imperial siege chart");chart.chart=true;chart.enabled=false;
+        chart=Art("Imperial siege chart");chart.texture=CouncilArtwork.Load("Miniatures");chart.chart=true;chart.enabled=false;
         scroll=Art("Rolled chart",813,718,820,705,832,699,850,701,1068,743,1082,754,1084,772,1078,787,1068,795,1055,797,829,749,817,743,812,731);
         Touch(scroll,Toggle,"Unroll the city plan");
         focus=Art("Illuminated siege focus",264,805,388,797,467,917,327,934);

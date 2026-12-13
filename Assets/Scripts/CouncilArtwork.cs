@@ -41,7 +41,6 @@ public class CouncilArtwork : RawImage, ICanvasRaycastFilter
     public float ramp;
     public float X,Y;
     const float Width=370,Height=555;
-    static readonly Color Ink=new Color(.29f,.08f,.025f,.94f);
     static readonly Color Leaf=new Color(1,.79f,.29f,.96f);
     // Giustiniani looks back towards the threatened wall from the opposite arch.
     float VisitorU(float fraction)=>(visitor+(visitor==0?1-fraction:fraction))/3;
@@ -73,7 +72,6 @@ public class CouncilArtwork : RawImage, ICanvasRaycastFilter
         return Mathf.Min(y,Y+Height);
     }
     void Vertex(VertexHelper h,Vector2 p,Color tint,Vector2 uv){
-        if(chart)p+=new Vector2(18,49);
         var r=rectTransform.rect;
         h.AddVert(new Vector2(r.xMin+p.x*r.width/W,r.yMax-p.y*r.height/H),tint,uv);
     }
@@ -87,41 +85,39 @@ public class CouncilArtwork : RawImage, ICanvasRaycastFilter
         var v=Vector2.Perpendicular(b-a).normalized*(width*.5f);
         Quad(h,a-v,b-v,b+v,a+v,tint);
     }
-    void Pavilion(VertexHelper h,float x,float y){
-        var p=new Vector2(x,y);
-        Stroke(h,p,p+new Vector2(0,-31),2,Ink);
-        Quad(h,p+new Vector2(0,-31),p+new Vector2(14,-28),p+new Vector2(0,-24),p+new Vector2(0,-24),Color.red);
-        Quad(h,p+new Vector2(-17,0),p+new Vector2(0,-20),p+new Vector2(17,0),p+new Vector2(0,6),new Color(.72f,.08f,.035f));
-        Stroke(h,p+new Vector2(-17,0),p+new Vector2(0,-20),2,Leaf);
-        Stroke(h,p+new Vector2(0,-16),p+new Vector2(0,4),2,Leaf);
-        Stroke(h,p+new Vector2(0,6),p+new Vector2(17,0),2,Ink);
+    // Transparent illuminated miniatures, cropped to their individual painted extents.
+    enum Mark { Pavilion, Camp, Tents, Stakes, Tower, Ram, Galley, Ruin, Watch }
+    static readonly Rect[] cells={
+        new Rect(21,24,403,368),new Rect(441,28,390,355),new Rect(854,72,375,307),
+        new Rect(11,456,425,360),new Rect(485,412,276,401),new Rect(856,469,385,318),
+        new Rect(16,852,397,373),new Rect(430,823,405,397),new Rect(893,818,322,429)
+    };
+    void Miniature(VertexHelper h,Mark id,float x,float y,float width,float height){
+        var c=cells[(int)id];
+        var uv=new Rect(c.x/texture.width,1-c.yMax/texture.height,c.width/texture.width,c.height/texture.height);
+        float half=width*.5f;
+        Quad(h,new Vector2(x-half,y-height),new Vector2(x+half,y-height),
+            new Vector2(x+half,y),new Vector2(x-half,y),new Color(1,.83f,.64f,.96f),uv);
     }
     void DrawChart(VertexHelper h){
-        Pavilion(h,526,797);Pavilion(h,586,765);Pavilion(h,653,746);
-        for(int i=0;i<Mathf.Min(28,1+days/3);i++){
-            var p=new Vector2(488+i%7*9,752+i/7*8-i%7);
-            Stroke(h,p,p+new Vector2(5,-4-i%3),2,Ink);
-            Stroke(h,p+new Vector2(5,-4-i%3),p+new Vector2(8,0),1.5f,Ink);
-        }
-        for(int i=0;i<Mathf.Min(15,damage/5);i++){
-            var p=new Vector2(594+i*10,813-i*6);
-            Stroke(h,p,p+new Vector2(8,-12),3,Ink);
-            Stroke(h,p+new Vector2(8,0),p+new Vector2(0,-10),2,Ink);
-        }
-        for(int i=0;i<10;i++){
-            var p=new Vector2(616+line*7+i*14,822-i*8);
-            Stroke(h,p,p+new Vector2(11,-6),4,Leaf);
-            if(i<ramp*10)Stroke(h,p-Vector2.one*22,p-Vector2.one*11,4,Ink);
-        }
-        if(tower)Pavilion(h,566,824);
-        if(ram)Pavilion(h,608,780);
-        for(int i=0;i<(blockade==100?8:blockade==75?4:2);i++){
-            var p=new Vector2(763+33*i,897-10*i);
-            Stroke(h,p,p+new Vector2(21,-5),5,Ink);
-            Stroke(h,p+new Vector2(9,-3),p+new Vector2(9,-20),2,Leaf);
-            Quad(h,p+new Vector2(11,-20),p+new Vector2(20,-8),p+new Vector2(11,-6),p+new Vector2(11,-6),new Color(.93f,.18f,.05f));
-            if(blockade==100)Stroke(h,p+new Vector2(-7,7),p+new Vector2(26,-3),3,new Color(.89f,.21f,.04f));
-        }
+        if(!texture)return;
+        // Place camps on fields and vessels inside the blue sea, leaving the gilt border clear.
+        Miniature(h,Mark.Tents,654,808,48,32);
+        Miniature(h,Mark.Camp,595,827,57,38);
+        Miniature(h,Mark.Pavilion,525,854,71,53);
+        if(days>=12)Miniature(h,Mark.Tents,464,822,45,29);
+        if(days>=28)Miniature(h,Mark.Camp,491,790,45,27);
+        if(days>=48)Miniature(h,Mark.Tents,554,794,39,26);
+        for(int i=0;i<Mathf.CeilToInt(Mathf.Clamp01(ramp)*4);i++)
+            Miniature(h,Mark.Stakes,572+i*38,866-i*22,40,25);
+        if(tower)Miniature(h,Mark.Tower,709,790,28,43);
+        if(ram)Miniature(h,Mark.Ram,564,896,41,26);
+        Miniature(h,Mark.Watch,621+line*12,900,31,37);
+        for(int i=0;i<Mathf.Min(4,damage/15);i++)
+            Miniature(h,Mark.Ruin,632+line*9+i*34,859-i*20,31,29);
+        int ships=blockade==100?5:blockade>=75?3:blockade>0?2:0;
+        for(int i=0;i<ships;i++)
+            Miniature(h,Mark.Galley,785+i*50,946-i*16+(i%2==1?-4:1),43,31);
     }
     protected override void OnPopulateMesh(VertexHelper h){
         h.Clear();

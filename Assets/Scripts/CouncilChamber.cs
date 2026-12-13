@@ -74,8 +74,11 @@ public sealed class CouncilChamber : MonoBehaviour
             shadows[i]=Layer(field.transform,"Candle shadow "+i,soft);lights[i]=Layer(field.transform,"Table light "+i,soft);glows[i]=Layer(field.transform,"Candle glow "+i,soft);flames[i]=Layer(field.transform,"Anchored flame "+i,flame);
         }
         var galley=CouncilArtwork.Load("Galley");
+        var water=CouncilArtwork.Load("Ripples");
         for(int i=0;i<formation.Length;i++){
             shadowsOnWater[i]=Layer(exterior,"Anchorage reflection "+i,soft);
+            ripples[i]=Layer(exterior,"Hull ripples "+i,water);
+            ripples[i].uvRect=new Rect(0,.27f,1,.52f);
             formation[i]=Layer(exterior,"Ottoman station "+i,galley);
         }
         for(int i=0;i<embers.Length;i++)embers[i]=Layer(exterior,"Harbour spark "+i,soft);
@@ -126,7 +129,7 @@ public sealed class CouncilChamber : MonoBehaviour
         r.offsetMin=r.offsetMax=Vector2.zero;
         return tower;
     }
-    readonly RawImage[] formation=new RawImage[3],shadowsOnWater=new RawImage[3];
+    readonly RawImage[] formation=new RawImage[3],shadowsOnWater=new RawImage[3],ripples=new RawImage[3];
     bool besieged,chain=true;
     NavalState.Control control;
     float health=1;
@@ -148,15 +151,25 @@ public sealed class CouncilChamber : MonoBehaviour
         openWater.enabled=EffectsAvailable&&openWater.texture&&!chain;
         bool deployed=EffectsAvailable&&besieged&&control==NavalState.Control.Ottoman&&formation[0].texture;
         for(int i=0;i<formation.Length;i++){
-            if(!deployed){formation[i].enabled=shadowsOnWater[i].enabled=false;continue;}
+            if(!deployed){formation[i].enabled=shadowsOnWater[i].enabled=ripples[i].enabled=false;continue;}
             var hull=formation[i];
             var tex=hull.texture;
             var frame=frames[i];
             hull.uvRect=new Rect(frame.x/tex.width,1-frame.yMax/tex.height,frame.width/tex.width,frame.height/tex.height);
             var position=Station(i,t);
             var size=dimensions[i];
-            Place(shadowsOnWater[i],Pixel(position+new Vector2(0,size.y*.39f)),Scale(size.x*.96f,9),
-                  new Color(.19f,.065f,.045f,.62f));
+            // Break the sunset reflection directly under the angled keel.
+            float swell=Mathf.Sin(t*1.72f+i*2.35f);
+            var contact=Pixel(position+new Vector2(-2,size.y*.30f));
+            var angle=Quaternion.Euler(0,0,i==0?-23:i==1?-12:22);
+            Place(shadowsOnWater[i],contact,Scale(size.x*1.12f,15+2*swell),
+                  new Color(.035f,.055f,.14f,.87f));
+            shadowsOnWater[i].rectTransform.localRotation=angle;
+            if(ripples[i].texture){
+                Place(ripples[i],contact,Scale(size.x*(1.31f+.055f*swell),size.y*.354f),
+                    new Color(1,.85f,.68f,(i==2?.65f:.58f)+.09f*swell));
+                ripples[i].rectTransform.localRotation=Quaternion.Euler(0,0,i==0?-9:i==1?-8:12);
+            }else ripples[i].enabled=false;
             Place(hull,Pixel(position),Scale(size.x,size.y),new Color(1,.89f,.82f,1));
             hull.rectTransform.localRotation=Quaternion.Euler(0,0,.8f*Mathf.Sin(t*1.14f+2*i));
         }
@@ -165,7 +178,7 @@ public sealed class CouncilChamber : MonoBehaviour
 
     // Top-left artwork coordinates. The entire hull, sail and shadow stay below the chain.
     static readonly Rect[] frames={new Rect(422,4,515,416),new Rect(280,426,768,402),new Rect(420,830,460,420)};
-    static readonly Vector2[] anchors={new Vector2(981,529),new Vector2(1106,512),new Vector2(1165,450)};
+    static readonly Vector2[] anchors={new Vector2(981,529),new Vector2(1106,512),new Vector2(1121,449)};
     static readonly Vector2[] dimensions={new Vector2(76,60),new Vector2(99,51),new Vector2(52,48)};
     static Vector2 Pixel(Vector2 p)=>new Vector2(p.x/CouncilArtwork.W,1-p.y/CouncilArtwork.H);
     static Vector2 Scale(float x,float y)=>new Vector2(x/CouncilArtwork.W,y/CouncilArtwork.H);

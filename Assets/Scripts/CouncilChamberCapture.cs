@@ -170,9 +170,12 @@ public sealed class CouncilChamberCapture : MonoBehaviour
         Check(Visible("Open channel"),"chain absent");
         var field=typeof(CouncilChamber).GetField("<Elapsed>k__BackingField",BindingFlags.Instance|BindingFlags.NonPublic);
         float previous=chamber.Elapsed;
+        var chartLayer=chamber.transform.Find("Imperial siege chart").GetComponent<CouncilArtwork>();
+        Check(chartLayer.texture&&chartLayer.texture.name=="Miniatures","painted siege miniatures loaded");
         var hulls=Enumerable.Range(0,3).Select(i=>exterior.Find("Ottoman station "+i).GetComponent<RawImage>()).ToArray();
         // Conservative water-only rectangles include the rocking margin and exclude the floats.
-        var water=new[]{new Rect(929,484,101,84),new Rect(1040,465,125,93),new Rect(1128,419,84,66)};
+        var water=new[]{new Rect(929,484,101,84),new Rect(1040,465,125,93),new Rect(1080,419,83,65)};
+        var rings=Enumerable.Range(0,3).Select(i=>exterior.Find("Hull ripples "+i).GetComponent<RawImage>()).ToArray();
         var bounds=(RectTransform)chamber.transform;
         var corners=new Vector3[4];
         bool safe=true;
@@ -180,7 +183,14 @@ public sealed class CouncilChamberCapture : MonoBehaviour
             field.SetValue(chamber,sample/10f);chamber.SendMessage("Render");
             safe &= !Visible("Passing merchantman")&&!Visible("Harbour spark 0");
             for(int j=0;j<hulls.Length;j++){
-                safe &= hulls[j].enabled;
+                safe &= hulls[j].enabled&&rings[j].enabled&&rings[j].texture;
+                rings[j].rectTransform.GetWorldCorners(corners);
+                foreach(var corner in corners){
+                    var local=bounds.InverseTransformPoint(corner);
+                    float px=(local.x-bounds.rect.xMin)*1341/bounds.rect.width;
+                    float py=(bounds.rect.yMax-local.y)*1173/bounds.rect.height;
+                    safe &= px>900&&px<1214&&py>418&&py<571;
+                }
                 hulls[j].rectTransform.GetWorldCorners(corners);
                 foreach(var corner in corners){
                     var local=bounds.InverseTransformPoint(corner);
