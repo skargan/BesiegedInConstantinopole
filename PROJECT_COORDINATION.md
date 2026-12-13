@@ -4,6 +4,13 @@
 
 ## 0. Current Snapshot
 
+**13 December 2026 · [Version 52 published](https://github.com/skargan/BesiegedInConstantinopole/releases/tag/v52)**
+
+Official tag v52 at f633772 includes Johan X's ccb4e81 and final gatehouse art. Desktop shortcut targets Builds/Version-52/Saving Constantinople.exe. Preserve Version 51 as rollback. Windows ZIP SHA-256 verified against GitHub `6561a2c564f784fb41357ca2b92bef11abe3565766a5919abd133a98e27581e2`. See [release notes](Documentation/Version52%20release%20notes.md).
+
+Separate QA export passed seven suites including 179 moat checks and 1,194 quotation layouts. SmokeTest passed tour, fault detection and four serial/parallel comparisons against reference runs (output/v52verified.txt). Historical saves excluded. Ottoman morale redesign remains a proposal.
+
+
 **13 December 2026 · Studio cutover**
 Open **C:/Users/Dainius/Desktop/Aeonwright Games/Against Fate/Saving Constantinople**. ConstantineX accepted this as the sole integration root. Origin remains skargan/BesiegedInConstantinopole, branch **main-current-november-2026**. Migration baseline a95a538, full branch history restored. No publication. Open Unity 2022.3.15f1 via Launch-Unity.cmd. Play-Saving-Constantinople.cmd launches the current local routine export. Use Builds/Version-51 separately for the existing release. See [migration evidence](ARCHIVE.md#studio-migration) and [build workflow](#unattended-windows-workflow).
 
