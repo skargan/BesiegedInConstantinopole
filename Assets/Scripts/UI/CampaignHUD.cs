@@ -16,6 +16,7 @@ public partial class CampaignHUD : MonoBehaviour
 
 {
 
+    const string SiegeOutlasted = "After 240 days, the Ottoman siege collapses. Constantinople endures.";
     const string InfantryExhausted = "The Ottoman infantry is spent. The Sultan lifts the siege.";
 
     public static CampaignHUD Instance { get; private set; }
@@ -131,7 +132,7 @@ public partial class CampaignHUD : MonoBehaviour
         else if(CouncilActions.Int("iSurrenderEnding")>0) reason=SurrenderTerms.EndingText;
         else if (VariableSingleton.Instance.EnduringWall.CityLost && DailyLifeEvents.I("iDeposed")==0)
         {
-            if(VariableSingleton.CompletedSiegeDays>=240) reason="After 240 days, the Ottoman siege collapses. Constantinople endures.";
+            if(VariableSingleton.CompletedSiegeDays>=240) reason=SiegeOutlasted;
             else {
                 if(FinalStand.Stage==0){FinalStand.Begin();if(FinalStand.Active)SaveGames.Checkpoint();}
                 if(FinalStand.Active){ShowStand();return;}
@@ -153,13 +154,14 @@ public partial class CampaignHUD : MonoBehaviour
 
             VariableSingleton.GetIntVariable("iJanissaries") == 0) reason = InfantryExhausted;
 
-        else if (VariableSingleton.CompletedSiegeDays >= 240) reason = "After 240 days, the Ottoman siege collapses. Constantinople endures.";
+        else if (VariableSingleton.CompletedSiegeDays >= 240) reason = SiegeOutlasted;
 
         if(!MehmedAssassination.Victory && VariableSingleton.GetIntVariable("iDeposed")>0)reason="Giovanni has seized the imperial throne. Your reign ends; the defence continues under another emperor.";
         if (reason == null) return;
 
-        if(!SaveGames.Terminal && (FinalStand.Won || MehmedAssassination.Victory || reason==InfantryExhausted || reason=="After 240 days, the Ottoman siege collapses. Constantinople endures.")) { PreparationCampaign.HonourVictory(); Achievements.Unlock(0); Achievements.Victory(); }
-        bool ionianVictory=FinalStand.Won || MehmedAssassination.Victory || reason==InfantryExhausted || reason=="After 240 days, the Ottoman siege collapses. Constantinople endures.";
+        if(!SaveGames.Terminal && (FinalStand.Won || MehmedAssassination.Victory || reason==InfantryExhausted || reason==SiegeOutlasted)) { PreparationCampaign.HonourVictory(); Achievements.Unlock(0); Achievements.Victory(); }
+        bool ionianVictory=FinalStand.Won || MehmedAssassination.Victory || reason==InfantryExhausted || reason==SiegeOutlasted;
+        bool ordinaryVictory=reason==InfantryExhausted || reason==SiegeOutlasted;
         if(FinalStand.Stage<4)reason+=IonianDiplomacy.EndingReflection(ionianVictory);
         if(!SaveGames.Terminal)Achievements.CampaignEnded();
         string title=FinalStand.Stage>=4?FinalStand.Title:"Campaign ended";
@@ -171,7 +173,7 @@ public partial class CampaignHUD : MonoBehaviour
         if (FinalStand.Stage < 4) CouncilMusic.Silence(6f);
         CouncilMusic.Finale(gameObject);
 
-        ShowModal(title, outcome, false);
+        ShowModal(title, outcome, false, ordinaryVictory);
 
     }
 
@@ -495,7 +497,7 @@ public partial class CampaignHUD : MonoBehaviour
         }
     }
 
-    private void ShowModal(string title, string body, bool resume)
+    private void ShowModal(string title, string body, bool resume, bool ordinaryVictory = false)
 
     {
 
@@ -503,7 +505,7 @@ public partial class CampaignHUD : MonoBehaviour
 
         modal = Panel(canvas.transform, "Campaign Modal", Vector2.zero, Vector2.one);
 
-        string artKey=resume?null:EndingArtwork.Current;
+        string artKey=resume?null:ordinaryVictory?"stand-endures":EndingArtwork.Current;
         bool illustrated=!string.IsNullOrEmpty(artKey);
         if(illustrated){
             var frame=Panel(modal.transform,"Ending illustration",new Vector2(.035f,.07f),new Vector2(.50f,.91f));

@@ -67,7 +67,7 @@
     {
       "node": "prepFortress",
       "path": "EventArt/Covers/prepFortress",
-      "source": "Scouts Observe Rumeli HisarÄ±-7.png",
+      "source": "FutureDevelopment/OriginalArt/event-covers/prepFortress.png",
       "fit": "contain",
       "focusY": 0.5
     },
@@ -410,7 +410,7 @@
     {
       "node": "story14",
       "path": "EventArt/Covers/story14",
-      "source": "Uncertain War Council in Constantinople-9.png",
+      "source": "FutureDevelopment/OriginalArt/event-covers/story14.png",
       "fit": "contain",
       "focusY": 0.5
     },

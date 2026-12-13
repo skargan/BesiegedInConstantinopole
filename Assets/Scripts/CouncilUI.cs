@@ -35,6 +35,7 @@ public partial class CouncilUI : MonoBehaviour
 
 
     private GameObject screen;
+    private GameObject screenBacking;
 
 
 
@@ -199,7 +200,7 @@ public partial class CouncilUI : MonoBehaviour
 
 
 
-    public void Hide() { if(screen!=null) screen.SetActive(false); }
+    public void Hide() { if(screenBacking!=null) screenBacking.SetActive(false); }
 
     public void ReturnToImperialCouncil()
     {
@@ -224,11 +225,13 @@ public partial class CouncilUI : MonoBehaviour
 
 
 
-        if(screen!=null) {screen.SetActive(false);Destroy(screen);}
+        if(screenBacking!=null) {screenBacking.SetActive(false);Destroy(screenBacking);}
 
 
 
-        screen=CampaignHUD.Panel(manager.transform.parent,"Council screen",new Vector2(.015f,.025f),new Vector2(.985f,.865f));
+        // The inset frame keeps its layout while the opaque backing covers the legacy view.
+        screenBacking=CampaignHUD.Panel(manager.transform.parent,"Council page backing",Vector2.zero,Vector2.one);
+        screen=CampaignHUD.Panel(screenBacking.transform,"Council screen",new Vector2(.015f,.025f),new Vector2(.985f,.865f));
 
 
 
@@ -247,7 +250,7 @@ public partial class CouncilUI : MonoBehaviour
 
 
 
-        CampaignHUD.Explanation(screen.transform,introduction,new Vector2(.035f,.81f),new Vector2(.965f,.90f),21);
+        CampaignHUD.Explanation(screen.transform,introduction,new Vector2(.035f,.81f),new Vector2(.965f,.90f),21).gameObject.name="Council introduction";
 
 
 
@@ -296,7 +299,7 @@ public partial class CouncilUI : MonoBehaviour
 
 
 
-        ControlSingleton.Instance.LogToEsc(manager.gameObject,screen);
+        ControlSingleton.Instance.LogToEsc(manager.gameObject,screenBacking);
         ControlSingleton.Instance.ImperialCouncilShortcut=ReturnToImperialCouncil;
 
 

@@ -17,8 +17,20 @@ public partial class CouncilUI
         string subtitle=place==2?PalaceLocations.VisitSanctuary():"";
         Open(titles[place],subtitle);
         body.parent.gameObject.SetActive(false);
+        var scrollbar=body.parent.GetComponent<ScrollRect>().verticalScrollbar;
+        if(scrollbar!=null)scrollbar.gameObject.SetActive(false);
+        if(place==2&&!string.IsNullOrEmpty(subtitle)){
+            // Keep the sanctuary message beside the title so the painting can use the space beneath.
+            var message=screen.transform.Find("Council introduction").GetComponent<TMPro.TMP_Text>();
+            message.rectTransform.anchorMin=new Vector2(.35f,.905f);
+            message.rectTransform.anchorMax=new Vector2(.965f,.98f);
+            message.alignment=TMPro.TextAlignmentOptions.MidlineRight;
+            message.enableAutoSizing=true;
+            message.fontSizeMin=17;
+            message.fontSizeMax=21;
+        }
         // Fit the entire painting; hotspots use its own coordinates at every window aspect ratio.
-        var region=CampaignHUD.Panel(screen.transform,"Location region",new Vector2(.025f,.115f),new Vector2(.975f,.80f));region.GetComponent<Image>().color=Color.clear;
+        var region=CampaignHUD.Panel(screen.transform,"Location region",new Vector2(.025f,.10f),new Vector2(.975f,.90f));region.GetComponent<Image>().color=Color.clear;
         var holder=CampaignHUD.Panel(region.transform,"Location painting",Vector2.zero,Vector2.one);
         var picture=holder.GetComponent<Image>();var texture=Resources.Load<Texture2D>("UI/MidnightMosaic/Locations/"+art[place]);
         if(texture!=null){if(locationPaintings[place]==null)locationPaintings[place]=Sprite.Create(texture,new Rect(0,0,texture.width,texture.height),new Vector2(.5f,.5f));picture.sprite=locationPaintings[place];picture.color=Color.white;var fit=holder.AddComponent<AspectRatioFitter>();fit.aspectMode=AspectRatioFitter.AspectMode.FitInParent;fit.aspectRatio=(float)texture.width/texture.height;}

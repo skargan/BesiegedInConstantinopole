@@ -79,14 +79,21 @@ public partial class CouncilUI
     }
     void CompactFleet()
     {
-        var pane=MilitaryCanvas("The Imperial Fleet",SceneBackdrop.Phase("fleet"),"",showSceneHeading:false);
+        int ships=CouncilActions.Int("iShips");
+        string artwork=SceneBackdrop.Phase("fleet");
+        var pane=MilitaryCanvas("The Imperial Fleet",artwork,"",showSceneHeading:false);
+        if(ships==0){
+            // Show the far shore and the chain above the desk, with the foreground squadron out of view.
+            SceneBackdrop.Apply(screen,artwork,verticalFocus:1f);
+            var panorama=(RectTransform)screen.transform.Find("Scene artwork");
+            panorama.anchorMin=new Vector2(0,.54f);
+        }
         var desk=(RectTransform)pane;
         desk.anchorMin=new Vector2(.53f,.285f);
         desk.anchorMax=new Vector2(.985f,.975f);
         CompactText(pane,"The Imperial Fleet",.04f,.885f,.96f,.99f,31).alignment=TextAlignmentOptions.Center;
         FleetChainBackdrop.Attach(screen);
 
-        int ships=CouncilActions.Int("iShips");
         int order=Mathf.Clamp(CouncilActions.Int("iFleet"),0,5);
         bool known=CouncilActions.Int("iSpies")>=EspionageSystem.FleetAgents;
         var strength=CompactCard(pane,"Naval balance",.69f,.88f);
