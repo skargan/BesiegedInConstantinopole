@@ -50,8 +50,8 @@ public partial class CouncilUI
                 caption.color=selected?new Color(1f,.86f,.57f):ImperialTheme.Ivory;});
         }
         if(index==2){
-            MedicalText(desk.transform,"Public distinction",new Vector2(.05f,.515f),new Vector2(.47f,.595f),22);
-            MedicalText(desk.transform,"Private imperial favour",new Vector2(.53f,.515f),new Vector2(.95f,.595f),22);
+            MedicalText(desk.transform,"Honour in public",new Vector2(.05f,.515f),new Vector2(.47f,.595f),22);
+            MedicalText(desk.transform,"Favour in private",new Vector2(.53f,.515f),new Vector2(.95f,.595f),22);
             for(int i=0;i<3;i++){int recipient=i;float top=.51f-i*.094f;
                 Choice(session.Option(i),.04f,.49f,top,.085f,()=>first=recipient,()=>first==recipient,()=>second!=recipient);
                 Choice(session.Option(i),.51f,.96f,top,.085f,()=>second=recipient,()=>second==recipient,()=>first!=recipient);}

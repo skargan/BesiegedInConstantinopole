@@ -24,22 +24,21 @@ public partial class CouncilUI
         var panel=CampaignHUD.Panel(art.transform,"Candar negotiations",new Vector2(.57f,.025f),new Vector2(.985f,.975f));
         ImperialTheme.Panel(panel,false);candarDesk=panel.transform;
         DiplomaticNames.Bind(CandarLabel(candarDesk,"CANDAR · İSMAİL BEY",new Vector2(.04f,.91f),new Vector2(.96f,.98f),28),"candar"," · İsmail Bey");
-        CandarLabel(candarDesk,(CandarDiplomacy.Unlocked?"Secret negotiations · no friendship promised":"Hostile · a guarded door")+"\nGold "+DailyLifeEvents.I("iMoney").ToString("N0"),new Vector2(.04f,.81f),new Vector2(.96f,.91f),21);
-        CandarPlainButton(candarDesk,"Realm and its interests",new Vector2(.04f,.72f),new Vector2(.96f,.80f),CandarRealm);
+        CandarPlainButton(candarDesk,"Secret negotiations with Candar",new Vector2(.04f,.78f),new Vector2(.96f,.88f),CandarRealm);
         if(!CandarDiplomacy.Unlocked) {
             string requirements="Strait open: "+(CandarDiplomacy.StraitOpen?"yes":"required")+"\nOrhan Çelebi in service: "+(CandarDiplomacy.OrhanInService?"yes":"required");
             var button=CandarPlainButton(candarDesk,"Open secret negotiations\n"+requirements,new Vector2(.04f,.46f),new Vector2(.96f,.69f),CandarOpening);
             button.interactable=CandarDiplomacy.UnlockReason==null;
         }else {
             var icon=new GameObject("Sealed intelligence",typeof(RectTransform));icon.transform.SetParent(candarDesk,false);
-            var iconRect=icon.GetComponent<RectTransform>();iconRect.anchorMin=new Vector2(.04f,.65f);iconRect.anchorMax=new Vector2(.15f,.71f);iconRect.offsetMin=iconRect.offsetMax=Vector2.zero;
+            var iconRect=icon.GetComponent<RectTransform>();iconRect.anchorMin=new Vector2(.22f,.655f);iconRect.anchorMax=new Vector2(.32f,.745f);iconRect.offsetMin=iconRect.offsetMax=Vector2.zero;
             var emblem=new GameObject("Parchment and quill",typeof(RectTransform),typeof(RawImage),typeof(AspectRatioFitter));emblem.transform.SetParent(icon.transform,false);
             var iconImage=emblem.GetComponent<RawImage>();iconImage.texture=Resources.Load<Texture2D>("UI/MidnightMosaic/Council/spies");iconImage.raycastTarget=false;
             var iconFit=emblem.GetComponent<AspectRatioFitter>();iconFit.aspectMode=AspectRatioFitter.AspectMode.FitInParent;iconFit.aspectRatio=1;
-            CandarLabel(candarDesk,"Secrets remaining: "+CandarDiplomacy.SecretsRemaining,new Vector2(.17f,.65f),new Vector2(.96f,.72f),23);
-            CandarOrderButton(0,"Ransom Christian captives · 3,000",CandarDiplomacy.RansomReason,.53f);
-            CandarOrderButton(1,"Purchase a secret · 2,000",CandarDiplomacy.SecretReason,.40f);
-            CandarOrderButton(2,"Disrupt Ottoman preparations · 2,500",CandarDiplomacy.DisruptionReason,.27f);
+            CandarLabel(candarDesk,"Secrets remaining: "+CandarDiplomacy.SecretsRemaining,new Vector2(.34f,.65f),new Vector2(.96f,.75f),23);
+            CandarOrderButton(0,"Ransom Christian captives · 3,000 gold",CandarDiplomacy.RansomReason,.53f);
+            CandarOrderButton(1,"Purchase a secret · 2,000 gold",CandarDiplomacy.SecretReason,.40f);
+            CandarOrderButton(2,"Disrupt Ottoman preparations · 2,500 gold",CandarDiplomacy.DisruptionReason,.27f);
         }
         CandarPlainButton(candarDesk,"War Beyond the Walls",new Vector2(.20f,.025f),new Vector2(.80f,.09f),ReturnToTheatre);
     }
@@ -47,7 +46,7 @@ public partial class CouncilUI
     {
         var speechPanel=CampaignHUD.Panel(painting,"İsmail Bey's words",new Vector2(.025f,.025f),new Vector2(.54f,.22f));
         speechPanel.GetComponent<Image>().color=new Color(.012f,.028f,.04f,.90f);ImperialTheme.Panel(speechPanel,false);
-        var words=CandarLabel(speechPanel.transform,"",new Vector2(.03f,.28f),new Vector2(.97f,.97f),22);
+        var words=CandarLabel(speechPanel.transform,"",new Vector2(.045f,.055f),new Vector2(.955f,.945f),22);words.alignment=TextAlignmentOptions.Center;
         var data=Resources.Load<TextAsset>("Content/CandarHoverShape");
         var shape=data==null?null:JsonUtility.FromJson<CandarRulerRemarks.HoverShape>(data.text);
         // Do not pretend the generic fallback contains Ismail Bey. His silhouette is
@@ -55,16 +54,17 @@ public partial class CouncilUI
         CandarRulerRemarks remarks=null;LocationHotspot hotspot=null;
         if(hasCandarPainting&&shape!=null&&shape.points!=null&&shape.points.Length>=3) {
             hotspot=LocationHotspot.Create(painting,"İsmail Bey",shape.points,()=>remarks.Speak());
+            hotspot.FineOutline=true;
             remarks=hotspot.gameObject.AddComponent<CandarRulerRemarks>();
         }else remarks=speechPanel.AddComponent<CandarRulerRemarks>();
         remarks.Bind(words,hotspot);
         speechPanel.transform.SetAsLastSibling();
-        var speak=CandarPlainButton(speechPanel.transform,"Speak with İsmail Bey",new Vector2(.20f,.035f),new Vector2(.80f,.255f),remarks.Speak);
-        speak.gameObject.AddComponent<CandarRemarkFocus>().source=remarks;
+        foreach(var g in speechPanel.GetComponentsInChildren<Graphic>())g.raycastTarget=false;
+        speechPanel.SetActive(false);
     }
     void CandarOrderButton(int order,string title,string reason,float y)
     {
-        var button=CandarPlainButton(candarDesk,title+(reason==null?" · review":"\n"+reason),new Vector2(.04f,y),new Vector2(.96f,y+.115f),()=>CandarReview(order));
+        var button=CandarPlainButton(candarDesk,title+(reason==null?"":"\n"+reason),new Vector2(.04f,y),new Vector2(.96f,y+.115f),()=>CandarReview(order));
         // Reviews remain readable when unavailable; confirmation rechecks eligibility.
         if(reason!=null)button.GetComponentInChildren<TMP_Text>().color=new Color(.73f,.68f,.57f);
     }
@@ -72,10 +72,13 @@ public partial class CouncilUI
     void CandarReview(int order)
     {
         string title=order==0?"Ransom Christian captives":order==1?"Purchase a secret":"Disrupt Ottoman preparations";
-        string terms=order==0?"Pay 3,000 gold. A rescued group arrives immediately; every row is rolled independently.\n\nAlways: 20–60 infantry, 15–30 archers.\n50% each: 1–5 cavalry, 1–5 engineers, 1–5 monks.\n5%: one envoy.\n10%: 1–3 Varangian guards.\n\n150–300 people in all, including the volunteers above.\n\nIf paid today, next captive convoy: "+VariableSingleton.GetDate().AddDays(CandarDiplomacy.ReplenishmentDays).ToString("d MMM yyyy")+" (seven calendar days after payment).":order==1?"Pay 2,000 gold to receive one distinct secret immediately.\n\nThere are three named secrets in this campaign. A purchased secret is never sold to you again.\n\nSecrets remaining: "+CandarDiplomacy.SecretsRemaining+".":"Pay 2,500 gold. The next eligible Ottoman tactical operation is postponed by one calendar day, then resumes.\n\nFood consumption and naval pressure continue. Emergency resupply, an advance through a fallen wall, awaiting orders and reinforcement notices are excluded. No completed attack is undone.\n\nIf paid today, next payment available: "+VariableSingleton.GetDate().AddDays(CandarDiplomacy.ReplenishmentDays).ToString("d MMM yyyy")+" (seven calendar days after payment). A previous disruption must also have been used.";
+        string next=VariableSingleton.GetDate().AddDays(CandarDiplomacy.ReplenishmentDays).ToString("d MMM yyyy");
+        string terms=order==0?"For 3,000 gold, İsmail’s men will free 150–300 captives today. Among them, 20–60 infantry and 15–30 archers will join the defence.\n\nOthers may volunteer\n50% each · 1–5 cavalry, engineers or monks\n10% · 1–3 Varangian guards\n5% · One envoy\n\nNext convoy · "+next:
+            order==1?"For 2,000 gold, the Bey’s secretary will share one of his master’s secrets today. Each can be bought only once.\n\nSecrets remaining · "+CandarDiplomacy.SecretsRemaining:
+            "For 2,500 gold, a courier will lose a day on the road. The next Ottoman field order will arrive one day late.\n\nSupplies, reinforcements, naval operations and advances through fallen walls continue as usual.\n\nPay again from "+next+", once the first order has been delayed.";
         CandarPage();ClearCandarDesk();
         CandarLabel(candarDesk,title,new Vector2(.04f,.875f),new Vector2(.96f,.975f),27);
-        CandarScroll(candarDesk,terms+"\n\nThis transaction does not advance the day.",new Vector2(.04f,.29f),new Vector2(.96f,.855f),21);
+        CandarScroll(candarDesk,terms+"\n\nYou may issue another order today.",new Vector2(.04f,.29f),new Vector2(.96f,.855f),21);
         string reason=CandarReason(order);
         var reasonLabel=CandarLabel(candarDesk,reason??"",new Vector2(.04f,.17f),new Vector2(.96f,.275f),18);
         bool submitted=false;
@@ -87,27 +90,27 @@ public partial class CouncilUI
         ControlSingleton.Instance.ReturnAction=CandarCourt;
     }
     void ClearCandarDesk(){foreach(Transform child in candarDesk)if(child.name!="Imperial goldwork")child.gameObject.SetActive(false);}
-    void CandarReport(string text)
+    void CandarReport(string text,bool opened=false)
     {
         CandarPage();ClearCandarDesk();
         CandarLabel(candarDesk,"An understanding with Candar",new Vector2(.04f,.88f),new Vector2(.96f,.975f),27);
         CandarScroll(candarDesk,text,new Vector2(.04f,.12f),new Vector2(.96f,.855f),22);
-        CandarPlainButton(candarDesk,"Return to Candar",new Vector2(.20f,.025f),new Vector2(.80f,.095f),CandarCourt);
+        CandarPlainButton(candarDesk,opened?"Begin discussions":"Return to Candar",new Vector2(.20f,.025f),new Vector2(.80f,.095f),CandarCourt);
         ControlSingleton.Instance.ReturnAction=CandarCourt;
     }
     void CandarOpening()
     {
         CandarPage();ClearCandarDesk();
         CandarLabel(candarDesk,"A Door Left Unbarred",new Vector2(.04f,.87f),new Vector2(.96f,.975f),27);
-        CandarScroll(candarDesk,"İsmail Bey expects Mehmed to take Constantinople. Yet an emperor who survives might prove useful—and a sultan without enemies might prove dangerous. Through Orhan’s intermediaries, a discreet understanding becomes possible.\n\nYour intermediaries await the imperial reply.",new Vector2(.04f,.25f),new Vector2(.96f,.85f),23);
+        CandarScroll(candarDesk,"Orhan’s men have returned from Sinop. İsmail Bey will hear your proposals, provided no word of them reaches the Sultan.\n\nShall we accept his invitation?",new Vector2(.04f,.25f),new Vector2(.96f,.85f),23);
         bool submitted=false;
-        CandarPlainButton(candarDesk,"Then let us speak discreetly.",new Vector2(.04f,.13f),new Vector2(.96f,.22f),()=>{
-            if(submitted)return;bool ok=CandarDiplomacy.OpenNegotiations(out var report);if(ok){submitted=true;VariableSingleton.Instance.Save();}CandarReport(report);
+        CandarPlainButton(candarDesk,"Send word with Orhan’s men",new Vector2(.04f,.13f),new Vector2(.96f,.22f),()=>{
+            if(submitted)return;bool ok=CandarDiplomacy.OpenNegotiations(out var report);if(ok){submitted=true;VariableSingleton.Instance.Save();}CandarReport(report,ok);
         });
         CandarPlainButton(candarDesk,"Return",new Vector2(.20f,.025f),new Vector2(.80f,.095f),CandarCourt);
         ControlSingleton.Instance.ReturnAction=CandarCourt;
     }
-    void CandarRealm()=>CandarReport("Candar and its interests\n\nİsmail Bey rules Sinop and Kastamonu under the shadow of Ottoman power. Candar retains its own ruler and territory, but the Sultan's favour is an uncertain protection.\n\nA surviving Constantinople might check Mehmed's power. Open friendship would expose Candar to retaliation. Discreet transactions offer profit and insurance against absorption.\n\nRansom frees captives; volunteers and specialists are included in the total rescued population. Convoys replenish after seven calendar days. Purchased secrets are distinct, three per campaign. Disruption postpones one eligible tactical operation by a day, once every seven days.");
+    void CandarRealm()=>CandarReport("İsmail Bey has ruled Kastamonu and the Black Sea port of Sinop since 1443. He was a guest at Mehmed’s wedding. He knows the Sultan well enough to fear what may follow the fall of Constantinople.\n\nWhile the City holds, Mehmed has business to the west. That gives the Bey a reason to hear us in private.\n\nWith the strait open, Prince Orhan can send word to Sinop. Through his contacts we can ransom captives, buy secrets or delay Ottoman orders.");
     static TMP_Text CandarLabel(Transform parent,string text,Vector2 min,Vector2 max,float size)
     {
         var label=CampaignHUD.Label(parent,text,min,max,size);label.enableAutoSizing=true;label.fontSizeMin=Mathf.Max(16,size-4);label.fontSizeMax=size;label.alignment=TextAlignmentOptions.MidlineLeft;label.overflowMode=TextOverflowModes.Ellipsis;return label;

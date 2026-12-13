@@ -52,7 +52,7 @@ public static class CandarDiplomacy
     {
         report = UnlockReason; if(report != null) return false;
         Put("Unlocked",1);
-        report = "A discreet understanding opens with İsmail Bey. Orhan has provided an introduction, not proclaimed a claim. No alliance or rebellion has begun.";
+        report = "İsmail Bey breaks Orhan’s seal, reads the letter twice and dismisses his attendants. “Now, what does the Emperor ask of me?”";
         return true;
     }
     public sealed class RansomArrival
@@ -115,7 +115,7 @@ public static class CandarDiplomacy
         report=DisruptionReason; if(report!=null) return false;
         VariableSingleton.ChangeInt("iMoney",-DisruptionCost);
         Put("DisruptionDue",Day+ReplenishmentDays); Put("DelayCredit",1);
-        report="Paid: 2,500 gold. Misplaced instructions will postpone the next eligible Ottoman operation by one calendar day.\nNext available: "+DisruptionAvailableDate.ToString("d MMM yyyy")+".";
+        report="Paid: 2,500 gold. The courier will delay the next Ottoman field order by one day.\nNext available: "+DisruptionAvailableDate.ToString("d MMM yyyy")+".";
         return true;
     }
 

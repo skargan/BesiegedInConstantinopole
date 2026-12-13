@@ -8,7 +8,7 @@ public static class EnvoyRoster
 {
     public const string Prefix = "iEnvoyRoster";
     const int Home=1, Mentor=2, Hostage=3, Dead=4, Apprentice=5, CourtBase=10;
-    static readonly string[] Given = {"Yorgos", "Manuel", "Nikolaos", "Ioannes", "Demetrios", "Andronikos", "Theodoros", "Michael", "Alexios", "Konstantinos"};
+    static readonly string[] Given = {"Iorgos", "Manuel", "Nikolaos", "Ioannes", "Demetrios", "Andronikos", "Theodoros", "Michael", "Alexios", "Konstantinos"};
     static readonly string[] Families = {"Klados", "Argyros", "Laskaris", "Melissenos", "Raoul", "Tornikes", "Kantakouzenos", "Kavallarios", "Chrysoloras", "Tarchaneiotes"};
 
     static int Count=>DailyLifeEvents.I(Prefix+"Count");
@@ -96,7 +96,7 @@ public static class EnvoyRoster
         VariableSingleton.ChangeInt("iEnvoys",quantity);
     }
 
-    public static IEnumerable<string> StatusLines()
+    public static IEnumerable<string> StatusLines(bool colour=false)
     {
         SyncHome();
         for(int court=0;court<CountryDiplomacy.Definitions.Length;court++)
@@ -127,6 +127,11 @@ public static class EnvoyRoster
                         default: continue;
                     }
                     break;
+            }
+            if(colour){
+                bool travelling=state>=CourtBase && CountryDiplomacy.EnvoyState(state-CourtBase)!=CountryDiplomacy.EnvoyAssignment.Resident;
+                string shade=state==Hostage||state==Dead?"#DE9289":travelling?"#DFC279":state==Home?"#C5C6C7":"#99C99C";
+                status="<color="+shade+">"+status+"</color>";
             }
             yield return Name(id)+" · "+status;
         }

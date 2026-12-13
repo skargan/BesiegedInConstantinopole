@@ -836,9 +836,12 @@ title: story23
     Ottoman horsemen close the road to the city. Your standard disappears in the crush as the charge turns into a desperate struggle to escape. A handful of riders reach the gates without you. By evening, the defenders know that their Emperor will not return.
     <<ChangeFraction fHealth -1>>
     <<endif>>
--> Conserve our forces. Set the fields and houses in front of the city on fire. // 
-    Ashes and dust will be all that will greet our invaders. Let them feast on that! We must hope that they will not be able to procure enough food to sustain this siege for long...
-    <<EnemyFoodDays -20>>
+-> For the time being, we observe.
+    From the battlements we watch the first tents rise beyond the fields.
+-> Scorched earth. Send the light cavalry to burn the fields before the walls. <<if CanScorchFields()>> #locked:Requires_Mobilisation_or_Prince_Orhan_in_service #cost:1–7_public_morale #reward:Ottoman_operations_delayed_by_a_few_days
+    The families who own those fields will curse us for it. Yet we must deny the enemy the harvest.
+    <<ScorchFields>>
+    By dusk the riders are back within the gates. Beyond the walls, the fields are black with ash.
 -> Infiltrate the Ottoman camp. Seek informants among its interpreters, drivers and camp followers; the strength of the network remains uncertain. <<if GetInt("iMoney") >= 5000>> #need:iMoney:5000 #cost:5,000_gold
     <<set $openingAgents = OpeningRecruits()>>
     Quiet approaches to interpreters, drivers and camp followers establish {$openingAgents} new agents inside the Ottoman camp. Their reports will begin reaching your spymaster.

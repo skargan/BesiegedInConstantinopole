@@ -97,22 +97,28 @@ public static class WallDefenceLayout
         var root=new GameObject("Engineer assignment",typeof(RectTransform),typeof(Image),typeof(Slider));root.transform.SetParent(parent,false);
         Place(root.transform,.045f,.605f,.955f,.725f);
         root.GetComponent<Image>().color=Color.clear; // broad click/drag target around a slim track
+        var rim=CampaignHUD.Panel(root.transform,"Gilded rail",new Vector2(0,.29f),new Vector2(1,.71f));
+        rim.GetComponent<Image>().color=ImperialTheme.Gold;rim.GetComponent<Image>().raycastTarget=false;
+        var recess=CampaignHUD.Panel(root.transform,"Inlaid channel",new Vector2(.004f,.33f),new Vector2(.996f,.67f));
+        recess.GetComponent<Image>().color=Color.black;recess.GetComponent<Image>().raycastTarget=false;
         var track=CampaignHUD.Panel(root.transform,"Track",new Vector2(.015f,.39f),new Vector2(.985f,.61f));
         track.GetComponent<Image>().color=ImperialTheme.Surface;track.GetComponent<Image>().raycastTarget=false;
         var fillArea=new GameObject("Fill area",typeof(RectTransform));fillArea.transform.SetParent(root.transform,false);Place(fillArea.transform,.015f,.39f,.985f,.61f);
         var fill=CampaignHUD.Panel(fillArea.transform,"Gold fill",Vector2.zero,Vector2.one);fill.GetComponent<Image>().color=ImperialTheme.Gold;fill.GetComponent<Image>().raycastTarget=false;
         var handleArea=new GameObject("Handle area",typeof(RectTransform));handleArea.transform.SetParent(root.transform,false);Place(handleArea.transform,.015f,.5f,.985f,.5f);
         var handle=CampaignHUD.Panel(handleArea.transform,"Gold seal",Vector2.zero,Vector2.zero);
-        var handleRect=handle.GetComponent<RectTransform>();handleRect.sizeDelta=new Vector2(15,15);handleRect.localRotation=Quaternion.Euler(0,0,45);
-        handle.GetComponent<Image>().color=ImperialTheme.Gold;handle.GetComponent<Image>().raycastTarget=false;
-        var centre=CampaignHUD.Panel(handle.transform,"Ivory inset",new Vector2(.30f,.30f),new Vector2(.70f,.70f));centre.GetComponent<Image>().color=ImperialTheme.Ivory;centre.GetComponent<Image>().raycastTarget=false;
-        var slider=root.GetComponent<Slider>();slider.wholeNumbers=true;slider.minValue=1;slider.maxValue=10;slider.fillRect=fill.GetComponent<RectTransform>();slider.handleRect=handleRect;slider.targetGraphic=handle.GetComponent<Image>();
+        var handleRect=handle.GetComponent<RectTransform>();handleRect.sizeDelta=new Vector2(40,40);
+        handle.GetComponent<Image>().color=Color.clear;handle.GetComponent<Image>().raycastTarget=false;
+        var seal=new GameObject("Hammer and trowel",typeof(RectTransform),typeof(RawImage)).GetComponent<RawImage>();
+        seal.transform.SetParent(handle.transform,false);Place(seal.transform,0,0,1,1);
+        seal.texture=Resources.Load<Texture2D>("UI/MidnightMosaic/RepairSeal");seal.raycastTarget=false;
+        var slider=root.GetComponent<Slider>();slider.wholeNumbers=true;slider.minValue=1;slider.maxValue=10;slider.fillRect=fill.GetComponent<RectTransform>();slider.handleRect=handleRect;slider.targetGraphic=seal;
         slider.onValueChanged.AddListener(changed);StyleEngineerSlider(slider);return slider;
     }
 
     public static void StyleEngineerSlider(Slider slider)
     {
-        var colours=slider.colors;colours.normalColor=ImperialTheme.Gold;colours.highlightedColor=ImperialTheme.Ivory;colours.pressedColor=Color.white;colours.selectedColor=ImperialTheme.Ivory;colours.disabledColor=new Color(.42f,.38f,.29f,.65f);slider.colors=colours;
+        var colours=slider.colors;colours.normalColor=Color.white;colours.highlightedColor=ImperialTheme.Ivory;colours.pressedColor=Color.white;colours.selectedColor=ImperialTheme.Ivory;colours.disabledColor=new Color(.42f,.38f,.29f,.65f);slider.colors=colours;
     }
 
     static void Label(Transform parent,string text,float left,float bottom,float right,float top,float size)

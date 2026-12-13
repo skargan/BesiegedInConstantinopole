@@ -32,7 +32,7 @@ public partial class TwentyCampaignProbe {
             case "story6": preference=I("iMoney")>=30000?"Buy all the food in the province":"Buy all the food in the city";break;
             case "story10": preference=I("iMoney")>=45000?"Muster archers":"Postpone the levy";break;
             case "story19": preference="They are fools";break;
-            case "story23": preference="Conserve our forces";break;
+            case "story23": preference="For the time being, we observe";break;
         }
         if(preference==null)return fallback;
         return options.FirstOrDefault(o=>o.Option.Line.Text.Text.StartsWith(preference,StringComparison.Ordinal))??fallback;

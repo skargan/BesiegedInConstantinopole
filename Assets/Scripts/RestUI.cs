@@ -11,13 +11,18 @@ public class RestUI : UIWindowFam
     [SerializeField] GameObject eventPhaseUI;
 
 
-    private GameObject resultPanel;
+    private GameObject resultPanel, backdrop;
     private void OnEnable()
     {
         SaveGames.Checkpoint("action",null,"Order carried out",ActionResults.Instance.GetActionText());
         // Hide the legacy illustration, report and unbound 100% placeholder.
         foreach(Transform child in transform) child.gameObject.SetActive(false);
         if(resultPanel!=null) Destroy(resultPanel);
+        if(backdrop==null){
+            backdrop=CampaignHUD.Panel(transform,"Order backdrop",new Vector2(-2,-2),new Vector2(3,3));
+            backdrop.GetComponent<UnityEngine.UI.Image>().color=new Color(.014f,.039f,.067f,1);
+        }
+        backdrop.SetActive(true);
         resultPanel=CampaignHUD.Panel(transform,"Completed order",Vector2.zero,Vector2.one);
         ImperialTheme.Panel(resultPanel);
         var title=CampaignHUD.Label(resultPanel.transform,"Order carried out",new Vector2(.08f,.80f),new Vector2(.92f,.94f),34);title.alignment=TextAlignmentOptions.Center;

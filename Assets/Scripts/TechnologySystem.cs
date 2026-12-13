@@ -103,7 +103,7 @@ public static class TechnologySystem
     public static string ArtilleryUnavailable(bool grand)
     {
         if(grand && CouncilActions.Int("iGrandCannon")!=2) return "Grand Cannon required";
-        if(!grand && !Has("CounterCannons")) return "Counter Cannons required";
+        if(!grand && !Has("CounterCannons")) return "Research counter-battery artillery";
         if(!VariableSingleton.HasSiegeStarted()) return "Available during siege";
         if(!grand && CouncilActions.Int("iCannons")==0) return "Requires a cannon";
         if(CouncilActions.Int("iTurkCannons")==0) return "No enemy cannons";

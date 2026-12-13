@@ -8,7 +8,7 @@ using UnityEngine.UI;
 public partial class CouncilUI
 {
     int galataTab;
-    static readonly int[][] GalataGroups={new[]{8,9,1,0},new[]{2,3,4,5},new[]{6,7}};
+    static readonly int[][] GalataGroups={new[]{8,9,1},new[]{2,3,4,5},new[]{6,7}};
     static readonly string[] GalataOrderNames={"Bribe the podestà","Gifts and negotiation","Request provisions","Arrange a loan","Request reinforcements","Strengthen Galata","Pay Giovanni's men","Requisition revenues","Demand immediate support","Respect neutrality"};
 
     public void Galata()=>GalataMenu(-1);

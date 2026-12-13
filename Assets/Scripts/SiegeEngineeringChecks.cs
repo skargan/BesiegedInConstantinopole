@@ -39,11 +39,11 @@ internal static class SiegeEngineeringChecks
             var council=CouncilUI.For(manager);council.WallSpecialActions();
             Button Button(string caption)=>GameObject.Find("Council screen").GetComponentsInChildren<Button>().First(b=>b.GetComponentsInChildren<TMP_Text>().Any(t=>t.text==caption));
             int gold=CouncilActions.Int("iMoney");float starting=MoatRecovery.Effectiveness;
-            Button("Deepen the Imperial Moat").onClick.Invoke();
+            Button("Plan work").onClick.Invoke();
             Button("Citizen workers").onClick.Invoke();Button("Nighttime").onClick.Invoke();Button("Major").onClick.Invoke();
             EventPresentationCapture.CaptureCanvas(Path.Combine(root,"work-party.png"));
             Button("Cancel").onClick.Invoke();Check(CouncilActions.Int("iMoney")==gold && MoatRecovery.Effectiveness==starting,"cancellation keeps stores and ditch");
-            Button("Choose objective").onClick.Invoke();
+            Button("Plan sortie").onClick.Invoke();
             Button("Cover moat recovery").onClick.Invoke();
             var confirm=Button("Send riders and work party");Check(confirm.interactable,"combined order available");
             EventPresentationCapture.CaptureCanvas(Path.Combine(root,"riders.png"));

@@ -17,7 +17,7 @@ public static class ImperialAudiences
     static Catalogue data;
     public static Catalogue Rules => data ?? (data=JsonUtility.FromJson<Catalogue>(Resources.Load<TextAsset>("ImperialAudiences").text));
     public static readonly string[] Titles = {"Imperial inspection","Imperial address","Imperial patronage","Theological audience","Commercial negotiation"};
-    public static readonly string[] Directions = {"Choose two priorities.","Choose two passages for your address.","Choose a representative for each gesture.","Choose your reply to the two clerics.","Choose an approach and a gift."};
+    public static readonly string[] Directions = {"Choose two priorities.","Choose two passages for your address.","Honour one noble in public and favour another in private.","Choose one reply that addresses both priests’ concerns.","Choose an approach and a gift."};
     static readonly string[][] choices = {
         new[]{"Discipline","Provisions","Courage","Recognition"}, null, null,
         new[]{"Concord","Tradition","Pastoral duty","Restraint"},new[]{"Commercial security","Neutrality and autonomy","Mutual goodwill"} };

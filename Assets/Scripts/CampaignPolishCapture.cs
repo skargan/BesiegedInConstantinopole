@@ -158,7 +158,7 @@ public sealed class CampaignPolishCapture : MonoBehaviour
             ScreenCapture.CaptureScreenshot(Path.Combine(folder,"army-"+resolution.x+".png"));
             yield return new WaitForSecondsRealtime(.2f);
             council.WallSpecialActions();
-            ButtonIn(Page,"Choose objective").onClick.Invoke();
+            ButtonIn(Page,"Plan sortie").onClick.Invoke();
             yield return null;
             var orders=GameObject.Find("Cavalry orders");
             Check(orders.GetComponentsInChildren<CampaignChoiceTooltip>().Length==6,"Every sally objective has a tooltip");

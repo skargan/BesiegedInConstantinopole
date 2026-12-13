@@ -128,24 +128,25 @@ public sealed class TurnActionCapture : MonoBehaviour
             Check(Screen.width==size.x&&Screen.height==size.y,suffix+" display size applied");
             Restore();VariableSingleton.SetInt("iSpies",3);VariableSingleton.SetInt("iCampAlert",0);council.Spies();yield return null;Canvas.ForceUpdateCanvases();
             var intelligence=ScreenRoot();string intelligenceText=Text(intelligence);
-            Check(intelligenceText.Contains("OTTOMAN CAMP ALERT  0%")&&intelligenceText.Contains("Falls 1–10 points/turn"),suffix+" Ottoman alert and useful decay remain visible");
+            Check(intelligenceText.Contains("Ottoman camp alert · 0%")&&intelligence.GetComponentsInChildren<CampaignChoiceTooltip>().Any(t=>t.Hint?.Contains("1–10 percentage points per turn")==true),suffix+" Ottoman alert and useful decay remain visible");
             Check(!intelligenceText.Contains("REPORT / AGENTS REQUIRED")&&!intelligenceText.Contains("Minimum 0%")&&!intelligenceText.Contains("One agent unlocks"),suffix+" redundant intelligence captions removed");
             string[] roman={"I","II","III","IV","V","VI","VII","VIII","IX","X"};
-            for(int i=0;i<roman.Length;i++)Check(intelligence.GetComponentsInChildren<TMP_Text>().Any(t=>t.text==roman[i]+"  "+EspionageSystem.IntelligenceLabels[i]),suffix+" Roman intelligence tier "+roman[i]);
-            Check(intelligenceText.Contains("CAMP AGENTS  3")&&intelligenceText.Contains("Requires 4 agents"),suffix+" actual resource and requirement counts stay readable Arabic numbers");
+            for(int i=0;i<roman.Length;i++)Check(intelligence.GetComponentsInChildren<TMP_Text>().Any(t=>t.text==roman[i]&&t.transform.parent.GetComponentsInChildren<TMP_Text>().Any(label=>label.text==EspionageSystem.IntelligenceLabels[i])),suffix+" Roman intelligence tier "+roman[i]);
+            intelligence.GetComponentsInChildren<TMP_Text>().First(t=>t.text=="IV").GetComponentInParent<Button>().onClick.Invoke();
+            Check(intelligenceText.Contains("Our agents in the camp · 3")&&Text(intelligence).Contains(EspionageSystem.Locked(3)),suffix+" actual resource and requirement counts stay readable Arabic numbers");
             foreach(var label in intelligence.GetComponentsInChildren<TMP_Text>()){label.ForceMeshUpdate();Check(!label.isTextOverflowing,suffix+" intelligence text fits: "+label.text);}
             yield return Capture("intelligence-polish-"+suffix);
             Restore();manager.BringUpTroopsUI();yield return null;Canvas.ForceUpdateCanvases();
-            var military=Field<GameObject>(manager,"troopsUI");var fleetLink=military.GetComponentsInChildren<Button>().Single(b=>b.name=="Military fleet management");
+            var military=Field<GameObject>(manager,"troopsUI");var fleetLink=FindButton(military,"Warships");
             Check(fleetLink.interactable&&fleetLink.GetComponent<TurnActionButton>()==null,suffix+" warship Fleet orders is usable free navigation");
             var pointer=new PointerEventData(EventSystem.current){position=Bounds(fleetLink.GetComponent<RectTransform>()).center};var hits=new List<RaycastResult>();EventSystem.current.RaycastAll(pointer,hits);
             Check(hits.Count>0&&hits[0].gameObject.GetComponentInParent<Button>()==fleetLink,suffix+" Fleet orders is clickable at its centre");
             string navalState=State(),navalRng=Rng();yield return Capture("military-fleet-link-"+suffix);
             fleetLink.onClick.Invoke();yield return null;
-            Check(ScreenRoot()!=null&&Text(ScreenRoot()).Contains("The Imperial Fleet")&&!military.activeSelf,suffix+" Fleet orders opens fleet management");
+            Check(GameObject.Find("Shipyard screen")!=null&&Text(GameObject.Find("Shipyard screen")).Contains("THE IMPERIAL SHIPYARD")&&!military.activeSelf,suffix+" Warships opens shipyard");
             Check(State()==navalState&&Rng()==navalRng,suffix+" fleet navigation spends no resources, time or RNG");
             yield return Capture("military-to-fleet-"+suffix);ControlSingleton.Instance.GoBack();yield return null;
-            Check(military.activeSelf&&ScreenRoot()==null&&State()==navalState&&Rng()==navalRng,suffix+" Return restores Military without an action");
+            Check(military.activeSelf&&GameObject.Find("Shipyard screen")==null&&State()==navalState&&Rng()==navalRng,suffix+" Return restores Military without an action");
             Restore();var restButton=manager.GetComponentsInChildren<Button>().First(b=>b.name=="ButtonToContinue");
             Canvas.ForceUpdateCanvases();Marked(restButton,true,suffix+" council rest");
             yield return Capture("council-rest-"+suffix);yield return Hover(restButton,"rest-"+suffix);
@@ -153,7 +154,7 @@ public sealed class TurnActionCapture : MonoBehaviour
             walls=Field<GameObject>(manager,"siegeUI");var actions=walls.GetComponentInChildren<DefenseActions>(true);
             actions.GetSelection("fOuterWall");Canvas.ForceUpdateCanvases();
             var repair=Field<Button>(actions,"repairButton");var abandon=Field<Button>(actions,"abandonButton");
-            Marked(repair,true,suffix+" repair");Marked(abandon,true,suffix+" abandon");
+            Marked(repair,true,suffix+" repair");Check(!abandon.gameObject.activeInHierarchy,suffix+" withdrawal belongs in special actions");
             var labels=repair.GetComponentsInChildren<TMP_Text>();var offsets=labels.Select(t=>t.rectTransform.offsetMax).ToArray();Sprite emblem=Icon(repair).sprite;
             for(int i=0;i<5;i++){actions.GetSelection(i%2==0?"fMiddleWall":"fOuterWall");Canvas.ForceUpdateCanvases();}
             actions.GetSelection("fOuterWall");Canvas.ForceUpdateCanvases();
@@ -161,7 +162,7 @@ public sealed class TurnActionCapture : MonoBehaviour
             Check(labels.Select((t,i)=>(t.rectTransform.offsetMax-offsets[i]).sqrMagnitude<.01f).All(v=>v),suffix+" repeated wall selection preserves caption padding");
             string cost=Field<TMP_Text>(actions,"repairCostDisplay").text;
             var assignment=Field<Slider>(actions,"engineerSlider");
-            Check(assignment.fillRect.GetComponent<Image>().color.a>.9f&&assignment.handleRect.GetComponent<Image>().color.a>.9f&&assignment.fillRect.rect.width>1&&assignment.handleRect.rect.width>5,suffix+" slider remains visibly gold after repeated wall selection");
+            Check(assignment.fillRect.GetComponent<Image>().color.a>.9f&&assignment.handleRect.GetComponentInChildren<RawImage>().texture!=null&&assignment.handleRect.GetComponentInChildren<RawImage>().texture==Resources.Load<Texture2D>("UI/MidnightMosaic/RepairSeal")&&assignment.targetGraphic.color.a>.9f&&assignment.fillRect.rect.width>1&&assignment.handleRect.rect.width>5,suffix+" slider remains visibly gold after repeated wall selection");
             var preview=WallRepairRules.Preview("fOuterWall",Mathf.RoundToInt(assignment.value));
             Check(cost.Contains(preview.Gold.ToString("N0")+" gold")&&cost.Contains(preview.Materials+" materials"),suffix+" assigned repair labour and material costs visible");
             Check(assignment.wholeNumbers&&assignment.minValue==1&&assignment.maxValue==preview.MaximumEngineers&&walls.GetComponentsInChildren<Slider>().Count(s=>s.name=="Engineer assignment")==1,suffix+" one whole-engineer slider with current assignment limit");
@@ -170,6 +171,12 @@ public sealed class TurnActionCapture : MonoBehaviour
             assignment.value=previousAssignment;Canvas.ForceUpdateCanvases();
             Check(!Field<TMP_Text>(actions,"repairCostDisplay").isTextOverflowing&&!Field<TMP_Text>(actions,"engineerLabel").isTextOverflowing,suffix+" engineer preview fits the compact wall panel");
             NoActionProse(walls,suffix+" wall actions");yield return Capture("walls-"+suffix);yield return Hover(repair,"walls-"+suffix);
+
+            Restore();council.WallSpecialActions();yield return null;Canvas.ForceUpdateCanvases();
+            Marked(FindButton(ScreenRoot(),"Withdraw"),true,suffix+" abandon");
+            Marked(FindButton(ScreenRoot(),"Plan work"),false,suffix+" moat review");
+            Marked(FindButton(ScreenRoot(),"Plan sortie"),false,suffix+" sortie review");
+            if(Environment.GetCommandLineArgs().Contains("-walls-only"))continue;
 
             Restore();council.Market();yield return null;
             var market=ScreenRoot();var buys=market.GetComponentsInChildren<Button>().Where(b=>b.name.StartsWith("Market buy ")).ToArray();

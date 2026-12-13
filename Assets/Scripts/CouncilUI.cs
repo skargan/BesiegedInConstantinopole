@@ -572,7 +572,7 @@ public partial class CouncilUI : MonoBehaviour
                 if(state==MercenaryContracts.Status.Decision||state==MercenaryContracts.Status.Payment)incoming.Add(MercenaryRoster.All[i].Name+" · "+MercenaryContracts.StatusText(i));
             }
         }
-        else incoming.AddRange(EnvoyRoster.StatusLines());
+        else incoming.AddRange(EnvoyRoster.StatusLines(true));
 
         float summaryHeight=Mathf.Max(130,78+incoming.Count*42);
         var summary=Row(0,summaryHeight);
@@ -914,46 +914,37 @@ public partial class CouncilUI : MonoBehaviour
         ControlSingleton.Instance.ReturnAction=()=>{Hide();manager.BringUpSiegeUI();};
         LabelCouncilReturn("Defence of the walls");
 
-        BodyHeight(900);
-        var ditch=Row(4,180);
-        CampaignHUD.MakeButton(ditch.transform,"Deepen the Imperial Moat",new Vector2(.03f,.15f),new Vector2(.97f,.85f),()=>MoatOrders());
-
-        var defence = FindObjectOfType<DefenseActions>(true);
-        var retreat = Row(3,180);
-        string line = VariableSingleton.Instance.EnduringWall.GetCodeName();
-        bool last = line == "InnerWall" || WallRepairRules.InnerWallsSalvaged;
-        string wall = line == "OuterWall" ? "Theodosian Wall" : line == "MiddleWall" ? "Constantinian Wall" : "Severan Wall";
-        CampaignHUD.Label(retreat.transform,"Abandon wall",new Vector2(.03f,.59f),new Vector2(.69f,.95f),28);
-        CampaignHUD.Explanation(retreat.transform,last ? "Abandon the "+wall+". This is the last defensive line." : "Withdraw from the "+wall+" to the next defensive line.",new Vector2(.03f,.10f),new Vector2(.69f,.58f),21);
-        var withdraw = CampaignHUD.MakeTurnButton(retreat.transform,"Abandon wall",new Vector2(.72f,.15f),new Vector2(.97f,.85f),()=>defence.AbandonCurrentWall());
-        withdraw.interactable = defence != null && defence.CanAbandonCurrentWall;
-
-        var sally=Row(2,180);
-        CampaignHUD.Label(sally.transform,"Sally out",new Vector2(.03f,.65f),new Vector2(.69f,.96f),28);
-        CampaignHUD.Explanation(sally.transform,"Send cavalry out through the gates to strike at the Ottoman camp.",new Vector2(.03f,.38f),new Vector2(.69f,.64f),21);
-        CampaignHUD.Label(sally.transform,CouncilActions.Int("iCavalry").ToString("N0")+" cavalry available",new Vector2(.03f,.08f),new Vector2(.69f,.37f),22);
-        CampaignHUD.MakeButton(sally.transform,"Choose objective",new Vector2(.72f,.15f),new Vector2(.97f,.85f),()=>SallyOrders());
-        for(int i=0;i<2;i++) {
-
-            bool grand=i==1;var row=Row(i,180);
-
-            CampaignHUD.Label(row.transform,grand?"Fire the Grand Cannon":"Counter-battery fire",new Vector2(.03f,.65f),new Vector2(.69f,.96f),28);
-
-            CampaignHUD.Explanation(row.transform,grand?"Turn the great gun against the enemy batteries.":"Your gunners concentrate their fire on the Ottoman artillery.",new Vector2(.03f,.38f),new Vector2(.69f,.64f),21);
-
-            CampaignHUD.Label(row.transform,"3 ammunition · Destroy 1–5 enemy cannons",new Vector2(.03f,.08f),new Vector2(.69f,.37f),22);
-
-            string reason=TechnologySystem.ArtilleryUnavailable(grand);
-
-            var fire=CampaignHUD.MakeTurnButton(row.transform,reason??"Fire",new Vector2(.72f,.15f),new Vector2(.97f,.85f),()=>{string report;bool ok=grand?TechnologySystem.FireGrandCannon(out report):TechnologySystem.CounterBattery(out report);Finish(ok,report);});
-
-            fire.interactable=reason==null;
-
+        var viewport=(RectTransform)body.parent;
+        viewport.anchorMax=new Vector2(.945f,.895f);
+        Canvas.ForceUpdateCanvases();
+        float rowHeight=Mathf.Max(116f,viewport.rect.height/5f);
+        BodyHeight(rowHeight*5);
+        UnityEngine.UI.Button Order(int index,string title,string description,string terms,string action,UnityEngine.Events.UnityAction click,bool endsDay=false){
+            var row=Row(index,rowHeight);
+            CampaignHUD.Label(row.transform,title,new Vector2(.03f,.64f),new Vector2(.71f,.96f),28);
+            CampaignHUD.Explanation(row.transform,description,new Vector2(.03f,.34f),new Vector2(.71f,.65f),21);
+            var cost=CampaignHUD.Label(row.transform,terms,new Vector2(.03f,.045f),new Vector2(.72f,.345f),21);
+            cost.enableAutoSizing=true;cost.fontSizeMax=21;cost.fontSizeMin=16;cost.color=ImperialTheme.Gold;
+            var min=new Vector2(.735f,.19f);var max=new Vector2(.975f,.81f);
+            return endsDay?CampaignHUD.MakeTurnButton(row.transform,action,min,max,click):CampaignHUD.MakeButton(row.transform,action,min,max,click);
         }
-
+        Order(4,"Deepen the Imperial Moat","Send a work party to clear the ditch before the walls.","500–2,000 workers · Pay citizens or spend army morale","Plan work",()=>MoatOrders());
+        var defence=FindObjectOfType<DefenseActions>(true);
+        string line=VariableSingleton.Instance.EnduringWall.GetCodeName();
+        bool last=line=="InnerWall"||WallRepairRules.InnerWallsSalvaged;
+        string wall=line=="OuterWall"?"Theodosian Wall":line=="MiddleWall"?"Constantinian Wall":"Severan Wall";
+        Order(3,"Abandon wall","Withdraw the garrison from the "+wall+".",last?"Last line of defence · The City will fall":"Surrender this wall permanently","Withdraw",()=>defence.AbandonCurrentWall(),true).interactable=defence!=null&&defence.CanAbandonCurrentWall;
+        Order(2,"Sally out","Choose a target and how many riders to send beyond the gates.","Requires cavalry · Riders risk being cut off","Plan sortie",()=>SallyOrders());
+        for(int i=0;i<2;i++){
+            bool grand=i==1;
+            string reason=TechnologySystem.ArtilleryUnavailable(grand);
+            Order(i,grand?"Fire the Grand Cannon":"Counter-battery fire",
+                grand?"The great gun alone can answer the Ottoman batteries.":"Your trained gun crews fire on the Ottoman batteries.",
+                "3 ammunition · Destroy 1–5 enemy cannons"+(reason==null?"":" · "+reason),"Fire",()=>{
+                    string report;bool ok=grand?TechnologySystem.FireGrandCannon(out report):TechnologySystem.CounterBattery(out report);Finish(ok,report);
+                },true).interactable=reason==null;
+        }
     }
-
-
 
     // The palace map now opens the actual defensive orders.
     public void PalaceActions()

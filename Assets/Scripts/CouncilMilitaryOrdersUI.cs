@@ -26,7 +26,7 @@ public partial class CouncilUI
  }
  public void Shipyard(Action back=null)
  {
-  Action previous=back??(()=>MilitarySelectionDesk.ShowUnit(manager,4));var pane=MilitaryCanvas("The Imperial Shipyard","shipyard","");screen.name="Shipyard screen";ControlSingleton.Instance.ReturnAction=()=>{Hide();previous();};
+  Action previous=back??(()=>MilitarySelectionDesk.ShowUnit(manager,4));var pane=MilitaryCanvas("The Imperial Shipyard","shipyard","");screen.name="Shipyard screen";screen.transform.Find("Scene heading").gameObject.SetActive(false);ControlSingleton.Instance.ReturnAction=()=>{Hide();previous();};
   CompactText(pane,"THE IMPERIAL SHIPYARD",.05f,.89f,.95f,.985f,28);
   CompactText(pane,PlayerCount.Of(CouncilActions.Int("iShips"),"warship")+" in service",.05f,.80f,.95f,.89f,24);
   CampaignHUD.MakeButton(pane,"Build warships",new Vector2(.05f,.68f),new Vector2(.95f,.79f),()=>RecruitmentOrder(5,()=>Shipyard(previous)));

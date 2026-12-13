@@ -7,6 +7,7 @@ using UnityEngine.Events;
 public class LocationHotspot:MaskableGraphic,ICanvasRaycastFilter,IPointerEnterHandler,IPointerExitHandler,IPointerMoveHandler,IPointerClickHandler
 {
     public Vector2[] Shape;
+    public bool FineOutline;
     public Vector2[] Opening;
     public Vector2[] ReservedTarget;
     public UnityAction Action;
@@ -56,7 +57,7 @@ public class LocationHotspot:MaskableGraphic,ICanvasRaycastFilter,IPointerEnterH
     public void OnPointerExit(PointerEventData e)=>SetHighlighted(false);
     public void OnPointerMove(PointerEventData e)=>PositionCaption(e);
     public void OnPointerClick(PointerEventData e){if(e.button==PointerEventData.InputButton.Left&&IsRaycastLocationValid(e.position,e.pressEventCamera))Action?.Invoke();}
-    public void SetHighlighted(bool value){highlighted=value;if(caption!=null)caption.gameObject.SetActive(value);SetVerticesDirty();if(OutlinePeers!=null)foreach(var peer in OutlinePeers)if(peer!=null&&peer!=this){peer.highlighted=value;peer.SetVerticesDirty();}}
+    public void SetHighlighted(bool value){highlighted=value;if(caption!=null)caption.gameObject.SetActive(value&&!FineOutline);SetVerticesDirty();if(OutlinePeers!=null)foreach(var peer in OutlinePeers)if(peer!=null&&peer!=this){peer.highlighted=value;peer.SetVerticesDirty();}}
     private void PositionCaption(PointerEventData e)
     {
         if(caption==null)return;RectTransformUtility.ScreenPointToLocalPointInRectangle(rectTransform,e.position,e.enterEventCamera,out var p);Rect r=rectTransform.rect;
@@ -71,6 +72,7 @@ public class LocationHotspot:MaskableGraphic,ICanvasRaycastFilter,IPointerEnterH
         vh.AddVert(new Vector2(r.xMin,r.yMin),Color.clear,Vector2.zero);vh.AddVert(new Vector2(r.xMax,r.yMin),Color.clear,Vector2.zero);vh.AddVert(new Vector2(r.xMax,r.yMax),Color.clear,Vector2.zero);vh.AddVert(new Vector2(r.xMin,r.yMax),Color.clear,Vector2.zero);vh.AddTriangle(0,1,2);vh.AddTriangle(0,2,3);
         if(!highlighted||Shape==null)return;
         float scale=canvas==null?1:Mathf.Max(.1f,canvas.scaleFactor);
+        if(FineOutline){GoldEdge(vh,r,scale);return;}
         if(spent){Stroke(vh,r,7/scale,new Color(.25f,.44f,.58f,.10f));Stroke(vh,r,3.5f/scale,new Color(.36f,.54f,.68f,.27f));Stroke(vh,r,1.5f/scale,new Color(.48f,.65f,.77f,.95f));}
         else if(OutlineTint.HasValue){
             Color tint=OutlineTint.Value;
@@ -79,6 +81,34 @@ public class LocationHotspot:MaskableGraphic,ICanvasRaycastFilter,IPointerEnterH
             tint.a=.98f;Stroke(vh,r,1.5f/scale,tint);
         }
         else {Stroke(vh,r,7/scale,new Color(.95f,.63f,.18f,.10f));Stroke(vh,r,3.5f/scale,new Color(1f,.76f,.3f,.27f));Stroke(vh,r,1.5f/scale,new Color(1f,.87f,.52f,.95f));}
+    }
+    // Round only the painted contour. Preserve the source polygon for picking.
+    void GoldEdge(VertexHelper vh,Rect r,float scale)
+    {
+        var path=new System.Collections.Generic.List<Vector2>(Shape.Length*5);
+        Vector2 Pixel(int i)=>r.min+Vector2.Scale(Shape[(i+Shape.Length)%Shape.Length],r.size);
+        for(int i=0;i<Shape.Length;i++){
+            Vector2 p=Pixel(i),a=Pixel(i-1)-p,b=Pixel(i+1)-p;
+            a=Vector2.ClampMagnitude(a*.35f,6/scale);
+            b=Vector2.ClampMagnitude(b*.35f,6/scale);
+            for(int j=0;j<=4;j++){
+                float t=j*.25f;
+                path.Add(p+a*(1-t)*(1-t)+b*t*t);
+            }
+        }
+        int start=vh.currentVertCount,count=path.Count;
+        var gold=new Color(1,.82f,.42f,.89f);
+        var fade=new Color(1,.67f,.18f,0);
+        for(int i=0;i<count;i++){
+            Vector2 p=path[i],dir=((p-path[(i+count-1)%count]).normalized+(path[(i+1)%count]-p).normalized).normalized;
+            Vector2 n=new Vector2(-dir.y,dir.x)/scale;
+            vh.AddVert(p-n*2,fade,Vector2.zero);vh.AddVert(p-n*.34f,gold,Vector2.zero);
+            vh.AddVert(p+n*.34f,gold,Vector2.zero);vh.AddVert(p+n*2,fade,Vector2.zero);
+        }
+        for(int i=0;i<count;i++)for(int j=0;j<3;j++){
+            int a=start+i*4+j,b=start+(i+1)%count*4+j;
+            vh.AddTriangle(a,a+1,b+1);vh.AddTriangle(a,b+1,b);
+        }
     }
     private void Stroke(VertexHelper vh,Rect r,float width,Color tint)
     {
