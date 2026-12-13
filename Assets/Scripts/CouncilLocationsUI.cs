@@ -41,7 +41,12 @@ public partial class CouncilUI
             LocationHotspot.Create(holder.transform,"Return to the Palace",PalaceObjectContours.GardenToPalace,Palace);
             LocationHotspot fountain=null;
             fountain=LocationHotspot.Create(holder.transform,"Drink from the fountain",PalaceObjectContours.GardenFountain,()=>{
-                notice.text=PalaceLocations.DrinkFromFountain();fountain.SetSpent(PalaceLocations.FountainDays>0);
+                float before=VariableSingleton.GetFloatVariable("fHealth");
+                string message=PalaceLocations.DrinkFromFountain();
+                float gain=(VariableSingleton.GetFloatVariable("fHealth")-before)*100;
+                if(gain>0){CouncilMusic.PlayEffect("discovery.bell");message="+"+gain.ToString("0.#")+"% vitality";}
+                fountain.SetSpent(PalaceLocations.FountainDays>0);
+                fountain.StartCoroutine(FountainRise(holder.transform,message,gain>0));
             });
             fountain.SetSpent(PalaceLocations.FountainDays>0);
             LocationHotspot.Create(holder.transform,"Hagia Sophia",new[]{new Vector2(.665f,.669f),new Vector2(.665f,.70f),new Vector2(.679f,.70f),new Vector2(.684f,.714f),new Vector2(.695f,.72f),new Vector2(.707f,.712f),new Vector2(.712f,.702f),new Vector2(.724f,.696f),new Vector2(.724f,.672f)},HagiaSophia);
@@ -54,9 +59,9 @@ public partial class CouncilUI
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
         if(CaptureRoomVisitor!=null)visitor=CaptureRoomVisitor(place);
 #endif
-        bool locationFigure=visitor>=0 && PalaceCourtFigure.TryCreate(holder.transform,visitor,place,()=>{conversationLocation=place;GardenTalk(visitor,0);});
+        bool locationFigure=visitor>=0 && PalaceCourtFigure.TryCreate(holder.transform,visitor,place,()=>{conversationLocation=place;GardenTalk(visitor,-1);});
         if(visitor>=0 && !locationFigure){
-            var speak=CampaignHUD.MakeButton(holder.transform,GardenConversations.Name(visitor)+"\nSpeak",new Vector2(.05f,.07f),new Vector2(.33f,.24f),()=>{conversationLocation=place;GardenTalk(visitor,0);});
+            var speak=CampaignHUD.MakeButton(holder.transform,GardenConversations.Name(visitor)+"\nSpeak",new Vector2(.05f,.07f),new Vector2(.33f,.24f),()=>{conversationLocation=place;GardenTalk(visitor,-1);});
             var label=speak.GetComponentInChildren<TMPro.TMP_Text>();label.rectTransform.anchorMin=new Vector2(.30f,.04f);label.rectTransform.anchorMax=new Vector2(.97f,.96f);label.enableAutoSizing=true;label.fontSizeMin=17;label.fontSizeMax=25;
             CharacterPortraits.Draw(speak.transform,visitor,new Vector2(.02f,.06f),new Vector2(.28f,.94f));
         }
@@ -77,7 +82,30 @@ public partial class CouncilUI
         else image.color=ImperialTheme.Navy;
         LocationHotspot.Create(holder.transform,"Return to the Palace",PalaceObjectContours.ChamberToPalace,Palace);
         LocationHotspot.Create(holder.transform,"The Emperor's reflection",PalaceObjectContours.ReflectionMirror,PrivateReflection);
+        LocationHotspot.Create(holder.transform,"Hagia Sophia",new[]{
+            new Vector2(.900f,.431f),new Vector2(.900f,.454f),new Vector2(.91f,.454f),new Vector2(.916f,.467f),
+            new Vector2(.922f,.468f),new Vector2(.925f,.482f),new Vector2(.932f,.489f),new Vector2(.932f,.502f),
+            new Vector2(.936f,.49f),new Vector2(.942f,.483f),new Vector2(.946f,.472f),new Vector2(.946f,.428f)},HagiaSophia);
         LocationHotspot.Create(holder.transform,"Decision Journal",PalaceObjectContours.Journal,()=>DecisionJournal.Show(true));
+    }
+    System.Collections.IEnumerator FountainRise(Transform holder,string message,bool gain)
+    {
+        var label=CampaignHUD.Label(holder,message,Vector2.zero,Vector2.one,27);
+        label.name="Fountain response";label.alignment=TMPro.TextAlignmentOptions.Center;label.raycastTarget=false;
+        label.fontStyle=TMPro.FontStyles.Bold;
+        label.color=gain?new Color(.44f,1f,.77f):ImperialTheme.Ivory;
+        var shade=label.gameObject.AddComponent<Shadow>();shade.effectDistance=new Vector2(1,-2);shade.effectColor=Color.black;
+        var r=label.rectTransform;
+        var points=PalaceObjectContours.GardenFountain;
+        Vector2 centre=Vector2.zero;foreach(var p in points)centre+=p;
+        centre/=points.Length;centre.x=Mathf.Clamp(centre.x,.25f,.70f);
+        r.anchorMin=r.anchorMax=centre;r.sizeDelta=new Vector2(420,95);
+        for(float t=0;t<1&&label!=null;t+=Time.unscaledDeltaTime/2f){
+            r.anchoredPosition=new Vector2(65*t,35+105*t);
+            label.alpha=1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(.48f,1,t));
+            yield return null;
+        }
+        if(label!=null)Destroy(label.gameObject);
     }
     private Vector2[] GardenDoor()
     {

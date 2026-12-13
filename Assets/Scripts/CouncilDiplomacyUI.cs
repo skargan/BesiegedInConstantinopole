@@ -29,6 +29,16 @@ public partial class CouncilUI
     {
         var label=CampaignHUD.Label(parent,text,min,max,size);label.enableAutoSizing=true;label.fontSizeMax=size;label.fontSizeMin=Mathf.Max(16,size-3);return label;
     }
+    static Transform CourtInset(Transform parent,string title,float left,float right){
+        var mount=CampaignHUD.Panel(parent,title,new Vector2(left,.105f),new Vector2(right,.895f));
+        mount.GetComponent<Image>().color=ImperialTheme.Navy;mount.GetComponent<Image>().raycastTarget=false;
+        for(int i=0;i<2;i++){
+            var frame=new GameObject("Gold fillet",typeof(RectTransform),typeof(ImperialFrame)).GetComponent<ImperialFrame>();
+            frame.transform.SetParent(mount.transform,false);frame.raycastTarget=false;frame.color=i==0?ImperialTheme.Gold:new Color(.76f,.53f,.21f);
+            var r=frame.rectTransform;r.anchorMin=Vector2.zero;r.anchorMax=Vector2.one;r.offsetMin=Vector2.one*(i*5-2);r.offsetMax=-r.offsetMin;
+        }
+        return mount.transform;
+    }
     void DiplomacyFlag(Transform parent,int index,Vector2 min,Vector2 max)=>DiplomaticArtwork.DrawFlag(parent,CountryDiplomacy.Definitions[index].Id,min,max);
     void DiplomacyAttitude(Transform parent,int index,Vector2 min,Vector2 max)=>DiplomaticArtwork.DrawAttitude(parent,CountryDiplomacy.Attitude(index).ToString(),min,max);
     string AidStanding(int index)
@@ -58,12 +68,14 @@ public partial class CouncilUI
             tile.gameObject.name="Diplomatic court "+CountryDiplomacy.Definitions[index].Id;
             string standing=AidStanding(index);
             bool hasUpdate=standing.Length>0;
-            DiplomacyFlag(tile.transform,index,new Vector2(.025f,.12f),new Vector2(.205f,.88f));
-            var courtName=DiplomacyText(tile.transform,CountryDiplomacy.Definitions[index].Name,new Vector2(.23f,hasUpdate?.65f:.53f),new Vector2(.975f,.96f),26);courtName.gameObject.name="Court name";
+            var flag= CourtInset(tile.transform,"Banner mount",.017f,.215f);
+            var seal= CourtInset(tile.transform,"Envoy mount",.871f,.983f);
+            DiplomacyFlag(flag,index,new Vector2(.06f,.11f),new Vector2(.94f,.89f));
+            var courtName=DiplomacyText(tile.transform,CountryDiplomacy.Definitions[index].Name,new Vector2(.23f,hasUpdate?.65f:.53f),new Vector2(.86f,.96f),26);courtName.gameObject.name="Court name";
             DiplomaticNames.Bind(courtName,CountryDiplomacy.Definitions[index].Id);
-            DiplomaticSummary.Draw(tile.transform,index,new Vector2(.23f,hasUpdate?.28f:.07f),new Vector2(.975f,hasUpdate?.66f:.55f),24);
+            DiplomaticSummary.Draw(tile.transform,index,new Vector2(.23f,hasUpdate?.28f:.07f),new Vector2(.86f,hasUpdate?.66f:.55f),24,sealSlot:seal);
             if(hasUpdate){
-                var status=DiplomacyText(tile.transform,standing,new Vector2(.23f,.025f),new Vector2(.975f,.285f),18);
+                var status=DiplomacyText(tile.transform,standing,new Vector2(.23f,.025f),new Vector2(.86f,.285f),18);
                 status.gameObject.name="Court commitments";
             }
         }

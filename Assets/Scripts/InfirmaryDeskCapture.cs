@@ -23,7 +23,7 @@ public sealed class InfirmaryDeskCapture : MonoBehaviour
     Button Button(string name)=>Root().GetComponentsInChildren<Button>().Single(b=>b.name==name);
     void Layout(string context){Canvas.ForceUpdateCanvases();var panel=GameObject.Find("Infirmary desk").GetComponent<RectTransform>();
         Check(panel.anchorMin.x>=.5f,context+" half the background remains clear");
-        var art=Root().GetComponentInChildren<RawImage>();Check(art!=null&&art.texture!=null&&art.texture.name=="infirmary",context+" new background loaded");
+        var art=Root().GetComponentInChildren<RawImage>();Check(art!=null&&art.texture!=null&&art.texture.name==(Button("Medical tab 1").interactable?"infirmary":"monastic-rediscovery"),context+" new background loaded");
         Check(Root().GetComponentsInChildren<ScrollRect>().Length==0,context+" no long scrolling page");
         foreach(var text in Root().GetComponentsInChildren<TMP_Text>()){text.ForceMeshUpdate();Check(!text.isTextOverflowing,context+" text fits: "+text.text);}
         var buttons=panel.GetComponentsInChildren<Button>();
@@ -51,7 +51,9 @@ public sealed class InfirmaryDeskCapture : MonoBehaviour
     }
     IEnumerator Run(){AudioListener.volume=0;Application.runInBackground=true;yield return null;Check(SaveGames.Automated,"isolated archives");SaveMenu.StartCampaign(false);
         float deadline=Time.realtimeSinceStartup+20;while((!VariableSingleton.IsInitialized||FindObjectOfType<ManagerUI>()==null)&&Time.realtimeSinceStartup<deadline)yield return null;
-        yield return new WaitForSecondsRealtime(.5f);CampaignHUD.Instance.DismissReport();council=CouncilUI.For(FindObjectOfType<ManagerUI>());baseline=VariableSingleton.Instance.CaptureState();
+        yield return new WaitForSecondsRealtime(.5f);CampaignHUD.Instance.DismissReport();council=CouncilUI.For(FindObjectOfType<ManagerUI>());Check(MonasticResearch.ResearchMonks==50&&MonasticResearch.InfirmaryMonks==50,"new campaign shares monk duties equally");
+        typeof(VariableSingleton).GetField("turn",System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Static).SetValue(null,VariableSingleton.EffectiveSiegeTurn);
+        baseline=VariableSingleton.Instance.CaptureState();
         Check(MonasticResearchChecks.Run()>0,"existing monastic research regression suite");
         foreach(var size in new[]{new Vector2Int(1600,900),new Vector2Int(1280,720)}){
             Screen.SetResolution(size.x,size.y,false);yield return new WaitForSecondsRealtime(.5f);
@@ -65,6 +67,11 @@ public sealed class InfirmaryDeskCapture : MonoBehaviour
                 Check(before==State(),"switching tabs preserves state and random sequence");
                 var slider=Root().GetComponentInChildren<Slider>();Check(slider!=null&&slider.maxValue==MonasticResearch.TotalMonks,"slider uses actual monk roster");
                 slider.value=Math.Max(0,MonasticResearch.TotalMonks-5);yield return null;Layout("allocation preview");
+                var hint=Button("Apply monk allocation").GetComponent<CampaignChoiceTooltip>();
+                Check(hint.Hint.Contains("−1% vitality"),"reassignment explains vitality cost");
+                hint.OnPointerEnter(null);yield return null;
+                if(kind==1)yield return Capture("duties-cost-"+size.x);
+                hint.OnPointerExit(null);
                 Check(before==State(),"allocation preview never commits");
                 if(kind==1||kind==2)yield return Capture("research-"+kind+"-"+size.x);
                 Button("Medical tab 0").onClick.Invoke();yield return null;Check(before==State(),"leaving preview cancels unconfirmed change");
@@ -72,8 +79,8 @@ public sealed class InfirmaryDeskCapture : MonoBehaviour
         }
         Fixture(1);council.Infirmary();yield return null;Button("Recruit five monks").onClick.Invoke();yield return null;
         Check(DailyLifeEvents.I("iMoney")==4000&&MedicalRecovery.QueuedMonks==5,"recruitment pays and queues exact existing order");Layout("recruitment feedback");
-        Button("Medical tab 1").onClick.Invoke();yield return null;Root().GetComponentInChildren<Slider>().value=70;Button("Apply monk allocation").onClick.Invoke();yield return null;
-        Check(MonasticResearch.HasPending&&MonasticResearch.PendingResearchMonks==70&&MonasticResearch.ResearchMonks==0,"apply schedules tomorrow without taking care places early");Layout("pending allocation");
+        Button("Medical tab 1").onClick.Invoke();yield return null;float vitality=VariableSingleton.GetFloatVariable("fHealth");Root().GetComponentInChildren<Slider>().value=70;Button("Apply monk allocation").onClick.Invoke();yield return null;
+        Check(MonasticResearch.HasPending&&MonasticResearch.PendingResearchMonks==70&&MonasticResearch.ResearchMonks==50&&Mathf.Abs(vitality-VariableSingleton.GetFloatVariable("fHealth")-.01f)<.0001f,"apply costs one vitality and schedules tomorrow without taking care places early");Layout("pending allocation");
         string saved=State();var archive=SaveGames.Snapshot("Infirmary layout check");string path=Path.Combine(SaveGames.TestRoot,"infirmary.besieged.json");SaveGames.AtomicWrite(path,JsonUtility.ToJson(archive,true));
         Fixture(0);Check(SaveGames.Load(path,out var error),"archive loads: "+error);
         Check(MonasticResearch.HasPending&&MonasticResearch.PendingResearchMonks==70&&MedicalRecovery.QueuedMonks==5,"allocation and recruits survive save/load");

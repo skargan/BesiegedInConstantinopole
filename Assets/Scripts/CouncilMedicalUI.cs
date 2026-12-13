@@ -40,10 +40,8 @@ public partial class CouncilUI
         if(medicalTab==0)MedicalTreatmentPanel();else MonasticResearchPanel();
 
         var recruitment=MedicalCard("Monastic service",new Vector2(.025f,.105f),new Vector2(.975f,.23f));
-        var terms=MedicalText(recruitment.transform,"Five monks · 1,000 gold · Ready in five days",new Vector2(.075f,.57f),new Vector2(.965f,.94f),25,TextAlignmentOptions.Center);
-        terms.enableWordWrapping=false;
         bool submitted=false;
-        var recruit=CampaignHUD.MakeButton(recruitment.transform,"Summon additional monks",new Vector2(.20f,.08f),new Vector2(.80f,.53f),()=>{
+        var recruit=CampaignHUD.MakeButton(recruitment.transform,"Summon additional monks",new Vector2(.12f,.18f),new Vector2(.88f,.82f),()=>{
             if(submitted)return;submitted=true;
             if(MedicalRecovery.RecruitMonks(out var result))InfirmaryPage(result);
             else {submitted=false;notice.text=result;notice.transform.parent.gameObject.SetActive(true);}
@@ -51,7 +49,7 @@ public partial class CouncilUI
         recruit.name="Recruit five monks";
         recruit.interactable=TrainingPool.CanPlace("iHealers",MedicalRecovery.MonkBatchSize,MedicalRecovery.MonkCost,out var recruitReason);
         ImperialTheme.Button(recruit);
-        if(!recruit.interactable)CampaignChoiceTooltip.Attach(recruit,recruitReason);
+        CampaignChoiceTooltip.Attach(recruit,"Five monks travel in secret from Mount Athos. Their journey costs 1,000 gold and takes five days. They will tend the wounded on arrival."+(recruit.interactable?"":"\n"+recruitReason));
         var back=CampaignHUD.MakeButton(medicalCanvas,"Return",new Vector2(.24f,.025f),new Vector2(.76f,.09f),()=>ControlSingleton.Instance.GoBack());
         back.name="Medical return";ImperialTheme.Button(back);
         var noticePanel=CampaignHUD.Panel(screen.transform,"Medical feedback",new Vector2(.025f,.025f),new Vector2(.485f,.19f));

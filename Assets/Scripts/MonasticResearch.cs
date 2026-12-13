@@ -55,9 +55,12 @@ public static class MonasticResearch
     public static bool ApplyAllocation(int monks,out string report) {
         Ensure();ValidateAllocation();
         if(monks<0||monks>TotalMonks){report="Choose an allocation within the available monk roster.";return false;}
-        if(monks==ResearchMonks){Set("PendingDay",0);Set("Pending",monks);report="Current duties retained. No change is pending.";return true;}
+        if(monks==PendingResearchMonks){report="The monks already have these orders.";return false;}
+        if(SaveGames.Terminal||VariableSingleton.GetFloatVariable("fHealth")<=.010001f){report="You need more than 1% vitality.";return false;}
+        VariableSingleton.ChangePercentFloat("fHealth",-.01f);
+        if(monks==ResearchMonks){Set("PendingDay",0);Set("Pending",monks);report="The monks will keep their present duties.";return true;}
         Set("Pending",monks);Set("PendingDay",TrainingPool.Day(VariableSingleton.GetDate())+1);
-        report="Allocation confirmed for "+PendingDate.ToString("d MMM yyyy")+": "+monks+" researching, "+(TotalMonks-monks)+" tending the wounded. No action or gold spent.";
+        report="From "+PendingDate.ToString("d MMM yyyy")+": "+monks+" researching, "+(TotalMonks-monks)+" tending the wounded.";
         return true;
     }
     public static void AllocationsForDay(DateTime date) {

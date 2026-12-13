@@ -1,44 +1,119 @@
 using UnityEngine;
+using UnityEngine.UI;
+using TMPro;
 
 public partial class CouncilUI
 {
     public void Garden()=>Location(1);
+    static string Salutation(int person){
+        if(person==GardenConversations.Kjold)return "“At your service, my Emperor.”";
+        if(person==ChurchCourt.Gennadios)return "“May God grant you discernment, Majesty.”";
+        if(person==KjoldCourtOrders.Storyteller)return "“Shall I put down my book, Majesty?”";
+        switch(person){
+            case 0:return "“Salute, Maestà! What good news do you bring me?”";
+            case 1:return "“Buon giorno, Maestà.”";
+            case 2:return "“My Emperor, how may I serve you?”";
+            case 3:return "“Peace be upon you, my lord.”";
+            case 4:return "“I am listening, my Emperor.”";
+            case 5:return "“My lord, forgive the soot on my hands.”";
+            case 6:return "“What would you have me look at, Majesty?”";
+            case 7:return "“Pax vobiscum, Majesty.”";
+            default:return "“Your Majesty, I am honoured.”";
+        }
+    }
+
     private void GardenTalk(int person,int topic)
     {
-        if(person==GardenConversations.Kjold){KjoldTalk(topic==0?0:topic==1?2:1);return;}
         if(!GardenConversations.Available(person)){Location(conversationLocation);return;}
+        if(person==GardenConversations.Kjold){KjoldTalk(topic==0?0:topic==1?2:topic<0?-1:1);return;}
         if(person==KjoldCourtOrders.Storyteller){
-            Open("Shaherezade","The storyteller");ControlSingleton.Instance.ReturnAction=()=>Location(conversationLocation);FitConversation();
-            CharacterPortraits.Draw(body,person,new Vector2(.025f,.12f),new Vector2(.29f,.97f));
-            string greeting=DailyLifeEvents.I("iShahStatus")==7
+            string passage=DailyLifeEvents.I("iShahStatus")==7
                 ?"She turns a letter face down. ‘Your secretary has given me a beautiful hand, Majesty. I had to copy the whole thing out again. The man who taught me my letters would know at once I never wrote it.’"
                 :"She keeps her place in the green book with one finger. ‘Yesterday I let the fox get away. A little girl in the kitchens made me go back three pages and catch him properly. Where did we leave off, Majesty?’";
-            ConversationText(greeting,new Vector2(.32f,.05f),new Vector2(.96f,.97f));return;
+            AudiencePage(person,topic<0?Salutation(person):passage);
+            AudienceChoice(0,"What are you reading?",()=>GardenTalk(person,0));
+            return;
         }
-        if(person==ChurchCourt.Gennadios){Open("Gennadios Scholarios","Tell me about yourself");ControlSingleton.Instance.ReturnAction=()=>Location(conversationLocation);FitConversation();CharacterPortraits.Draw(body,203,new Vector2(.025f,.12f),new Vector2(.29f,.97f));ConversationText(ChurchCourt.Biography,new Vector2(.32f,.05f),new Vector2(.96f,.97f));return;}
-        Open(GardenConversations.Name(person),new[]{"In the Palace","In the Palace Garden","In Hagia Sophia"}[conversationLocation]);ControlSingleton.Instance.ReturnAction=()=>Location(conversationLocation);FitConversation();
-        CharacterPortraits.Draw(body,person,new Vector2(.025f,.35f),new Vector2(.29f,.97f));
-        string text=topic==0?GardenConversations.Introduction(person):topic==1?GardenConversations.Siege(person):GardenConversations.Advice(person);
-        ConversationText(text,new Vector2(.32f,.32f),new Vector2(.97f,.96f));
-        string[] topics={"Tell me about yourself","What do you make of the siege?","What should I attend to?","Was there something you wished to ask me?"};
-        for(int i=0;i<4;i++){int selected=i;float left=i%2==0?.03f:.515f,top=i<2?.27f:.14f;CampaignHUD.MakeButton(body,topics[i],new Vector2(left,top-.11f),new Vector2(left+.455f,top),()=>{if(selected==3)PersonalQuestion(person);else GardenTalk(person,selected);});}
+        if(person==ChurchCourt.Gennadios){
+            AudiencePage(person,topic<0?Salutation(person):ChurchCourt.Biography);
+            AudienceChoice(0,"Tell me about yourself.",()=>GardenTalk(person,0));return;
+        }
+        string text=topic<0?Salutation(person):topic==0?GardenConversations.Introduction(person):topic==1?GardenConversations.Siege(person):GardenConversations.Advice(person);
+        AudiencePage(person,text);
+        AudienceChoice(0,"Tell me about yourself",()=>GardenTalk(person,0));
+        AudienceChoice(1,"What do you make of the siege?",()=>GardenTalk(person,1));
+        AudienceChoice(2,"What should I attend to?",()=>GardenTalk(person,2));
+        if(CharacterQuestions.For(person)!=null)AudienceChoice(3,"Was there something you wished to ask me?",()=>PersonalQuestion(person));
     }
     private void PersonalQuestion(int person)
     {
         if(!GardenConversations.Available(person)){Location(conversationLocation);return;}
         var exchange=CharacterQuestions.For(person);if(exchange==null)return;
         int chosen=DailyLifeEvents.I("iLifeQuestionReply"+person)-1;
-        Open(GardenConversations.Name(person),"Was there something you wished to ask me?");
-        ControlSingleton.Instance.ReturnAction=()=>GardenTalk(person,0);FitConversation();
-        CharacterPortraits.Draw(body,person,new Vector2(.025f,.44f),new Vector2(.27f,.97f));
         string passage=exchange.Question;
         if(chosen>=0&&chosen<exchange.Replies.Length)passage+="\n\n<b>Your reply</b>\n"+exchange.Replies[chosen]+"\n\n"+exchange.Responses[chosen];
-        ConversationText(passage,new Vector2(.30f,chosen>=0?.20f:.42f),new Vector2(.97f,.97f));
-        if(chosen<0)for(int i=0;i<3;i++){
-            int answer=i;float top=.37f-i*.11f;
-            CampaignHUD.MakeButton(body,exchange.Replies[i],new Vector2(.05f,top-.09f),new Vector2(.95f,top),()=>{VariableSingleton.SetInt("iLifeQuestionReply"+person,answer+1);PersonalQuestion(person);});
+        AudiencePage(person,passage);
+        ControlSingleton.Instance.ReturnAction=()=>GardenTalk(person,-1);
+        if(chosen<0)for(int i=0;i<exchange.Replies.Length;i++){
+            int answer=i;
+            AudienceChoice(i,exchange.Replies[i],()=>{VariableSingleton.SetInt("iLifeQuestionReply"+person,answer+1);PersonalQuestion(person);});
         }
-        else CampaignHUD.MakeButton(body,"Return to our conversation",new Vector2(.15f,.05f),new Vector2(.85f,.15f),()=>GardenTalk(person,0));
+        AudienceChoice(3,"Return to our conversation",()=>GardenTalk(person,-1));
+    }
+
+    Transform questions;
+    static readonly Color Ink=new Color(.20f,.105f,.055f);
+    void AudiencePage(int person,string passage)
+    {
+        Open("","");ControlSingleton.Instance.ReturnAction=()=>Location(conversationLocation);
+        foreach(Transform child in screen.transform)child.gameObject.SetActive(false);
+        var rim=CampaignHUD.Panel(screen.transform,"Illuminated folio",new Vector2(.025f,.055f),new Vector2(.975f,.945f));
+        rim.GetComponent<Image>().color=ImperialTheme.Gold;
+        var page=CampaignHUD.Panel(rim.transform,"Parchment",new Vector2(.002f,.005f),new Vector2(.998f,.995f));
+        page.GetComponent<Image>().color=new Color(.94f,.82f,.62f);
+        var paper=new GameObject("Vellum grain",typeof(RectTransform),typeof(RawImage)).GetComponent<RawImage>();
+        paper.transform.SetParent(page.transform,false);paper.rectTransform.anchorMin=Vector2.zero;paper.rectTransform.anchorMax=Vector2.one;paper.rectTransform.offsetMin=paper.rectTransform.offsetMax=Vector2.zero;
+        paper.texture=Resources.Load<Texture2D>("UI/PalaceLibrary/sunset");paper.uvRect=new Rect(.43f,.07f,.53f,.86f);paper.raycastTarget=false;
+        var sheet=page.transform;
+        var mount=CampaignHUD.Panel(sheet,"Portrait mount",Vector2.zero,new Vector2(.28f,1));
+        mount.GetComponent<Image>().color=new Color(.115f,.061f,.042f);
+        CharacterPortraits.Draw(mount.transform,person,new Vector2(.05f,.24f),new Vector2(.95f,.95f));
+        var name=CampaignHUD.Label(mount.transform,GardenConversations.Name(person),new Vector2(.035f,.115f),new Vector2(.965f,.26f),32);
+        name.alignment=TextAlignmentOptions.Center;name.enableAutoSizing=true;name.fontSizeMin=19;name.fontSizeMax=32;
+        var role=CampaignHUD.Explanation(mount.transform,person==KjoldCourtOrders.Storyteller?"Storyteller":GardenConversations.Role(person),new Vector2(.045f,.025f),new Vector2(.955f,.135f),21);
+        role.alignment=TextAlignmentOptions.Center;role.color=ImperialTheme.Gold;
+        var heading=CampaignHUD.Label(sheet,new[]{"The Imperial Palace","The Palace Garden","Hagia Sophia"}[conversationLocation],new Vector2(.305f,.85f),new Vector2(.68f,.96f),29);
+        heading.color=Ink;heading.alignment=TextAlignmentOptions.Center;
+        var rule=CampaignHUD.Panel(sheet,"Rubric",new Vector2(.33f,.843f),new Vector2(.655f,.847f));rule.GetComponent<Image>().color=new Color(.57f,.30f,.13f);
+        var view=CampaignHUD.Panel(sheet,"Conversation reading",new Vector2(.306f,.08f),new Vector2(.678f,.80f));
+        view.GetComponent<Image>().color=Color.clear;view.AddComponent<RectMask2D>();
+        var label=CampaignHUD.Label(view.transform,passage,Vector2.zero,Vector2.one,26);label.color=Ink;
+        label.alignment=TextAlignmentOptions.TopLeft;label.enableWordWrapping=true;label.overflowMode=TextOverflowModes.Overflow;
+        label.lineSpacing=6;label.paragraphSpacing=9;
+        var cr=label.rectTransform;cr.anchorMin=new Vector2(0,1);cr.anchorMax=Vector2.one;cr.pivot=new Vector2(.5f,1);cr.anchoredPosition=Vector2.zero;
+        Canvas.ForceUpdateCanvases();
+        var area=view.GetComponent<RectTransform>();
+        cr.sizeDelta=new Vector2(0,Mathf.Max(area.rect.height,label.GetPreferredValues(passage,area.rect.width,float.PositiveInfinity).y+12));
+        var scroll=view.AddComponent<ScrollRect>();scroll.content=cr;scroll.viewport=area;scroll.horizontal=false;scroll.scrollSensitivity=40;scroll.movementType=ScrollRect.MovementType.Clamped;
+        if(cr.sizeDelta.y>area.rect.height)CampaignHUD.AddScrollbar(scroll,sheet,new Vector2(.683f,.08f),new Vector2(.694f,.80f));
+        questions=CampaignHUD.Panel(sheet,"Your words",new Vector2(.708f,0),Vector2.one).transform;
+        questions.GetComponent<Image>().color=new Color(.32f,.145f,.065f,.13f);
+        AudienceChoice(4,"Farewell",()=>Location(conversationLocation));
+    }
+    void AudienceChoice(int i,string title,UnityEngine.Events.UnityAction choose)
+    {
+        float top=i==4?.186f:.944f-i*.185f;
+        var option=CampaignHUD.Panel(questions,"Response "+i,new Vector2(.055f,top-(i==4?.123f:.157f)),new Vector2(.945f,top));
+        var surface=option.GetComponent<Image>();surface.color=Color.white;
+        option.AddComponent<ButtonAudioBound>();
+        var button=option.AddComponent<Button>();button.targetGraphic=surface;
+        var colours=button.colors;colours.normalColor=i==4?new Color(.31f,.145f,.08f):new Color(1f,.91f,.74f,.85f);
+        colours.highlightedColor=new Color(1,.95f,.76f);colours.selectedColor=colours.normalColor;colours.pressedColor=new Color(.87f,.62f,.34f);
+        if(i==4)colours.highlightedColor=new Color(.48f,.23f,.10f);
+        button.colors=colours;button.onClick.AddListener(choose);button.onClick.AddListener(ButtonAudio.Play);
+        var edge=option.AddComponent<Outline>();edge.effectDistance=new Vector2(1,-1);edge.effectColor=new Color(.47f,.25f,.095f,.8f);
+        var caption=CampaignHUD.Label(option.transform,title,new Vector2(.055f,.07f),new Vector2(.945f,.93f),24);
+        caption.color=i==4?ImperialTheme.Ivory:Ink;caption.alignment=TextAlignmentOptions.Center;caption.enableAutoSizing=true;caption.fontSizeMin=15;caption.fontSizeMax=24;caption.raycastTarget=false;
     }
 
     private void FitConversation(){Canvas.ForceUpdateCanvases();BodyHeight(((RectTransform)body.parent).rect.height);}

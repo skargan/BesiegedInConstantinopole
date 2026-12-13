@@ -229,3 +229,7 @@ Create one square 3 by 3 portrait texture atlas for a premium hand-painted histo
 ## Wall repair seal · 13 December 2026
 
 Assets/Resources/UI/MidnightMosaic/RepairSeal.png is an original transparent OpenAI image generation for the engineer slider. Crossed hammer and trowel on a blue and gold roundel. Generation exec-120ba039-3bc7-4768-af4f-84c4b106ffb7. SHA-256 8b9de821b1bccaad803c36ba0d23e2901a61121e112215ce470d00a80ffc9a7e.
+
+## Sunset of an Empire · 13 December 2026
+
+OpenAI image edit of the existing Assets/Resources/UI/PalaceLibrary/sunset.png. Generation exec-3de8475a-35fc-4ba0-a05b-19b4f2baff10 harmonised the chessboard with the sepia manuscript. The conversation panel samples the blank parchment on the same sheet. SHA-256 e8ba3141a8c0962a31ea056bff805aedf2a2f6ebbe6fe41f56e005a5dee7b0cc.

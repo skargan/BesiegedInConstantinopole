@@ -28,7 +28,7 @@ public sealed class PalaceCourtFigure : MonoBehaviour, IPointerEnterHandler, IPo
         view.picture=go.GetComponent<Image>();view.picture.sprite=art;view.picture.preserveAspect=true;view.picture.color=new Color(1f,.97f,.91f,1f);
         // Readable source textures permit silhouette hit-testing. Tight imports bound the fallback area.
         if(art.texture.isReadable)view.picture.alphaHitTestMinimumThreshold=.12f;
-        view.outline=go.GetComponent<Outline>();view.outline.effectColor=new Color(1f,.80f,.36f,.65f);view.outline.effectDistance=new Vector2(1.25f,1.25f);view.outline.useGraphicAlpha=true;view.outline.enabled=false;
+        view.outline=go.GetComponent<Outline>();view.outline.effectColor=new Color(1f,.80f,.36f,.84f);view.outline.effectDistance=new Vector2(2.4f,2.4f);view.outline.useGraphicAlpha=true;view.outline.enabled=false;
         var button=go.GetComponent<Button>();button.targetGraphic=view.picture;button.onClick.AddListener(speak);button.transition=Selectable.Transition.ColorTint;
         var colours=button.colors;colours.normalColor=Color.white;colours.highlightedColor=new Color(1,1,.94f);colours.selectedColor=colours.highlightedColor;colours.pressedColor=new Color(.8f,.8f,.73f);colours.fadeDuration=.1f;button.colors=colours;go.AddComponent<ButtonAudioBound>();button.onClick.AddListener(ButtonAudio.Play);
 

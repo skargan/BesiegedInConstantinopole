@@ -13,7 +13,7 @@ public static class DiplomaticSummary
             default:return "No envoy";
         }
     }
-    public static void Draw(Transform parent,int country,Vector2 min,Vector2 max,float size=20,string suffix=""){
+    public static void Draw(Transform parent,int country,Vector2 min,Vector2 max,float size=20,string suffix="",Transform sealSlot=null){
         var row=CampaignHUD.Panel(parent,"Diplomatic standing",min,max);
         row.GetComponent<Image>().color=Color.clear;row.GetComponent<Image>().raycastTarget=false;
         var badge=CampaignHUD.Panel(row.transform,"Court attitude badge",new Vector2(0,.12f),new Vector2(.065f,.88f));
@@ -23,7 +23,7 @@ public static class DiplomaticSummary
         var text=CampaignHUD.Label(row.transform,CountryDiplomacy.Attitude(country)+" \u00b7 "+acceptance,new Vector2(.08f,0),new Vector2(.65f,1),size);
         Fit(text,size);
         if(!IonianDiplomacy.IsCountry(country)){text.raycastTarget=true;text.gameObject.AddComponent<CampaignChoiceTooltip>().Hint=CountryDiplomacy.ChanceBreakdown(country);}text.gameObject.name="Court attitude text";
-        var seal=CampaignHUD.Panel(row.transform,"Envoy standing",Vector2.zero,Vector2.one);
+        var seal=CampaignHUD.Panel(sealSlot??row.transform,"Envoy standing",sealSlot==null?Vector2.zero:new Vector2(.11f,.11f),sealSlot==null?Vector2.one:new Vector2(.89f,.89f));
         var image=seal.GetComponent<Image>();
         image.sprite=Resources.Load<Sprite>("UI/Diplomacy/envoy-seal");
         image.type=Image.Type.Simple;
@@ -40,7 +40,7 @@ public static class DiplomaticSummary
         text.text+=suffix;
         var layout=row.AddComponent<DiplomaticStandingLayout>();
         layout.Badge=badge.GetComponent<RectTransform>();layout.Main=text;
-        layout.Envoy=seal.GetComponent<RectTransform>();
+        if(sealSlot==null)layout.Envoy=seal.GetComponent<RectTransform>();
 
     }
     static void Fit(TMP_Text text,float size){text.alignment=TextAlignmentOptions.MidlineLeft;text.enableWordWrapping=false;text.enableAutoSizing=true;text.fontSizeMax=size;text.fontSizeMin=Mathf.Max(14,size-3);}
@@ -52,10 +52,10 @@ public sealed class DiplomaticStandingLayout:MonoBehaviour
     void LateUpdate(){
         var bounds=((RectTransform)transform).rect.size;if(bounds==previous||bounds.x<=0)return;previous=bounds;
         float badge=Mathf.Min(34,bounds.y*.8f),gap=8;
-        float seal=Mathf.Min(76,bounds.y);
+        float seal=Envoy==null?0:Mathf.Min(76,bounds.y);
         Place(Badge,0,badge,badge);
         Place(Main.rectTransform,badge+gap,Mathf.Max(1,bounds.x-badge-seal-2*gap),bounds.y);
-        Place(Envoy,bounds.x-seal,seal,seal);
+        if(Envoy!=null)Place(Envoy,bounds.x-seal,seal,seal);
     }
     static void Place(RectTransform rect,float left,float width,float height){rect.anchorMin=rect.anchorMax=new Vector2(0,.5f);rect.pivot=new Vector2(0,.5f);rect.anchoredPosition=new Vector2(left,0);rect.sizeDelta=new Vector2(width,height);}
 }

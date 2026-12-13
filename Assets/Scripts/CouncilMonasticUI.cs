@@ -8,33 +8,33 @@ public partial class CouncilUI
     void MonasticResearchPanel()
     {
         var card=MedicalCard("Monastic Research",new Vector2(.025f,.245f),new Vector2(.975f,.78f));
-        MedicalText(card.transform,MonasticResearch.Progress+" / "+MonasticResearch.Rules.ProgressPerSecret+" toward the next Secret · +"+MonasticResearch.DailyProgress+" / day",new Vector2(.03f,.80f),new Vector2(.97f,.88f),22);
+        MedicalText(card.transform,MonasticResearch.Progress+" / "+MonasticResearch.Rules.ProgressPerSecret+" toward the next Secret",new Vector2(.03f,.80f),new Vector2(.97f,.88f),22);
         var track=CampaignHUD.Panel(card.transform,"Research progress",new Vector2(.035f,.755f),new Vector2(.965f,.78f));
         track.GetComponent<Image>().color=new Color(.04f,.08f,.12f);track.GetComponent<Image>().raycastTarget=false;
         var fill=CampaignHUD.Panel(track.transform,"Knowledge recovered",Vector2.zero,new Vector2(Mathf.Clamp01((float)MonasticResearch.Progress/MonasticResearch.Rules.ProgressPerSecret),1));
         fill.GetComponent<Image>().color=ImperialTheme.Gold;fill.GetComponent<Image>().raycastTarget=false;
-        string current=!MonasticResearch.ProductionEnabled?"Research begins with the siege · progress preserved":MonasticResearch.ResearchMonks==0?"Research paused · progress preserved":"Next discovery in "+PlayerCount.Days(MonasticResearch.DaysToDiscovery(MonasticResearch.ResearchMonks))+" at the current allocation";
-        MedicalText(card.transform,current,new Vector2(.03f,.675f),new Vector2(.97f,.75f),21);
-        var pending=MedicalText(card.transform,MonasticResearch.HasPending?"From "+MonasticResearch.PendingDate.ToString("d MMM")+": "+MonasticResearch.PendingResearchMonks+" researching · "+(MonasticResearch.TotalMonks-MonasticResearch.PendingResearchMonks)+" in care":"No allocation change pending",new Vector2(.03f,.59f),new Vector2(.97f,.675f),21);
-        pending.color=MonasticResearch.HasPending?ImperialTheme.Gold:ImperialTheme.Ivory;
         int selected=MonasticResearch.PendingResearchMonks;
-        var preview=MedicalText(card.transform,"",new Vector2(.03f,.21f),new Vector2(.97f,.48f),22);
+        var pending=MedicalText(card.transform,MonasticResearch.HasPending?"From "+MonasticResearch.PendingDate.ToString("d MMM")+" · "+selected+" researching · "+(MonasticResearch.TotalMonks-selected)+" tending the wounded":"",new Vector2(.03f,.64f),new Vector2(.97f,.74f),20,TextAlignmentOptions.Center);
+        pending.color=ImperialTheme.Gold;
+        var preview=MedicalText(card.transform,"",new Vector2(.025f,.225f),new Vector2(.975f,.475f),23,TextAlignmentOptions.Center);
         Button apply=null;
         Action refresh=()=>{
             int capacity=MonasticResearch.TotalMonks-selected;
-            string estimate=!MonasticResearch.ProductionEnabled?"research begins with the siege":selected==0?"research paused":"next Secret in "+PlayerCount.Days(MonasticResearch.DaysToDiscovery(selected));
-            preview.text="Preview: "+selected+" assigned · +"+(MonasticResearch.ProductionEnabled?MonasticResearch.ProgressFor(selected):0)+" progress/day\nCare places: "+MonasticResearch.InfirmaryMonks+" → "+capacity+" · "+estimate+
-                (MedicalRecovery.Total>capacity?"\n"+(MedicalRecovery.Total-capacity)+" patients would wait; their progress is preserved.":"");
-            if(apply!=null)apply.interactable=selected!=MonasticResearch.PendingResearchMonks;
+            string estimate=selected==0?"Research paused":"+"+MonasticResearch.ProgressFor(selected)+" progress per day · Next Secret in "+PlayerCount.Days(MonasticResearch.DaysToDiscovery(selected));
+            preview.text="<b>Research  "+selected+"     ·     Infirmary  "+capacity+"</b>\n"+estimate+
+                (MedicalRecovery.Total>capacity?"\n"+(MedicalRecovery.Total-capacity)+" patients will wait for care.":"");
+            if(apply!=null)apply.interactable=selected!=MonasticResearch.PendingResearchMonks&&VariableSingleton.GetFloatVariable("fHealth")>.010001f;
         };
         var slider=MonasticSlider(card.transform,selected,value=>{selected=Mathf.RoundToInt(value);refresh();});
         var sliderRect=slider.GetComponent<RectTransform>();sliderRect.anchorMin=new Vector2(.08f,.485f);sliderRect.anchorMax=new Vector2(.92f,.585f);
-        apply=CampaignHUD.MakeButton(card.transform,"Apply allocation · tomorrow",new Vector2(.08f,.085f),new Vector2(.92f,.195f),()=>{
-            if(MonasticResearch.ApplyAllocation(selected,out var report))InfirmaryPage(report);
+        apply=CampaignHUD.MakeButton(card.transform,"Reorder monastic priorities",new Vector2(.08f,.085f),new Vector2(.92f,.195f),()=>{
+            if(MonasticResearch.ApplyAllocation(selected,out var report)){SaveGames.Checkpoint();InfirmaryPage("");}
             else {notice.text=report;notice.transform.parent.gameObject.SetActive(true);}
         });
         apply.name="Apply monk allocation";ImperialTheme.Button(apply);
-        MedicalText(card.transform,"Free reassignment · recruits join the infirmary",new Vector2(.03f,.01f),new Vector2(.97f,.075f),19,TextAlignmentOptions.Center);
+        var cost=apply.gameObject.AddComponent<CampaignChoiceTooltip>();
+
+        cost.Hint=VariableSingleton.GetFloatVariable("fHealth")>.010001f?"−1% vitality · New duties begin tomorrow.":"You need more than 1% vitality.";
         refresh();
     }
     Slider MonasticSlider(Transform parent,int value,UnityEngine.Events.UnityAction<float> changed)

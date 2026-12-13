@@ -8,28 +8,11 @@ public partial class CouncilUI
         if(!GardenConversations.Available(GardenConversations.Kjold)){Location(conversationLocation);return;}
         string text=topic==1?KjoldConversations.SecurityAssessment():topic==2?KjoldConversations.Text.guardHistory:KjoldConversations.Text.introduction;
         if(topic==1){KjoldConversations.HearSecurity();SaveGames.Checkpoint();}
-        Open("Kjeld Haraldsson",new[]{"In the Palace","In the Palace Garden","In Hagia Sophia"}[conversationLocation]);
-        ControlSingleton.Instance.ReturnAction=()=>Location(conversationLocation);FitConversation();
-        CharacterPortraits.Draw(body,GardenConversations.Kjold,new Vector2(.025f,.12f),new Vector2(.29f,.97f));
-        KjoldReading(text);
-        CampaignHUD.MakeButton(body,"Tell me about yourself",new Vector2(.32f,.22f),new Vector2(.635f,.31f),()=>KjoldTalk(0));
-        CampaignHUD.MakeButton(body,"How do you assess my security?",new Vector2(.65f,.22f),new Vector2(.97f,.31f),()=>KjoldTalk(1));
-        CampaignHUD.MakeButton(body,"Tell me about the Varangian Guard",new Vector2(.32f,.10f),new Vector2(.635f,.19f),()=>KjoldTalk(2));
-        if(KjoldConversations.SecurityHeard)CampaignHUD.MakeButton(body,"I have orders",new Vector2(.65f,.10f),new Vector2(.97f,.19f),KjoldOrders);
-    }
-    private void KjoldReading(string passage)
-    {
-        var view=CampaignHUD.Panel(body,"Kjold reading viewport",new Vector2(.32f,.35f),new Vector2(.97f,.97f));
-        view.AddComponent<UnityEngine.UI.RectMask2D>();
-        var content=CampaignHUD.Panel(view.transform,"Kjold reading content",Vector2.zero,Vector2.one);
-        content.GetComponent<UnityEngine.UI.Image>().color=Color.clear;content.GetComponent<UnityEngine.UI.Image>().raycastTarget=false;
-        var cr=content.GetComponent<RectTransform>();cr.anchorMin=new Vector2(0,1);cr.anchorMax=Vector2.one;cr.pivot=new Vector2(.5f,1);cr.offsetMin=cr.offsetMax=Vector2.zero;
-        var text=CampaignHUD.Explanation(content.transform,passage,Vector2.zero,Vector2.one,23);
-        text.margin=new Vector4(16,12,24,12);text.enableWordWrapping=true;
-        Canvas.ForceUpdateCanvases();float width=view.GetComponent<RectTransform>().rect.width;
-        cr.sizeDelta=new Vector2(0,Mathf.Max(view.GetComponent<RectTransform>().rect.height,text.GetPreferredValues(passage,Mathf.Max(1,width-40),float.PositiveInfinity).y+28));
-        var scroll=view.AddComponent<UnityEngine.UI.ScrollRect>();scroll.content=cr;scroll.viewport=view.GetComponent<RectTransform>();scroll.horizontal=false;scroll.scrollSensitivity=35;scroll.movementType=UnityEngine.UI.ScrollRect.MovementType.Clamped;
-        CampaignHUD.AddScrollbar(scroll,view.transform,new Vector2(.98f,0),Vector2.one);
+        AudiencePage(GardenConversations.Kjold,topic<0?Salutation(GardenConversations.Kjold):text);
+        AudienceChoice(0,"Tell me about yourself",()=>KjoldTalk(0));
+        AudienceChoice(1,"How do you assess my security?",()=>KjoldTalk(1));
+        AudienceChoice(2,"Tell me about the Varangian Guard",()=>KjoldTalk(2));
+        if(KjoldConversations.SecurityHeard)AudienceChoice(3,"I have orders",KjoldOrders);
     }
     private void KjoldOrders()
     {
