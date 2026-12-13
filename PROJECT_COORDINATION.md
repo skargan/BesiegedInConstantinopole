@@ -4,6 +4,10 @@
 
 ## 0. Current Snapshot
 
+13 December 2026 — Council harbour revision in source. The foreground tower represents the active wall, using intact, battered below 75% and ruined below 40% artwork. Anchor towers remain when the chain is absent. Ottoman patrols require siege and Ottoman dominance. Private Unity player passed 300 Council and 75 window/ship checks. Captures in output/living/Captures/Chamber and ChamberShip. Approved painting reference in output/living/Harbour. No release. Later work includes evolving civilian districts, broader seasonal effects, correspondence and exceptional night and apparition scenes.
+
+QA handover cb4b5db — isolated d1a4819 export in output/qa51 predates this artwork. 15 suites passed per handover. Historical saves excluded. See Documentation/BranchPresentationReview.md.
+
 13 December 2026 — Living Imperial Council composition review. Local archive branch `archive/council-before-living-c563ed8` retains both original chamber textures, importer settings and source. Private Unity captures in `output/living/` include Original.png, Baseline.mp4 (two 64-second cycles sampled at 10 fps) and A/B/C-Council.png. Director approved B/C hybrid with exactly three arches. Hybrid.png corrects the fourth scallop. Chart.html is a private interactive desk-map proposal with illustrative states only. Desktop V51 unchanged.
 
 Menu theme in source — The Last Ison opens the shared Council playlist and continues into play. Desktop V51 unchanged.

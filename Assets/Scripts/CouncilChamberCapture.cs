@@ -135,13 +135,55 @@ public sealed class CouncilChamberCapture : MonoBehaviour
         Check(overlay.alpha==1&&!overlay.blocksRaycasts&&id==quote.QuoteId,"repeatable quotation");
         typeof(CouncilDesk).GetField("until",BindingFlags.Instance|BindingFlags.NonPublic).SetValue(desk,Time.unscaledTime-1);
         yield return null;yield return null;Check(overlay.alpha==0,"quotation expires");
+        var exterior=chamber.transform.Find("Candle effects/Exterior window layers");
+        bool Visible(string label)=>exterior.Find(label).GetComponent<RawImage>().enabled;
+        void SyncView(){
+            chamber.SendMessage("ReadCity");
+            chamber.SendMessage("Render");
+        }
+        chamber.ForceStill=true;
+        var activeWall=VariableSingleton.Instance.EnduringWall;
+        var initial=activeWall.GetCodeName();
+        int ships=NavalState.EnemyShips;
+        bool chain=VariableSingleton.GetBoolVariable("bGoldenHornChain");
+        VariableSingleton.SetInt("iTurkShips",500);
+        SyncView();
+        Check(!Visible("Ottoman patrol 0"),"preparation hides hostile patrols");
         day.SetValue(null,start+4);
+        VariableSingleton.ChangeBool("bGoldenHornChain",true);
+        foreach(var line in new[]{"OuterWall","MiddleWall","InnerWall"}){
+            activeWall.Restore(line,false);
+            float old=activeWall.GetHealth();
+            foreach(float hp in new[]{.75f,.4f,.26f,1f}){
+                VariableSingleton.ChangeFloat("f"+line,hp-activeWall.GetHealth());
+                SyncView();
+                Check(Visible("Ruined wall")== (activeWall.GetHealth()<.4f)&&
+                      Visible("Damaged wall")== (activeWall.GetHealth()>=.4f&&activeWall.GetHealth()<.75f),line+" health "+hp);
+                Check(!Visible("Open channel")&&Visible("Ottoman patrol 0"),"patrol outside chain");
+                if(line=="OuterWall"&&hp==.4f)yield return Capture("battered");
+            }
+            VariableSingleton.ChangeFloat("f"+line,old-activeWall.GetHealth());
+        }
+        activeWall.Restore(initial,false);
+        VariableSingleton.ChangeBool("bGoldenHornChain",false);
+        SyncView();
+        Check(Visible("Open channel"),"chain absent");
+        yield return Capture("open-channel");
+        VariableSingleton.ChangeBool("bGoldenHornChain",chain);
+        VariableSingleton.SetInt("iTurkShips",ships);
+        chamber.ForceStill=false;
         for(int i=0;i<3;i++){VariableSingleton.ChangeBool(CourtRoster.Keys[i],true);VariableSingleton.SetInt("iHardOfficerReturn"+i,0);}
         VariableSingleton.SetInt("iShips",1);VariableSingleton.SetInt("iTurkShips",50);VariableSingleton.SetInt("iProvisions",950);
         var wall=VariableSingleton.Instance.EnduringWall;
         VariableSingleton.ChangeFloat("f"+wall.GetCodeName(),.26f-wall.GetHealth());
         desk.SendMessage("Refresh");
         Check(visitor.gameObject.activeSelf&&visitor.visitor==0,"walls before grain and fleet");
+        SyncView();
+        Check(Visible("Ruined wall")&&!Visible("Passing merchantman"),"ruins and full blockade");
+        yield return Capture("commander");
+        visitor.gameObject.SetActive(false);
+        yield return Capture("ruins");
+        visitor.gameObject.SetActive(true);
         scroll.click();scroll.tip.OnPointerExit(null);
         Check(SaveGames.Checkpoint(),"save siege chart and warning");
         VariableSingleton.SetInt("iCouncilCleanChart",0);VariableSingleton.SetInt("iCounselWalls",-2);
@@ -150,13 +192,16 @@ public sealed class CouncilChamberCapture : MonoBehaviour
         Check(VariableSingleton.CouncilValue("iCouncilCleanChart")==1&&VariableSingleton.CouncilValue("iCounselWalls")==5,"restored chart and pending warning");
         day.SetValue(null,start+6);desk.SendMessage("Refresh");Check(visitor.visitor==0,"third day inclusive");
         day.SetValue(null,start+7);desk.SendMessage("Refresh");Check(visitor.visitor==2&&VariableSingleton.CouncilValue("iCounselWalls")==-2,"fourth day expires and queues food");
+        yield return Capture("notaras");
         var hover=visitor.GetComponent<CouncilTouch>();hover.OnPointerEnter(null);hover.OnPointerExit(null);
         yield return new WaitForSecondsRealtime(.5f);
         Check(!DecisionJournal.Entries.Any(e=>e.id.StartsWith("counsel_")),"no diary on brief hover");
         hover.OnPointerEnter(null);yield return new WaitForSecondsRealtime(.6f);hover.OnPointerExit(null);
         Check(DecisionJournal.Entries.Count(e=>e.id=="counsel_2")==1&&visitor.visitor==2,"heard visitor remains until exit");
         day.SetValue(null,start+8);desk.SendMessage("Refresh");Check(visitor.visitor==1,"blockade queued");
+        yield return Capture("diedo");
         VariableSingleton.SetInt("iShips",90);desk.SendMessage("Refresh");Check(!visitor.gameObject.activeSelf,"relief ends warning");
+        SyncView();Check(!Visible("Ottoman patrol 0"),"patrol leaves after relief");
         VariableSingleton.Instance.RestoreValidated(original);desk.SendMessage("Refresh");
         Check(VariableSingleton.CouncilValue("iCounselFood")==0&&VariableSingleton.CouncilValue("iCouncilDamage")==0,"legacy restore clears siege overlays");
         Check(SaveGames.Checkpoint(),"restore original after desk checks");

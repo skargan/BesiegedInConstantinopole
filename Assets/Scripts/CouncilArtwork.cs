@@ -25,9 +25,11 @@ public class CouncilArtwork : RawImage, ICanvasRaycastFilter
     public bool tower,ram;
     public float ramp;
     public float X,Y;
-    const float Width=254,Height=381;
+    const float Width=370,Height=555;
     static readonly Color Ink=new Color(.29f,.08f,.025f,.94f);
     static readonly Color Leaf=new Color(1,.79f,.29f,.96f);
+    // Giustiniani looks back towards the threatened wall from the opposite arch.
+    float VisitorU(float fraction)=>(visitor+(visitor==0?1-fraction:fraction))/3;
     public bool IsRaycastLocationValid(Vector2 screen,Camera cam)
     {
         if(!RectTransformUtility.ScreenPointToLocalPointInRectangle(rectTransform,screen,cam,out var pt))return false;
@@ -35,7 +37,7 @@ public class CouncilArtwork : RawImage, ICanvasRaycastFilter
         float x=(pt.x-r.xMin)*W/r.width,y=(r.yMax-pt.y)*H/r.height;
         if(visitor>=0){
             if(x<X||x>X+Width||y<Y||y>Bottom(x))return false;
-            return ((Texture2D)texture).GetPixelBilinear((visitor+(x-X)/Width)/3,1-(y-Y)/Height).a>.35f;
+            return ((Texture2D)texture).GetPixelBilinear(VisitorU((x-X)/Width),1-(y-Y)/Height).a>.35f;
         }
         if(path==null)return false;
         bool inside=false;
@@ -47,14 +49,16 @@ public class CouncilArtwork : RawImage, ICanvasRaycastFilter
     }
     float Bottom(float x)
     {
-        // Desk edge with cutouts for coffer, raised lid and rolled chart.
-        float y=665-x*.037f;
-        if(x>245&&x<440)y=Mathf.Min(y,556-(x-285)*.03f);
-        else if(x>=440&&x<497)y=Mathf.Min(y,619+(x-440)*.29f);
-        if(x>=795&&x<=1065)y=Mathf.Min(y,646+(x-815)*.19f);
+        // Clip the adviser behind the table, coffer lid and candlesticks.
+        float y=687;
+        if(x<222)y=513;
+        else if(x>=254&&x<289)y=678-2*(x-254);
+        else if(x>=289&&x<437)y=608-.06f*(x-289);
+        else if(x>=437&&x<495)y=675+.22f*(x-437);
         return Mathf.Min(y,Y+Height);
     }
     void Vertex(VertexHelper h,Vector2 p,Color tint,Vector2 uv){
+        if(chart)p+=new Vector2(18,49);
         var r=rectTransform.rect;
         h.AddVert(new Vector2(r.xMin+p.x*r.width/W,r.yMax-p.y*r.height/H),tint,uv);
     }
@@ -108,10 +112,10 @@ public class CouncilArtwork : RawImage, ICanvasRaycastFilter
         h.Clear();
         if(chart){DrawChart(h);return;}
         if(visitor>=0){
-            for(int i=0;i<254;i++){
+            for(int i=0;i<Width;i++){
                 float x=X+i,b=Bottom(x);
                 Quad(h,new Vector2(x,Y),new Vector2(x+1,Y),new Vector2(x+1,b),new Vector2(x,b),color,
-                    new Rect((visitor+i/Width)/3,1-(b-Y)/Height,1/(Width*3),(b-Y)/Height));
+                    new Rect(VisitorU(i/Width),1-(b-Y)/Height,(visitor==0?-1f:1f)/(Width*3),(b-Y)/Height));
             }
             return;
         }

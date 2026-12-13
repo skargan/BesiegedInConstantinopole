@@ -48,14 +48,14 @@ public sealed class CouncilDesk : MonoBehaviour
         guest=Art("Visitor by the window");guest.texture=CouncilArtwork.Load("Visitors");
         Touch(guest,null,null).dwell=Acknowledge;guest.gameObject.SetActive(false);
         chart=Art("Imperial siege chart");chart.chart=true;chart.enabled=false;
-        scroll=Art("Rolled chart",792,663,799,650,814,645,836,648,1053,695,1065,706,1064,727,1052,744,1036,748,807,695,794,687,790,675);
+        scroll=Art("Rolled chart",813,718,820,705,832,699,850,701,1068,743,1082,754,1084,772,1078,787,1068,795,1055,797,829,749,817,743,812,731);
         Touch(scroll,Toggle,"Unroll the city plan");
-        focus=Art("Illuminated siege focus",258,747,402,741,477,888,322,899);
+        focus=Art("Illuminated siege focus",264,805,388,797,467,917,327,934);
         focus.texture=CouncilArtwork.Load("Pages");focus.color=new Color(.9f,.76f,.61f);
         Touch(focus,null,null);
-        var verse=Art("Gospel inscription",134,888,208,875,273,877,293,912,212,910,147,924);
+        var verse=Art("Gospel inscription",133,941,207,926,276,928,292,960,214,959,145,974);
         Touch(verse,()=>{until=Time.unscaledTime+30;quotation.alpha=1;},"Read the inscription");
-        var text=CampaignHUD.Label(transform,"Ἐν ἀρχῇ ἦν ὁ Λόγος",new Vector2(.106f,.217f),new Vector2(.212f,.25f),13);
+        var text=CampaignHUD.Label(transform,"Ἐν ἀρχῇ ἦν ὁ Λόγος",new Vector2(.106f,.175f),new Vector2(.212f,.21f),13);
         text.color=new Color(.32f,.11f,.03f);text.alignment=TMPro.TextAlignmentOptions.Center;text.raycastTarget=false;
         text.enableAutoSizing=true;text.fontSizeMin=6;text.fontSizeMax=13;text.enableWordWrapping=false;
         text.rectTransform.localRotation=Quaternion.Euler(0,0,4);
@@ -123,8 +123,8 @@ public sealed class CouncilDesk : MonoBehaviour
         if(best<0)return;
         active=best;shownDay=day;
         if(VariableSingleton.CouncilValue(keys[active])==0)VariableSingleton.SetInt(keys[active],day);
-        guest.visitor=active;guest.X=active==1?950:active==2?342:303;
-        guest.Y=active==1?246:276;guest.color=new Color(.91f,.8f,.75f);
+        guest.visitor=active;guest.X=active==0?810:active==1?210:230;
+        guest.Y=194;guest.color=new Color(.91f,.8f,.75f);
         guest.gameObject.SetActive(true);guest.SetVerticesDirty();
     }
     void Dismiss(){

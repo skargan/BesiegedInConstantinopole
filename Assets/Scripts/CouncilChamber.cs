@@ -24,8 +24,8 @@ public sealed class CouncilChamber : MonoBehaviour
         var fit=image.GetComponent<AspectRatioFitter>();fit.aspectMode=AspectRatioFitter.AspectMode.FitInParent;fit.aspectRatio=painting.texture==null?1:(float)painting.texture.width/painting.texture.height;
         image.AddComponent<RectMask2D>();var component=image.AddComponent<CouncilChamber>();
         var config=Resources.Load<TextAsset>("Content/CouncilChamber");if(config!=null)component.settings=JsonUtility.FromJson<Settings>(config.text);
-        component.settings.left=new Vector2(197f/1341,1-440f/1173);
-        component.settings.right=new Vector2(1241f/1341,1-675f/1173);
+        component.settings.left=new Vector2(189f/1341,1-511f/1173);
+        component.settings.right=new Vector2(1234f/1341,1-743f/1173);
         component.settings.flameHeight=.038f;
         component.EffectsAvailable=dedicated;component.Initialise();return component;
     }
@@ -47,6 +47,11 @@ public sealed class CouncilChamber : MonoBehaviour
         var windows=new GameObject("Exterior window layers",typeof(RectTransform),typeof(CanvasRenderer),typeof(ChamberWindowMask),typeof(Mask));windows.transform.SetParent(field.transform,false);var windowRect=(RectTransform)windows.transform;windowRect.anchorMin=Vector2.zero;windowRect.anchorMax=Vector2.one;windowRect.offsetMin=windowRect.offsetMax=Vector2.zero;windows.GetComponent<ChamberWindowMask>().raycastTarget=false;windows.GetComponent<Mask>().showMaskGraphic=false;exterior=windows.transform;
         // Independent full-frame exterior plate: replacement views keep identical UV alignment.
         var view=Layer(exterior,"Exterior city and water",GetComponent<RawImage>().texture);view.rectTransform.anchorMin=Vector2.zero;view.rectTransform.anchorMax=Vector2.one;view.rectTransform.offsetMin=view.rectTransform.offsetMax=Vector2.zero;
+        // Both harbour and wall variants use the original 1341 x 1173 registration.
+        var ruins=CouncilArtwork.Load("Ruins");
+        battered=Patch("Damaged wall",CouncilArtwork.Load("Battered"),249,351,518,571);
+        broken=Patch("Ruined wall",ruins,249,351,518,571);
+        openWater=Patch("Open channel",ruins,1048,380,1182,425);
         var atlas=CouncilArtwork.Load("Harbour");
         for(int i=0;i<clouds.Length;i++){
             clouds[i]=Layer(exterior,"Window haze "+i,atlas);
@@ -57,6 +62,11 @@ public sealed class CouncilChamber : MonoBehaviour
         for(int i=0;i<glints.Length;i++)glints[i]=Layer(exterior,"Sun on water "+i,soft);
         for(int i=0;i<2;i++){
             shadows[i]=Layer(field.transform,"Candle shadow "+i,soft);lights[i]=Layer(field.transform,"Table light "+i,soft);glows[i]=Layer(field.transform,"Candle glow "+i,soft);flames[i]=Layer(field.transform,"Anchored flame "+i,flame);
+        }
+        var galley=CouncilArtwork.Load("Galley");
+        for(int i=0;i<patrol.Length;i++){
+            trails[i]=Layer(exterior,"Patrol wake "+i,soft);
+            patrol[i]=Layer(exterior,"Ottoman patrol "+i,galley);
         }
         wake=Layer(exterior,"Merchantman wake",soft);
         reflection=Layer(exterior,"Broken reflection",soft);
@@ -90,9 +100,41 @@ public sealed class CouncilChamber : MonoBehaviour
     }painted=true;}
     // Art-profile hook: callers can replace the exterior without replacing the room or moving UI.
     public void SetExterior(Texture2D plate){if(exterior==null)return;var view=exterior.Find("Exterior city and water").GetComponent<RawImage>();view.texture=plate??GetComponent<RawImage>().texture;}
+    RawImage battered,broken,openWater;
+    readonly RawImage[] patrol=new RawImage[2],trails=new RawImage[2];
+    bool besieged,chain=true;
+    NavalState.Control control;
+    float health=1;
+
+    RawImage Patch(string label,Texture plate,float left,float top,float right,float bottom){
+        var im=Layer(exterior,label,plate);
+        var rect=im.rectTransform;
+        rect.anchorMin=new Vector2(left/CouncilArtwork.W,1-bottom/CouncilArtwork.H);
+        rect.anchorMax=new Vector2(right/CouncilArtwork.W,1-top/CouncilArtwork.H);
+        rect.offsetMin=rect.offsetMax=Vector2.zero;
+        im.uvRect=Rect.MinMaxRect(rect.anchorMin.x,rect.anchorMin.y,rect.anchorMax.x,rect.anchorMax.y);
+        return im;
+    }
+
+    void RenderDefences(float t){
+        battered.enabled=EffectsAvailable&&battered.texture&&health<.75f&&health>=.4f;
+        broken.enabled=EffectsAvailable&&broken.texture&&health<.4f;
+        openWater.enabled=EffectsAvailable&&openWater.texture&&!chain;
+        // Two offset journeys. The outer lane stays seaward of the floating chain.
+        for(int i=0;i<patrol.Length;i++){
+            bool visible=EffectsAvailable&&patrol[i].texture&&besieged&&control==NavalState.Control.Ottoman;
+            if(!visible){patrol[i].enabled=trails[i].enabled=false;continue;}
+            float u=Mathf.Repeat(t/72f+.19f+i*.5f,1);
+            float scale=i==0?1:.76f;
+            var point=new Vector2(.99f-.63f*u,.545f+.015f*i-.016f*u+.0009f*Mathf.Sin(t*1.6f+i));
+            Place(patrol[i],point,new Vector2(.104f,.044f)*scale,new Color(1,.87f,.73f,.98f),true);
+            Place(trails[i],point+new Vector2(.054f,.003f)*scale,new Vector2(.06f,.004f)*scale,new Color(1,.82f,.62f,.42f));
+        }
+    }
+
     RawImage weather,reflection;
     readonly RawImage[] glints=new RawImage[18],smoke=new RawImage[12];
-    int blockade,damage,severity,age,month,weatherBand;
+    int blockade,severity,age,month,weatherBand;
     bool hungry;
     float refreshAt;
     void ReadCity(){
@@ -100,17 +142,22 @@ public sealed class CouncilChamber : MonoBehaviour
         var date=VariableSingleton.GetDate();
         month=date.Month;
         weatherBand=((date.DayOfYear/3)*17+date.Year)%7;
-        blockade=SiegeTreasury.Blockade;
+        besieged=VariableSingleton.HasSiegeStarted();
+        health=VariableSingleton.Instance.EnduringWall.GetHealth();
+        control=NavalState.Dominance;
+        chain=VariableSingleton.GetBoolVariable("bGoldenHornChain");
+        blockade=besieged?SiegeTreasury.Blockade:0;
         int hit=VariableSingleton.CouncilValue("iCouncilImpact");
         age=hit>0?VariableSingleton.SiegeDay-hit:100;
-        damage=VariableSingleton.CouncilValue("iCouncilDamage");
+
         severity=VariableSingleton.CouncilValue("iCouncilSeverity");
         hungry=SharedProvisions.CityDays<14;
     }
-    public static Vector2 ShipPoint(float u)=>new Vector2(.455f+.575f*u,.559f+.049f*u*u);
+    public static Vector2 ShipPoint(float u)=>new Vector2(.39f+.64f*u,.527f+.048f*u*u);
     void Harbour(float wind){
         if(Time.unscaledTime>=refreshAt){ReadCity();refreshAt=Time.unscaledTime+.5f;}
         float t=Elapsed;
+        RenderDefences(t);
         bool winter=month==12||month<=2;
         float haze=weatherBand==0?.23f:weatherBand<3?.12f:.045f;
         Place(weather,new Vector2(.57f,.735f),new Vector2(1.35f,.86f),
@@ -129,16 +176,16 @@ public sealed class CouncilChamber : MonoBehaviour
         for(int i=0;i<smoke.Length;i++){
             int group=i/4;
             float p=Mathf.Repeat(t/8+i*.25f,1);
-            float x=group==0?.316f:group==1?.41f:.764f;
-            float y=group==0?.664f:group==1?.69f:.65f;
-            bool plume=age>=0&&age<3&&severity>group*5;
+            float x=group==0?.32f:group==1?.276f:.35f;
+            float y=group==0?.655f:group==1?.609f:.685f;
+            bool plume=besieged&&health<.99f&&age>=0&&age<3&&severity>group*5;
             if(i%4==0){
                 Place(smoke[i],new Vector2(x,y),new Vector2(.065f,.052f),new Color(.11f,.065f,.08f,
-                    Mathf.Clamp01((damage-group*40)/50f)*.53f+(hungry?.1f:0)));
+                    Mathf.Clamp01((1-health)*1.5f-group*.3f)*.42f));
             }else Place(smoke[i],new Vector2(x+p*(.034f+.01f*wind),y+.128f*p),new Vector2(.036f+.056f*p,.09f),
                 new Color(.2f,.15f,.19f,plume?.44f*(1-age/3f)*Mathf.Sin(p*Mathf.PI):0));
         }
-        float period=blockade>=75?164:blockade>0?95:64;
+        float period=blockade>=75?164:(blockade>0||(hungry&&besieged))?95:64;
         float phaseShip=Mathf.Repeat(t,period),u=Mathf.Clamp01(phaseShip/44);
         var point=ShipPoint(u);point.y+=.00085f*Mathf.Sin(t*1.83f);
         float scale=(1-.39f*u)*Mathf.SmoothStep(.31f,1,Mathf.Clamp01(u*8));
@@ -151,7 +198,7 @@ public sealed class CouncilChamber : MonoBehaviour
         Place(reflection,point-Vector2.up*.004f,new Vector2(.069f,.011f)*scale,new Color(.19f,.1f,.12f,.58f));
         wake.enabled=reflection.enabled=sailingShip.enabled;
     }
-    void Update(){preferenceTimer+=Time.unscaledDeltaTime;if(preferenceTimer>2){preferenceTimer=0;ReadPreference();}if(!IsStill&&EffectsAvailable){Elapsed+=Mathf.Min(Time.unscaledDeltaTime,.05f);Render();}else if(!painted)Render();}
+    void Update(){preferenceTimer+=Time.unscaledDeltaTime;if(preferenceTimer>2){preferenceTimer=0;ReadPreference();}if(!IsStill&&EffectsAvailable){Elapsed+=Mathf.Min(Time.unscaledDeltaTime,.05f);Render();}else if(!painted||Time.unscaledTime>=refreshAt)Render();}
     void OnEnable(){refreshAt=0;ReadPreference();painted=false;}
     void OnRectTransformDimensionsChange(){painted=false;if(flames[0]!=null)Render();}
     void ReadPreference(){
