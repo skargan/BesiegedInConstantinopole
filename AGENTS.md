@@ -113,6 +113,13 @@ Avoid ceremonial updates, duplicated reporting and unnecessary status polling.
 
 ## 7. Project Memory and Release Discipline
 
+### Build storage and retention
+
+- Before every Unity export, check free space on the project, temporary and destination drives. Budget for import, staging and the final copy together. Aim to keep 50 GiB free on C after cleanup. If the export cannot fit, coordinate space recovery with the Lead Integrator first.
+- Keep the current playable build and the two previous stable builds. Preserve milestone releases as compressed archives with revision and verification records. Test archive integrity and check that it contains the intended player before retiring an expanded copy.
+- After verifying a replacement, automatically retire your superseded private preview runtimes and disposable staging files. Check ownership, active processes and dependencies first. Coordinate shared or older builds with the Lead Integrator and respect any hold for rollback or review.
+- Preserve source, original assets, saves, custom content, screenshots, logs and reports. Inspect mixed folders and remove only confirmed generated files. Verify resolved paths, skip junctions and count hard-linked data only once. Measure actual space recovered and report any remaining shortfall.
+
 PROJECT_COORDINATION.md contains the current authoritative operating state: architecture, rules, decisions, assignments, priorities, verification status and active handovers.
 
 ARCHIVE.md preserves historical context, superseded decisions, completed workstreams, old releases and references to original evidence. Historical information is not an instruction to revive retired functionality.
