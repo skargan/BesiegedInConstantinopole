@@ -51,7 +51,7 @@
     },
     {
       "title": "A promise kept",
-      "text": "A dying Roman asked a Genoese sailor to take his purse home to his wife. He knew her only as ‘Maria, by the cistern’. It took him eleven Marias, Majesty. The seal was still intact.",
+      "text": "A dying Roman asked a Genoese sailor to take his purse home to his wife. He knew her only as ‘Maria, by the cistern’. It took him eleven days of talking to every woman named Maria on this side of town, Your Majesty. But he managed to do it. The seal was still intact.",
       "best": 5,
       "other": 6,
       "reason": "The men of both companies are here to see him thanked."
@@ -142,118 +142,6 @@
     }
   ],
   "families": [
-    {
-      "group": 1,
-      "context": "The bakers are running short of flour.",
-      "lines": [
-        "A baker asks what she should tell the people waiting outside her door.",
-        "A mother asks the Emperor to speak plainly about tomorrow’s bread.",
-        "A porter sets a loaf on the step. “Yesterday that bought two.”"
-      ],
-      "weights": [
-        1,
-        2,
-        0,
-        3,
-        0
-      ]
-    },
-    {
-      "group": 1,
-      "context": "Families from the streets nearest the walls have gathered. They expect an assault.",
-      "lines": [
-        "A boy asks which bell will give warning of an attack.",
-        "A parish elder asks for words the families can carry home tonight.",
-        "A woman asks the Emperor to remember those waiting behind closed doors."
-      ],
-      "weights": [
-        3,
-        1,
-        0,
-        0,
-        2
-      ]
-    },
-    {
-      "group": 1,
-      "context": "Word of the last assault has reached the market. For once, the news from the walls is good.",
-      "lines": [
-        "A boy hoists a scrap of cloth like a standard.",
-        "A veteran asks the crowd to remember what their city can endure.",
-        "The market women cheer at the mention of the men on the walls."
-      ],
-      "weights": [
-        3,
-        0,
-        2,
-        0,
-        1
-      ]
-    },
-    {
-      "group": 1,
-      "context": "The elders have come in person. Few in their parishes still take the palace at its word.",
-      "lines": [
-        "A leatherworker asks the Emperor to give a straight answer in front of witnesses.",
-        "The neighbourhood elders have heard enough fine assurances.",
-        "“Who read our petition?” a woman asks. She still has the scribe’s receipt."
-      ],
-      "weights": [
-        1,
-        3,
-        0,
-        2,
-        0
-      ]
-    },
-    {
-      "group": 1,
-      "context": "The Sultan’s campfires are visible from the walls. People have come to hear what their Emperor means to do.",
-      "lines": [
-        "A ferryman says he will not have the Sultan choose his future.",
-        "A carpenter asks whether the court shares his determination to hold the City.",
-        "A dockworker wants his children to hear that the Emperor means to stand firm."
-      ],
-      "weights": [
-        2,
-        0,
-        3,
-        1,
-        0
-      ]
-    },
-    {
-      "group": 1,
-      "context": "The parish churches sent word that you would speak. Some in the crowd have come straight from prayers.",
-      "lines": [
-        "An old woman asks for words she can repeat after prayers.",
-        "A cantor says the congregation would welcome a reason to hope.",
-        "A candle seller asks what keeps the Emperor steadfast in private."
-      ],
-      "weights": [
-        2,
-        1,
-        0,
-        0,
-        3
-      ]
-    },
-    {
-      "group": 1,
-      "context": "Each neighbourhood has sent someone to hear you. They have been waiting since morning.",
-      "lines": [
-        "A potter asks for plain words he can take back to his street.",
-        "A widow asks who at court has time to listen to a household’s worries.",
-        "A porter says his neighbours are tired of being told to cheer up."
-      ],
-      "weights": [
-        1,
-        2,
-        0,
-        3,
-        0
-      ]
-    },
     {
       "group": 2,
       "context": "Wanted public recognition",
@@ -513,46 +401,148 @@
       ]
     }
   ],
-  "themes": [
+  "groups": [
+    "Bakers",
+    "Farmers",
+    "Smiths",
+    "Butchers",
+    "Dockworkers",
+    "Market traders",
+    "Weavers"
+  ],
+  "passages": [
     {
-      "name": "Hope",
-      "lines": [
-        "The City has seen darker days and lived to tell of them.",
-        "Our children will have their own stories of this City.",
-        "We inherited a city that others kept through hard times."
+      "text": "Before the palace lamps go out, the baker is already at his oven and the farmer is on the road. Between them they give this City its morning.",
+      "praise": [
+        0,
+        1
+      ],
+      "offend": []
+    },
+    {
+      "text": "I will hear the grower and the grain merchant on the price of wheat. They know what it costs to bring a bushel from the field to the square.",
+      "praise": [
+        1,
+        5
+      ],
+      "offend": []
+    },
+    {
+      "text": "I hear complaints about the cost of bread. Before you blame the baker or the merchant, ask what the men on the quay now charge to unload a sack.",
+      "praise": [
+        5,
+        0
+      ],
+      "offend": [
+        4
       ]
     },
     {
-      "name": "Honesty",
-      "lines": [
-        "I shall tell you what we know, and where we are still in doubt.",
-        "You deserve a straight answer from the palace.",
-        "I will not dress hard news in fine words."
+      "text": "One man grows the wheat. Another carries it up from the harbour. How is it that the man who puts his seal on the sack earns more than either?",
+      "praise": [
+        4,
+        1
+      ],
+      "offend": [
+        5
       ]
     },
     {
-      "name": "Defiance",
-      "lines": [
-        "Those who threaten our homes will find us standing together.",
-        "The Sultan may speak for his army. He cannot speak for this City.",
-        "These streets belong to the people who keep them."
+      "text": "The smith mends the cleaver, the butcher cuts the meat, and between them our sick get a little strength back. I wish as much care went into the price of bread.",
+      "praise": [
+        2,
+        3
+      ],
+      "offend": [
+        0
       ]
     },
     {
-      "name": "Solidarity",
-      "lines": [
-        "Let the first petition be read here, where its author can answer me.",
-        "Tell me what a day costs your household. I am here to listen.",
-        "When I speak of the City, I mean the people standing here."
+      "text": "They tell me the palace must have silk for the next procession. I should like to see the men who unload our ships in sound coats first. Our weavers know what I mean.",
+      "praise": [
+        6,
+        4
+      ],
+      "offend": [
+        5
       ]
     },
     {
-      "name": "Divine providence",
-      "lines": [
-        "May God give us constancy in the work before us.",
-        "Let us keep faith with God and with one another.",
-        "Our fathers prayed in these streets. We can draw courage from their faith."
+      "text": "My father used to say that the best iron in the Empire was the iron in a plough. I shall drink to the men who make it and the men who follow it.",
+      "praise": [
+        1,
+        2
+      ],
+      "offend": []
+    },
+    {
+      "text": "A butcher who gives a widow a bone for her pot and a baker who slips her a loaf have preached a better sermon than many I have sat through.",
+      "praise": [
+        3,
+        0
+      ],
+      "offend": []
+    },
+    {
+      "text": "The merchant risks his fortune at sea. The porter risks his back the moment the cargo comes ashore. Both deserve an honest wage.",
+      "praise": [
+        4,
+        5
+      ],
+      "offend": []
+    },
+    {
+      "text": "When a bolt of our silk is unrolled in Venice, the buyer asks whether it came from Constantinople. Our weavers and the merchants who carry it there have earned that question.",
+      "praise": [
+        6,
+        5
+      ],
+      "offend": []
+    },
+    {
+      "text": "It is easy to curse the price of meat from a warm room. Try driving cattle through the rain, then rising before dawn to dress them for the market. Perhaps those who merely sell the meat could spare a little of their profit.",
+      "praise": [
+        1,
+        3
+      ],
+      "offend": [
+        5
       ]
+    },
+    {
+      "text": "A baker who keeps his oven hot and a smith who keeps his forge alight have first claim, I think, upon the charcoal sold in the City. Those who smoke their meat will have to exercise some patience.",
+      "praise": [
+        0,
+        2
+      ],
+      "offend": [
+        3
+      ]
+    },
+    {
+      "text": "I am told a woman at her loom earns half what a man earns carrying a bale to the quay. Let him sit at her loom a day and see whether he still thinks it fair.",
+      "praise": [
+        6
+      ],
+      "offend": [
+        4
+      ]
+    },
+    {
+      "text": "The men who unload the salt and those who cure the meat have fed us through many a lean winter. I wonder how much of that salt went to the palace kitchens.",
+      "praise": [
+        4,
+        3
+      ],
+      "offend": []
+    },
+    {
+      "text": "A bolt of cloth and a loaf of bread leave very little in a poor man’s purse. I am grateful to the weaver and the baker who still take his word until payday.",
+      "praise": [
+        6,
+        0
+      ],
+      "offend": []
     }
   ],
   "negotiationPreferred": [5, 2, 1],

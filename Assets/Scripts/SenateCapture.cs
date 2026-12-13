@@ -79,6 +79,23 @@ public sealed class SenateCapture:MonoBehaviour
         EventPresentationCapture.CaptureCanvas(Path.Combine(folder,"giovanni-outline.png"));yield return new WaitForSecondsRealtime(.2f);
         ControlSingleton.Instance.GoBack();
         council.PrivateChamber();yield return null;Check(GameObject.Find("Private chamber painting").GetComponent<Image>().sprite!=null,"private chamber painting loads without former null reference");ControlSingleton.Instance.GoBack();yield return null;
+        if(Environment.GetCommandLineArgs().Contains("-address-result")){
+            council.ReviewFaction(1);yield return null;
+            float prior=VariableSingleton.GetFloatVariable("fHealth");
+            int cash=CouncilActions.Int("iMoney");
+            var options=GameObject.Find("Imperial audience").GetComponentsInChildren<Button>();
+            options[0].onClick.Invoke();options[1].onClick.Invoke();
+            Check(!options[2].interactable,"limit to two passages");
+            options[0].onClick.Invoke();options[2].onClick.Invoke();
+            GameObject.Find("Confirm society action").GetComponent<Button>().onClick.Invoke();yield return null;
+            Check(CouncilActions.Int("iMoney")==cash,"free speech");
+            Check(Mathf.Abs(VariableSingleton.GetFloatVariable("fHealth")-(prior-.01f))<.0001f,"address vitality");
+            Check(GameObject.Find("Completed order").GetComponentsInChildren<TMP_Text>().Count(t=>t.transform.parent.name=="Crowd response")==3,"crowd reactions");
+            Canvas.ForceUpdateCanvases();
+            EventPresentationCapture.CaptureCanvas(Path.Combine(folder,"address-result.png"));
+            Check(errors.Count==0,"address exceptions");
+            yield break;
+        }
         if(Environment.GetCommandLineArgs().Contains("-inspection-result")){
             council.ReviewFaction(0);yield return null;
             float prior=VariableSingleton.GetFloatVariable("fHealth");

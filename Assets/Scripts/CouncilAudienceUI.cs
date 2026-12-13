@@ -28,6 +28,9 @@ public partial class CouncilUI
                 MedicalText(desk.transform,session.names[i],new Vector2(.04f,top-.07f),new Vector2(.265f,top),21).color=ImperialTheme.Gold;
                 MedicalText(desk.transform,"“"+session.requests[i]+"”",new Vector2(.27f,top-.07f),new Vector2(.96f,top),21);
             }
+        }else if(index==1){
+            MedicalText(desk.transform,session.briefing,new Vector2(.04f,.807f),new Vector2(.96f,.89f),24);
+            MedicalText(desk.transform,ImperialAudiences.Directions[1],new Vector2(.04f,.748f),new Vector2(.96f,.817f),21).color=ImperialTheme.Gold;
         }else{
             MedicalText(desk.transform,session.briefing,new Vector2(.04f,.67f),new Vector2(.96f,.88f),24);
             MedicalText(desk.transform,ImperialAudiences.Directions[index],new Vector2(.04f,.60f),new Vector2(.96f,.67f),22);
@@ -48,6 +51,7 @@ public partial class CouncilUI
             var button=CampaignHUD.MakeButton(desk.transform,label,new Vector2(left,top-height),new Vector2(right,top),()=>{choose();Refresh();});
             ImperialTheme.Button(button);
             var caption=button.GetComponentInChildren<TMP_Text>();
+            if(index==1){caption.enableWordWrapping=true;caption.enableAutoSizing=true;}
             caption.fontSizeMin=15;caption.fontSizeMax=23;
             var jewel=new GameObject("Chosen",typeof(RectTransform),typeof(RawImage));
             jewel.transform.SetParent(button.transform,false);
@@ -72,16 +76,17 @@ public partial class CouncilUI
             for(int i=0;i<4;i++){int gift=i,gold=i*ImperialAudiences.Rules.giftStep;
                 Choice(i==0?"No gift":gold+" gold",.68f,.96f,.585f-i*.09f,.081f,()=>second=gift,()=>second==gift,()=>CouncilActions.Int("iMoney")>=gold);}
         }else{
-            float height=.36f/session.order.Length;
+            float top=index==1?.745f:.59f;
+            float height=(top-.218f)/session.order.Length;
             for(int i=0;i<session.order.Length;i++){int id=session.order[i];
-                Choice(session.Option(id),.04f,.96f,.59f-i*height,height-.006f,()=>{
+                Choice(session.Option(id),.04f,.96f,top-i*height,height-.006f,()=>{
                     if(index==3){first=id;return;}
                     if(first==id){first=second;second=-1;}else if(second==id)second=-1;else if(first<0)first=id;else second=id;
                 },()=>first==id||second==id,()=>index==3||first<0||second<0||first==id||second==id);}
         }
         var back=CampaignHUD.MakeButton(desk.transform,"Return to Senate",new Vector2(.04f,.03f),new Vector2(.43f,.12f),ShowSenate);
         ImperialTheme.Button(back);
-        confirm=CampaignHUD.MakeButton(desk.transform,"Confirm audience",new Vector2(.48f,.03f),new Vector2(.96f,.12f),()=>{
+        confirm=CampaignHUD.MakeButton(desk.transform,index==1?"Deliver address":"Confirm audience",new Vector2(.48f,.03f),new Vector2(.96f,.12f),()=>{
             if(submitted)return;
             if(!ImperialAudiences.Confirm(session,first,second,out string report)){Refresh();terms.text=report;return;}
             submitted=true;confirm.interactable=false;Finish(true,report);

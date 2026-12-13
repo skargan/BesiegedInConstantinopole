@@ -19,7 +19,7 @@ public static class ImperialAudienceChecks
         var state=VariableSingleton.Instance;var original=state.CaptureState();
         try {
             var configs=ImperialAudiences.Rules;
-            var sizes=new[]{0,7,3,8,6};
+            var sizes=new[]{0,0,3,8,6};
             for(int g=0;g<5;g++){
                 var s=ImperialAudiences.Open(g);
                 check(s.pool.Length==sizes[g] && s.pool.All(f=>f.lines.Distinct().Count()==(g==2?10:3)),"authored families and clues "+g);
@@ -93,7 +93,7 @@ public static class ImperialAudienceChecks
                 var best=Choices(s).OrderByDescending(p=>p.score).ThenBy(p=>p.cost).First();
                 if(g==2||g==4){VariableSingleton.SetInt("iMoney",0);check(!ImperialAudiences.Confirm(s,best.a,best.b,out _),"unaffordable audience rejected");VariableSingleton.SetInt("iMoney",5000);s=ImperialAudiences.Open(g);best=Choices(s).OrderByDescending(p=>p.score).ThenBy(p=>p.cost).First();}
                 int gold=DailyLifeEvents.I("iMoney");check(ImperialAudiences.Confirm(s,best.a,best.b,out var report),"completed "+g+" "+report);
-                check(Mathf.Abs(ImperialAudiences.Support(g)-55)<.001f&&DailyLifeEvents.I("iMoney")==gold-best.cost,"exact delta and charge");
+                check(Mathf.Abs(ImperialAudiences.Support(g)-(g==1?56:55))<.001f&&DailyLifeEvents.I("iMoney")==gold-best.cost,"exact delta and charge");
                 check(!ImperialAudiences.Confirm(s,best.a,best.b,out _)&&DailyLifeEvents.I("iMoney")==gold-best.cost,"double submission blocked");
                 check(ImperialAudiences.Wait(g)==10 && (g==4||ImperialAudiences.Wait(g+1)==0),"independent cooldown");
                 var saved=state.CaptureState();var next=ImperialAudiences.Open(g);
@@ -102,15 +102,32 @@ public static class ImperialAudienceChecks
             state.RestoreValidated(initial);check(ImperialAudiences.Wait(0)==0,"older save clears later history");
             var siege=state.CaptureState();siege.turn=PreparationCampaign.SiegeTurn;state.RestoreValidated(siege);
             SetSupport(1,89);var army=ImperialAudiences.Open(1);var win=Choices(army).OrderByDescending(p=>p.score).First();
-            check(ImperialAudiences.Confirm(army,win.a,win.b,out _)&&Mathf.Abs(ImperialAudiences.Support(1)-92)<.001f,"89 percent capped at three");
+            check(ImperialAudiences.Confirm(army,win.a,win.b,out _)&&Mathf.Abs(ImperialAudiences.Support(1)-95)<.001f,"address earns full six at 89");
             var day=state.CaptureState();day.turn+=9;state.RestoreValidated(day);check(ImperialAudiences.Wait(1)==1,"ninth day still locked");
             day.turn++;state.RestoreValidated(day);check(ImperialAudiences.Wait(1)==0,"tenth day unlocked");
             SetSupport(1,99.5f);army=ImperialAudiences.Open(1);win=Choices(army).OrderByDescending(p=>p.score).First();
             check(ImperialAudiences.Confirm(army,win.a,win.b,out _)&&Mathf.Abs(ImperialAudiences.Support(1)-100)<.001f,"fractional cap respected");
             check(ImperialAudiences.Ceiling(79)==5&&ImperialAudiences.Ceiling(80)==3&&ImperialAudiences.Ceiling(90)==1,"diminishing thresholds");
-            SharedProvisions.Set(SharedProvisions.City,0);
-            for(int i=0;i<3;i++){VariableSingleton.SetInt("iAudience1Count",i);VariableSingleton.SetInt("iAudience1Last",1);
-                check(ImperialAudiences.Open(1).family==0,"persistent food crisis overrides recency");}
+            check(configs.groups.Length==7&&configs.passages.Length==15,"address catalogue");
+            var rng=new System.Random(1453);
+            for(int i=0;i<5;i++)for(int j=i+1;j<6;j++)for(int k=j+1;k<7;k++){
+                var test=new ImperialAudiences.Session{group=1};
+                ImperialAudiences.PrepareAddress(test,rng,new[]{i,j,k});
+                check(test.passages.Distinct().Count()==5&&Choices(test).Max(p=>p.score)==6,"solvable crowd "+i+j+k);
+            }
+            var example=new ImperialAudiences.Session{group=1,delegates=new[]{0,1,5},passages=new[]{0,1,3,2,4}};
+            check(ImperialAudiences.Score(example,0,2)==2&&ImperialAudiences.Score(example,0,1)==6,"approved crowd example");
+            check(ImperialAudiences.Score(example,2,3)==3,"praise and insult");
+            state.RestoreValidated(initial);
+            for(int serial=0;serial<500;serial++){
+                VariableSingleton.SetInt("iAudience1Count",serial);
+                var a=ImperialAudiences.Open(1);
+                var loss=Choices(a).OrderBy(p=>p.score).First();
+                if(loss.score>=0)continue;
+                check(ImperialAudiences.Confirm(a,loss.a,loss.b,out _)&&Mathf.Abs(ImperialAudiences.Support(1)-50-loss.score)<.001f,"real morale loss");
+                break;
+            }
+            check(ImperialAudiences.Wait(1)>0,"negative case exercised");
             Balance(initial,folder);
         }finally{state.RestoreValidated(original);}
     }
