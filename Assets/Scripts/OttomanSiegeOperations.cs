@@ -30,14 +30,16 @@ public static class OttomanSiegeOperations
                 var rules=SiegeEngineering.Rules;
                 int total=UnityEngine.Random.Range(rules.dedicatedMin,rules.dedicatedMax+1);
                 // The ordinary allocation accrues on completion of this siege day.
-                VariableSingleton.SetInt("iSiegeLadders",SiegeEngineering.Ladders+OttomanFormations.Work(total)-OttomanFormations.Work(rules.dailyLadders));
-                return "The Sultan puts his carpenters to work on scaling ladders.";
+                int production=OttomanFormations.Work(total);
+                VariableSingleton.SetInt("iSiegeLadders",SiegeEngineering.Ladders+production-OttomanFormations.Work(rules.dailyLadders));
+                return $"The Sultan's carpenters turn out {production:N0} scaling ladders today.";
             case OttomanDirector.Operation.ArrowScreens:
                 if(SiegeEngineering.Active){
-                    VariableSingleton.SetInt("iOttArrowScreens",SiegeEngineering.Screens+OttomanFormations.Work(UnityEngine.Random.Range(SiegeEngineering.Rules.shieldMin,SiegeEngineering.Rules.shieldMax+1)));
-                    return "Ottoman carpenters assemble timber mantlets for the next assault.";
+                    int built=OttomanFormations.Work(UnityEngine.Random.Range(SiegeEngineering.Rules.shieldMin,SiegeEngineering.Rules.shieldMax+1));
+                    VariableSingleton.SetInt("iOttArrowScreens",SiegeEngineering.Screens+built);
+                    return $"Ottoman carpenters assemble {built:N0} timber mantlets for the next assault.";
                 }
-                VariableSingleton.SetInt("iOttArrowScreens",1);return "Ottoman carpenters assemble mantlets: movable timber arrow shields. Protected ranks suffer25% less arrow damage until your artillery breaks the screens.";
+                VariableSingleton.SetInt("iOttArrowScreens",1);return "Ottoman carpenters assemble mantlets: movable timber arrow shields. Protected ranks suffer 25% less arrow damage until your artillery breaks the screens.";
             case OttomanDirector.Operation.OverlandShips:
                 VariableSingleton.ChangeInt("iOttHornWorks",UnityEngine.Random.Range(20,36));if(I("iOttHornWorks")>=100){DefencePosture.SetHornAccess();VariableSingleton.SetInt("iOttHornShips",Mathf.Min(I("iTurkShips"),10));return "Overland slipways are complete. Ottoman vessels enter the Golden Horn behind the chain; review the sea-wall garrison.";}return "Ottoman crews extend the overland slipways. Progress "+I("iOttHornWorks")+"%.";
             case OttomanDirector.Operation.ChainBattery:

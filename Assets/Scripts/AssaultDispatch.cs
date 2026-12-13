@@ -84,7 +84,7 @@ public static class AssaultDispatch
     public static string Retreat(PhasedAssault battle){
         string[] scene={"The standards draw away. Under the walls, men turn back for the ladders. Our archers see them.","A whistle carries across the ditch. Ottoman work parties break from the retreating ranks and run back beneath the parapet.","The first ranks have gone. A few crews still struggle with the timber while arrows fall around them."};
         string account=scene[(int)((uint)battle.Seed%3)];
-        return account+(CouncilActions.Int("iSpies")>=4?$"\n{battle.RecoveryDead:N0} more attackers lost. Recovered: {battle.LaddersRecovered} ladders, {battle.ScreensRecovered} shields."+(battle.TowerIssued?(battle.TowerRecovered?" The tower was recovered.":" The tower was lost."):""):" The crews take further losses under our fire.");
+        return account+(CouncilActions.Int("iSpies")>=EspionageSystem.EngineeringAgents?$"\n{battle.RecoveryDead:N0} more attackers lost. Recovered: {battle.LaddersRecovered} ladders, {battle.ScreensRecovered} shields."+(battle.TowerIssued?(battle.TowerRecovered?" The tower was recovered.":" The tower was lost."):""):" The crews take further losses under our fire.");
     }
     public static string PlainReport(PhasedAssault battle) => System.Text.RegularExpressions.Regex.Replace(Report(battle), "<[^>]+>", "");
 

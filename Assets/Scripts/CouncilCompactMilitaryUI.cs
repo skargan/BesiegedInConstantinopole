@@ -88,7 +88,7 @@ public partial class CouncilUI
 
         int ships=CouncilActions.Int("iShips");
         int order=Mathf.Clamp(CouncilActions.Int("iFleet"),0,5);
-        bool known=CouncilActions.Int("iSpies")>=2;
+        bool known=CouncilActions.Int("iSpies")>=EspionageSystem.FleetAgents;
         var strength=CompactCard(pane,"Naval balance",.69f,.88f);
         FleetText(strength,"IMPERIAL WARSHIPS",.02f,.60f,.29f,.92f,19);
         FleetText(strength,ships.ToString("N0"),.02f,.08f,.29f,.62f,36);
@@ -101,7 +101,7 @@ public partial class CouncilUI
         AttachLedgerHint(control,rule);
         FleetText(strength,"OTTOMAN WARSHIPS",.71f,.60f,.98f,.92f,19);
         var enemy=FleetText(strength,known?NavalState.EnemyShips.ToString("N0"):"Unknown",.71f,.08f,.98f,.62f,36);
-        if(!known)AttachLedgerHint(enemy,"At least two agents in the Ottoman camp are needed to report the enemy fleet’s strength.");
+        if(!known)AttachLedgerHint(enemy,"At least three agents in the Ottoman camp are needed to report the enemy fleet’s strength.");
 
         var mission=CompactCard(pane,"Current mission",.40f,.67f);
         CompactText(mission,"STANDING ORDERS",.025f,.73f,.975f,.96f,19);

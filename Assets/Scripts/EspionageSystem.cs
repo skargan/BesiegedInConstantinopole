@@ -13,14 +13,14 @@ public static class EspionageSystem
         "Mislead the camp clerks and interrupt deliveries to the siege works. A day spent untangling false orders gives our defenders time to breathe."
     };
     public static readonly string[] IntelligenceLabels = {
-        "Enemy soldiers", "Ottoman fleet", "Ottoman logistics", "Siege engineering",
+        "Enemy soldiers", "Ottoman siege engineering", "Ottoman fleet", "Ottoman logistics",
         "Sultan's fury", "Detailed Intelligence", "Morale and next operation", "Enemy spies and their assessment", "Ottoman strategy", "Assassinate Mehmed"
     };
     static readonly string[] Sources={
         "Rolls from the pay tent reveal which formations the Sultan can still call upon.",
+        "Carpenters and gun crews tell us what the Sultan can bring against the walls.",
         "Boatmen count warships along the shore. Their reports show the strength of the blockade.",
         "Our agents watch the ration wagons to learn how long the army can stay.",
-        "Carpenters and gun crews tell us what the Sultan can bring against the walls.",
         "Servants in the command tent follow the Sultan's temper.",
         "Contacts close to command reveal exact odds and known stakes on informed choices.",
         "Camp followers hear which orders are being read and how the ranks receive them.",
@@ -30,6 +30,9 @@ public static class EspionageSystem
     };
     public static string Source(int level) => Sources[level];
     public static string Locked(int level) => $"Requires {level+1} {(level==0?"agent":"agents")} in the Ottoman camp.";
+    public const int EngineeringAgents = 2;
+    public const int FleetAgents = 3;
+    public const int LogisticsAgents = 4;
     public const int DetailedIntelligenceAgents = 6;
     public static bool HasDetailedIntelligence => CouncilActions.Int("iSpies")>=DetailedIntelligenceAgents;
     public static int AlertFloor => MehmedAssassination.HasFailed ? 50 : 0;
@@ -42,9 +45,9 @@ public static class EspionageSystem
         if(CouncilActions.Int("iSpies")<level+1) return "Unknown";
         switch(level) {
             case 0: return OttomanFormations.Total.ToString("N0");
-            case 1: return PlayerCount.Of(NavalState.EnemyShips,"warship");
-            case 2: return SharedProvisions.Format(SharedProvisions.Stock(SharedProvisions.Camp))+" provisions · "+SharedProvisions.Format(SharedProvisions.OttomanDemand)+" per day · "+PlayerCount.Days(Mathf.FloorToInt((float)SharedProvisions.CampDays))+" remaining";
-            case 3: return PlayerCount.Of(CouncilActions.Int("iTurkCannons"),"cannon")+(DailyLifeEvents.I("iOttGrandCannon")>0?" and the great bombard":"")+
+            case FleetAgents-1: return PlayerCount.Of(NavalState.EnemyShips,"warship");
+            case LogisticsAgents-1: return SharedProvisions.Format(SharedProvisions.Stock(SharedProvisions.Camp))+" provisions · "+SharedProvisions.Format(SharedProvisions.OttomanDemand)+" per day · "+PlayerCount.Days(Mathf.FloorToInt((float)SharedProvisions.CampDays))+" remaining";
+            case EngineeringAgents-1: return PlayerCount.Of(CouncilActions.Int("iTurkCannons"),"cannon")+(DailyLifeEvents.I("iOttGrandCannon")>0?" and the great bombard":"")+
                 "\nRamp "+VariableSingleton.GetPercentFloat("fSiegeRamp")+" · Tower "+(VariableSingleton.GetBoolVariable("bSiegeTower")?"ready":"absent")+" · Ram "+(VariableSingleton.GetBoolVariable("bBatteringRam")?"ready":"absent")+
                 (SiegeEngineering.Active?$"\n{SiegeEngineering.Ladders:N0} ladders in camp ({Mathf.Min(SiegeEngineering.Cap,SiegeEngineering.Ladders)} deployable) · {SiegeEngineering.Screens} shields ({Mathf.Min(SiegeEngineering.Rules.maxScreens,SiegeEngineering.Screens)} deployable)\nEstimated capacity {SiegeEngineering.Capacity:N0} men.":"");
             case 4: return VariableSingleton.GetPercentFloat("fSultanRage");

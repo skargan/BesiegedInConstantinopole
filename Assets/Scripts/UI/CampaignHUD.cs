@@ -5,6 +5,8 @@ using UnityEngine.UI;
 using UnityEngine.SceneManagement;
 
 using TMPro;
+using System.Linq;
+using System.Text.RegularExpressions;
 
 
 
@@ -215,15 +217,20 @@ public partial class CampaignHUD : MonoBehaviour
 
         modal=Panel(canvas.transform,"Event outcome",Vector2.zero,Vector2.one);
 
-        if(dispatch)ImperialTheme.Panel(modal);
+        bool daily=title=="Daily council report";
+        if(dispatch || daily)ImperialTheme.Panel(modal);
         var heading=Label(modal.transform,title,new Vector2(.10f,.83f),new Vector2(.90f,.94f),36);
         if(dispatch)heading.color=new Color(.91f,.76f,.47f);
 
+        if(daily){
+            var frame=Panel(modal.transform,"Daily council report frame",new Vector2(.095f,.195f),new Vector2(.91f,.815f));
+            ImperialTheme.Panel(frame,false);
+        }
         var viewport=Panel(modal.transform,"Outcome scroll",new Vector2(.10f,.21f),new Vector2(.88f,.81f));
 
         viewport.AddComponent<RectMask2D>();
 
-        var text=Label(viewport.transform,body,Vector2.zero,Vector2.one,25);
+        var text=daily?null:Label(viewport.transform,body,Vector2.zero,Vector2.one,25);
         if(dispatch){
             viewport.GetComponent<Image>().color=ImperialTheme.Surface;
             text.alignment=TextAlignmentOptions.TopLeft;
@@ -233,15 +240,17 @@ public partial class CampaignHUD : MonoBehaviour
 
         var scroll=viewport.AddComponent<ScrollRect>();scroll.horizontal=false;scroll.vertical=true;scroll.scrollSensitivity=35;
 
-        scroll.viewport=viewport.GetComponent<RectTransform>();scroll.content=text.rectTransform;
-
-        var r=text.rectTransform;r.anchorMin=new Vector2(0,1);r.anchorMax=Vector2.one;r.pivot=new Vector2(.5f,1);
-
-        Canvas.ForceUpdateCanvases();
-
-        r.sizeDelta=new Vector2(0,Mathf.Max(viewport.GetComponent<RectTransform>().rect.height,text.GetPreferredValues(body,viewport.GetComponent<RectTransform>().rect.width-(dispatch?49:0),9999).y+(dispatch?48:20)));
-
-        r.anchoredPosition=Vector2.zero;
+        scroll.viewport=viewport.GetComponent<RectTransform>();
+        if(daily){
+            scroll.content=DrawDailyCouncilNotices(viewport.transform,body);
+        }else{
+            scroll.content=text.rectTransform;
+            var r=text.rectTransform;
+            r.anchorMin=new Vector2(0,1);r.anchorMax=Vector2.one;r.pivot=new Vector2(.5f,1);
+            Canvas.ForceUpdateCanvases();
+            r.sizeDelta=new Vector2(0,Mathf.Max(scroll.viewport.rect.height,text.GetPreferredValues(body,scroll.viewport.rect.width-(dispatch?49:0),9999).y+(dispatch?48:20)));
+            r.anchoredPosition=Vector2.zero;
+        }
 
         AddScrollbar(scroll,modal.transform,new Vector2(.89f,.21f),new Vector2(.90f,.81f));
 
@@ -250,6 +259,40 @@ public partial class CampaignHUD : MonoBehaviour
     }
 
 
+
+    static RectTransform DrawDailyCouncilNotices(Transform viewport,string body)
+    {
+        var content=new GameObject("Council notices",typeof(RectTransform)).GetComponent<RectTransform>();
+        content.SetParent(viewport,false);
+        content.anchorMin=new Vector2(0,1);
+        content.anchorMax=Vector2.one;
+        content.pivot=new Vector2(.5f,1);
+        content.anchoredPosition=Vector2.zero;
+        var ornament=Resources.Load<Texture2D>("UI/MidnightMosaic/audience-lozenge");
+        Canvas.ForceUpdateCanvases();
+        float width=((RectTransform)viewport).rect.width-64;
+        float offset=18;
+        foreach(string entry in Regex.Split(body.Trim(),@"\r?\n[ \t]*\r?\n+").Where(entry=>!string.IsNullOrWhiteSpace(entry))){
+            var marker=new GameObject("Council notice ornament",typeof(RectTransform),typeof(RawImage)).GetComponent<RawImage>();
+            marker.transform.SetParent(content,false);
+            marker.texture=ornament;
+            marker.raycastTarget=false;
+            marker.rectTransform.anchorMin=marker.rectTransform.anchorMax=new Vector2(0,1);
+            marker.rectTransform.pivot=new Vector2(0,1);
+            marker.rectTransform.sizeDelta=new Vector2(16,16);
+            marker.rectTransform.anchoredPosition=new Vector2(18,-offset-5);
+            var notice=Label(content,entry.Trim(),new Vector2(0,1),Vector2.one,25);
+            notice.alignment=TextAlignmentOptions.TopLeft;
+            var rect=notice.rectTransform;
+            rect.pivot=new Vector2(.5f,1);
+            float height=notice.GetPreferredValues(notice.text,width,9999).y;
+            rect.offsetMin=new Vector2(46,-offset-height);
+            rect.offsetMax=new Vector2(-18,-offset);
+            offset+=height+17;
+        }
+        content.sizeDelta=new Vector2(0,Mathf.Max(((RectTransform)viewport).rect.height,offset));
+        return content;
+    }
 
     public void ShowEventReport(string title,EventDecisionHistory.Outcome outcome,UnityEngine.Events.UnityAction next)
     {

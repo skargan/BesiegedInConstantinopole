@@ -11,7 +11,7 @@ public sealed class OttomanActivityView
     static int lastArt=-1;
     readonly GameObject panel;
     readonly RawImage painting;
-    readonly TMP_Text day,report;
+    readonly TMP_Text day,report,ladderStock;
     readonly ScrollRect scroll;
     readonly TMP_Text[] statuses=new TMP_Text[7];
     readonly Image[] fills=new Image[7];
@@ -36,12 +36,34 @@ public sealed class OttomanActivityView
         scroll=viewport.AddComponent<ScrollRect>();scroll.viewport=viewport.GetComponent<RectTransform>();scroll.content=report.rectTransform;scroll.horizontal=false;scroll.scrollSensitivity=32;scroll.movementType=ScrollRect.MovementType.Clamped;
         CampaignHUD.AddScrollbar(scroll,panel.transform,new Vector2(.94f,.535f),new Vector2(.953f,.845f));
         var works=CampaignHUD.Label(panel.transform,"SIEGE ENGINES & WORKS",new Vector2(.045f,.465f),new Vector2(.955f,.525f),24);works.color=ImperialTheme.Gold;
-        string[] names={"Siege ramp","Siege tower","Battering ram","Arrow shields","Overland slipways","Chain anchorage damage","Moat protection remaining"};
+        string[] names={"Siege ramp","Siege tower","Battering ram","Arrow shields","Overland slipways","Great Chain anchorage damage","Moat protection remaining"};
+        string[] hints={
+            "An earth ramp lets more attackers reach the walls. Construction begins once the moat stops obstructing the approach.",
+            "A wheeled tower carries troops up to the rampart. Once ready, it can add up to "+SiegeEngineering.Rules.towerPlaces.ToString("N0")+" places for attackers to reach the wall.",
+            "A covered ram strikes gates and weak masonry, increasing pressure on the defences. Artillery can target it during the approach.",
+            "Timber mantlets protect men from arrows. Each deployed shield cuts damage from defending archers by one percentage point. Artillery can break the shields.",
+            "The Ottomans lay a timber route to haul warships overland into the Golden Horn. Completion gives their fleet access behind the Great Chain.",
+            "Ottoman guns batter the tower and fittings that hold the harbour chain. At 100% damage, the anchorage fails and the fleet can enter the Golden Horn.",
+            "The ditch slows attackers. Filling it makes the approach easier and eventually lets the Ottomans build a ramp."
+        };
+        var ladderRow=CampaignHUD.Panel(panel.transform,"Scaling ladders",new Vector2(.045f,.428f),new Vector2(.955f,.467f));
+        ladderRow.GetComponent<Image>().color=Color.clear;
+        ladderRow.AddComponent<CampaignChoiceTooltip>().Hint="Scaling ladders let troops reach the parapet. The camp can stockpile ladders, but only a limited number can be deployed in one assault. Defenders can break ladders in the fighting.";
+        var ladderLabel=CampaignHUD.Label(ladderRow.transform,"Scaling ladders",Vector2.zero,new Vector2(.60f,1),21);
+        ladderLabel.raycastTarget=false;
+        ladderStock=CampaignHUD.Label(ladderRow.transform,"",new Vector2(.60f,0),Vector2.one,21);
+        ladderStock.alignment=TextAlignmentOptions.Right;
+        ladderStock.raycastTarget=false;
         for(int i=0;i<names.Length;i++){
-            float y=.423f-i*.047f;
-            CampaignHUD.Label(panel.transform,names[i],new Vector2(.045f,y),new Vector2(.64f,y+.039f),21);
-            statuses[i]=CampaignHUD.Label(panel.transform,"",new Vector2(.65f,y),new Vector2(.955f,y+.039f),21);statuses[i].alignment=TextAlignmentOptions.Right;
-            var track=CampaignHUD.Panel(panel.transform,names[i]+" progress",new Vector2(.045f,y-.005f),new Vector2(.955f,y-.001f));track.GetComponent<Image>().color=ImperialTheme.Surface;
+            float y=.386f-i*.043f;
+            var row=CampaignHUD.Panel(panel.transform,names[i]+" row",new Vector2(.045f,y),new Vector2(.955f,y+.039f));
+            row.GetComponent<Image>().color=Color.clear;
+            row.AddComponent<CampaignChoiceTooltip>().Hint=hints[i];
+            CampaignHUD.Label(row.transform,names[i],Vector2.zero,new Vector2(.73f,1),21).raycastTarget=false;
+            statuses[i]=CampaignHUD.Label(row.transform,"",new Vector2(.73f,0),Vector2.one,21);
+            statuses[i].alignment=TextAlignmentOptions.Right;
+            statuses[i].raycastTarget=false;
+            var track=CampaignHUD.Panel(panel.transform,names[i]+" progress",new Vector2(.045f,y-.005f),new Vector2(.955f,y-.001f));track.GetComponent<Image>().color=ImperialTheme.Surface;track.GetComponent<Image>().raycastTarget=false;
             var fill=CampaignHUD.Panel(track.transform,"Progress",Vector2.zero,Vector2.one);fills[i]=fill.GetComponent<Image>();fills[i].color=ImperialTheme.Gold;fills[i].raycastTarget=false;
         }
         proceed.transform.SetParent(panel.transform,false);var r=proceed.GetComponent<RectTransform>();r.anchorMin=new Vector2(.045f,.025f);r.anchorMax=new Vector2(.955f,.092f);r.offsetMin=r.offsetMax=Vector2.zero;
@@ -58,10 +80,13 @@ public sealed class OttomanActivityView
     public void Refresh(){
         day.text="Siege day "+VariableSingleton.SiegeDay;
         report.text=AI.Instance.LastReport;
+        bool engineeringKnown=DailyLifeEvents.I("iSpies")>=EspionageSystem.EngineeringAgents;
+        ladderStock.text=SiegeEngineering.Active?(engineeringKnown?$"{SiegeEngineering.Ladders:N0} in camp":"Stock unknown"):"Unknown";
         Canvas.ForceUpdateCanvases();var viewport=scroll.viewport.rect;
         report.rectTransform.sizeDelta=new Vector2(0,Mathf.Max(viewport.height,report.GetPreferredValues(report.text,viewport.width,99999).y+12));report.rectTransform.anchoredPosition=Vector2.zero;
         var values=Progress();for(int i=0;i<values.Length;i++){
             statuses[i].text=i>=1&&i<=3?(values[i]>0?"Ready":"Not built"):Mathf.RoundToInt(values[i]*100)+"%";
+            if(i==3 && SiegeEngineering.Active && engineeringKnown)statuses[i].text=$"{SiegeEngineering.Screens:N0} in camp";
             fills[i].rectTransform.anchorMax=new Vector2(values[i],1);
             statuses[i].color=values[i]>=1?ImperialTheme.Gold:ImperialTheme.Ivory;
         }
