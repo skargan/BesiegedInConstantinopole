@@ -22,7 +22,7 @@ public static class DecisionJournal
     static GameObject root;
     public static bool IsOpen=>root&&root.activeInHierarchy;
     static Transform statusParent;
-    public enum Tab {DailyNotes,Decisions,StrategicStatus,Diary}
+    public enum Tab {DailyNotes,Decisions,StrategicStatus}
     public static void Show(bool decisions=false)=>Show(decisions?Tab.Decisions:Tab.DailyNotes);
     public static void Show(Tab tab){
         JournalPageView.CloseReader();Close();root=new GameObject("Decision Journal",typeof(RectTransform),typeof(Canvas),typeof(CanvasScaler),typeof(GraphicRaycaster));
@@ -30,8 +30,14 @@ public static class DecisionJournal
         var scaler=root.GetComponent<CanvasScaler>();scaler.uiScaleMode=CanvasScaler.ScaleMode.ScaleWithScreenSize;scaler.referenceResolution=new Vector2(1600,900);
         var card=CampaignHUD.Panel(root.transform,"Journal page",new Vector2(.05f,.025f),new Vector2(.95f,.875f));ImperialTheme.Panel(card,false);
         CampaignHUD.Label(card.transform,"Decision Journal",new Vector2(.05f,.87f),new Vector2(.95f,.97f),38);
-        string[] titles={"Palace Administration","Emperor’s Decisions","Strategic Status","Emperor’s Diary"};
-        for(int i=0;i<titles.Length;i++){int index=i;var button=CampaignHUD.MakeButton(card.transform,titles[i],new Vector2(.05f+i*.228f,.77f),new Vector2(.267f+i*.228f,.86f),()=>Show((Tab)index));button.name="Journal tab "+titles[i];button.interactable=i!=(int)tab;}
+        string[] titles={"Palace Administration","Emperor’s Decisions","Strategic Status"};
+        for(int i=0;i<titles.Length;i++){
+            var targetTab=(Tab)i;
+            float left=.05f+i*.304f;
+            var button=CampaignHUD.MakeButton(card.transform,titles[i],new Vector2(left,.77f),new Vector2(left+.292f,.86f),()=>Show(targetTab));
+            button.name="Journal tab "+titles[i];
+            button.interactable=targetTab!=tab;
+        }
         Canvas.ForceUpdateCanvases();
         if(tab==Tab.StrategicStatus){
             var viewport=CampaignHUD.Panel(card.transform,"Journal entries",new Vector2(.05f,.15f),new Vector2(.95f,.74f));
