@@ -854,12 +854,12 @@ title: story24
 -> We have no choice. Order the archers to fire indiscriminately, killing both Turks and our enslaved people. #cost:severe_army_morale_loss #reward:Ottoman_losses__minimal_filling
     The order passes down the wall. It has to be given twice.<br>Turks and Romans fall together. The survivors flee, leaving little more than a bank of loose earth in the moat. When the order comes to cease fire, some of the archers are already sitting with their backs to the parapet, their faces in their hands.
     <<Change fTroopRep -0.15>>
-    <<RndChange iBazouks -800 -200>>
+    <<RndChange iBazouks -300 -100>>
     <<RndChange fMoat -0.10 -0.05>>
 -> Fire only at the Turkish guards. Spare the labourers. May God save their souls. #cost:moderate_filling #reward:Ottoman_losses__slight_army_morale_gain
     The guards fall in considerable numbers. A few prisoners break away and your men throw ropes down to them. Others keep carrying earth until the Turks sound the recall.<br>Part of the moat is filled. That evening the archers share their supper with the men they pulled up over the wall.
     <<Change fTroopRep 0.05>>
-    <<RndChange iBazouks -800 -200>>
+    <<RndChange iBazouks -700 -300>>
     <<RndChange fMoat -0.20 -0.10>>
 -> Open the gates for the labourers to escape. Ignore the Ottoman works. #cost:heavy_filling #reward:a_few_thousand_refugees__slight_army_morale_gain
     At first nobody moves. Then a man drops his basket and runs. In the confusion a few of the fugitives are shot before an Ottoman captain rides along the line, shouting at his men to stop.<br>You understand why as you watch the crowd pour through the gates. A few thousand more mouths to feed, and the same grain in your granaries.<br>Your soldiers cheer until they are hoarse. All the while the Ottoman work gangs tip cartload after cartload of earth into the moat.
@@ -905,7 +905,7 @@ title: story24
 -> Blessed be the martyrs in the fire. Let the holy flame take invader and captive alike. <<if GetBool("bTechGreekFire") and GetInt("iAmmunition") >= 10 and (GetInt("iFocus") == 3 or GetInt("iCommander") == 203)>> #locked:Requires_Greek_Fire,_10_ammunition_and_either_Faith_and_Unity_or_Gennadios_as_commander #cost:10_ammunition__heavy_vitality_loss #reward:moat_unharmed
     <<EventOutcomeArt story24Fire>>
     <<Change iAmmunition -10>>
-    <<RndChange iBazouks -800 -200>>
+    <<RndChange iBazouks -2000 -1000>>
     <<RndChange fHealth -0.15 -0.10>>
     Greek fire pours over the parapet. For an instant you see every face below turned up towards you. Then the flame spreads in a single bright sheet. Turkish guards and thousands of Roman labourers perish together.<br>Your hands shake so badly that a page must hold the cup to your lips.<br>For days the acrid smell lingers. The monks who consecrated the fire walk among the mourners, calling the dead by name. “They gave their lives for the City. The flame carried them to Heaven.” Little by little, the living take heart.<br>The moat lies clear. The walls stand.
 ===

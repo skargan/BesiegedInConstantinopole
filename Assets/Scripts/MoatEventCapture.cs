@@ -98,7 +98,11 @@ public sealed class MoatEventCapture : MonoBehaviour
                 float loss=moat-F("fMoat");
                 bool Range(float n,float low,float high)=>n>=low-.0001f&&n<=high+.0001f;
                 if(i==0)Check(Range(loss,.05f,.10f)&&Range(rep-F("fTroopRep"),.15f,.15f),"archers");
-                if(i==0||i==1||i==4||i==5)Check(Range(10000-CouncilActions.Int("iBazouks"),200,800),"guard losses");
+                int losses=10000-CouncilActions.Int("iBazouks");
+                if(i==0)Check(Range(losses,100,300),"indiscriminate fire losses");
+                if(i==1)Check(Range(losses,300,700),"guard losses");
+                if(i==2)Check(losses==0,"open gates spare the guards");
+                if(i==4||i==5)Check(Range(losses,1000,2000),"Greek Fire losses");
                 if(i==1)Check(Range(loss,.10f,.20f),"spare");
                 if(i==1||i==2)Check(Range(F("fTroopRep")-rep,.05f,.05f),"morale");
                 if(i==2)Check(Range(loss,.30f,.45f)&&Range(CouncilActions.Int("iPopulation"),101000,103000),"gates");
