@@ -1,0 +1,93 @@
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using TMPro;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.UI;
+
+public sealed class MoatEventCapture : MonoBehaviour
+{
+
+    string output;readonly List<string> checks=new List<string>();
+    VariableSingleton.CampaignSave baseline;
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+    static void Begin(){if(!Environment.GetCommandLineArgs().Contains("-moat-event-capture"))return;
+        string path=Path.GetFullPath(Path.Combine(Application.dataPath,"../Captures/MoatEvent"));Directory.CreateDirectory(path);
+        SaveGames.TestRoot=Path.Combine(path,"Saves");Directory.CreateDirectory(SaveGames.TestRoot);VariableSingleton.TestSavePath=Path.Combine(SaveGames.TestRoot,"checkpoint.json");
+        var go=new GameObject("Event presentation verification");DontDestroyOnLoad(go);go.AddComponent<MoatEventCapture>().output=path;
+    }
+    void Check(bool ok,string name){if(!ok)throw new Exception(name);checks.Add("PASS "+name);}
+    string State()=>JsonUtility.ToJson(VariableSingleton.Instance.CaptureState());
+    IEnumerator Start(){var stack=new Stack<IEnumerator>();stack.Push(Run());Exception failure=null;int width=Screen.width,height=Screen.height;var mode=Screen.fullScreenMode;
+        while(stack.Count>0){object next=null;bool moved=false;try{moved=stack.Peek().MoveNext();if(moved)next=stack.Peek().Current;}catch(Exception e){failure=e;}
+            if(failure!=null)break;if(!moved){stack.Pop();continue;}if(next is IEnumerator child)stack.Push(child);else yield return next;}
+        Screen.SetResolution(width,height,mode);yield return new WaitForSecondsRealtime(.25f);
+        File.WriteAllLines(Path.Combine(output,"details.txt"),checks);string result=failure==null?"MOAT_CHECKS "+checks.Count+" passed":"FAILED "+failure;
+        File.WriteAllText(Path.Combine(output,"checks.txt"),result);Debug.Log(result);Application.Quit(failure==null?0:1);
+    }
+    void Fixture(bool war){var data=JsonUtility.FromJson<VariableSingleton.CampaignSave>(JsonUtility.ToJson(baseline));data.turn=war?VariableSingleton.EffectiveSiegeTurn+1:0;VariableSingleton.Instance.RestoreValidated(data);
+        VariableSingleton.SetInt("iMoney",999999);VariableSingleton.SetInt("iPopulation",999999);VariableSingleton.SetInt("iMaterials",999999);VariableSingleton.SetInt("iProvisions",999999);}
+    IEnumerator Run()
+    {
+        AudioListener.volume=0;
+        Application.runInBackground=true;
+        yield return null;
+        yield return null;
+        Check(SaveGames.Automated,"isolated saves");
+        SaveMenu.StartCampaign(false);
+        yield return new WaitForSecondsRealtime(.9f);
+        baseline=VariableSingleton.Instance.CaptureState();
+        string[] labels={"We have no choice","Fire only","Open the gates","An emperor","Blessed be"};
+        foreach(int width in new[]{1280,1600})
+        {
+            Screen.SetResolution(width,width*9/16,false);
+            for(int i=0;i<6;i++)
+            {
+                UnityEngine.SceneManagement.SceneManager.LoadScene("Continue Game");
+                yield return new WaitForSecondsRealtime(.65f);
+                CampaignHUD.Instance.DismissReport();
+                Fixture(true);
+                VariableSingleton.SetInt("iPopulation",100000);
+                VariableSingleton.SetInt("iFocus",i==2||i==5?1:3);
+                VariableSingleton.SetInt("iCommander",i==5?ChurchCourt.Gennadios:0);
+                VariableSingleton.ChangeBool("bTechGreekFire",i!=0);
+                VariableSingleton.SetInt("iAmmunition",i==1?9:10);
+                VariableSingleton.SetInt("iBazouks",10000);
+                FindObjectOfType<ManagerUI>(true).gameObject.SetActive(false);
+                var view=FindObjectOfType<EventUI>(true);
+                view.SetStartNode("story24");
+                view.gameObject.SetActive(true);
+                yield return new WaitForSecondsRealtime(.6f);
+                var choices=FindObjectsOfType<Yarn.Unity.OptionButton>();
+                Check(choices.Length==5,"five choices "+i);
+                Yarn.Unity.OptionButton Find(int j)=>choices.First(o=>o.Option.Line.Text.Text.Contains(labels[j]));
+                Check(Find(4).IsInteractable()==(i>=3),"fire availability "+i);
+                if(i==0||i==4)EventPresentationCapture.CaptureCanvas(Path.Combine(output,width+"-choices"+i+".png"));
+                float F(string key)=>VariableSingleton.GetFloatVariable(key);
+                float moat=F("fMoat"),hp=F("fHealth"),rep=F("fTroopRep");
+                Find(Math.Min(4,i)).InvokeOptionSelected();
+                yield return new WaitForSecondsRealtime(.6f);
+                Check(CampaignHUD.Instance.HasModal,"report "+i);
+                float loss=moat-F("fMoat");
+                bool Range(float n,float low,float high)=>n>=low-.0001f&&n<=high+.0001f;
+                if(i==0)Check(Range(loss,.05f,.10f)&&Range(rep-F("fTroopRep"),.15f,.15f),"archers");
+                if(i==1||i>=4)Check(Range(10000-CouncilActions.Int("iBazouks"),200,800),"guard losses");
+                if(i==1)Check(Range(loss,.10f,.20f),"spare");
+                if(i==1||i==2)Check(Range(F("fTroopRep")-rep,.05f,.05f),"morale");
+                if(i==2)Check(Range(loss,.30f,.45f)&&Range(CouncilActions.Int("iPopulation"),101000,103000),"gates");
+                if(i==3)Check(loss==0||Range(loss,.30f,.30f),"sortie");
+                if(i>=4)
+                {
+                    EventPresentationCapture.CaptureCanvas(Path.Combine(output,width+"-fire.png"));
+                    Check(loss==0&&F("fTroopRep")==rep&&Range(hp-F("fHealth"),.10f,.15f)&&CouncilActions.Int("iAmmunition")==0,"fire effects");
+                    Check(GameObject.Find("Event artwork")!=null,"fire art");
+                }
+            }
+        }
+    }
+}
+#endif

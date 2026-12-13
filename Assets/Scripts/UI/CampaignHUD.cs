@@ -271,8 +271,23 @@ public partial class CampaignHUD : MonoBehaviour
 
         string story=(string.IsNullOrEmpty(outcome.order)?"":"<i>"+outcome.order+"</i>\n\n")+outcome.narrative;
         bool hasChanges=!string.IsNullOrWhiteSpace(outcome.changes);
-        EventReportPanel("Account of the decision",story,new Vector2(.075f,.20f),new Vector2(hasChanges?.585f:.925f,.795f),false);
-        if(hasChanges)EventReportPanel("What changed",outcome.changes,new Vector2(.595f,.20f),new Vector2(.925f,.795f),true);
+        if(!string.IsNullOrEmpty(outcome.artwork))
+        {
+            EventCardArt.Refresh(modal.transform,outcome.artwork,story);
+            var art=modal.transform.Find("Event artwork") as RectTransform;
+            if(art!=null)
+            {
+                art.anchorMin=new Vector2(.03f,.20f);
+                art.anchorMax=new Vector2(.515f,.85f);
+            }
+            EventReportPanel("Account of the decision",outcome.narrative,new Vector2(.53f,hasChanges?.48f:.20f),new Vector2(.97f,.85f),false);
+            if(hasChanges)EventReportPanel("What changed",outcome.changes,new Vector2(.53f,.18f),new Vector2(.97f,.47f),true);
+        }
+        else
+        {
+            EventReportPanel("Account of the decision",story,new Vector2(.075f,.20f),new Vector2(hasChanges?.585f:.925f,.795f),false);
+            if(hasChanges)EventReportPanel("What changed",outcome.changes,new Vector2(.595f,.20f),new Vector2(.925f,.795f),true);
+        }
         MakeButton(modal.transform,"Continue",new Vector2(.34f,.07f),new Vector2(.66f,.16f),next);
     }
 

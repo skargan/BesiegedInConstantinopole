@@ -2,6 +2,20 @@
   "schemaVersion": 1,
   "entries": [
     {
+      "node": "story24",
+      "path": "EventArt/Covers/story24",
+      "source": "OpenAI image generation, 13 December 2026, 0bb6adf5-400c-44c0-9ef7-51e5e8fa6b6d",
+      "fit": "contain",
+      "focusY": 0.5
+    },
+    {
+      "node": "story24Fire",
+      "path": "EventArt/Covers/story24Fire",
+      "source": "OpenAI image generation, 13 December 2026, c92d5a55-6cad-443a-81d9-5cd2c8f6d668",
+      "fit": "contain",
+      "focusY": 0.5
+    },
+    {
       "node": "story2",
       "path": "EventArt/Covers/story2",
       "source": "OpenAI image generation, 3 December 2026. Constantinople in 1452: masons guide a limestone block into a scaffolded Theodosian tower while an artisan spreads mortar.",

@@ -12,7 +12,7 @@ public static class EventDecisionHistory
     [Serializable] public class Stage {public string narrative;public List<Choice> choices=new List<Choice>();}
     [Serializable] public class Outcome
     {
-        public string order,narrative,changes,verdict;
+        public string order,narrative,changes,verdict,artwork;
     }
     [Serializable] public class Record {public int format=1;public string node,title,parent,ending;public Outcome outcome;public List<Stage> stages=new List<Stage>();}
     public sealed class Recorder

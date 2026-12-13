@@ -850,34 +850,41 @@ title: story23
 ===
 title: story24
 ---
-<b>The Ottomans Use Prisoners to Fill the Moat</b> <br> The moat protecting the Theodosian Walls is a serious issue for the Ottoman war machine and they have to deal with it before they can hope to breach the walls themselves. <br>Unfortunately, the Ottomans have managed to capture enough prisoners, primarily refugees from the countryside, some slaves and soldiers captured in the skirmishes to form a labour detachment a few thousand strong, which they are sending now towards the walls. <br> The Ottoman state is run with a whip and brutal discipline – even their elite Janissaries are slave-soldiers, so there is no mercy to be expected. Their plan is clear. The Turks are herding the prisoners towards the moat and will force them to fill it with earth or their own bodies, both options acceptable. <br> You hear your soldiers murmuring atop the walls – the archers anxiously play with arrows in their quivers, waiting for your orders. It is one thing to shoot at the invaders, but entirely another to shoot at your own countrymen, taken prisoner and forced to labour on the enemy’s behalf. Your siege commander turns to you. <br> “Emperor, we cannot let the moat be filled. God forgive us, but we need to order our archers to fire on the enslaved labourers. Otherwise we shall all soon be slaves. What are your orders?”
--> Order archers to fire on our enslaved people. #cost:15_army_morale_points
-    Your command echoes across the walls, and reluctantly, your archers draw their bows. The first volleys rain down upon the enslaved prisoners, a brutal decision made in the face of strategic necessity. The moat is protected, but the atmosphere atop the walls turns dark. The morale of your troops falls, but you try to convince yourself that this sacrifice was necessary.
-    <<Change fTroopRep -0.15>> 
--> We don’t need the moat. Fire only at the Turkish guards, but spare the labourers. #cost:50_moat_integrity_points #reward:5_army_morale_points
-    You prioritise preserving the moral integrity of your defenders. The order is given to focus solely on the Ottoman forces, sparing the enslaved labourers. While the moat remains a formidable obstacle, your archers concentrate their fire on the advancing Turks. The labourers fill up the moat, but some of them use the opportunity to run over to the walls, your soldiers throw them down ropes and help them get over the walls.
+<b>The Prisoners at the Moat</b><br>“That is my brother.”<br>One of your archers is pointing to a man in a torn blue coat. As you watch, a Turkish guard strikes him across the shoulders. He picks up his basket and empties it into the moat.<br>Behind him come thousands more. Some were taken in the villages outside the City, others in the fighting. The first men are already on their way back for a second load of earth.<br>“My Emperor,” your commander says quietly, “if we let them go on, the Turks will walk dry-shod to the walls.”<br>The archer beside you is still watching the man in blue.
+-> We have no choice. Order the archers to fire on our enslaved people. #cost:severe_army_morale_loss #reward:little_of_the_moat_filled
+    The order passes down the wall. It has to be given twice.<br>Within minutes the surviving prisoners have fled, leaving little more than a bank of loose earth in the moat. The archer beside you lays his bow against the parapet and sits down. No one asks him to stand.
+    <<Change fTroopRep -0.15>>
+    <<RndChange fMoat -0.10 -0.05>>
+-> Fire only at the Turkish guards. Spare the labourers. May God save their souls. #cost:part_of_the_moat_filled #reward:Ottoman_losses__slight_army_morale_gain
+    The guards fall in considerable numbers. A few prisoners break away and your men throw ropes down to them. Others keep carrying earth until the Turks sound the recall.<br>Part of the moat is filled. That evening the archers share their supper with the men they pulled up over the wall.
     <<Change fTroopRep 0.05>>
-    <<RndChange iBazouks -200 -800>>
-    <<Change fMoat -0.5>>
--> Open the gates #cost:30_moat_integrity_points #reward:1,000–3,000_residents__5_army_morale_points
-    The gates open under covering fire. Prisoners run towards the City while Ottoman archers shoot into the fleeing crowd. You bring survivors inside, but enemy labourers fill another stretch of the moat. Moat integrity -30 points.
+    <<RndChange iBazouks -800 -200>>
+    <<RndChange fMoat -0.20 -0.10>>
+-> Open the gates for the labourers to escape. Ignore the Ottoman works. #cost:heavy_moat_filling #reward:a_few_thousand_refugees__slight_army_morale_gain
+    At first nobody moves. Then a man drops his basket and runs. In the confusion a few of the fugitives are shot before an Ottoman captain rides along the line, shouting at his men to stop.<br>You understand why as you watch the crowd pour through the gates. A few thousand more mouths to feed, and the same grain in your granaries.<br>Your soldiers cheer until they are hoarse. All the while the Ottoman work gangs tip cartload after cartload of earth into the moat.
     <<Change fTroopRep 0.05>>
     <<RndChange iPopulation 1000 3000>>
-    <<Change fMoat -0.3>>
--> Emperor cannot abandon his people. Sally out!
+    <<RndChange fMoat -0.45 -0.30>>
+-> An emperor cannot abandon his people. Sally out! #cost:riders_and_Emperor_at_risk
     <<set $chance = dice(100)>>
     <<if $chance <= 50>>
-    The cavalry drives the guards away from the prisoners. The captives scatter towards the gates, and the Ottoman labourers abandon their work at the moat.
+    Your cavalry drives the guards away. The prisoners scatter across the fields, and the Ottoman work gangs abandon their carts. At the gate your captain counts his riders twice, then grins. Every man is back.
     <<elseif $chance <= 80>>
-    The cavalry drives the guards away from the prisoners. The captives scatter towards the gates, and the Ottoman labourers abandon their work at the moat.
-    <<RndChange iCavalry -30 -90>>
+    The prisoners scatter as your riders break through the guards. By the time you regain the gate, dozens of saddles are empty. Across the moat the Turks have kept their carts moving. A long stretch lies buried under fresh earth.
+    <<RndChange iCavalry -90 -30>>
     <<Change fMoat -0.3>>
     <<else>>
-    The cavalry drives the guards away from the prisoners. The captives scatter towards the gates, and the Ottoman labourers abandon their work at the moat.
-    <<RndChange iCavalry -30 -90>>
-    <<RndChange fHealth -0.1 -0.5>>
+    Your horse comes down hard. Two of your men drag you back through the gate, barely conscious. Many of the riders who followed you out are missing. By dusk the Turks have filled a long stretch of the moat.
+    <<RndChange iCavalry -90 -30>>
+    <<RndChange fHealth -0.5 -0.1>>
     <<Change fMoat -0.3>>
     <<endif>>
+-> Blessed be the martyrs in the fire. Let the holy flame take invader and captive alike. <<if GetBool("bTechGreekFire") and GetInt("iAmmunition") >= 10 and (GetInt("iFocus") == 3 or GetInt("iCommander") == 203)>> #locked:Requires_Greek_Fire,_10_ammunition_and_either_Faith_and_Unity_or_Gennadios_as_commander #cost:10_ammunition__heavy_vitality_loss #reward:moat_unharmed
+    <<EventOutcomeArt story24Fire>>
+    <<Change iAmmunition -10>>
+    <<RndChange iBazouks -800 -200>>
+    <<RndChange fHealth -0.15 -0.10>>
+    Greek fire pours over the parapet. For an instant you see every face below turned up towards you. Then the flame spreads in a single bright sheet. Turkish guards and thousands of Roman labourers perish together.<br>Your hands shake so badly that a page must hold the cup to your lips.<br>For days the acrid smell lingers. The monks who consecrated the fire walk among the mourners, calling the dead by name. “They gave their lives for the City. The flame carried them to Heaven.” Little by little, the living take heart.<br>The moat lies clear. The walls stand.
 ===
 
 

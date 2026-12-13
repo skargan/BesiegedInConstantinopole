@@ -327,7 +327,8 @@ public class CampaignSmokeProbe : MonoBehaviour
         Check(CampaignHUD.Instance.HasModal,"Envoy intelligence choice produces an outcome");
         yield return EventChoice("story24","Open the gates");
         Check(CouncilActions.Int("iPopulation")>=101000 && CouncilActions.Int("iPopulation")<=103000,"Opening gates saves 1000 to 3000 people");
-        Check(Mathf.Abs(VariableSingleton.GetFloatVariable("fMoat")-.7f)<.001f,"Opening gates costs 30 moat points");
+        var gateMoat=VariableSingleton.GetFloatVariable("fMoat");
+        Check(gateMoat>=.54999f && gateMoat<=.70001f,"Opening gates costs 30 to 45 moat points");
 
         VariableSingleton.ContinueRequested=false;SceneManager.LoadScene("Continue Game");yield return Frames(10);
         string technologyReport;

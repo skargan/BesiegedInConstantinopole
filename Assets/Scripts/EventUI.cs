@@ -14,7 +14,7 @@ public class EventUI : UIWindowFam
     private string title="Council decision";
     private string decision="";
     private string narrative="";
-    private string verdict;
+    private string verdict, outcomeArt;
     private bool chose;
     private bool resumed;
     private EventDecisionHistory.Recorder history;
@@ -29,7 +29,7 @@ public class EventUI : UIWindowFam
     {
         resumed=false;Node=node;UpdateEventMusic(node);
         history=new EventDecisionHistory.Recorder(node,pendingHistoryParent);pendingHistoryParent=null;historyId=null;
-        before=VariableSingleton.Instance.CaptureState();completed=false;title="Council decision";decision="";narrative="";verdict=null;chose=false;
+        before=VariableSingleton.Instance.CaptureState();completed=false;title="Council decision";decision="";narrative="";verdict=null;outcomeArt=null;chose=false;
     }
     public void ObserveLine(string text)
     {
@@ -39,6 +39,12 @@ public class EventUI : UIWindowFam
         if(match.Success) title=match.Groups[1].Value;
     }
     public void RecordChoice(string text,string order=null) { history?.Choose(text);decision=order??EventDecisionHistory.Plain(text); narrative="";chose=true; }
+    [YarnCommand("EventOutcomeArt")]
+    public static void SetOutcomeArt(string key)
+    {
+        var view=FindObjectOfType<EventUI>();
+        if(view!=null && !view.completed)view.outcomeArt=key;
+    }
     [YarnCommand("EventVerdict")]
     public static void SetVerdict(string result)
     {
@@ -55,7 +61,7 @@ public class EventUI : UIWindowFam
         var after=VariableSingleton.Instance.CaptureState();
         string changes=EventOutcome.Describe(before,after);
         var outcome=new EventDecisionHistory.Outcome {
-            order=decision,narrative=narrative,verdict=verdict,
+            order=decision,narrative=narrative,verdict=verdict,artwork=outcomeArt,
             changes=EventOutcome.Describe(before,after,true)
         };
         historyId=history?.Finish(title,changes,outcome);
