@@ -20,9 +20,13 @@ public partial class CouncilUI
         title.color=ImperialTheme.Gold;
         if(index==2){
             MedicalText(desk.transform,
-                "Three nobles are vying for your attention. You can honour one in public and favour another in private. Weigh who will be most pleased by your words, and who will be most offended if you pass them over.",
-                new Vector2(.04f,.75f),new Vector2(.96f,.885f),22);
-            MedicalText(desk.transform,session.briefing,new Vector2(.04f,.595f),new Vector2(.96f,.75f),23);
+                "Three nobles are vying for your attention. You can honour one in public and favour another in private. Weigh your words carefully. What pleases one man may offend another.",
+                new Vector2(.04f,.775f),new Vector2(.96f,.885f),22);
+            for(int i=0;i<3;i++){
+                float top=.77f-i*.071f;
+                MedicalText(desk.transform,session.names[i],new Vector2(.04f,top-.07f),new Vector2(.265f,top),21).color=ImperialTheme.Gold;
+                MedicalText(desk.transform,"“"+session.requests[i]+"”",new Vector2(.27f,top-.07f),new Vector2(.96f,top),21);
+            }
         }else{
             MedicalText(desk.transform,session.briefing,new Vector2(.04f,.67f),new Vector2(.96f,.88f),24);
             MedicalText(desk.transform,ImperialAudiences.Directions[index],new Vector2(.04f,.60f),new Vector2(.96f,.67f),22);
@@ -57,8 +61,8 @@ public partial class CouncilUI
                 caption.color=selected?new Color(1f,.86f,.57f):ImperialTheme.Ivory;});
         }
         if(index==2){
-            MedicalText(desk.transform,"Honour in public",new Vector2(.05f,.515f),new Vector2(.47f,.595f),22);
-            MedicalText(desk.transform,"Favour in private",new Vector2(.53f,.515f),new Vector2(.95f,.595f),22);
+            MedicalText(desk.transform,"Honour in public",new Vector2(.05f,.515f),new Vector2(.47f,.557f),22);
+            MedicalText(desk.transform,"Favour in private",new Vector2(.53f,.515f),new Vector2(.95f,.557f),22);
             for(int i=0;i<3;i++){int recipient=i;float top=.51f-i*.094f;
                 Choice(session.Option(i),.04f,.49f,top,.085f,()=>first=recipient,()=>first==recipient,()=>second!=recipient);
                 Choice(session.Option(i),.51f,.96f,top,.085f,()=>second=recipient,()=>second==recipient,()=>first!=recipient);}

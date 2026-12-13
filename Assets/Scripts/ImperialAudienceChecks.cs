@@ -19,15 +19,20 @@ public static class ImperialAudienceChecks
         var state=VariableSingleton.Instance;var original=state.CaptureState();
         try {
             var configs=ImperialAudiences.Rules;
-            var sizes=new[]{6,7,8,8,6};
+            var sizes=new[]{6,7,3,8,6};
             for(int g=0;g<5;g++){
                 var s=ImperialAudiences.Open(g);
-                check(s.pool.Length==sizes[g] && s.pool.All(f=>f.lines.Distinct().Count()==3),"authored families and clues "+g);
+                check(s.pool.Length==sizes[g] && s.pool.All(f=>f.lines.Distinct().Count()==(g==2?10:3)),"authored families and clues "+g);
                 if(g==2){
-                    for(int i=0;i<8;i++)for(int j=i+1;j<8;j++)for(int k=j+1;k<8;k++){
-                        s.delegates=new[]{i,j,k};var scores=Choices(s);
-                        if(scores.Max(p=>p.score)==5)check(scores.Min(p=>p.score)<5,"patronage has inferior alternative");
+                    var seen=new HashSet<string>();
+                    for(int serial=0;serial<10;serial++){
+                        VariableSingleton.SetInt("iAudience2Count",serial);
+                        var audience=ImperialAudiences.Open(2);
+                        check(audience.names.Distinct().Count()==3,"distinct names");
+                        check(audience.requests.All(seen.Add),"fresh dialogue for each role");
+                        check(Choices(audience).Select(p=>p.score).OrderBy(x=>x).SequenceEqual(new[]{0,1,1,3,3,5}),"all six patronage scores");
                     }
+                    VariableSingleton.SetInt("iAudience2Count",s.serial);
                 }else for(int i=0;i<s.pool.Length;i++){
                     s.family=i;var picks=Choices(s);
                     check(picks.Max(p=>p.score)==5 && picks.Min(p=>p.score)<5,"reachable maximum and inferior choice "+g+"/"+i);

@@ -16,7 +16,9 @@ public class RestUI : UIWindowFam
     {
         string message=ActionResults.Instance.GetActionText()??"";
         bool moat=message.StartsWith(MoatRecovery.CompletionTitle+"\n",System.StringComparison.Ordinal);
-        string heading=moat?MoatRecovery.CompletionTitle:"Order carried out";
+        var rows=message.Split(new[]{"\n\n"},System.StringSplitOptions.None);
+        bool patronage=rows.Length==5 && rows[0]==ImperialAudiences.PatronageTitle;
+        string heading=patronage?rows[0]:moat?MoatRecovery.CompletionTitle:"Order carried out";
         SaveGames.Checkpoint("action",null,heading,message);
         if(moat)message=message.Substring(heading.Length+1);
         // Hide the legacy illustration, report and unbound 100% placeholder.
@@ -30,6 +32,27 @@ public class RestUI : UIWindowFam
         resultPanel=CampaignHUD.Panel(transform,"Completed order",Vector2.zero,Vector2.one);
         ImperialTheme.Panel(resultPanel);
         var title=CampaignHUD.Label(resultPanel.transform,heading,new Vector2(.08f,.80f),new Vector2(.92f,.94f),34);title.alignment=TextAlignmentOptions.Center;
+        if(patronage){
+            for(int i=0;i<3;i++){
+                float top=.80f-i*.16f;
+                var row=CampaignHUD.Panel(resultPanel.transform,"Noble response",new Vector2(.06f,top-.15f),new Vector2(.94f,top));
+                ImperialTheme.Panel(row,false);
+                var label=CampaignHUD.Label(row.transform,rows[i+1],new Vector2(.025f,.03f),new Vector2(.975f,.97f),23);
+                label.alignment=TextAlignmentOptions.MidlineLeft;
+                label.enableAutoSizing=true;label.fontSizeMin=17;label.fontSizeMax=23;
+            }
+            var total=CampaignHUD.Label(resultPanel.transform,rows[4],new Vector2(.04f,.205f),new Vector2(.96f,.32f),29);
+            total.alignment=TextAlignmentOptions.Center;
+            total.color=ImperialTheme.Gold;
+        }else{
+            DrawOrderReport(message,moat);
+        }
+        var button=CampaignHUD.MakeButton(resultPanel.transform,"Hear the next petition",new Vector2(.30f,.07f),new Vector2(.70f,.18f),ContinueToEvent);button.name="ButtonToContinue";
+    }
+
+
+    void DrawOrderReport(string message,bool moat)
+    {
         var viewport=CampaignHUD.Panel(resultPanel.transform,"Order report",new Vector2(.07f,.24f),new Vector2(.91f,.77f));
         viewport.GetComponent<UnityEngine.UI.Image>().color=ImperialTheme.Surface;
         viewport.AddComponent<UnityEngine.UI.RectMask2D>();
@@ -40,9 +63,7 @@ public class RestUI : UIWindowFam
         var rect=report.rectTransform;rect.anchorMin=new Vector2(0,1);rect.anchorMax=Vector2.one;rect.pivot=new Vector2(.5f,1);
         Canvas.ForceUpdateCanvases();rect.sizeDelta=new Vector2(0,Mathf.Max(viewport.GetComponent<RectTransform>().rect.height,report.GetPreferredValues(report.text,viewport.GetComponent<RectTransform>().rect.width-48,9999).y+50));rect.anchoredPosition=Vector2.zero;
         CampaignHUD.AddScrollbar(scroll,resultPanel.transform,new Vector2(.92f,.24f),new Vector2(.94f,.77f));
-        var button=CampaignHUD.MakeButton(resultPanel.transform,"Hear the next petition",new Vector2(.30f,.07f),new Vector2(.70f,.18f),ContinueToEvent);button.name="ButtonToContinue";
     }
-
 
     public void ContinueToEvent()
     {

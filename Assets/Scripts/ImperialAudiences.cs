@@ -38,10 +38,11 @@ public static class ImperialAudiences
     public sealed class Session {
         public int group, family, serial, seed, variant;
         public int[] delegates, order;
+        public string[] names, requests;
         public Family[] pool;
         public string briefing;
         public string Option(int i) {
-            if(group==2)return "Representative "+(i+1);
+            if(group==2)return names[i];
             if(group==1){var theme=Rules.themes[i];return "“"+theme.lines[(variant+i)%theme.lines.Length]+"”";}
             string[] phrases=group==0?words[variant%words.Length]:group==3?clergyWords[variant%clergyWords.Length]:merchantWords[variant%merchantWords.Length];
             return phrases[i];
@@ -81,7 +82,7 @@ public static class ImperialAudiences
         switch(g){
         case 0:return new[]{hardship?3:shortage?2:0,wounded?2:0,repelled?2:0,training?2:0,Support(0)<r.lowSupport?2:1,1};
         case 1:return new[]{hardship?3:shortage?2:0,imminent?2:0,repelled?2:0,publicLow?2:0,siege?1:0,clergyLow?2:1,1};
-        case 2:return new[]{1,repelled?2:1,Support(2)<r.lowSupport?2:1,publicLow||DailyLifeEvents.I("iMoney")<r.poorTreasury?2:1,1,1,repelled?2:1,1};
+        case 2:return Array.Empty<int>();
         case 3:return new[]{policy&&clergyLow?3:1,policy?2:1,hardship?3:wounded?2:0,policy?2:1,clergyLow?2:0,1,policy&&clergyLow?3:1,policy?2:1};
         default:return new[]{interrupted?3:1,interrupted?3:1,Support(4)<r.lowSupport?2:1,Support(4)<r.lowSupport?2:1,Support(4)>=r.highThreshold?2:1,1};
         }
@@ -99,31 +100,70 @@ public static class ImperialAudiences
         int seed=Hash(SaveGames.CampaignId+"/"+g+"/"+serial+"/"+string.Join(",",priorities));
         var rng=new System.Random(seed);
         var s=new Session {group=g,pool=pool,serial=serial,seed=seed};
-        var candidates=new List<int>();
         if(g==2){
-            int best=-1;
-            for(int i=0;i<pool.Length;i++)for(int j=i+1;j<pool.Length;j++)for(int k=j+1;k<pool.Length;k++){
-                int[] trio={i,j,k};
-                if(!trio.Any(a=>trio.Any(b=>a!=b && pool[a].weights[0]==2 && pool[b].weights[1]==2)))continue;
-                int priority=trio.Sum(a=>priorities[a]);
-                if(priority>best){candidates.Clear();best=priority;}
-                if(priority==best)candidates.Add(i*100+j*10+k);
-            }
-        }else for(int i=0;i<pool.Length;i++){if(priorities[i]==priorities.Max())candidates.Add(i);}
+            PreparePatronage(s,rng);
+            return s;
+        }
+        var candidates=new List<int>();
+        for(int i=0;i<pool.Length;i++)if(priorities[i]==priorities.Max())candidates.Add(i);
         var fresh=candidates.Where(id=>id!=last&&id!=older).ToList();
         var shortlist=fresh.Count>0?fresh:candidates;
         s.family=shortlist[rng.Next(shortlist.Count)];
         s.variant=(int)((uint)(Hash(SaveGames.CampaignId+"/"+g+"/"+s.family)+serial)%3);
-        if(g==2){
-            int[] trio={s.family/100,s.family/10%10,s.family%10};
-            s.delegates=Shuffle(3,rng).Select(i=>trio[i]).ToArray();
-            s.briefing=string.Join("\n",s.delegates.Select((id,pos)=>(pos+1)+". “"+pool[id].lines[(id+s.variant)%3]+"”"));
-        }else{
-            var f=pool[s.family];string line=f.lines[s.variant];
-            s.briefing=g==3?"“"+line.Replace(" / ","”\n“")+"”":g==4?"“"+line+"”":f.context+" "+line;
-        }
-        s.order=Shuffle(g==1?5:g==2||g==4?3:4,rng);
+        var f=pool[s.family];string line=f.lines[s.variant];
+        s.briefing=g==3?"“"+line.Replace(" / ","”\n“")+"”":g==4?"“"+line+"”":f.context+" "+line;
+        s.order=Shuffle(g==1?5:g==4?3:4,rng);
         return s;
+    }
+    static readonly string[] NobleNames={
+        "Alexios Philanthropenos","Demetrios Laskaris","Manuel Tarchaneiotes",
+        "Andronikos Raoul","Nikolaos Argyros","Ioannes Kabasilas",
+        "Theodoros Metochites","Konstantinos Melissenos","Michael Chortatzes",
+        "Georgios Goudeles","Isaakios Asanes","Leon Doukas"
+    };
+    static void PreparePatronage(Session s,System.Random rng){
+        s.delegates=Shuffle(3,rng);
+        s.order=new[]{0,1,2};
+        s.names=Shuffle(NobleNames.Length,rng).Take(3).Select(i=>NobleNames[i]).ToArray();
+        s.requests=new string[3];
+        for(int i=0;i<3;i++){
+            int type=s.delegates[i];
+            var lines=s.pool[type].lines;
+            // Each role has a separate ten-audience deck reconstructed from the saved count.
+            int cycle=s.serial/lines.Length;
+            int seed=Hash(SaveGames.CampaignId+"/patronage/"+type+"/"+cycle);
+            var deck=Shuffle(lines.Length,new System.Random(seed));
+            s.requests[i]=lines[deck[s.serial%lines.Length]];
+        }
+        s.briefing=string.Join("\n",s.names.Select((name,i)=>name+"  “"+s.requests[i]+"”"));
+    }
+
+    public const string PatronageTitle="Imperial patronage";
+    static string PatronageReport(Session s,int publicIndex,int privateIndex,float before,float after){
+        var rows=new List<string>{PatronageTitle};
+        for(int i=0;i<3;i++){
+            var noble=s.pool[s.delegates[i]];
+            int gesture=i==publicIndex?0:i==privateIndex?1:-1;
+            string response;
+            if(gesture<0){
+                response=noble.weights[0]==1?"You passed him over. He takes it in his stride."
+                    :"You passed him over. He leaves disappointed.";
+            }else if(noble.weights[gesture]==0){
+                response=gesture==0?"You praised him in public. He stiffens as the hall turns to look."
+                    :"You thanked him in private. He takes the lack of public praise as a slight.";
+            }else if(noble.weights[gesture]==1){
+                response=gesture==0?"You praised him in public. He bows, satisfied."
+                    :"You received him in private. He leaves quite content.";
+            }else{
+                response=gesture==0?"You praised him in public. He beams as the court applauds."
+                    :"You received him in private. He speaks freely once the doors close.";
+            }
+            string colour=gesture<0?"#D6C7AB":noble.weights[gesture]==0?"#E79B92":"#91E2AD";
+            rows.Add("<b>"+s.names[i]+"</b>  ·  "+noble.context+"\n<color="+colour+">"+response+"</color>");
+        }
+        float net=(float)Math.Round(after-before,3);
+        rows.Add("Noble support   "+before.ToString("0.##")+"% → "+after.ToString("0.##")+"%    ("+net.ToString("+0.##;-0.##;0")+")");
+        return string.Join("\n\n",rows);
     }
     public static bool Valid(Session s,int a,int b) {
         if(a<0 || a>=s.order.Length)return false;
@@ -153,15 +193,18 @@ public static class ImperialAudiences
         Write(s.group,"Older",Read(s.group,"Last"));Write(s.group,"Last",s.family+1);
         Write(s.group,"Count",s.serial+1);Write(s.group,"Due",Today+Rules.cooldown);
         string explanation;
-        if(s.group==2)explanation="Public distinction went to representative "+(a+1)+" and private favour to representative "+(b+1)+". "+(score==5?"Both received the kind of recognition they sought.":score>=2?"At least one gesture found a receptive ear.":"Neither representative welcomed the gesture offered.");
-        else if(s.group==4){bool right=a==s.pool[s.family].weights[0];explanation=(right?"Your assurance addressed the delegation’s chief concern.":"The delegation had hoped to hear about "+choices[4][s.pool[s.family].weights[0]].ToLowerInvariant()+".")+" "+(score>=4?"The gift met its expectations.":"The gift fell short of its expectations.");}
+        if(s.group==2){
+            result=PatronageReport(s,a,b,before,Support(s.group));
+            return true;
+        }
+        if(s.group==4){bool right=a==s.pool[s.family].weights[0];explanation=(right?"Your assurance addressed the delegation’s chief concern.":"The delegation had hoped to hear about "+choices[4][s.pool[s.family].weights[0]].ToLowerInvariant()+".")+" "+(score>=4?"The gift met its expectations.":"The gift fell short of its expectations.");}
         else {
             var f=s.pool[s.family];int best=Array.IndexOf(f.weights,f.weights.Max());
             string priority=s.group==1?Rules.themes[best].name:choices[s.group][best];
             explanation=(s.group==1?"“"+Rules.themes[a].lines[(a+s.variant)%3]+" "+Rules.themes[b].lines[(b+s.variant)%3]+"”\n\n":"")+
                 "The concern that mattered most was "+priority.ToLowerInvariant()+". "+reactions[score<=1?0:score<=3?1:2][s.variant];
         }
-        if(s.group==2 || s.group==4)explanation+=" "+reactions[score<=1?0:score<=3?1:2][s.variant];
+        if(s.group==4)explanation+=" "+reactions[score<=1?0:score<=3?1:2][s.variant];
         result=Titles[s.group]+" · "+(score>=4?"Excellent audience":score>=2?"Measured approval":"Little response")+"\n"+
             Metric(s.group)+"  "+before.ToString("0")+"% → "+Support(s.group).ToString("0")+"%"+(cost>0?" · "+cost+" gold spent":"")+
             "\n\n"+explanation+"\n\nNext audience in "+Rules.cooldown+" days.";

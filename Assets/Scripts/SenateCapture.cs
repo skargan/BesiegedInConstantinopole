@@ -82,6 +82,9 @@ public sealed class SenateCapture:MonoBehaviour
         GameObject.Find("Confirm society action").GetComponent<Button>().onClick.Invoke();yield return null;
         Check(CouncilActions.Int("iMoney")==treasury-100,"confirmation deducts exactly 100 gold");
         Check(Mathf.Abs(VariableSingleton.GetFloatVariable("fHealth")-(vitality-.01f))<.0001f,"confirmation deducts one vitality point");
+        Check(GameObject.Find("Completed order").GetComponentsInChildren<TMP_Text>().Count(t=>t.transform.parent.name=="Noble response")==3,"three individual reactions");
+        Canvas.ForceUpdateCanvases();
+        EventPresentationCapture.CaptureCanvas(Path.Combine(folder,"patronage-result.png"));
         Check(errors.Count==0,"no runtime exceptions: "+string.Join("; ",errors));
     }
 }

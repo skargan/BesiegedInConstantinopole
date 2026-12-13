@@ -204,11 +204,18 @@
     },
     {
       "group": 2,
-      "context": "",
+      "context": "Wanted public recognition",
       "lines": [
         "My grandfather carried the standard at your father’s side. Might the herald mention him today?",
-        "If my house has served well, let the hall hear of it.",
-        "The invitation gave us no place in the procession. Surely that was an oversight."
+        "My Emperor, my eldest son is among those gathered here today. I would rather like him to see what forty years of loyal service amount to.",
+        "The Venetian ambassador seems to be under the impression that my family has fallen out of favour. A most unfortunate misunderstanding.",
+        "I have noticed that the house of Notaras has been seated closer to Your Majesty than my own household. Again.",
+        "There are men in this very hall who claim that I have never spoken to you.",
+        "My wife has spent a small fortune on these robes, my Emperor. It would be a terrible shame if nobody saw me wearing them.",
+        "I ask for neither land nor gold. A few kind words from Your Majesty, before my peers, would suffice.",
+        "My younger brother seems to have forgotten which of us is the head of our household. Perhaps Your Majesty could remind him?",
+        "The court has grown rather fond of celebrating the accomplishments of foreigners lately. Surely there are still Romans worthy of distinction?",
+        "I see that the imperial chronicler is in attendance today. Excellent. Most excellent."
       ],
       "weights": [
         2,
@@ -217,24 +224,18 @@
     },
     {
       "group": 2,
-      "context": "",
+      "context": "Wanted discretion",
       "lines": [
-        "The older houses have had their turn. Let the court hear what my generation can do.",
-        "Give me leave to speak where my elders can hear me.",
-        "I have waited a long time to stand in this company. A word from you would carry far."
-      ],
-      "weights": [
-        2,
-        1
-      ]
-    },
-    {
-      "group": 2,
-      "context": "",
-      "lines": [
-        "I would rather discuss this after the hall empties.",
-        "Half the room watches whom you call forward. May I come by the side door later?",
-        "There are names I would gladly give you, Majesty, in a smaller room."
+        "There are names I would gladly give you, Majesty, in a smaller room.",
+        "The gentleman standing behind me owes me a considerable sum of money. I would prefer that he remained ignorant of our acquaintance.",
+        "My Emperor, I have spent twenty years cultivating a reputation for political insignificance. It has served me remarkably well.",
+        "My cousins are watching us rather closely. Would it be terribly inconvenient if I came by your chambers later?",
+        "I have something to offer the imperial treasury. I would, however, prefer that my fellow merchants remained unaware of my generosity.",
+        "The last man you embraced before the Senate found himself entertaining half the City at his own expense for a fortnight.",
+        "Your Majesty, I would be grateful if you could find a little time for me once the servants have been dismissed.",
+        "There is a matter concerning my daughter and a certain young officer of your household. A rather delicate matter.",
+        "My correspondence with Adrianople has yielded some interesting results. Perhaps we could take a short walk in the gardens?",
+        "Forgive me, my Emperor, but there are far too many ears in this room. Some of them, I suspect, are rather well paid."
       ],
       "weights": [
         0,
@@ -243,63 +244,18 @@
     },
     {
       "group": 2,
-      "context": "",
+      "context": "Welcomed either",
       "lines": [
-        "My household has heard rumours, Majesty. May I take your answer home in private?",
-        "My sons worry when the herald calls our name. Could I speak to you alone?",
-        "I should like to take your assurance home myself. A proclamation would only alarm them."
-      ],
-      "weights": [
-        0,
-        2
-      ]
-    },
-    {
-      "group": 2,
-      "context": "",
-      "lines": [
-        "Most of my companions are gone. Let their children hear that their service counted.",
-        "There is one honour I would welcome: a kind word where my grandchildren can hear.",
-        "If you mean to thank us, Majesty, do it while the old men are still in the hall."
-      ],
-      "weights": [
-        2,
-        1
-      ]
-    },
-    {
-      "group": 2,
-      "context": "",
-      "lines": [
-        "My oath stands. If you have a word for me, I would hear it quietly.",
-        "Let my cousins have the front row. Might I wait here until you’re free?",
-        "There is no need to call my name. May I stay a little after the others go?"
-      ],
-      "weights": [
-        1,
-        2
-      ]
-    },
-    {
-      "group": 2,
-      "context": "",
-      "lines": [
-        "Could the herald speak my name clearly? The ambassadors are here.",
-        "My cousins are watching the high table. A seat in your sight would settle much.",
-        "I have no petition beyond this: let them see that you know me."
-      ],
-      "weights": [
-        2,
-        0
-      ]
-    },
-    {
-      "group": 2,
-      "context": "",
-      "lines": [
-        "A word here or a word in your chamber will do. I must get back to my accounts.",
-        "I can wait on the court or call later. Whichever leaves time to settle the business.",
-        "No dispute over seating on my account. I only ask for a hearing."
+        "I have brought two copies of my petition, Majesty. One for the herald to read aloud and one for your own eye. Take whichever you please.",
+        "My Emperor, I have come to obtain your signature. The circumstances under which I obtain it are of little consequence.",
+        "At my age, one is equally grateful for an invitation to the high table and a comfortable chair somewhere quiet.",
+        "My wife insists that I return home with some indication of your continued goodwill. I leave the particulars to you.",
+        "I have served three emperors, Majesty. Each had his own way of expressing gratitude. I have learned to appreciate them all.",
+        "If the Senate sits much longer, Majesty, we may as well settle the matter here. If it rises, I shall walk with you.",
+        "Whether we settle this over wine or before the assembled court, I shall sleep considerably better tonight.",
+        "My father taught me never to be particular about the manner in which an emperor chooses to favour me.",
+        "By all means, Your Majesty, attend to the gentlemen who are in such a hurry to be seen. I have brought something to read.",
+        "I have no enemies in this hall, my Emperor. Nor, for that matter, any particularly close friends."
       ],
       "weights": [
         1,
