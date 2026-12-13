@@ -153,7 +153,8 @@ public partial class CouncilUI
         var bar=CampaignHUD.Panel(parent,"Ragusan passage scroll",new Vector2(max.x-.012f,min.y),max);bar.GetComponent<Image>().color=new Color(.2f,.18f,.13f,.7f);
         var scrollbar=bar.AddComponent<Scrollbar>();scrollbar.direction=Scrollbar.Direction.BottomToTop;
         var handle=CampaignHUD.Panel(bar.transform,"Gold scroll handle",Vector2.zero,Vector2.one);handle.GetComponent<Image>().color=new Color(.72f,.55f,.25f,1);
-        scrollbar.handleRect=handle.GetComponent<RectTransform>();scrollbar.targetGraphic=handle.GetComponent<Image>();scroll.verticalScrollbar=scrollbar;
+        scrollbar.handleRect=handle.GetComponent<RectTransform>();scrollbar.targetGraphic=handle.GetComponent<Image>();ImperialTheme.ScrollbarSkin(scrollbar);
+        scroll.verticalScrollbar=scrollbar;
         scroll.verticalScrollbarVisibility=ScrollRect.ScrollbarVisibility.AutoHide;
     }
 }

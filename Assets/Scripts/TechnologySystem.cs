@@ -159,13 +159,36 @@ public static class TechnologySystem
         }
     }
 
-    public static bool FireGrandCannon(GrandTarget target,out string report)
+    public const int GrandHitChance=85, GrandExplosionChance=1;
+    public static bool FireGrandCannon(GrandTarget target,out string report) =>
+        FireGrandCannon(target,out report,()=>UnityEngine.Random.Range(0,100));
+
+    // Draw only after validating the order. Tests supply a deterministic percentile.
+    public static bool FireGrandCannon(GrandTarget target,out string report,Func<int> percentile)
     {
         report=ArtilleryUnavailable(true);
         if(report!=null)return false;
         if(!TargetPresent(target)){report="That target is no longer available.";return false;}
         int cost=ArtilleryCost(true);
-        switch(target){
+        int roll=percentile();
+        VariableSingleton.ChangeInt("iAmmunition",-cost);
+        if(roll<GrandExplosionChance){
+            VariableSingleton.SetInt("iGrandCannon",0);
+            report="The Grand Cannon has exploded. Only twisted bronze remains.";
+            if(CourtRoster.InService(5)){
+                VariableSingleton.ChangeBool(CourtRoster.Keys[5],false);
+                VariableSingleton.SetInt("iCourtState5",3);
+                report+="\nOrban has been killed.";
+                if(CouncilActions.Int("iCommander")==5){
+                    VariableSingleton.SetInt("iCommander",-1);
+                    report+=" The Emperor resumes command.";
+                }
+            }
+        }
+        else if(roll>=GrandExplosionChance+GrandHitChance){
+            report="The shot misses. As the smoke lifts, the men on the parapet see that nothing has changed.";
+        }
+        else switch(target){
             case GrandTarget.Fleet:
                 VariableSingleton.ChangeInt("iTurkShips",-1);
                 NavalState.Sync();
@@ -176,8 +199,10 @@ public static class TechnologySystem
                 report="The upper gallery pitches forward. A cheer runs along the battlements.\nOne siege tower destroyed.";
                 break;
             case GrandTarget.Ramp:
-                VariableSingleton.ChangePercentFloat("fSiegeRamp",-1);
-                report="The earth gives way in a long, rolling cloud of dust. The ditch lies open again.\nSiege ramp destroyed.";
+                float before=VariableSingleton.GetFloatVariable("fSiegeRamp");
+                VariableSingleton.ChangePercentFloat("fSiegeRamp",-before*.25f);
+                float after=VariableSingleton.GetFloatVariable("fSiegeRamp");
+                report=$"A section of the ramp slumps into the ditch. The embankment still stands.\nRamp progress: {before*100:0.#}% → {after*100:0.#}%.";
                 break;
             case GrandTarget.Janissaries:
                 int losses=Math.Min(CouncilActions.Int("iJanissaries"),UnityEngine.Random.Range(100,201));
@@ -194,7 +219,6 @@ public static class TechnologySystem
                     $"\nOttoman morale −{morale-CouncilActions.Int("iMorale")} · Sultan’s fury +{Mathf.RoundToInt((VariableSingleton.GetFloatVariable("fSultanRage")-fury)*100)} · Operations delayed one day.";
                 break;
         }
-        VariableSingleton.ChangeInt("iAmmunition",-cost);
         report+=$"\nAmmunition spent: {cost}.";
         return true;
     }

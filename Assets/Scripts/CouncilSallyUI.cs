@@ -38,6 +38,8 @@ public partial class CouncilUI {
   var ramp=CampaignHUD.MakeTurnButton(orders.transform,"Disrupt the siege ramp",new Vector2(.51f,.04f),new Vector2(.95f,.14f),()=>{bool ok=SallyOut.Resolve(count,6,false,out string result);FinishSally(ok,result);});
   ramp.interactable=available>0 && VariableSingleton.HasSiegeStarted() && VariableSingleton.GetFloatVariable("fSiegeRamp")>0;
   var cover=CampaignHUD.MakeButton(orders.transform,"Cover moat recovery",new Vector2(.05f,.04f),new Vector2(.49f,.14f),()=>MoatOrders(count));
-  cover.interactable=available>0 && VariableSingleton.HasSiegeStarted() && MoatRecovery.OuterLine && MoatRecovery.Effectiveness<1;
+  string coverBlock=MoatRecovery.SortieBlock(count);
+  cover.interactable=coverBlock==null && available>=count && VariableSingleton.HasSiegeStarted() && MoatRecovery.OuterLine && MoatRecovery.Effectiveness<1 && VariableSingleton.GetFloatVariable("fSiegeRamp")<=0;
+  if(coverBlock!=null)CampaignChoiceTooltip.Attach(cover,coverBlock);
  }
 }

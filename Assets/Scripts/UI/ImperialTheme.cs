@@ -43,6 +43,33 @@ public static class ImperialTheme
         if(width/height>aspect)width=height*aspect;else height=width/Mathf.Max(.1f,aspect);
         result=Sprite.Create(tex,new Rect((tex.width-width)/2,(tex.height-height)/2,width,height),new Vector2(.5f,.5f));crops[key]=result;return result;
     }
+    static Sprite lapisHandle;
+    public static void ScrollbarSkin(Scrollbar bar)
+    {
+        if(lapisHandle==null){
+            var tex=Resources.Load<Texture2D>("UI/MidnightMosaic/LapisHandle");
+            if(tex==null)return;
+            // Keep the transparent source intact. Crop the fluted column in texture coordinates.
+            float w=tex.width*.46f, h=tex.height;
+            lapisHandle=Sprite.Create(tex,new Rect((tex.width-w)/2,0,w,h),new Vector2(.5f,.5f),
+                100,0,SpriteMeshType.FullRect,new Vector4(0,h*.125f,0,h*.125f));
+        }
+        var track=bar.GetComponent<Image>();
+        track.color=Navy;
+        var rim=track.gameObject.AddComponent<Outline>();
+        rim.effectDistance=new Vector2(1,-1);
+        rim.effectColor=Gold;
+        var grip=(Image)bar.targetGraphic;
+        grip.sprite=lapisHandle;
+        grip.type=Image.Type.Sliced;
+        grip.color=Color.white;
+        grip.pixelsPerUnitMultiplier=Mathf.Max(1f,lapisHandle.rect.width/18f);
+        var colors=bar.colors;
+        colors.normalColor=new Color(.91f,.86f,.79f);
+        colors.highlightedColor=Color.white;
+        colors.pressedColor=new Color(1f,.83f,.55f);
+        bar.colors=colors;
+    }
     public static void LegacySurface(GameObject root) {
         foreach(var image in root.GetComponentsInChildren<Image>(true)) {
             if(image.GetComponent<Selectable>()!=null || image.GetComponentInParent<Selectable>()!=null)continue;

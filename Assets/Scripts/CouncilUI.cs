@@ -954,7 +954,8 @@ public partial class CouncilUI : MonoBehaviour
 
     void GrandOrders()
     {
-        Open("Fire the Grand Cannon",ArtilleryTerms(true));
+        string danger=CourtRoster.InService(5)?"Explosion destroys the cannon and kills Orban.":"Explosion destroys the cannon.";
+        Open("Fire the Grand Cannon",ArtilleryTerms(true)+$"   ·   Hit {TechnologySystem.GrandHitChance}%   ·   Explosion {TechnologySystem.GrandExplosionChance}%   ·   "+danger);
         ControlSingleton.Instance.ReturnAction=WallSpecialActions;
         LabelCouncilReturn("Wall special actions");
         Canvas.ForceUpdateCanvases();
@@ -978,11 +979,11 @@ public partial class CouncilUI : MonoBehaviour
             fire.interactable=available;
             if(!available)name.color=detail.color=Color.gray;
         }
-        Target(TechnologySystem.GrandTarget.Fleet,"Ottoman fleet","Sink one Ottoman warship.");
-        Target(TechnologySystem.GrandTarget.Tower,"Siege tower","Destroy one siege tower.");
-        Target(TechnologySystem.GrandTarget.Ramp,"Siege ramp","Destroy the ramp and clear the ditch.");
-        Target(TechnologySystem.GrandTarget.Janissaries,"Janissary camp","Kill 100–200 Janissaries.");
-        Target(TechnologySystem.GrandTarget.Followers,"Followers’ camp","Ottoman morale −5 · Sultan’s fury +3 · Delay operations by one day.");
+        Target(TechnologySystem.GrandTarget.Fleet,"Ottoman fleet","Target an Ottoman warship.");
+        Target(TechnologySystem.GrandTarget.Tower,"Siege tower","Target a siege tower.");
+        Target(TechnologySystem.GrandTarget.Ramp,"Siege ramp","Target the ramp. A hit reduces current progress by a quarter.");
+        Target(TechnologySystem.GrandTarget.Janissaries,"Janissary camp","On a hit: 100–200 Janissaries lost.");
+        Target(TechnologySystem.GrandTarget.Followers,"Followers’ camp","On a hit: morale −5 · Sultan’s fury +3 · One day of delay.");
     }
 
     // The palace map now opens the actual defensive orders.

@@ -7,7 +7,8 @@ public static class MoatRecovery
     public static float Effectiveness => OuterLine ? Mathf.Clamp01(VariableSingleton.GetFloatVariable("fMoat")) : 0;
     public static float Multiplier(float strength) => 1 + .30f * Mathf.Clamp01(strength);
     public static bool NightAvailable => CouncilActions.Int("iFocus")==0 || (CouncilActions.Int("iCommander")==6 && CourtRoster.InService(6));
-    public static string SortieBlock(int cavalry)=>cavalry<1?"Choose a cavalry contingent.":DailyLifeEvents.I("iSallyLastDay")==TrainingPool.Day(VariableSingleton.GetDate())?"A contingent has already sallied today.":null;
+    public const int MinimumCover=50;
+    public static string SortieBlock(int cavalry)=>cavalry<MinimumCover?$"Cover requires at least {MinimumCover} riders.":DailyLifeEvents.I("iSallyLastDay")==TrainingPool.Day(VariableSingleton.GetDate())?"A contingent has already sallied today.":null;
     public static readonly string[] Scales={"Quick","Moderate","Major"};
     static readonly int[] Crew={500,1000,2000}, Wages={500,1500,3000};
     static readonly int[,] Low={{5,12,22},{2,4,7}}, High={{10,20,30},{3,6,10}}, Risk={{24,48,80},{6,14,24}};

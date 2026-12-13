@@ -49,7 +49,7 @@ def offline_runtime(source_hash):
 def prepare(balance=None, worker=0, manifest=None):
     # Fingerprint actual shipped bytes, including scene/Yarn data and native dependencies.
     files = sorted(p for p in BUILD.rglob("*") if p.is_file() and
-                   p.relative_to(BUILD).parts[0] != "Saves")
+                   p.relative_to(BUILD).parts[0] not in {"Saves","Captures"} and "DoNotShip" not in p.relative_to(BUILD).parts[0] and p.suffix.lower()!=".log")
     manifest = manifest or {p.relative_to(BUILD).as_posix(): digest(p) for p in files}
     runtime, runtime_hash = offline_runtime(manifest["UnityPlayer.dll"])
     sources = [ROOT / "Assets/Scripts" / name for name in PROBES]
@@ -98,9 +98,10 @@ def prepare(balance=None, worker=0, manifest=None):
     for name in ("globalgamemanagers", "app.info"):
         p = data / name
         raw = p.read_bytes()
-        if raw.count(b"Amazed Creations") != 1:
+        company = b"AF Headless Test" if raw.count(b"AF Headless Test")==1 else b"Amazed Creations"
+        if raw.count(company) != 1:
             raise ValueError(f"Unrecognised preference identity in {name}")
-        p.write_bytes(raw.replace(b"Amazed Creations", (f"AF Balance QA {worker:02}".encode() if balance else b"AF Headless Test")))
+        p.write_bytes(raw.replace(company, (f"AF Balance QA {worker:02}".encode() if balance else b"AF Headless Test")))
     managed = data / "Managed"
     if balance=="light":
         original=managed/"Assembly-CSharp.dll"
@@ -179,6 +180,9 @@ def run_case(player, key, session, spec, tag, preset=None):
     args=[str(player/EXE),"-batchmode","-nographics","-screen-width","1280","-screen-height","720",
           "-af-headless",spec["suite"],"-first-seed",str(spec["seed"]),"-cases","1","-policy",spec["policy"],
           "-focus",str(spec["focus"]),"-route",spec["route"],"-results",str(folder),"-logFile",str(folder/"unity.log")]
+    # V52 UI needs TMP fallback materials even in unattended batch mode.
+    if digest(player/DATA/"Managed/Assembly-CSharp.dll")!=V51_DLL:
+        args.remove("-nographics")
     if spec.get("decision_script"):args.extend(["-decision-script",spec["decision_script"]])
     if spec.get("mode"):
         args.append("-balance-trace")

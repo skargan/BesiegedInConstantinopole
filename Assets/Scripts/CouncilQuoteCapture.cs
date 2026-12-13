@@ -57,7 +57,7 @@ public class CouncilQuoteCapture : MonoBehaviour
             else yield return next;
         }
         File.WriteAllLines(Path.Combine(output, "caption-layout.csv"), layoutRows);
-        string summary = passed + " exported-player checks passed; " + captionsChecked + " quotation layouts examined (392 quotations at three resolutions).";
+        string summary = passed + " exported-player checks passed; " + captionsChecked + " quotation layouts examined (398 quotations at three resolutions).";
         File.WriteAllText(Path.Combine(output, "checks.txt"), summary);
         Debug.Log("COUNCIL_QUOTE_CHECKS " + summary);
         Application.Quit(0);
@@ -104,7 +104,7 @@ public class CouncilQuoteCapture : MonoBehaviour
         DateTime date = VariableSingleton.GetDate();
         var entries = CouncilQuotations.Entries;
         int count = entries.Count;
-        Check(count == 392, "Imported catalogue count differs from the 392 selected quotations");
+        Check(count == 398, "Imported catalogue count differs from the 398 selected quotations");
         var known = new HashSet<string>(entries.Select(q => q.id));
         Check(known.Count == count, "Catalogue IDs are not unique");
         Check(entries.All(q => (q.labels ?? new string[0]).All(label => !q.displayAttribution.Contains(label))),

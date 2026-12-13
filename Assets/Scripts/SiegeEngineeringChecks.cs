@@ -38,12 +38,41 @@ internal static class SiegeEngineeringChecks
             EventPresentationCapture.CaptureCanvas(Path.Combine(root,"moat-detail.png"));
             var council=CouncilUI.For(manager);council.WallSpecialActions();
             Button Button(string caption)=>GameObject.Find("Council screen").GetComponentsInChildren<Button>().First(b=>b.GetComponentsInChildren<TMP_Text>().Any(t=>t.text==caption));
+            var clean=v.CaptureState();
+            VariableSingleton.SetInt("iGrandCannon",2);
+            VariableSingleton.ChangeBool("bCharArtillerist5",true);
+            VariableSingleton.SetInt("iCommander",5);
+            VariableSingleton.SetInt("iAmmunition",700);
+            VariableSingleton.ChangePercentFloat("fSiegeRamp",1);
+            council.WallSpecialActions();
+            Button("Choose target").onClick.Invoke();
+            Canvas.ForceUpdateCanvases();
+            EventPresentationCapture.CaptureCanvas(Path.Combine(root,"grand.png"));
+            var fixture=v.CaptureState();
+            int hits=0,misses=0,accidents=0;
+            for(int roll=0;roll<100;roll++){
+                v.RestoreValidated(fixture);
+                Check(TechnologySystem.FireGrandCannon(TechnologySystem.GrandTarget.Ramp,out _,()=>roll),"valid order");
+                Check(CouncilActions.Int("iAmmunition")==693,"Orban cost");
+                float ramp=VariableSingleton.GetFloatVariable("fSiegeRamp");
+                if(CouncilActions.Int("iGrandCannon")==0){
+                    Check(CourtRoster.Status(5)=="Dead" && CouncilActions.Int("iCommander")==-1 && ramp==1,"accident state");
+                    accidents++;
+                }else if(ramp==1)misses++;
+                else {Check(Mathf.Approximately(ramp,.75f),"partial damage");hits++;}
+            }
+            Check(hits==85 && misses==14 && accidents==1,"outcome distribution");
+            v.RestoreValidated(clean);
+            council.WallSpecialActions();
             int gold=CouncilActions.Int("iMoney");float starting=MoatRecovery.Effectiveness;
             Button("Plan work").onClick.Invoke();
             Button("Citizen workers").onClick.Invoke();Button("Nighttime").onClick.Invoke();Button("Major").onClick.Invoke();
             EventPresentationCapture.CaptureCanvas(Path.Combine(root,"work-party.png"));
             Button("Cancel").onClick.Invoke();Check(CouncilActions.Int("iMoney")==gold && MoatRecovery.Effectiveness==starting,"cancellation keeps stores and ditch");
             Button("Plan sortie").onClick.Invoke();
+            Check(!Button("Cover moat recovery").interactable && MoatRecovery.SortieBlock(49)!=null,"fewer than fifty riders cannot cover");
+            Button("+").onClick.Invoke();
+            Check(Button("Cover moat recovery").interactable,"fifty riders can cover");
             Button("Cover moat recovery").onClick.Invoke();
             var confirm=Button("Send riders and work party");Check(confirm.interactable,"combined order available");
             EventPresentationCapture.CaptureCanvas(Path.Combine(root,"riders.png"));
@@ -51,7 +80,7 @@ internal static class SiegeEngineeringChecks
             confirm.onClick.Invoke();confirm.onClick.Invoke();
             Check(Mathf.Abs(vitality-VariableSingleton.GetFloatVariable("fHealth")-.11f)<.0001f,"one ordinary cost and one intensive cost through UI");
             Check(MoatRecovery.Effectiveness>starting,"combined work through UI");
-            File.WriteAllText(Path.Combine(root,"view-checks.txt"),"Wall detail, all three choices, cancellation, protected confirmation and duplicate click passed.");
+            File.WriteAllText(Path.Combine(root,"view-checks.txt"),"85 hits, 14 misses, one explosion. Wall detail, all three choices, cancellation, protected confirmation and duplicate click passed.");
             Application.Quit(0);
         }catch(Exception e){File.WriteAllText(Path.Combine(root,"view-checks.txt"),e.ToString());Application.Quit(1);}
     }

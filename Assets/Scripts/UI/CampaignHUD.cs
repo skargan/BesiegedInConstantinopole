@@ -482,6 +482,7 @@ public partial class CampaignHUD : MonoBehaviour
 
         bar.targetGraphic=handle.GetComponent<Image>();bar.direction=Scrollbar.Direction.BottomToTop;
 
+        ImperialTheme.ScrollbarSkin(bar);
         scroll.verticalScrollbar=bar;scroll.verticalScrollbarVisibility=ScrollRect.ScrollbarVisibility.AutoHide;
 
     }

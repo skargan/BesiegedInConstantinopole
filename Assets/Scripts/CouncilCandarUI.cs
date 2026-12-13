@@ -128,6 +128,7 @@ public partial class CouncilUI
         var rail=CampaignHUD.Panel(parent,"Candar scroll rail",new Vector2(max.x-.012f,min.y),max);rail.GetComponent<Image>().color=new Color(.2f,.18f,.13f,.7f);
         var bar=rail.AddComponent<Scrollbar>();bar.direction=Scrollbar.Direction.BottomToTop;
         var handle=CampaignHUD.Panel(rail.transform,"Gold scroll handle",Vector2.zero,Vector2.one);handle.GetComponent<Image>().color=new Color(.72f,.55f,.25f,1);bar.handleRect=handle.GetComponent<RectTransform>();bar.targetGraphic=handle.GetComponent<Image>();
+        ImperialTheme.ScrollbarSkin(bar);
         scroll.verticalScrollbar=bar;scroll.verticalScrollbarVisibility=ScrollRect.ScrollbarVisibility.AutoHide;
     }
 }

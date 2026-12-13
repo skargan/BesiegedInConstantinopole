@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
-  "catalogueVersion": "selected-2026-10-31-v1",
+  "catalogueVersion": "selected-v52",
   "sourceFile": "To resolve - quotes.docx",
   "sourceSha256": "e481c576d4e811e67659c3581acdb157d1a0656f1e724f201229db1b09a80a32",
-  "importedCount": 392,
+  "importedCount": 398,
   "absentOriginalIds": [
     "Q012",
     "Q013",
@@ -730,13 +730,13 @@
     },
     {
       "id": "Q064",
-      "text": "“They termed politeness, whilst, in reality, it constituted a part of their slavery.”",
-      "attribution": "Tacitus  ·  Agricola 21  [S46]",
+      "text": "“In their ignorance, they called it civilisation, when in truth it was part of their slavery.”",
+      "attribution": "Tacitus  ·  Agricola 21  [S51]  ·  Translation",
       "displayAttribution": "Tacitus · Agricola 21\n[On the Romanisation of conquered Britons]",
-      "sourceId": "S46",
+      "sourceId": "S51",
       "labels": [],
       "sourceUrls": [
-        "https://www.gutenberg.org/ebooks/7524.txt.utf-8"
+        "https://www.thelatinlibrary.com/tacitus/tac.agri.shtml"
       ]
     },
     {
@@ -1481,7 +1481,7 @@
       "id": "Q127",
       "text": "“Many of these men, as is natural, exert themselves to act in a spirit of loyalty to their nation, while some also betray their secrets to the enemy.”",
       "attribution": "Procopius  ·  Wars I.21  [S41]",
-      "displayAttribution": "Procopius · Wars I.21",
+      "displayAttribution": "Procopius · Wars I.21\\n[On spies employed by Rome and Persia]",
       "sourceId": "S41",
       "labels": [],
       "sourceUrls": [
@@ -4626,6 +4626,72 @@
       "sourceUrls": [
         "https://www.thelatinlibrary.com/vegetius3.html"
       ]
+    },
+    {
+      "id": "Q401",
+      "text": "“A glorious moment, Polybius; but I have a dread foreboding that some day the same doom will be pronounced on my own country.”",
+      "attribution": "Scipio in Polybius · Histories XXXVIII.21  [S52]",
+      "displayAttribution": "Scipio in Polybius · Histories XXXVIII.21 [At the fall of Carthage, 146 BC]",
+      "sourceId": "S52",
+      "labels": [],
+      "sourceUrls": [
+        "https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Polybius/38*.html"
+      ]
+    },
+    {
+      "id": "Q402",
+      "text": "“The one hope of the conquered is to hope for no salvation.”",
+      "attribution": "Virgil · Aeneid II.354  [S53]",
+      "displayAttribution": "Virgil · Aeneid II.354 [Aeneas rallying the defenders of Troy]",
+      "sourceId": "S53",
+      "labels": [],
+      "sourceUrls": [
+        "https://www.thelatinlibrary.com/vergil/aen2.shtml"
+      ]
+    },
+    {
+      "id": "Q403",
+      "text": "“For we are mistaken when we look forward to death; the major portion of death has already passed.”",
+      "attribution": "Seneca · Moral Letters to Lucilius I.2  [S54]",
+      "displayAttribution": "Seneca · Moral Letters to Lucilius I.2",
+      "sourceId": "S54",
+      "labels": [],
+      "sourceUrls": [
+        "https://en.wikisource.org/wiki/Moral_letters_to_Lucilius/Letter_1"
+      ]
+    },
+    {
+      "id": "Q404",
+      "text": "“How doth the city sit solitary, that was full of people! how is she become as a widow!”",
+      "attribution": "Lamentations 1:1  [S55]",
+      "displayAttribution": "Lamentations 1:1 [A lament for Jerusalem]",
+      "sourceId": "S55",
+      "labels": [],
+      "sourceUrls": [
+        "https://www.biblegateway.com/passage/?search=Lamentations+1&version=KJV"
+      ]
+    },
+    {
+      "id": "Q405",
+      "text": "“Those who deliberate upon matters of uncertainty must be free from hatred, friendship, anger and pity.”",
+      "attribution": "Caesar in Sallust · The Conspiracy of Catiline 51.1  [S56]",
+      "displayAttribution": "Caesar in Sallust · The Conspiracy of Catiline 51.1 [Addressing the Roman Senate]",
+      "sourceId": "S56",
+      "labels": [],
+      "sourceUrls": [
+        "https://www.thelatinlibrary.com/sall.1.html"
+      ]
+    },
+    {
+      "id": "Q406",
+      "text": "“Though he slay me, yet will I trust in him: but I will maintain mine own ways before him.”",
+      "attribution": "Job 13:15  [S57]",
+      "displayAttribution": "Job 13:15 [Job insists on pleading his case before God]",
+      "sourceId": "S57",
+      "labels": [],
+      "sourceUrls": [
+        "https://www.biblegateway.com/passage/?search=Job+13&version=KJV"
+      ]
     }
   ],
   "sources": [
@@ -5027,6 +5093,62 @@
       "notes": "Written fourth century BC. H. G. Dakyns, 1897; Gutenberg 1170. Book and chapter references. Speeches are the author’s narrative reconstruction.",
       "urls": [
         "https://www.gutenberg.org/ebooks/1170.txt.utf-8"
+      ]
+    },
+    {
+      "id": "S51",
+      "title": "Tacitus, Agricola 21",
+      "notes": "New English rendering from the Latin.",
+      "urls": [
+        "https://www.thelatinlibrary.com/tacitus/tac.agri.shtml"
+      ]
+    },
+    {
+      "id": "S52",
+      "title": "Scipio in Polybius · Histories XXXVIII.21",
+      "notes": "W. R. Paton translation.",
+      "urls": [
+        "https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Polybius/38*.html"
+      ]
+    },
+    {
+      "id": "S53",
+      "title": "Virgil · Aeneid II.354",
+      "notes": "Literary rendering of una salus victis nullam sperare salutem.",
+      "urls": [
+        "https://www.thelatinlibrary.com/vergil/aen2.shtml"
+      ]
+    },
+    {
+      "id": "S54",
+      "title": "Seneca · Moral Letters to Lucilius I.2",
+      "notes": "Richard M. Gummere translation.",
+      "urls": [
+        "https://en.wikisource.org/wiki/Moral_letters_to_Lucilius/Letter_1"
+      ]
+    },
+    {
+      "id": "S55",
+      "title": "Lamentations 1:1",
+      "notes": "King James Version, excerpt.",
+      "urls": [
+        "https://www.biblegateway.com/passage/?search=Lamentations+1&version=KJV"
+      ]
+    },
+    {
+      "id": "S56",
+      "title": "Caesar in Sallust · The Conspiracy of Catiline 51.1",
+      "notes": "New English rendering of Sallust’s account of the speech.",
+      "urls": [
+        "https://www.thelatinlibrary.com/sall.1.html"
+      ]
+    },
+    {
+      "id": "S57",
+      "title": "Job 13:15",
+      "notes": "King James Version.",
+      "urls": [
+        "https://www.biblegateway.com/passage/?search=Job+13&version=KJV"
       ]
     }
   ]

@@ -161,7 +161,7 @@ public sealed class CampaignPolishCapture : MonoBehaviour
             ButtonIn(Page,"Plan sortie").onClick.Invoke();
             yield return null;
             var orders=GameObject.Find("Cavalry orders");
-            Check(orders.GetComponentsInChildren<CampaignChoiceTooltip>().Length==6,"Every sally objective has a tooltip");
+            Check(orders.GetComponentsInChildren<CampaignChoiceTooltip>().Length>=6,"Every sally objective has a tooltip");
             Check(ButtonIn(orders,"Attack Ottoman troops").interactable,"Sally objectives are available during siege");
             Check(GameObject.Find("Sally artwork").GetComponentInChildren<RawImage>().texture!=null,"Sally artwork loads");
             ScreenCapture.CaptureScreenshot(Path.Combine(folder,"sally-"+resolution.x+".png"));
