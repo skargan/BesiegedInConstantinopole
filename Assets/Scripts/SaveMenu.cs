@@ -233,6 +233,7 @@ public sealed class ArchiveCrown : MaskableGraphic {
 // Disabled choices remain hoverable so their unlock requirements are discoverable.
 public sealed class CampaignChoiceTooltip:MonoBehaviour,IPointerEnterHandler,IPointerExitHandler,ISelectHandler,IDeselectHandler {
     public Sprite Icon;
+    public float MaxWidth=560;
     public bool LeftAlign; public string Hint;GameObject tip;static CampaignChoiceTooltip owner;
     public static void Attach(Selectable button,string hint){button.gameObject.AddComponent<CampaignChoiceTooltip>().Hint=hint;}
     public void OnPointerEnter(PointerEventData e){Show();}public void OnPointerExit(PointerEventData e){Hide();}
@@ -247,7 +248,7 @@ public sealed class CampaignChoiceTooltip:MonoBehaviour,IPointerEnterHandler,IPo
         tip.GetComponent<Image>().color=ImperialTheme.Navy;tip.GetComponent<Image>().raycastTarget=false;ImperialTheme.Frame(tip);
         var rect=tip.GetComponent<RectTransform>();rect.anchorMin=rect.anchorMax=new Vector2(.5f,.5f);
         var parent=(RectTransform)canvas.transform;var area=parent.rect;const float margin=12,padding=18,gap=10;
-        float width=Mathf.Min(Icon!=null?128:560,area.width-2*margin);
+        float width=Mathf.Min(Icon!=null?128:MaxWidth,area.width-2*margin);
         var label=CampaignHUD.Label(tip.transform,Hint,Vector2.zero,Vector2.one,21);label.alignment=LeftAlign?TextAlignmentOptions.MidlineLeft:TextAlignmentOptions.Center;label.enableWordWrapping=true;label.raycastTarget=false;
         float height=Mathf.Min(area.height-2*margin,Mathf.Max(64,label.GetPreferredValues(Hint,width-2*padding,float.PositiveInfinity).y+28));
         rect.sizeDelta=new Vector2(width,height);label.rectTransform.offsetMin=new Vector2(padding,14);label.rectTransform.offsetMax=new Vector2(-padding,-14);

@@ -79,12 +79,34 @@ public static class SharedProvisionsChecks
             Move(37);SharedProvisions.ConsumeOttomanDay();Check(EnemyTotal==men-100,"renewed Ottoman shortage returns to the first-day rate");
 
             Fixture();SharedProvisions.Set(SharedProvisions.Camp,SharedProvisions.OttomanDemand/2);SharedProvisions.ConsumeOttomanDay();Check(EnemyTotal==9950,"half Ottoman ration halves first-day desertion to 50");
-            Fixture();Set("iSpies",3);Check(EspionageSystem.IntelligenceValue(3)=="Unknown","fewer than four camp agents cannot reveal enemy consumption");
+            Fixture();Set("iSpies",EspionageSystem.LogisticsAgents-1);Check(EspionageSystem.IntelligenceValue(EspionageSystem.LogisticsAgents-1)=="Unknown","logistics intelligence is locked without enough agents");
             string concealed=SharedProvisions.ConsumeOttomanDay();Check(!concealed.Contains("100")&&concealed.Contains("unknown"),"low intelligence hides exact Ottoman desertion losses");
-            Set("iSpies",4);Check(EspionageSystem.IntelligenceValue(3)==SharedProvisions.CampConsumptionReport,"four camp agents reveal the actual consumption and shortage report");
+            Set("iSpies",EspionageSystem.LogisticsAgents);Check(EspionageSystem.IntelligenceValue(EspionageSystem.LogisticsAgents-1).Contains("per day"),"logistics intelligence reveals the daily camp demand");
             Fixture(100000,1,2,297);SharedProvisions.ConsumeOttomanDay();Check(EnemyTotal==200 && OttomanFormations.Counts().All(n=>n>=0),"small mixed groups receive fair integer shares without wiping out the smallest group");
             Fixture(100000,1,2,7);SharedProvisions.ConsumeOttomanDay();Check(EnemyTotal==0&&Enemy.All(k=>I(k)>=0),"desertion is capped at remaining soldiers in a tiny camp");
             Fixture(100000,0,0,0);SharedProvisions.ConsumeOttomanDay();Check(EnemyTotal==0&&Near(SharedProvisions.OttomanDemand,0),"empty camp creates no demand or phantom deserters");
+
+            Fixture();Set("iMorale",2);
+            OttomanDirector.RecordAssaultMorale(1000,400,false);
+            Check(OttomanDirector.Morale==0,"repelled assault with heavy losses can break Ottoman morale");
+            SharedProvisions.Set(SharedProvisions.Camp,SharedProvisions.OttomanDemand);
+            Check(SharedProvisions.ConsumeOttomanDay().Contains("go unanswered")&&EnemyTotal==8500,"zero morale routes 15 percent of the camp despite full rations");
+            SharedProvisions.ConsumeOttomanDay();
+            Check(EnemyTotal==8500&&!OttomanDirector.Legal(OttomanDirector.Operation.Discipline),"rout runs once per day and discipline cannot reverse it");
+            for(int day=31;day<60 && EnemyTotal>0;day++){
+                Move(day);
+                SharedProvisions.Set(SharedProvisions.Camp,SharedProvisions.OttomanDemand);
+                SharedProvisions.ConsumeOttomanDay();
+            }
+            Check(EnemyTotal==0,"desertion reaches the existing field-army victory threshold");
+
+            Fixture();Set("iOttPersonality",(int)OttomanDirector.Temperament.Cautious);Set("iMorale",20);
+            Check(!OttomanDirector.Legal(OttomanDirector.Operation.Discipline),"cautious Mechanical Turk waits for lower morale");
+            Set("iOttPersonality",(int)OttomanDirector.Temperament.Balanced);
+            OttomanDirector.ExecuteDiscipline();
+            Check(OttomanDirector.Morale>=30&&OttomanDirector.Morale<=40&&EnemyTotal==9000,"discipline costs exactly 1,000 soldiers and restores 10 to 20 morale");
+            Set("iMorale",20);OttomanDirector.ExecuteDiscipline();
+            Check(OttomanDirector.Morale==20&&EnemyTotal==9000,"discipline cannot repeat inside its cooldown");
 
             Fixture();Set("iSpies",2);SharedProvisions.Set(SharedProvisions.Camp,1234.5);
             var hiddenBefore=VariableSingleton.Instance.CaptureState();SharedProvisions.Take(SharedProvisions.Camp,200);

@@ -169,7 +169,7 @@ public sealed class CampaignPolishCapture : MonoBehaviour
         }
         float beforeRest=Health;
         manager.ContinueToRest();
-        Check(Health>=beforeRest+.04999f&&Health<=beforeRest+.10001f,"Rest restores five to ten health points");
+        Check(Health>=beforeRest+.06999f&&Health<=beforeRest+.15001f,"Rest restores seven to fifteen health points");
     }
 }
 #endif

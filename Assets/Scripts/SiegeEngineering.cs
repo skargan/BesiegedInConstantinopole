@@ -13,6 +13,10 @@ public static class SiegeEngineering
     public static readonly Parameters Rules=new Parameters();
     static readonly string[] Args=Environment.GetCommandLineArgs();
     public static bool Active=>DailyLifeEvents.I("iEngineeringVersion")==1;
+    public const int TowerWorkDays=3;
+    public static int TowerWork=>Mathf.Clamp(DailyLifeEvents.I("iOttTowerWork"),0,TowerWorkDays-1);
+    public static int TowerPercent=>VariableSingleton.GetBoolVariable("bSiegeTower")?100:Mathf.RoundToInt(100f*TowerWork/TowerWorkDays);
+    public static string TowerStatus=>VariableSingleton.GetBoolVariable("bSiegeTower")?"Ready":TowerWork>0?$"{TowerPercent}% built":"Not built";
     public static int Ladders=>DailyLifeEvents.I("iSiegeLadders");
     public static int Screens=>DailyLifeEvents.I("iOttArrowScreens");
     public static int RampPlaces=>Mathf.RoundToInt(Mathf.Clamp01(VariableSingleton.GetFloatVariable("fSiegeRamp"))*Rules.rampPlaces);

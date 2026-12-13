@@ -10,7 +10,7 @@ public static class DefencePosture {
  public static int LandArchers=>CouncilActions.Int("iArchers")-SeaArchers;
  public static int Integrity=>DailyLifeEvents.I("iSeaIntegrity",100);
  public static bool HornOpen=>DailyLifeEvents.I("iOttomanHornAccess")>0||!VariableSingleton.GetBoolVariable("bGoldenHornChain");
- public static int Required=>300+NavalState.EnemyShips*4+(HornOpen?150:0);
+ public static int Required=>Mathf.RoundToInt((300+NavalState.EnemyShips*4+(HornOpen?150:0))*OttomanDirector.AssaultEffectiveness);
  public static int Strength=>SeaInfantry+SeaArchers+Integrity*2+(CouncilActions.Int("iFleet")==3?CouncilActions.Int("iShips")*5:0);
  public static string Summary=>"Main wall: "+LandInfantry+" infantry · "+LandArchers+" archers · "+(Dismounted?CouncilActions.Int("iCavalry"):0)+" dismounted cavalry\nSea walls: "+SeaInfantry+" infantry · "+SeaArchers+" archers · integrity "+Integrity+"%\nSea defence "+Strength+" / expected pressure "+Required+(DailyLifeEvents.I("iSeaRaidDue")>0?" · coastal attack warned for siege day "+DailyLifeEvents.I("iSeaRaidDue"):"");
  public static void Initialise(){VariableSingleton.SetInt("iSeaGarrisonPercent",25);VariableSingleton.SetInt("iWallCavalry",1);VariableSingleton.SetInt("iSeaIntegrity",100);foreach(string key in new[]{"iSeaRaidDue","iSeaNextWindow","iOttomanHornAccess"})VariableSingleton.SetInt(key,0);}
@@ -18,6 +18,7 @@ public static class DefencePosture {
  public static string Advance(){
   int day=VariableSingleton.CompletedSiegeDays;if(day<=0)return "";int due=DailyLifeEvents.I("iSeaRaidDue");
   if(due>0&&day>=due){VariableSingleton.SetInt("iSeaRaidDue",0);VariableSingleton.SetInt("iSeaNextWindow",day+4);if(NavalState.Uncontested&&!HornOpen)return "Coastal watch: Ottoman boats withdraw before a landing. Our fleet controls the approaches.\n\n";
+   if(OttomanDirector.Morale==0)return "Coastal watch: the Ottoman landing crews disperse. No attack comes.\n\n";
    if(Strength>=Required)return "Coastal attack repulsed. The sea-wall garrison holds without losses; the land operation remains separate.\n\n";
    int lost=Mathf.Min(SeaInfantry+SeaArchers,Mathf.Clamp((Required-Strength)/25,1,20));int foot=Mathf.Min(SeaInfantry,lost);int bow=Mathf.Min(SeaArchers,lost-foot);VariableSingleton.SetInt("iSeaIntegrity",Mathf.Max(0,Integrity-10));string medical=MedicalRecovery.ApplyCombatLosses(Integrity>0,foot,bow,0,0);
    return "Coastal attack: "+lost+" sea-wall defenders lost; integrity −10 points, now "+Integrity+"%. "+(Integrity==0?"A coastal breach needs repair; it does not instantly end the campaign.":"Review the sea garrison before the next warning.")+"\n"+medical+"\n\n";

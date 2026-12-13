@@ -4,6 +4,8 @@
 
 ## 0. Current Snapshot
 
+14 December 2026 · ConstantineX owns the Version 53 Windows export and release. Source includes The Last Days of Rome, diplomatic relief, revised Ottoman formations and the court and Council updates. Preserve Versions 51 and 52. See [design record](Documentation/ReliefAndLastStand.md).
+
 **13 December 2026 · [Version 52 published](https://github.com/skargan/BesiegedInConstantinopole/releases/tag/v52)**
 
 Official tag v52 at f633772 includes Johan X's ccb4e81 and final gatehouse art. Desktop shortcut targets Builds/Version-52/Saving Constantinople.exe. Preserve Version 51 as rollback. Windows ZIP SHA-256 verified against GitHub `6561a2c564f784fb41357ca2b92bef11abe3565766a5919abd133a98e27581e2`. See [release notes](Documentation/Version52%20release%20notes.md).

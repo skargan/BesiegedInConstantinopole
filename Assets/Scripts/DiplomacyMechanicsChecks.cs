@@ -13,10 +13,10 @@ public static class DiplomacyMechanicsChecks
         Action<string,int> set=VariableSingleton.SetInt;
         try {
             CountryDiplomacy.BeginCampaign();set("iReligion",0);set("iFocus",0);CountryDiplomacy.SynchronisePolicy();
-            check(CountryDiplomacy.Definitions.Length>=31&&DiplomaticChronicles.All.Length==CountryDiplomacy.Definitions.Length,"expanded country and profile catalogues match");
+            check(CountryDiplomacy.Definitions.Length>=31&&DiplomaticChronicles.All.Length==CountryDiplomacy.Index("gazaria")&&CountryDiplomacy.Definitions.Length==DiplomaticChronicles.All.Length+1,"expanded country and profile catalogues match");
             check(CountryDiplomacy.Index("ragusa")==25&&CountryDiplomacy.Index("ionian_tocco")==26&&CountryDiplomacy.Index("florence")==27&&CountryDiplomacy.Index("milan")==28&&CountryDiplomacy.Index("siena")==29&&CountryDiplomacy.Index("theodoro")==30,"six countries appended without shifting saves");
             check(CountryDiplomacy.Index("lithuania")==13&&CountryDiplomacy.Index("poland")==13&&CountryDiplomacy.Index("aragon")==6&&CountryDiplomacy.Index("sardinia")==6,"shared sovereigns retain one embassy and entitlement");
-            check(CountryDiplomacy.Index("moldova")==19&&CountryDiplomacy.Index("gazaria")==2,"country aliases share one record");
+            check(CountryDiplomacy.Index("moldova")==19&&CountryDiplomacy.Index("caffa")==31&&CountryDiplomacy.Index("gazaria")==31,"country aliases share one record");
             check(CountryDiplomacy.AvailableEnvoys==3&&CountryDiplomacy.TotalEnvoys==3,"three initial envoys");
             float adviser=CountryDiplomacy.AdviserModifier;
             check(CountryDiplomacy.PolicyModifier(3)==0&&CountryDiplomacy.Goodwill(3)==35,"Papal base remains 35");
@@ -30,9 +30,9 @@ public static class DiplomacyMechanicsChecks
             CountryDiplomacy.Advance(arrival);check(CountryDiplomacy.EnvoyState(i)==CountryDiplomacy.EnvoyAssignment.Resident&&CountryDiplomacy.Goodwill(i)==before,"travel grants no resident work");
             CountryDiplomacy.Advance(arrival.AddDays(4));check(Math.Abs(CountryDiplomacy.Goodwill(i)-before-1f)<.001f,"four Wary resident days preserve fractions");
             CountryDiplomacy.Advance(arrival.AddDays(4));check(Math.Abs(CountryDiplomacy.Goodwill(i)-before-1f)<.001f,"same date does not tick twice");
-            set("iAidState0",3);check(CountryDiplomacy.Renew(0,false,out _),"refused aid can renew");
+            set("iAidState0",3);CountryDiplomacy.Refused(0);check(CountryDiplomacy.RenewalDays(0,false)==15,"automatic aid renewal");
             check(!CountryDiplomacy.Renew(0,false,out _),"renewals cannot overlap");
-            CountryDiplomacy.Advance(arrival.AddDays(14));check(CountryDiplomacy.RenewalReady(0,false)&&!CountryDiplomacy.RenewalReady(0,true),"ten resident days unlock aid only");
+            CountryDiplomacy.Advance(arrival.AddDays(19));check(CountryDiplomacy.RenewalReady(0,false)&&!CountryDiplomacy.RenewalReady(0,true),"fifteen resident days unlock aid only");
             check(!CountryDiplomacy.Renew(0,false,out _),"unused renewal cannot stack");
             set("iAidState0",1);check(CountryDiplomacy.AidRequestReason(0)!=null,"pending aid blocks repeated requests");
             check(CountryDiplomacy.ApplyEvent("hungary","test_oath",10,1)&&!CountryDiplomacy.ApplyEvent("hungary","test_oath",10,1),"event reward applies once");
@@ -41,7 +41,7 @@ public static class DiplomacyMechanicsChecks
             check(CountryDiplomacy.Attitude(0)==CountryDiplomacy.AttitudeLevel.Friendly,"gifts cannot create Allied status");
             CountryDiplomacy.SetAttitude(0,CountryDiplomacy.AttitudeLevel.Allied);CountryDiplomacy.Gift(0,out _);
             check(CountryDiplomacy.Attitude(0)==CountryDiplomacy.AttitudeLevel.Allied,"gifts never demote an ally");
-            check(!CountryDiplomacy.Definitions[22].WarEligible&&!CountryDiplomacy.Definitions[23].WarEligible&&!CountryDiplomacy.Definitions[24].WarEligible,"Crimea Mamluks and Morea excluded from generic war");
+            check(!CountryDiplomacy.Definitions[22].WarEligible&&CountryDiplomacy.Definitions[23].WarEligible&&!CountryDiplomacy.Definitions[24].WarEligible,"Crimea and Morea excluded, Mamluks eligible from generic war");
             check(!AidRouting.BySea(18)&&!AidRouting.BySea(19)&&AidRouting.BySea(22),"new land and sea routes");
             for(int court=25;court<=30;court++)check(!CountryDiplomacy.Definitions[court].WarEligible&&AidRouting.BySea(court)&&CountryDiplomacy.Definitions[court].AidDays>0,"new court has an ordinary maritime aid package: "+CountryDiplomacy.Definitions[court].Id);
             set("iAidState6",1);set("iAidDays6",12);set("iAidState13",3);

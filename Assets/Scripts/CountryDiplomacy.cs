@@ -30,6 +30,10 @@ public static class CountryDiplomacy
                 var data=JsonUtility.FromJson<Catalogue>(asset.text);
                 if(data==null||data.Version!=1||data.Powers==null||data.Powers.Length<31)throw new InvalidOperationException("Invalid diplomatic powers catalogue");
                 definitions=data.Powers;
+                foreach(var d in definitions)if(d.Id=="poland_lithuania"||d.Id=="mamluks"){
+                    d.InterventionType=d.Id=="mamluks"?"Anatolian intervention":"Balkan intervention";
+                    d.WarEligible=true;d.MobilisationDays=d.Id=="mamluks"?32:42;
+                }
                 string[] stable={"hungary","venice","genoa","papacy","albania","hospitallers","naples","holy_roman_empire","france","athens","georgia","trebizond","cyprus","poland_lithuania","teutonic_order","england","karaman","aq_qoyunlu","wallachia","moldavia","serbia","bosnia","crimea","mamluks","morea","ragusa","ionian_tocco","florence","milan","siena","theodoro"};
                 for(int i=0;i<stable.Length;i++)if(definitions[i].Id!=stable[i]||definitions[i].EnvoyDays<1)throw new InvalidOperationException("Diplomatic save index changed: "+i);
             }
@@ -146,7 +150,7 @@ public static class CountryDiplomacy
         void Include(string label,float value){if(value!=0)terms+=" · "+label+" "+Signed(value);}
         Include("Church policy",PolicyModifier(i));Include("Focus",FocusModifier);
         Include("Adviser",AdviserModifier);Include("Events",EventModifier(i));
-        return terms+" = "+FinalChance(i).ToString("0")+"% acceptance (maximum 95%)";
+        return terms+" = "+FinalChance(i).ToString("0")+"% base chance (maximum 95%)";
     }
 
 
@@ -194,14 +198,13 @@ public static class CountryDiplomacy
     public static string RenewReason(int i,bool war)
     {
         Ensure();if(!Valid(i))return "Unknown court";
-        if(!war&&Definitions[i].Id=="ragusa")return "Ragusa uses monthly private provision arrangements, not renewed state aid appeals.";
+        if(!war)return "Aid appeals are redrafted automatically after a refusal.";
         if(Definitions[i].Id=="ionian_tocco")return "The Ionian Isles negotiate shelter and exile, not relief appeals";
         if(ReadEnvoy(i)!=2)return "Requires a resident envoy";
         if(RenewalDays(i,war)>0)return "This appeal is already being renewed";
         if(RenewalDays(i,!war)>0)return "Your envoy must finish the other renewal project first";
         if(RenewalReady(i,war))return "A renewed request is already available";
-        if(war) {if(!Definitions[i].WarEligible||ReadWar(i)!=1)return "A war appeal can be renewed after a refusal";}
-        else if(DailyLifeEvents.I("iAidState"+i)<2)return DailyLifeEvents.I("iAidState"+i)==1?"Wait until the committed aid arrives or is lost":"Request aid before renewing an appeal";
+        if(!Definitions[i].WarEligible||ReadWar(i)!=1)return "A war appeal can be renewed after a refusal";
         return DailyLifeEvents.I("iMoney")<1000?"Requires 1,000 gold":null;
     }
     public static bool Renew(int i,bool war,out string report)
@@ -213,18 +216,10 @@ public static class CountryDiplomacy
     public static string AidRequestReason(int i)
     {
         Ensure();if(!Valid(i))return "Unknown court";
-        if(Definitions[i].Id=="gazaria")return "The consul has made no commitment of state aid";
-        if(Definitions[i].Id=="ragusa")return "Ragusa arranges private monthly provisions through its representatives.";
-        if(Definitions[i].Id=="hospitallers"&&MercenaryContracts.RhodianReserved)return "The Rhodian detachment is committed through the mercenary brokers";
-        if(Definitions[i].Id=="ionian_tocco")return "The Ionian Isles negotiate shelter and exile, not ordinary aid";
-        int state=DailyLifeEvents.I("iAidState"+i);
-        if(state==1)return "Aid is already travelling";
-        if(state!=0&&!RenewalReady(i,false))return "This appeal has been answered. A resident envoy can renew it.";
-        if(DailyLifeEvents.I("iMoney")<1000)return "Requires 1,000 gold";
-        if(Definitions[i].AidBySea&&DailyLifeEvents.I("iShips")<1)return "A sea appeal requires one available ship; it is not consumed";
-        return null;
+        return Relief.Reason(i,Relief.DefaultKind(i));
     }
-    public static void ConsumeAidPermission(int i){Put(K("AidRenewReady",i),0);}
+    public static void ConsumeAidPermission(int i){Put(K("AidRenewReady",i),0);Put(K("AidRenewDays",i),0);}
+    public static void Refused(int i){Put(K("AidRenewDays",i),15);}
     public static WarCommitment WarState(int i){Ensure();return (WarCommitment)(Valid(i)?ReadWar(i):0);}
     public static int MobilisationDeadline(int i){Ensure();return I(K("WarDue",i));}
     public static DateTime MobilisationDue(int i)=>Date(MobilisationDeadline(i));
@@ -269,6 +264,7 @@ public static class CountryDiplomacy
                 int gain=new[]{10,25,50,100,150}[ReadAttitude(i)];Put(K("Goodwill",i),Math.Min(9500,I(K("Goodwill",i))+gain));
                 foreach(bool war in new[]{false,true}) {
                     string key=K(RenewalField(war,"RenewDays"),i);int left=I(key);
+                    if(!war && Relief.State(i)==3 && left==0 && I(K("AidRenewReady",i))==0)left=15;
                     if(left>0) {Put(key,left-1);if(left==1){Put(K(RenewalField(war,"RenewReady"),i),1);report.AppendLine(Definitions[i].Name+": renewed "+(war?"war":"aid")+" appeal ready. One further request is available.");}}
                 }
             }

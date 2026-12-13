@@ -38,7 +38,9 @@ def build(name):
         original=s
         if name in ('strict','middle','hard') and p.name=='CampaignHUD.cs':
             s=g.replace(s,'VariableSingleton.GetIntVariable("iJanissaries") == 0) reason','VariableSingleton.GetIntVariable("iJanissaries") + VariableSingleton.GetIntVariable("iOttLightCavalry") == 0) reason')
-        if name in ('middle','hard') and p.name=='FinalStand.cs':
+        if name in ('middle','hard') and p.name=='FinalStand.cs' and 'double pressure=attack/' in s:
+            s=g.replace(s,'attack*=OttomanDirector.AssaultEffectiveness;', 'attack*=OttomanDirector.AssaultEffectiveness*'+('1.10' if name=='middle' else '1.25')+';')
+        elif name in ('middle','hard') and p.name=='FinalStand.cs':
             s=g.replace(s,'incoming*.7)','incoming*'+('.85' if name=='middle' else '1.0')+')')
             s=s.replace('Stop 70% of this wave', 'Stop 85% of this wave' if name=='middle' else 'Stop 100% of this wave')
             if name=='hard':s=g.replace(s,'*.27*(choice','*.35*(choice')

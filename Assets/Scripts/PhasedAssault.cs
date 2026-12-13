@@ -14,6 +14,7 @@ public sealed class PhasedAssault
     public int Type, Round, Breach, MainFront, SignalFront, Reserve=50, Shots, TimedMoments;
     public float MoatEffectiveness;
     public float Wall, ArcherBudget, GunBudget, FootBudget, CavalryBudget, GuardPower, EnemyLethality;
+    public float EnemyEffectiveness=1f;
     public float VolleySum, Cover=1, SortieBonus, PressureRelief;
     public bool Practice,CurrentCampaignPractice;
     public enum Phase { Approach, Contact, Aftermath }
@@ -264,7 +265,7 @@ public sealed class PhasedAssault
         if(Expanded){
             CombatSeconds+=3;
             float exposure=Mathf.Clamp01((.25f+.75f*(1-Wall))*ExposureFactor*Cover);
-            incoming=OttomanFormations.All.Select((f,i)=>remaining[i]*f.Ranged).Sum()*exposure/3;
+            incoming=OttomanFormations.All.Select((f,i)=>remaining[i]*f.Ranged).Sum()*exposure*EnemyEffectiveness/3;
         }else FightSeconds(3);
         ArcherAccrued+=ArcherBudget/3f*ShieldFactor*Mathf.Clamp((1+score)*Cover*ArcherFactor,.75f,1.25f)*(InitialArchers==0?0:(float)Archers/InitialArchers);
         int killed=Hit(Mathf.RoundToInt(ArcherAccrued)-ArcherApplied);ArcherApplied+=killed;
@@ -363,7 +364,7 @@ public sealed class PhasedAssault
             lethality=(.10f*(remaining[0]+remaining[1])+.30f*remaining[2]+extra*(foremost==2?.30f:.10f))/Mathf.Max(1,EnemyLeft+extra);
         }else if(Mixed){engaged=remaining[exposedRole];if(reserveJoined)lethality=reserveLethality;}
         float exposure=Mathf.Clamp01((.25f+.75f*(1-Wall)+(Frontline?.05f:0))*ExposureFactor*commitment);
-        int loss=Mathf.Min(Infantry+Archers+Cavalry,Mathf.Max(0,Mathf.RoundToInt(engaged*lethality*exposure)));
+        int loss=Mathf.Min(Infantry+Archers+Cavalry,Mathf.Max(0,Mathf.RoundToInt(engaged*lethality*exposure*EnemyEffectiveness)));
         int before=Infantry+Archers+Cavalry;
         int foot=Mathf.Min(Infantry,Mathf.CeilToInt(loss*.75f));Infantry-=foot;
         int bow=Mathf.Min(Archers,loss-foot);Archers-=bow;int horse=Mathf.Min(Cavalry,Mathf.Max(0,loss-foot-bow));Cavalry-=horse;
@@ -382,7 +383,7 @@ public sealed class PhasedAssault
         PressureRelief+=(match-50)*.24f;
         Journal.Add("Reserve: "+Reserve+"% to the gate, "+(100-Reserve)+"% to the curtain. Main effort: "+(MainFront==0?"gate":"curtain")+". Pressure adjustment "+((50-match)*.24f).ToString("+0;-0;0")+".");
     }
-    float EffectivePressure=>SiegeEngineering.Rules.approachShare*ArrivalPressure+(1-SiegeEngineering.Rules.approachShare)*LivePressure;
+    float EffectivePressure=>EnemyEffectiveness*(SiegeEngineering.Rules.approachShare*ArrivalPressure+(1-SiegeEngineering.Rules.approachShare)*LivePressure);
     public int GuardsNeeded=>Exposed<=0?0:Mathf.Max(0,Mathf.CeilToInt(Breach-PressureRelief+(Engineering?EffectivePressure:0)));
     public void Emergency(bool reckless) {
         if(Stage!=Phase.Contact||EmergencyResolved||Health<=0)return;EmergencyResolved=true;

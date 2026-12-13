@@ -166,7 +166,7 @@ public class ManagerUI : UIWindowFam
     public void ContinueToRest()
     {
         if(VariableSingleton.GetFloatVariable("fHealth")<=0){CampaignHUD.Instance?.CheckEnding();return;}
-        VariableSingleton.ChangePercentFloat("fHealth", Random.Range(0.05f, 0.10f));
+        VariableSingleton.ChangePercentFloat("fHealth", Random.Range(0.07f, 0.15f));
         ActionResults.Instance.Message = "You rest while the city prepares. The council will hear the next petition.";
         CompleteAction();
     }

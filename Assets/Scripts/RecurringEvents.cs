@@ -48,6 +48,7 @@ public static class RecurringEvents
     }
     [YarnFunction("FleetReportPreview")]
     public static string FleetReportPreview() {
+        if(Relief.Escorting)return "Escorting relief from "+CouncilActions.Allies[Relief.Escort].Name;
         return FleetMissionRules.Descriptions[UnityEngine.Mathf.Clamp(CouncilActions.Int("iFleet"),0,5)];
     }
     [YarnCommand("FleetReport")]

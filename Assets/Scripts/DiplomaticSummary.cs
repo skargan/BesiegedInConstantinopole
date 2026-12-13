@@ -19,7 +19,7 @@ public static class DiplomaticSummary
         var badge=CampaignHUD.Panel(row.transform,"Court attitude badge",new Vector2(0,.12f),new Vector2(.065f,.88f));
         ImperialTheme.Panel(badge,false);badge.GetComponent<Image>().raycastTarget=false;
         DiplomaticArtwork.DrawAttitude(badge.transform,CountryDiplomacy.Attitude(country).ToString(),new Vector2(.09f,.09f),new Vector2(.91f,.91f));
-        string acceptance=IonianDiplomacy.IsCountry(country)?"Private agreements":CountryDiplomacy.FinalChance(country).ToString("0")+"% acceptance";
+        string acceptance=IonianDiplomacy.IsCountry(country)?"Private agreements":CountryDiplomacy.FinalChance(country).ToString("0")+"% base chance";
         var text=CampaignHUD.Label(row.transform,CountryDiplomacy.Attitude(country)+" \u00b7 "+acceptance,new Vector2(.08f,0),new Vector2(.65f,1),size);
         Fit(text,size);
         if(!IonianDiplomacy.IsCountry(country)){text.raycastTarget=true;text.gameObject.AddComponent<CampaignChoiceTooltip>().Hint=CountryDiplomacy.ChanceBreakdown(country);}text.gameObject.name="Court attitude text";

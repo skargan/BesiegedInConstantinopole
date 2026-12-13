@@ -102,7 +102,8 @@ public static class EventOutcome
             if(v.key=="iFocus") {report.AppendLine("Siege Focus: "+FocusIcon.Names[Mathf.Clamp(v.value,0,4)]);continue;}
 
             if(v.key=="iGrandCannon") {report.AppendLine("Grand Cannon: "+new[]{"None in service","Ottoman possession","City possession"}[Mathf.Clamp(v.value,0,2)]);continue;}
-            if(v.key=="iFleet") {report.AppendLine("Fleet orders: "+new[]{"Raid Ottoman supplies","Raid the coast and shipping","Bring grain from Crimea","Defend the Golden Horn","Bring volunteers","Fleet destroyed"}[Mathf.Clamp(v.value,0,5)]);continue;}
+            if(v.key=="iFleet"&&Relief.Escorting){report.AppendLine("Escorting relief from "+CouncilActions.Allies[Relief.Escort].Name);continue;}
+            if(v.key=="iFleet") {report.AppendLine("Fleet orders: "+new[]{"Raid Ottoman supplies","Raid the coast and shipping","Bring grain from Crimea","Defend the Golden Horn","Bring volunteers",DailyLifeEvents.I("iShips")>0?"Awaiting orders":"Fleet destroyed"}[Mathf.Clamp(v.value,0,5)]);continue;}
             if(v.key=="iCommander" && v.value<0) {report.AppendLine("Commander: vacant");continue;}
             if(v.key=="iCommander") {report.AppendLine("Commander: "+CourtRoster.CommanderName(v.value));continue;}
 

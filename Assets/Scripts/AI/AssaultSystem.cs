@@ -71,7 +71,7 @@ public class AssaultSystem : MonoBehaviour
         float exposure=isWallHeld?1-VariableSingleton.Instance.EnduringWall.GetHealth():1;
         float enemyLethality=isJanissaryAssault?jannisaryLethalityFacotr:commonEnemyLethalityFactor;
         float enemyRoll=Random.value*100-50;
-        int losses=Mathf.Max(0,Mathf.RoundToInt((reached*enemyLethality+enemyRoll)*exposure));
+        int losses=Mathf.Max(0,Mathf.RoundToInt((reached*enemyLethality+enemyRoll)*exposure*OttomanDirector.AssaultEffectiveness));
         int archerLoss=losses*archerLossWeight/(archerLossWeight+infantryLossWeight);
         int infantryLoss=losses*infantryLossWeight/(archerLossWeight+infantryLossWeight);
         float foot=(TechnologySystem.Quality("Infantry")+(TechnologySystem.Has("Grenades")?.25f:0))*(1+CourtRoster.Bonus(0,.05f,.15f));
@@ -101,6 +101,7 @@ public class AssaultSystem : MonoBehaviour
             "Variation: "+enemyRoll.ToString("+0;-0;0")+" · Defender exposure: "+(exposure*100).ToString("0")+"%\n"+
             "<i>Contributions are calculated before rounding and caps. Enemy losses cannot exceed the attacking wave; exposure falls as wall integrity rises.</i>";
         LossReport="<b>OUR LOSSES</b>\nInfantry  "+infantryLoss+"\nArchers  "+archerLoss+"\nCavalry  "+cavalryLoss+"\nVarangian Guard  "+VarangiansDeployed+"\n\n<b>ENEMY LOSSES</b>\n"+enemyLoss.ToString("N0")+" of "+attackerNumbers.ToString("N0")+" attackers\n\n"+(isWallHeld?"The defenders held the wall.":"The defenders withdrew.")+"\n\n"+medical;
+        OttomanDirector.RecordAssaultMorale(attackerNumbers,enemyLoss,!isWallHeld);
         return enemyLoss;
     }
 
@@ -109,13 +110,13 @@ public class AssaultSystem : MonoBehaviour
         int integrity=Mathf.RoundToInt(100*VariableSingleton.Instance.EnduringWall.GetHealth());
         int morale=Mathf.RoundToInt(100*VariableSingleton.GetFloatVariable("fTroopRep"));
         int court=Mathf.RoundToInt(CourtRoster.Bonus(6,2,6)+CourtRoster.Bonus(7,3,10));
-        return $"Defence: wall {integrity} + line {WallBonus()} + morale {morale} + command {court} + architecture {(TechnologySystem.Has("RomanArchitecture")?5:0)} + breach threshold {threshold}.\nOttoman command {VariableSingleton.GetIntVariable("iSultan")} · Ram {SiegeEngeneeringAddend()}.";
+        return $"Defence: wall {integrity} + line {WallBonus()} + morale {morale} + command {court} + architecture {(TechnologySystem.Has("RomanArchitecture")?5:0)} + breach threshold {threshold}.\nOttoman command {VariableSingleton.GetIntVariable("iSultan")} · Ram {SiegeEngeneeringAddend()} · Assault effectiveness {OttomanDirector.AssaultEffectiveness:P0}.";
     }
     public int TestAssault(int assaultTypeAddend)
 
     {
 
-        return assaultTypeAddend + VariableSingleton.GetIntVariable("iSultan") + SiegeEngeneeringAddend()
+        return Mathf.RoundToInt((assaultTypeAddend + VariableSingleton.GetIntVariable("iSultan") + SiegeEngeneeringAddend())*OttomanDirector.AssaultEffectiveness)
 
                             - Mathf.RoundToInt(100 * VariableSingleton.Instance.EnduringWall.GetHealth())
 

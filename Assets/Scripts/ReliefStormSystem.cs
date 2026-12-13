@@ -20,7 +20,7 @@ public static class ReliefStormSystem {
         else if(target>=0 && target<CouncilActions.Allies.Length && AidRouting.BySea(target) && CouncilActions.Int("iAidState"+target)==1) {
             string name=CouncilActions.Allies[target].Name;
             if(severity==1){VariableSingleton.ChangeInt("iAidDays"+target,10);lines.Add(name+"'s relief fleet takes shelter far off its course. Arrival is delayed by 10 days; "+CouncilActions.Int("iAidDays"+target)+" days now remain.");}
-            else {VariableSingleton.SetInt("iAidState"+target,4);VariableSingleton.SetInt("iAidDays"+target,0);lines.Add(name+"'s relief fleet is lost at sea. Its promised troops, ships and cargo will not arrive.");}
+            else {if(Relief.Escort==target)Relief.Cancel();VariableSingleton.SetInt("iAidState"+target,4);VariableSingleton.SetInt("iAidDays"+target,0);lines.Add(name+"'s relief fleet is lost at sea. Its promised troops, ships and cargo will not arrive.");}
         } else lines.Add("For once, an empty horizon is a mercy: no relief fleet was on its way to us. No promised expedition is lost or delayed.");
         int enemyLoss=Mathf.Min(CouncilActions.Int("iTurkShips"),Mathf.Clamp(enemyRoll,1,10));
         VariableSingleton.ChangeInt("iTurkShips",-enemyLoss);NavalState.Sync();

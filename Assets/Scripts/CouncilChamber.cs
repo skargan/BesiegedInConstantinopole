@@ -12,7 +12,7 @@ public sealed class CouncilChamber : MonoBehaviour
     public float Elapsed {get;private set;}
     public bool IsStill=>ForceStill||platformStill||PlayerPrefs.GetInt("Besieged.ReducedMotion",0)!=0||!SceneParticles.Enabled;
     bool platformStill;float preferenceTimer;RawImage[] flames=new RawImage[2],glows=new RawImage[2],lights=new RawImage[2],shadows=new RawImage[2];
-    static Texture2D soft,flame,vignette;RawImage shade,sailingShip,wake;Transform exterior;RawImage[] clouds=new RawImage[6];bool painted;
+    static Texture2D soft,flame,vignette;RawImage shade,sailingShip,wake,warehouseShip,approachingShip;Transform exterior;RawImage[] clouds=new RawImage[6];bool painted;
     public static CouncilChamber Create(Transform parent){
         var panel=CampaignHUD.Panel(parent,"Council chamber",new Vector2(.239f,.012f),new Vector2(.761f,.942f));panel.GetComponent<Image>().color=ImperialTheme.Navy;panel.GetComponent<Image>().raycastTarget=false;panel.AddComponent<RectMask2D>();
         var image=new GameObject("Chamber painting",typeof(RectTransform),typeof(RawImage),typeof(AspectRatioFitter));image.transform.SetParent(panel.transform,false);
@@ -39,7 +39,7 @@ public sealed class CouncilChamber : MonoBehaviour
                 float u=x/127f,v=y/127f;
                 float edge=Mathf.Clamp01(Mathf.Pow(Mathf.Abs(u-.5f)*2,2)+Mathf.Pow(Mathf.Abs(v-.5f)*2,2));
                 float window=Mathf.SmoothStep(0,1,Mathf.InverseLerp(.42f,.65f,u))*Mathf.SmoothStep(0,1,Mathf.InverseLerp(.52f,.75f,v));
-                vignette.SetPixel(x,y,new Color(.008f,.012f,.025f,(.14f+.38f*edge)*(1-.92f*window)));
+                vignette.SetPixel(x,y,new Color(.008f,.012f,.025f,(.19f+.38f*edge)*(1-.92f*window)));
             }vignette.Apply(false,true);
         }
         shade=Layer(field.transform,"Room corner shade",vignette);
@@ -50,16 +50,16 @@ public sealed class CouncilChamber : MonoBehaviour
         // Both harbour and wall variants use the original 1341 x 1173 registration.
         var ruins=CouncilArtwork.Load("Ruins");
         intact=Tower("Sound wall",CouncilArtwork.Load("Intact"),
-            249,462,263,462,263,458,284,458,284,462,304,462,304,457,325,457,325,461,345,461,
+            241,462,249,462,263,462,263,458,284,458,284,462,304,462,304,457,325,457,325,461,345,461,
             345,369,372,366,372,381,382,380,382,364,394,362,394,378,401,377,401,360,417,357,
             417,353,442,353,442,370,452,373,452,358,466,362,466,378,475,379,475,364,488,366,
             488,384,494,385,494,368,511,371,511,516,518,528);
         battered=Tower("Damaged wall",CouncilArtwork.Load("Battered"),
-            249,464,262,464,262,460,284,460,284,477,298,477,300,489,321,477,328,466,345,465,
+            241,464,249,464,262,464,262,460,284,460,284,477,298,477,300,489,321,477,328,466,345,465,
             345,369,371,367,371,379,391,384,399,376,401,363,430,354,442,358,442,378,454,378,
             467,393,484,389,487,369,510,369,511,520,518,532);
         broken=Tower("Ruined wall",ruins,
-            249,452,293,452,293,469,310,480,328,481,329,466,355,449,368,454,380,417,
+            241,452,249,452,293,452,293,469,310,480,328,481,329,466,355,449,368,454,380,417,
             388,409,406,421,431,401,435,353,463,362,485,384,485,419,504,461,512,539,518,553);
         openWater=Patch("Open channel",ruins,1048,380,1182,425);
         var atlas=CouncilArtwork.Load("Harbour");
@@ -85,6 +85,11 @@ public sealed class CouncilChamber : MonoBehaviour
         wake=Layer(exterior,"Merchantman wake",soft);
         reflection=Layer(exterior,"Broken reflection",soft);
         sailingShip=Layer(exterior,"Passing merchantman",atlas);
+        warehouseShip=Layer(exterior,"Warehouse coaster",atlas);
+        approachingShip=Layer(exterior,"Inbound merchantman",atlas);
+        warehouseShip.uvRect=new Rect(.5f,.437f,.5f,.563f);
+        approachingShip.uvRect=new Rect(.5f,.437f,-.5f,.563f);
+        for(int i=0;i<churchLights.Length;i++)churchLights[i]=Layer(exterior,"Hagia Sophia window "+i,soft);
         windows.transform.SetSiblingIndex(0);
         ReadPreference();Render();
     }
@@ -103,14 +108,15 @@ public sealed class CouncilChamber : MonoBehaviour
         float wind=Mathf.Sin(Elapsed*.79f)*.6f+Mathf.Sin(Elapsed*2.7f)*.23f;
         Harbour(wind);
         for(int i=0;i<2;i++){
-        float phase=i*2.73f,t=Elapsed;float signal=.55f*Mathf.Sin(t*2.37f+phase)+.3f*Mathf.Sin(t*4.11f+phase*.7f)+.15f*Mathf.Sin(t*.63f+phase*1.9f);
-        float gust=Mathf.Exp(-Mathf.Pow((Mathf.Repeat(t+i*.32f,27f)-18f)/.8f,2));
+        float phase=i*2.73f,t=Elapsed*(i==0?1:1.29f);
+        float signal=.55f*Mathf.Sin(t*2.37f+phase)+.3f*Mathf.Sin(t*4.11f+phase*.7f)+.15f*Mathf.Sin(t*.63f+phase*1.9f);
+        float gust=Mathf.Exp(-Mathf.Pow((Mathf.Repeat(t+i*4.9f,27f+i*8)-18f)/.8f,2));
         signal+=Mathf.Sin(t*10.1f+phase)*.24f+Mathf.Sin(t*17.9f+phase)*.14f;
         float strength=1+signal*.14f-gust*.25f;Vector2 wick=i==0?settings.left:settings.right;
         Place(glows[i],wick+new Vector2(i==0?.015f:-.015f,.015f),i==0?new Vector2(.22f,.28f):new Vector2(.20f,.24f),new Color(1,.62f,.23f,settings.glowIntensity*.66f*strength));
         Place(lights[i],i==0?new Vector2(.25f,.47f):new Vector2(.79f,.36f),i==0?new Vector2(.47f,.34f):new Vector2(.48f,.32f),new Color(1,.68f,.31f,settings.glowIntensity*.36f*strength));
         Place(shadows[i],i==0?new Vector2(.045f,.64f):new Vector2(.43f,.10f),i==0?new Vector2(.24f,.87f):new Vector2(.98f,.24f),new Color(.015f,.012f,.025f,settings.shadowIntensity*(1+gust*.12f)));
-        Place(flames[i],wick,new Vector2(.018f*(1+signal*.06f+gust*.18f),settings.flameHeight*strength),Color.white,true);flames[i].rectTransform.localRotation=Quaternion.Euler(0,0,wind*7+signal*6+gust*(i==0?-15:-12));
+        Place(flames[i],wick,new Vector2(.018f*(1+signal*.06f+gust*.18f),settings.flameHeight*strength),Color.white,true);flames[i].rectTransform.localRotation=Quaternion.Euler(0,0,wind*(i==0?3:2)+signal*6+gust*(i==0?-15:-12));
     }painted=true;}
     // Art-profile hook: callers can replace the exterior without replacing the room or moving UI.
     public void SetExterior(Texture2D plate){if(exterior==null)return;var view=exterior.Find("Exterior city and water").GetComponent<RawImage>();view.texture=plate??GetComponent<RawImage>().texture;}
@@ -124,8 +130,8 @@ public sealed class CouncilChamber : MonoBehaviour
         tower.skyline=new Vector2[trace.Length/2];
         for(int i=0;i<trace.Length;i+=2)tower.skyline[i/2]=new Vector2(trace[i],trace[i+1]);
         var r=tower.rectTransform;
-        r.anchorMin=new Vector2(249/CouncilArtwork.W,1-571/CouncilArtwork.H);
-        r.anchorMax=r.anchorMin+new Vector2(269/CouncilArtwork.W,221/CouncilArtwork.H)*.85f;
+        r.anchorMin=new Vector2(241/CouncilArtwork.W,1-571/CouncilArtwork.H);
+        r.anchorMax=r.anchorMin+new Vector2(277/CouncilArtwork.W,221/CouncilArtwork.H)*.85f;
         r.offsetMin=r.offsetMax=Vector2.zero;
         return tower;
     }
@@ -233,7 +239,7 @@ public sealed class CouncilChamber : MonoBehaviour
         severity=VariableSingleton.CouncilValue("iCouncilSeverity");
         hungry=SharedProvisions.CityDays<14;
     }
-    public static Vector2 ShipPoint(float u)=>new Vector2(.374f+.656f*u,.524f+.048f*u*u);
+    public static Vector2 ShipPoint(float u)=>new Vector2(.374f+.656f*u,.524f+.061f*u*u);
     void Harbour(float wind){
         if(Time.unscaledTime>=refreshAt){ReadCity();refreshAt=Time.unscaledTime+.5f;}
         float t=Elapsed;
@@ -284,6 +290,38 @@ public sealed class CouncilChamber : MonoBehaviour
         // Wake follows behind the stern and must never leak through the left arch.
         wake.enabled=sailingShip.enabled&&point.x-.08f*scale>.394f;
         reflection.enabled=sailingShip.enabled&&point.x-.035f*scale>.394f;
+        HarbourTraffic(t);
+    }
+
+    readonly RawImage[] churchLights=new RawImage[4];
+    static readonly Vector2[] clerestory={
+        new Vector2(700,278),new Vector2(710,275),new Vector2(721,278),new Vector2(732,281)
+    };
+
+    void HarbourTraffic(float t){
+        bool civilian=EffectsAvailable&&blockade<100&&!(besieged&&control==NavalState.Control.Ottoman);
+        float cycle=Mathf.Repeat(t,128f);
+        Vector2 berth=new Vector2(652,501),pier=new Vector2(876,564);
+        float outbound=Mathf.Clamp01((cycle-35)/24);
+        float returning=Mathf.Clamp01((cycle-82)/27);
+        float leg=cycle<82?outbound:1-returning;
+        var coaster=Vector2.Lerp(berth,pier,Mathf.SmoothStep(0,1,leg));
+        coaster.y+=11*leg*(1-leg)+.65f*Mathf.Sin(t*1.3f);
+        warehouseShip.uvRect=cycle>=82&&cycle<109?new Rect(1,.437f,-.5f,.563f):new Rect(.5f,.437f,.5f,.563f);
+        Place(warehouseShip,Pixel(coaster),Scale(21+10*leg,14+7*leg),new Color(.97f,.88f,.76f,.93f),true);
+        warehouseShip.enabled=civilian&&warehouseShip.texture&&(cycle<59||cycle>=82);
+
+        float passage=Mathf.Clamp01((cycle-61)/41);
+        var inbound=Vector2.Lerp(new Vector2(1181,408),new Vector2(542,569),passage);
+        inbound.y+=80*passage*(1-passage);
+        Place(approachingShip,Pixel(inbound),Scale(16+20*passage,12+12*passage),new Color(.98f,.90f,.80f,.94f),true);
+        approachingShip.enabled=civilian&&approachingShip.texture&&cycle>=61&&cycle<102;
+
+        for(int i=0;i<churchLights.Length;i++){
+            float phase=Mathf.Repeat(t,92)-20-3.1f*i;
+            float glow=Mathf.SmoothStep(0,1,Mathf.Clamp01(phase/2.5f))*(1-Mathf.SmoothStep(0,1,Mathf.Clamp01((phase-31)/5)));
+            Place(churchLights[i],Pixel(clerestory[i]),Scale(7,9),new Color(1,.63f,.21f,.66f*glow));
+        }
     }
     void Update(){preferenceTimer+=Time.unscaledDeltaTime;if(preferenceTimer>2){preferenceTimer=0;ReadPreference();}if(!IsStill&&EffectsAvailable){Elapsed+=Mathf.Min(Time.unscaledDeltaTime,.05f);Render();}else if(!painted||Time.unscaledTime>=refreshAt)Render();}
     void OnEnable(){refreshAt=0;ReadPreference();painted=false;}

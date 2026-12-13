@@ -109,14 +109,14 @@ public partial class CouncilUI
             input.onValueChanged.AddListener(_=>refresh());
             refresh();
         }
-        var blockade=MarketText(panel.transform,"Food blockade  "+SiegeTreasury.Blockade+"%",new Vector2(.04f,.174f),new Vector2(.49f,.218f),21);
+        var blockadeLabel=MarketText(panel.transform,"Food blockade  "+SiegeTreasury.Blockade+"%",new Vector2(.04f,.174f),new Vector2(.49f,.218f),21);
         var arrivals=MarketText(panel.transform,SiegeTreasury.DailyImports+" grain arriving daily",new Vector2(.49f,.174f),new Vector2(.96f,.218f),21);
         arrivals.alignment=TextAlignmentOptions.MidlineRight;
         if(SiegeTreasury.ImportPenaltyDays>0)
         {
             int days=SiegeTreasury.ImportPenaltyDays;
             arrivals.text=SiegeTreasury.DailyImports+" today · Half imports for "+days+(days==1?" day":" days");
-            AttachLedgerHint(arrivals,"After the seizure, merchants bring half the usual grain through the blockade.");
+
         }
         var rim=CampaignHUD.Panel(panel.transform,"Blockade rim",new Vector2(.04f,.142f),new Vector2(.96f,.171f));
         rim.GetComponent<Image>().color=ImperialTheme.Gold;
@@ -133,11 +133,39 @@ public partial class CouncilUI
         }
         for(int i=1;i<4;i++)
             CampaignHUD.Panel(track.transform,"Quarter",new Vector2(i*.25f-.002f,0),new Vector2(i*.25f+.002f,1)).GetComponent<Image>().color=ImperialTheme.Gold;
-        AttachLedgerHint(blockade,"The blockade limits fresh merchant arrivals. Grain already for sale remains in the market.");
+        foreach(var decoration in rim.GetComponentsInChildren<Image>())
+            decoration.raycastTarget=decoration.gameObject==rim;
+        var blockadeHint=rim.AddComponent<CampaignChoiceTooltip>();
+        blockadeHint.Hint=SiegeTreasury.ImportHint;
+        AttachLedgerHint(blockadeLabel,blockadeHint.Hint);
+        AttachLedgerHint(arrivals,blockadeHint.Hint);
         notice.transform.SetParent(panel.transform,false);notice.gameObject.SetActive(true);
         var noticeRect=notice.rectTransform;noticeRect.anchorMin=new Vector2(.04f,.082f);noticeRect.anchorMax=new Vector2(.96f,.135f);noticeRect.offsetMin=noticeRect.offsetMax=Vector2.zero;
         notice.fontSize=19;notice.fontSizeMin=16;notice.fontSizeMax=19;notice.enableAutoSizing=true;notice.alignment=TextAlignmentOptions.Center;notice.text="";
-        var back=CampaignHUD.MakeButton(panel.transform,"Return",new Vector2(.20f,.02f),new Vector2(.80f,.075f),()=>ControlSingleton.Instance.GoBack());
+        bool active=SiegeTreasury.Smuggling;
+        var route=CampaignHUD.MakeButton(panel.transform,active?"Chrysopolis · +50 daily":"Turkish black market",new Vector2(.04f,.018f),new Vector2(.59f,.08f),()=>{
+            if(SiegeTreasury.SmugglingBlocked!=null)return;
+            var shade=CampaignHUD.Panel(screen.transform,"Smuggling review",Vector2.zero,Vector2.one);
+            shade.GetComponent<Image>().color=new Color(0,0,0,.62f);
+            shade.GetComponent<Image>().raycastTarget=true;
+            var card=CampaignHUD.Panel(shade.transform,"Route terms",new Vector2(.27f,.30f),new Vector2(.73f,.70f));
+            ImperialTheme.Panel(card,false);
+            MarketText(card.transform,"Turkish black market",new Vector2(.05f,.75f),new Vector2(.95f,.95f),28).color=ImperialTheme.Gold;
+            MarketText(card.transform,"Boatmen in Chrysopolis will smuggle grain across the Bosphorus to the city market, even under blockade.",new Vector2(.05f,.43f),new Vector2(.95f,.75f),22);
+            MarketText(card.transform,"2,500 gold once  ·  +50 grain daily",new Vector2(.05f,.29f),new Vector2(.95f,.44f),22).color=ImperialTheme.Gold;
+            ControlSingleton.Instance.ReturnAction=Market;
+            CampaignHUD.MakeButton(card.transform,"Return",new Vector2(.05f,.06f),new Vector2(.43f,.25f),Market);
+            var open=CampaignHUD.MakeButton(card.transform,"Open the route",new Vector2(.46f,.06f),new Vector2(.95f,.25f),()=>{
+                if(SiegeTreasury.OpenSmugglingRoute())VariableSingleton.Instance.Save();
+                Market();
+            });
+            open.name="Open Chrysopolis route";
+        });
+        route.name="Turkish black market";
+        MarketButtonText(route,21);
+        LedgerChoice(route,active,active?null:SiegeTreasury.SmugglingBlocked,true);
+        if(active||SiegeTreasury.SmugglingBlocked==null)CampaignChoiceTooltip.Attach(route,active?"Grain arrives from Chrysopolis each day.":"Organise smuggling via Chrysopolis. 2,500 gold once · +50 grain daily");
+        var back=CampaignHUD.MakeButton(panel.transform,"Return",new Vector2(.61f,.018f),new Vector2(.96f,.08f),()=>ControlSingleton.Instance.GoBack());
         back.gameObject.name="Market return";MarketButtonText(back,23);
         MarketMerchant.Attach(screen);
     }

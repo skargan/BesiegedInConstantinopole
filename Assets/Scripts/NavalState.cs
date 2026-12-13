@@ -11,8 +11,26 @@ public static class NavalState
     public static Control CompareFleets(long imperial,long ottoman)=>imperial*2>ottoman*3?Control.Imperial:ottoman*2>imperial*3?Control.Ottoman:Control.Contested;
     public static bool Uncontested=>Dominance==Control.Imperial;
     public static string SeaControl=>Dominance==Control.Imperial?"Imperial sea dominance":Dominance==Control.Ottoman?"Ottoman sea dominance":"Contested seas";
+    static int Today=>TrainingPool.Day(VariableSingleton.GetDate());
+    public static bool CanCommission=>DailyLifeEvents.I("iWbw37ShipDue")==0;
+    public static string CommissionEnemyShip(){
+        if(!CanCommission)return "The shipyard is already occupied.";
+        ProvincialWar.Put("ShipDue",Today+60);
+        return "The Sultan commissions a warship. It will join his fleet in 60 days.";
+    }
     public static void Initialise(){VariableSingleton.SetInt("iTurkShips",StartingShips);VariableSingleton.SetInt("iNavalLastDay",0);VariableSingleton.SetInt("iNavalBattles",0);VariableSingleton.SetInt("iGalataCastles",0);VariableSingleton.SetInt("iNavalOurLoss",0);VariableSingleton.SetInt("iNavalEnemyLoss",0);VariableSingleton.SetInt("iNavalDiplomacyReward",0);VariableSingleton.SetInt("iArtilleryConvoy",0);}
-    public static void CompleteDay(){int day=TrainingPool.Day(VariableSingleton.GetDate());if(CouncilActions.Int("iNavalLastDay")==day)return;VariableSingleton.SetInt("iNavalLastDay",day);// Provincial departures now provide all replacement ships.
+    public static void CompleteDay(){int day=TrainingPool.Day(VariableSingleton.GetDate());if(CouncilActions.Int("iNavalLastDay")==day)return;VariableSingleton.SetInt("iNavalLastDay",day);
+        int next=ProvincialWar.I("NavalMonth");
+        if(next==0)next=TrainingPool.Day(VariableSingleton.GetDate().AddDays(-1).AddMonths(1));
+        if(day>=next){
+            VariableSingleton.ChangeInt("iTurkShips",1);
+            next=TrainingPool.Day(VariableSingleton.GetDate().AddMonths(1));
+        }
+        ProvincialWar.Put("NavalMonth",next);
+        if(!CanCommission&&day>=ProvincialWar.I("ShipDue")){
+            VariableSingleton.ChangeInt("iTurkShips",1);
+            ProvincialWar.Put("ShipDue",0);
+        }
         Sync();}
     public static void Sync()=>VariableSingleton.ChangeBool("bTurkFleet",EnemyShips>0);
     public static int VictoryChance=>Mathf.Clamp(10+CouncilActions.Int("iShips")+Mathf.RoundToInt((StartingShips-EnemyShips)*.5f),5,95);

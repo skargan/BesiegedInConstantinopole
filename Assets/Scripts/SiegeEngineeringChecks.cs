@@ -16,7 +16,7 @@ internal static class SiegeEngineeringChecks
             manager.gameObject.SetActive(true);var council=CouncilUI.For(manager);
             foreach(int agents in new[]{0,1}){
                 VariableSingleton.SetInt("iSpies",agents);council.EnemyTroops(council.Spies);Canvas.ForceUpdateCanvases();
-                foreach(var f in OttomanFormations.All){
+                foreach(var f in OttomanFormations.All.Where(f=>f.Group>=0)){
                     var row=GameObject.Find(f.Name);
                     Check(row!=null && row.GetComponent<CampaignChoiceTooltip>().Hint==f.Tip,"tooltip "+f.Name);
                     Check(row.GetComponentsInChildren<TMP_Text>().Any(t=>t.text==(agents==0?"Unknown":DailyLifeEvents.I(f.Key).ToString("N0"))),"count "+f.Name);
@@ -86,7 +86,7 @@ internal static class SiegeEngineeringChecks
     }
     static void CheckFormations(VariableSingleton v){
         var start=v.CaptureState();
-        Check(OttomanFormations.Total==59000 && OttomanFormations.GroupCount(3)==1700,"opening muster and support");
+        Check(OttomanFormations.Total==59000 && OttomanFormations.GroupCount(3)==1500,"opening muster and support");
         var retired=v.CaptureState();
         retired.ints.Add(new VariableSingleton.IntValue{key="iOttUnitVoynuk",value=1700});
         v.RestoreValidated(retired);
@@ -112,13 +112,13 @@ internal static class SiegeEngineeringChecks
             Check(OttomanDirector.Legal(OttomanDirector.Operation.Ram)==(engineers>=100),"ram threshold");
         }
         v.RestoreValidated(start);
-        VariableSingleton.SetInt("iOttUnitMiner",0);
-        Check(!OttomanDirector.Legal(OttomanDirector.Operation.Mine),"underground work requires miners");
+        VariableSingleton.SetInt("iOttUnitAzab",0);
+        Check(!OttomanDirector.Legal(OttomanDirector.Operation.Mine),"underground work requires available levy labour");
         v.RestoreValidated(start);
         var legacy=v.CaptureState();legacy.ints.RemoveAll(x=>x.key.StartsWith("iOttUnit"));
         foreach(var entry in legacy.ints)if(entry.key=="iJanissaries")entry.value=17;
         v.RestoreValidated(legacy);
-        Check(OttomanFormations.Total==58300-3000+17 && DailyLifeEvents.I("iJanissaries")==17,"legacy aggregate migration conserves survivors");
+        Check(OttomanFormations.Total==58500-3000+17 && DailyLifeEvents.I("iJanissaries")==17,"legacy aggregate migration conserves survivors");
         v.RestoreValidated(start);
         OttomanFormations.Reinforce(1000);
         Check(OttomanFormations.Total==60000 && OttomanFormations.Count(9)==1500 && OttomanFormations.Count(3)>1800,"legacy convoy replenishes formations");

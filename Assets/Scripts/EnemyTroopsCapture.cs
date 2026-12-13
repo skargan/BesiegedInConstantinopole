@@ -21,8 +21,8 @@ public class EnemyTroopsCapture:MonoBehaviour
   int money=CouncilActions.Int("iMoney");int turn=VariableSingleton.Turn;
   c.Spies();yield return null;
   var card=GameObject.Find("Intelligence troop details");Check(card!=null&&card.GetComponent<Button>()!=null,"Troop details button unavailable");card.GetComponent<Button>().onClick.Invoke();yield return Capture("enemy-troops-known");
-  Check(Visible().Contains("12,345") && OttomanFormations.All.All(f=>GameObject.Find(f.Name)!=null),"Formation rows present");
-  Check(OttomanFormations.All.All(f=>GameObject.Find(f.Name).GetComponent<CampaignChoiceTooltip>().Hint==f.Tip),"Formation inspection");
+  Check(Visible().Contains("12,345") && OttomanFormations.All.Where(f=>f.Group>=0).All(f=>GameObject.Find(f.Name)!=null),"Formation rows present");
+  Check(OttomanFormations.All.Where(f=>f.Group>=0).All(f=>GameObject.Find(f.Name).GetComponent<CampaignChoiceTooltip>().Hint==f.Tip),"Formation inspection");
   ControlSingleton.Instance.ReturnAction();yield return null;Check(GameObject.Find("Intelligence troop details")!=null,"Return to spies failed");
   c.Overview();yield return null;card=GameObject.Find("Enemy report 0");Check(card!=null&&card.GetComponent<Button>()!=null,"Overview card not clickable");card.GetComponent<Button>().onClick.Invoke();yield return null;
   ControlSingleton.Instance.ReturnAction();yield return null;Check(GameObject.Find("Enemy report 0")!=null,"Return to overview failed");

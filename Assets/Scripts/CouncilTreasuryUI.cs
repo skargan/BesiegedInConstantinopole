@@ -25,7 +25,7 @@ public partial class CouncilUI
         return desk.transform;
     }
 
-    static void LedgerChoice(Button button, bool selected, string requirement = null)
+    static void LedgerChoice(Button button, bool selected, string requirement = null, bool keepFrameWhenLocked = false)
     {
         if (!selected && requirement == null) return;
         var colors = button.colors;
@@ -40,7 +40,7 @@ public partial class CouncilUI
             face.sprite = null;
             face.color = new Color(.105f,.122f,.143f);
             label.color = new Color(.72f,.74f,.76f);
-            button.transform.Find("Imperial goldwork").gameObject.SetActive(false);
+            button.transform.Find("Imperial goldwork").gameObject.SetActive(keepFrameWhenLocked);
             CampaignChoiceTooltip.Attach(button, requirement);
             return;
         }
@@ -98,7 +98,7 @@ public partial class CouncilUI
                 "\n<size=80%>" + detail + "</size>",
                 new Vector2(.035f,top-.138f), new Vector2(.965f,top),
                 () => { SiegeTreasury.PlanTax(policy); SaveGames.Checkpoint(); TreasuryAndGranaries(); });
-            LedgerChoice(button, SiegeTreasury.PlannedTax == i, available ? null : "Requires the War Economy focus.");
+            LedgerChoice(button, SiegeTreasury.PlannedTax == i, available ? null : "Requires the War Economy focus.", keepFrameWhenLocked: true);
             MarketButtonText(button, 21);
         }
         int[] order = {1,0,2,3,4};

@@ -3,7 +3,7 @@
   "catalogueVersion": "selected-v52",
   "sourceFile": "To resolve - quotes.docx",
   "sourceSha256": "e481c576d4e811e67659c3581acdb157d1a0656f1e724f201229db1b09a80a32",
-  "importedCount": 398,
+  "importedCount": 403,
   "absentOriginalIds": [
     "Q012",
     "Q013",
@@ -3025,7 +3025,7 @@
       "id": "Q265",
       "text": "“As then their rising up does not entirely depend on ourselves, so the rejection or admission of them lies in our own power.”",
       "attribution": "Abba Moses in John Cassian  ·  Conferences I.17  [S01]  ·  Literary voice",
-      "displayAttribution": "Abba Moses in John Cassian · Conferences I.17",
+      "displayAttribution": "Abba Moses in John Cassian · Conferences I.17 [On unwelcome thoughts]",
       "sourceId": "S01",
       "labels": [
         "Literary voice"
@@ -4692,6 +4692,61 @@
       "sourceUrls": [
         "https://www.biblegateway.com/passage/?search=Job+13&version=KJV"
       ]
+    },
+    {
+      "id": "Q407",
+      "text": "“Take justice away, and what are kingdoms but great bands of robbers? And what are bands of robbers but little kingdoms?”",
+      "attribution": "Augustine of Hippo · The City of God IV.4  [S58]",
+      "displayAttribution": "Augustine of Hippo · The City of God IV.4 [On justice and political power]",
+      "sourceId": "S58",
+      "labels": [],
+      "sourceUrls": [
+        "https://www.thelatinlibrary.com/augustine/civ4.shtml"
+      ]
+    },
+    {
+      "id": "Q408",
+      "text": "“If Troy could have been saved by any hand, this hand would have saved her.”",
+      "attribution": "Virgil · Aeneid II.291–292  [S59]",
+      "displayAttribution": "Virgil · Aeneid II.291–292 [Hector’s ghost speaks to Aeneas as Troy falls]",
+      "sourceId": "S59",
+      "labels": [],
+      "sourceUrls": [
+        "https://www.thelatinlibrary.com/vergil/aen2.shtml"
+      ]
+    },
+    {
+      "id": "Q409",
+      "text": "“I also saw this example of wisdom under the sun, and it struck me deeply. There was a small city with few people in it. A mighty king came against it, surrounded it, and built great siegeworks around it. In the city was a poor but wise man, and by his wisdom he saved it. Yet no one remembered that poor man. So I said, ‘Wisdom is better than might.’ Yet the poor man’s wisdom is despised, and his words go unheard.”",
+      "attribution": "Ecclesiastes 9:13–16  [S60]",
+      "displayAttribution": "Ecclesiastes 9:13–16 [On the poor wise man who saved a besieged city]",
+      "sourceId": "S60",
+      "labels": [],
+      "sourceUrls": [
+        "https://mechon-mamre.org/p/pt/pt3109.htm"
+      ]
+    },
+    {
+      "id": "Q410",
+      "text": "“Unless the Lord guards the city, in vain does the guard keep watch.”",
+      "attribution": "Psalm 127:1  [S61]",
+      "displayAttribution": "Psalm 127:1 [On guarding the city]",
+      "sourceId": "S61",
+      "labels": [],
+      "sourceUrls": [
+        "https://mechon-mamre.org/p/pt/pt26c7.htm"
+      ]
+    },
+    {
+      "id": "Q411",
+      "text": "“… and beat down the city, and sowed it with salt.”",
+      "attribution": "Judges 9:45  [S62]",
+      "displayAttribution": "Judges 9:45 [Abimelech on the taking of Shechem]",
+      "sourceId": "S62",
+      "labels": [],
+      "sourceUrls": [
+        "https://www.biblegateway.com/passage/?search=Judges+9%3A45&version=KJV"
+      ]
     }
   ],
   "sources": [
@@ -5149,6 +5204,46 @@
       "notes": "King James Version.",
       "urls": [
         "https://www.biblegateway.com/passage/?search=Job+13&version=KJV"
+      ]
+    },
+    {
+      "id": "S58",
+      "title": "Augustine of Hippo · The City of God IV.4",
+      "notes": "New English rendering from Latin.",
+      "urls": [
+        "https://www.thelatinlibrary.com/augustine/civ4.shtml"
+      ]
+    },
+    {
+      "id": "S59",
+      "title": "Virgil · Aeneid II.291–292",
+      "notes": "New English rendering from Latin.",
+      "urls": [
+        "https://www.thelatinlibrary.com/vergil/aen2.shtml"
+      ]
+    },
+    {
+      "id": "S60",
+      "title": "Ecclesiastes 9:13–16",
+      "notes": "Full English rendering from Hebrew, following the King James reading that the wise man delivered the city.",
+      "urls": [
+        "https://mechon-mamre.org/p/pt/pt3109.htm"
+      ]
+    },
+    {
+      "id": "S61",
+      "title": "Psalm 127:1",
+      "notes": "Close English rendering of the second half of the verse, preserving the repeated Hebrew root for guarding.",
+      "urls": [
+        "https://mechon-mamre.org/p/pt/pt26c7.htm"
+      ]
+    },
+    {
+      "id": "S62",
+      "title": "Judges 9:45",
+      "notes": "King James Version, closing excerpt. The verse narrates Abimelech’s actions.",
+      "urls": [
+        "https://www.biblegateway.com/passage/?search=Judges+9%3A45&version=KJV"
       ]
     }
   ]

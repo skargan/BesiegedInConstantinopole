@@ -57,6 +57,17 @@ public sealed class CouncilChamberCapture : MonoBehaviour
         Check(CouncilChamber.ShipPoint(1).x>1&&CouncilChamber.ShipPoint(1).y>CouncilChamber.ShipPoint(0).y,"ship exits beyond frame and recedes");
         Screen.SetResolution(1600,900,false);yield return new WaitForSecondsRealtime(.3f);
         foreach(float time in new[]{0f,10f,22f,43.99f,44.01f,63.99f,64.01f}){elapsedField.SetValue(chamber,time);chamber.SendMessage("Render");if(time>44&&time<64)Check(!ship.enabled,"quiet interval has no visible reset");yield return Capture("layered-ship-"+time.ToString("F2").Replace('.', '-'));}
+        var windowField=chamber.transform.Find("Candle effects/Exterior window layers");
+        var coaster=windowField.Find("Warehouse coaster").GetComponent<RawImage>();
+        var inbound=windowField.Find("Inbound merchantman").GetComponent<RawImage>();
+        var church=windowField.Find("Hagia Sophia window 0").GetComponent<RawImage>();
+        foreach(float time in new[]{0f,30f,46f,63f,75f,93f,112f}){
+            elapsedField.SetValue(chamber,time);chamber.SendMessage("Render");
+            Check(coaster.enabled==(time<59||time>=82),"merchant berth and passage at "+time);
+            Check(inbound.enabled==(time>=61&&time<102),"staggered inbound vessel at "+time);
+            if(time==0||time==30||time==63)Check((church.color.a>0)==(time==30),"clerestory lights change at "+time);
+            yield return Capture("harbour-traffic-"+time);
+        }
         var cloud=chamber.transform.Find("Candle effects/Exterior window layers/Window haze 0").GetComponent<RawImage>();elapsedField.SetValue(chamber,145.999f);chamber.SendMessage("Render");float alphaBefore=cloud.color.a;elapsedField.SetValue(chamber,146.001f);chamber.SendMessage("Render");Check(alphaBefore<.00001f&&cloud.color.a<.00001f,"cloud reset occurs invisible");
         Check(quote.QuoteId==quoteId,"quotation preserved through resize and reopen");Check(State()==before&&JsonUtility.ToJson(UnityEngine.Random.state)==rng,"decoration preserves campaign state and RNG");
         chamber.EffectsAvailable=false;chamber.SendMessage("Render");yield return Capture("chamber-static-fallback");Check(chamber.GetComponentsInChildren<RawImage>().Where(i=>i.name.StartsWith("Anchored flame")).All(i=>!i.enabled),"effect failure leaves static painting");chamber.EffectsAvailable=true;
@@ -131,10 +142,10 @@ public sealed class CouncilChamberCapture : MonoBehaviour
         var quote=chamber.GetComponentInParent<ManagerUI>().GetComponentInChildren<CouncilQuoteView>();
         var overlay=quote.transform.parent.GetComponent<CanvasGroup>();
         var inscription=chamber.transform.Find("Gospel inscription").GetComponent<CouncilTouch>();
-        string id=quote.QuoteId;inscription.click();inscription.click();
-        Check(overlay.alpha==1&&!overlay.blocksRaycasts&&id==quote.QuoteId,"repeatable quotation");
-        typeof(CouncilDesk).GetField("until",BindingFlags.Instance|BindingFlags.NonPublic).SetValue(desk,Time.unscaledTime-1);
-        yield return null;yield return null;Check(overlay.alpha==0,"quotation expires");
+        inscription.OnPointerEnter(null);
+        Check(inscription.art.lit&&inscription.tip==null&&inscription.click==null&&overlay.alpha==0,"inscription lights without opening a report");
+        inscription.OnPointerExit(null);
+        Check(!inscription.art.lit,"inscription glow clears on exit");
         var exterior=chamber.transform.Find("Candle effects/Exterior window layers");
         bool Visible(string label)=>exterior.Find(label).GetComponent<RawImage>().enabled;
         void SyncView(){

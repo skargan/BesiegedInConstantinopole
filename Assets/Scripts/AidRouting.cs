@@ -4,6 +4,7 @@ public static class AidRouting
     public static string Status(int country){
         switch(DailyLifeEvents.I("iAidState"+country)){
             case 1:
+                if(Relief.Kind(country)>0&&Relief.Closed(country))return "Awaiting passage · Bosphorus closed";
                 int days=DailyLifeEvents.I("iAidDays"+country);
                 return "Aid Accepted – On the Way ("+days+(days==1?" day left)":" days left)");
             case 2:return "Aid Accepted – Arrived";
@@ -12,8 +13,8 @@ public static class AidRouting
             default:return "Aid Not Requested";
         }
     }
-    public static bool BySea(int ally)=>ally>=0 && ally<CountryDiplomacy.Definitions.Length && CountryDiplomacy.Definitions[ally].AidBySea;
-    public static string Route(int ally)=>ally==CouncilActions.AqQoyunluIndex?"Via Trebizond · sea route":BySea(ally)?"Sea route":"Land route";
+    public static bool BySea(int ally)=>ally>=0 && ally<CountryDiplomacy.Definitions.Length && (Relief.Kind(ally)>0||CountryDiplomacy.Definitions[ally].AidBySea);
+    public static string Route(int ally)=>Relief.BlackSea(ally)?"Black Sea via the Bosphorus":"Sea route";
     public static int Warships(int ally)=>DailyLifeEvents.I("iAidWarships"+ally,DailyLifeEvents.I("iAidState"+ally)==1?CouncilActions.Allies[ally].Ships:0);
-    public static string Cargo(int ally)=>DiplomaticStoryAid.DeliveredCargo(ally)??CouncilActions.Allies[ally].CargoFor(Warships(ally));
+    public static string Cargo(int ally)=>DiplomaticStoryAid.DeliveredCargo(ally)??Relief.Offer(ally,Relief.Kind(ally))?.ToString()??CouncilActions.Allies[ally].CargoFor(Warships(ally));
 }

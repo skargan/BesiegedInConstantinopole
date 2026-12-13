@@ -11,9 +11,12 @@ public partial class TwentyCampaignProbe {
     }
     bool Custom => strategy.Length>1 && strategy[0]=='g' && char.IsDigit(strategy[1]);
     int StandChoice() {
+        if(FinalStand.Mode==3)return 0;
+        if(FinalStand.Mode==2)return Enumerable.Range(1,FinalStand.Options-1).First(i=>FinalStand.Order(i)!=null);
+        if(FinalStand.Mode==1)return FinalStand.Order(0)!=null?0:FinalStand.Order(3)!=null?3:6;
         int wanted=Custom?G(6):0;
-        if(wanted==2)wanted=FinalStand.Stage==3?1:3;
-        if(wanted==3)wanted=policy.Next(4);
+        if(wanted==2)wanted=FinalStand.Stage==3?1:0;
+        if(wanted==3)wanted=policy.Next(3);
         return FinalStand.Order(wanted)!=null?wanted:0;
     }
     void Commission(string key,int target,int reserve) {

@@ -26,7 +26,7 @@ def overlay(old=False):
         if not old and rel.endswith('TwentyCampaignProbe.cs'):
             s=replace(s,'yield return null;yield return null;yield return null;', '''yield return null;yield return null;yield return null;
             if(Custom && G(7)==4)typeof(SaveGames).GetProperty("CampaignId").SetValue(null,seed.ToString("x32"));''')
-            s=replace(s,'if(next==null && FinalStand.Active)next=buttons.FirstOrDefault(b=>b.GetComponentInChildren<TMPro.TMP_Text>()?.text==FinalStand.Order(0));','''if(next==null && FinalStand.Active){
+            s=replace(s,'if(next==null && FinalStand.Active)next=buttons.FirstOrDefault(b=>b.GetComponentInChildren<TMPro.TMP_Text>()?.text==FinalStand.Order(FinalStand.Mode==1&&FinalStand.Order(0)==null?6:0));','''if(next==null && FinalStand.Active){
                 int pick=StandChoice();
                 next=buttons.FirstOrDefault(b=>b.GetComponentInChildren<TMPro.TMP_Text>()?.text==FinalStand.Order(pick));
                 if(next!=null && Custom) LogOrder("stand",FinalStand.Stage+" "+pick);

@@ -212,7 +212,7 @@ public static class TechnologySystem
             default:
                 int morale=CouncilActions.Int("iMorale");
                 float fury=VariableSingleton.GetFloatVariable("fSultanRage");
-                VariableSingleton.ChangeInt("iMorale",-5);
+                OttomanDirector.ChangeMorale(-5);
                 VariableSingleton.ChangePercentFloat("fSultanRage",.03f);
                 VariableSingleton.ChangeInt("iEnemyDelay",1);
                 report="The carts jam the camp roads. By dusk the Sultan has summoned his captains to answer for the disorder."+

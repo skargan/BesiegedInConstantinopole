@@ -91,12 +91,19 @@ public static class SharedProvisions
         int days=missing>.0000005?I("iProvisionOttomanHungerDays")+1:0;
         VariableSingleton.SetInt("iProvisionOttomanHungerDays",days);Set("ottomanShortfall",missing);
         double exact=Stock("deserterRemainder")+(need>0?100d*days*missing/need:0);
-        int losses=(int)Math.Min(OttomanPeople,Math.Floor(exact+1e-10));
-        Set("deserterRemainder",OttomanPeople>losses?exact-Math.Floor(exact+1e-10):0);
+        long people=OttomanPeople;
+        bool rout=OttomanDirector.Morale==0 && people>0;
+        double hungerLoss=Math.Floor(exact+1e-10);
+        double moraleLoss=rout?Math.Max(1000,Math.Ceiling(people*.15d)):0;
+        int losses=(int)Math.Min(people,Math.Max(hungerLoss,moraleLoss));
+        Set("deserterRemainder",people>losses?Math.Max(0,exact-hungerLoss):0);
         var counts=OttomanFormations.Counts();
         var split=OttomanFormations.Allocate(losses,counts,OttomanFormations.All.Select((f,i)=>(double)counts[i]*f.Flight).ToArray());
         for(int i=0;i<split.Length;i++)if(split[i]>0)VariableSingleton.SetInt(OttomanFormations.All[i].Key,counts[i]-split[i]);
         VariableSingleton.SetInt("iProvisionDeserters",losses);
+        if(rout)return I("iSpies")>=4
+            ? $"The Ottoman camp is in rout. {losses:N0} soldiers desert. Orders for today's operation go unanswered."
+            : "Ottoman soldiers leave camp in droves. Orders for today's operation go unanswered.";
         if(days==0)return "";
         if(I("iSpies")<4)return "Ottoman foraging parties leave the camp. Hunger interrupts today's operation; the full losses are unknown.";
         return "Ottoman food shortage, day "+days+". "+PlayerCount.Of(losses,"soldier")+(losses==1?" deserts":" desert")+". Demand before desertions: "+Format(need)+" provisions; unmet: "+Format(missing)+".";

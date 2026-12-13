@@ -57,7 +57,7 @@ public class CouncilQuoteCapture : MonoBehaviour
             else yield return next;
         }
         File.WriteAllLines(Path.Combine(output, "caption-layout.csv"), layoutRows);
-        string summary = passed + " exported-player checks passed; " + captionsChecked + " quotation layouts examined (398 quotations at three resolutions).";
+        string summary = passed + " exported-player checks passed; " + captionsChecked + " quotation layouts examined (" + CouncilQuotations.Entries.Count + " quotations at three resolutions).";
         File.WriteAllText(Path.Combine(output, "checks.txt"), summary);
         Debug.Log("COUNCIL_QUOTE_CHECKS " + summary);
         Application.Quit(0);
@@ -104,7 +104,7 @@ public class CouncilQuoteCapture : MonoBehaviour
         DateTime date = VariableSingleton.GetDate();
         var entries = CouncilQuotations.Entries;
         int count = entries.Count;
-        Check(count == 398, "Imported catalogue count differs from the 398 selected quotations");
+        Check(new[]{"Q409","Q410","Q411"}.All(id => entries.Any(q => q.id == id)), "Approved Scripture quotations are missing");
         var known = new HashSet<string>(entries.Select(q => q.id));
         Check(known.Count == count, "Catalogue IDs are not unique");
         Check(entries.All(q => (q.labels ?? new string[0]).All(label => !q.displayAttribution.Contains(label))),
@@ -254,7 +254,8 @@ public class CouncilQuoteCapture : MonoBehaviour
         try {
             for (int i = 0; i < entries.Count; i++) {
                 var quote = entries[i];
-                text.text = quote.DisplayText;
+                view.Present(quote);
+                Canvas.ForceUpdateCanvases();
                 text.ForceMeshUpdate();
                 captionsChecked++;
                 if (text.isTextOverflowing) overflowing.Add(quote.id);
@@ -263,18 +264,19 @@ public class CouncilQuoteCapture : MonoBehaviour
                     text.fontSize.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture) + "," + text.isTextOverflowing);
                 if (i % 32 == 31) yield return null;
             }
-            text.text = longest.DisplayText;
+            view.Present(longest);
             text.ForceMeshUpdate();
             yield return Capture("council-longest-" + width + "x" + height + "-" + longest.id);
             if (tallest.id != longest.id) {
-                text.text = tallest.DisplayText;
+                view.Present(tallest);
+                Canvas.ForceUpdateCanvases();
                 text.ForceMeshUpdate();
                 yield return Capture("council-most-lines-" + width + "x" + height + "-" + tallest.id);
             }
             Check(overflowing.Count == 0, "Quotation overflow at " + width + "x" + height + ": " + string.Join(", ", overflowing));
         }
         finally {
-            text.text = originalText;
+            view.Present(CouncilQuotations.ForTurn(SaveGames.CampaignId,VariableSingleton.Turn));
             view.enabled = enabled;
             view.Refresh();
             text.ForceMeshUpdate();

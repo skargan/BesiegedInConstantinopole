@@ -37,6 +37,7 @@ public static class JournalStrategicStatus
         string foodStatus=shortageDays==0?"No shortages":
             "Shortage day "+shortageDays+" · Public morale −"+SharedProvisions.Format(penalty)+" points";
         var rows=new List<Indicator>{
+            new Indicator("city","Condition of the City",FinalStand.Condition(number("iFinalStandDamage"))),
             new Indicator("food","Food situation",foodStatus),
             new Indicator("bosphorus","Bosphorus Passage",flag("bStraitsOpen")?"Open":"Closed"),
             new Indicator("chain","Golden Horn Chain",flag("bGoldenHornChain")?"Present":"Absent"),

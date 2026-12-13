@@ -45,7 +45,7 @@ public sealed class IntelligencePresentationCapture:MonoBehaviour
  }
  GameObject.Find("Select intelligence report 0").GetComponent<Button>().onClick.Invoke();yield return null;
  GameObject.Find("Intelligence troop details").GetComponent<Button>().onClick.Invoke();yield return null;
- Check(OttomanFormations.All.All(f=>GameObject.Find(f.Name)!=null),"all formations present");
+ Check(OttomanFormations.All.Where(f=>f.Group>=0).All(f=>GameObject.Find(f.Name)!=null),"all formations present");
  if(agents==1)EventPresentationCapture.CaptureCanvas(Path.Combine(folder,"breakdown-"+size.x+".png"));
  ControlSingleton.Instance.ReturnAction();yield return null;
  ControlSingleton.Instance.GoBack();yield return null;Check(GameObject.Find("Campaign choice explanation")==null,"navigation clears tooltip");}}

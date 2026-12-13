@@ -70,12 +70,12 @@ public sealed class ProvincialConflictUI : MonoBehaviour
         var garrison=Text("Ottoman garrison\n"+(p.Known?p.Garrison.ToString("N0")+" troops":"Strength unknown")+
             (p.TotalControl>0?"\nNon-Ottoman control   "+(p.TotalControl/100f).ToString("0")+"%":""),.53f,.62f,.43f,.21f,22);
         if(!p.Known){garrison.raycastTarget=true;garrison.gameObject.AddComponent<CampaignChoiceTooltip>().Hint="A resident agent can report garrison strength and local supplies.";}
-        string output=string.Join(", ",new[]{c.FoodDays>0?"food":null,c.Recruits>0?"recruits":null,c.Ships>0?"ships":null,c.Cannons>0?"artillery":null,c.Gold>0?"gold":null}.Where(x=>x!=null));
+        string output=string.Join(", ",new[]{c.FoodDays>0?"food":null,c.Recruits>0?"recruits":null,c.Cannons>0?"artillery":null,c.Gold>0?"gold":null}.Where(x=>x!=null));
         if(output.Length>0){
             var supply=Text("Local output   "+output,.045f,peaceful?.43f:.565f,.91f,.07f,21);
             supply.raycastTarget=true;
             supply.gameObject.AddComponent<CampaignChoiceTooltip>().Hint=p.Known||!p.Hostile
-                ?"Reserve: "+SharedProvisions.Format(p.FoodReserve)+" provisions. Fortnightly capacity: "+SharedProvisions.Format(c.FortnightlyProvisions*p.Wealth/100d)+". Base output: "+c.Recruits+" troops, "+c.Gold+" gold, "+PlayerCount.Of(c.Cannons,"cannon")+", "+PlayerCount.Of(c.Ships,"ship")+"."
+                ?"Reserve: "+SharedProvisions.Format(p.FoodReserve)+" provisions. Fortnightly capacity: "+SharedProvisions.Format(c.FortnightlyProvisions*p.Wealth/100d)+". Base output: "+c.Recruits+" troops, "+c.Gold+" gold, "+PlayerCount.Of(c.Cannons,"cannon")+"."
                 :"Assign a resident agent for local supply figures.";
         }
         if(!peaceful){

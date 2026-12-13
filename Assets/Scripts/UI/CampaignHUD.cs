@@ -160,15 +160,18 @@ public partial class CampaignHUD : MonoBehaviour
 
         if(!SaveGames.Terminal && (FinalStand.Won || MehmedAssassination.Victory || reason==InfantryExhausted || reason=="After 240 days, the Ottoman siege collapses. Constantinople endures.")) { PreparationCampaign.HonourVictory(); Achievements.Unlock(0); Achievements.Victory(); }
         bool ionianVictory=FinalStand.Won || MehmedAssassination.Victory || reason==InfantryExhausted || reason=="After 240 days, the Ottoman siege collapses. Constantinople endures.";
-        reason+=IonianDiplomacy.EndingReflection(ionianVictory);
+        if(FinalStand.Stage<4)reason+=IonianDiplomacy.EndingReflection(ionianVictory);
         if(!SaveGames.Terminal)Achievements.CampaignEnded();
         string title=FinalStand.Stage>=4?FinalStand.Title:"Campaign ended";
-        if(!SaveGames.Terminal)SaveGames.End(title,reason+"\n\nSiege days survived: "+VariableSingleton.CompletedSiegeDays);
+        string summary="Siege days survived: "+VariableSingleton.CompletedSiegeDays;
+        bool reflection=FinalStand.Stage==4&&DailyLifeEvents.I("iFinalStandFlight")==0&&DailyLifeEvents.I("iFinalStandLastWave")>0;
+        string outcome=reflection?summary+"\n\n"+reason+"\n\nDid you save Constantinople?":reason+"\n\n"+summary;
+        if(!SaveGames.Terminal)SaveGames.End(title,outcome);
         ended = true;
         if (FinalStand.Stage < 4) CouncilMusic.Silence(6f);
         CouncilMusic.Finale(gameObject);
 
-        ShowModal(title, reason + "\n\nSiege days survived: " + VariableSingleton.CompletedSiegeDays, false);
+        ShowModal(title, outcome, false);
 
     }
 
@@ -434,7 +437,9 @@ public partial class CampaignHUD : MonoBehaviour
     void ShowStand()
     {
         int wave=FinalStand.Stage;
-        string name="Final stand wave "+wave;
+        int screen=FinalStand.Screen;
+        bool submitted=false;
+        string name="Final stand wave "+wave+" mode "+FinalStand.Mode;
         if(modal!=null && modal.name==name)return;
         if(modal!=null){modal.SetActive(false);Destroy(modal);}
         modal=Panel(canvas.transform,name,Vector2.zero,Vector2.one);
@@ -451,21 +456,42 @@ public partial class CampaignHUD : MonoBehaviour
             fit.aspectMode=AspectRatioFitter.AspectMode.FitInParent;
             fit.aspectRatio=(float)raw.texture.width/raw.texture.height;
         }
-        Label(modal.transform,"Wave "+wave+" of 3",new Vector2(.55f,.88f),new Vector2(.96f,.95f),23);
+        Label(modal.transform,FinalStand.Chapter,new Vector2(.55f,.88f),new Vector2(.96f,.95f),23);
         Label(modal.transform,FinalStand.Title,new Vector2(.55f,.76f),new Vector2(.97f,.89f),40);
-        Label(modal.transform,FinalStand.Description,new Vector2(.55f,.44f),new Vector2(.96f,.76f),24);
-        float top=.43f;
-        for(int i=0;i<4;i++){
+        bool report=FinalStand.Mode==3, pairs=FinalStand.Mode==2;
+        float top=report?.15f:FinalStand.Mode==1||pairs?.54f:.39f;
+        string body=FinalStand.Description;
+        if(report){
+        var viewport=Panel(modal.transform,"Campaign outcome scroll",new Vector2(.55f,.19f),new Vector2(.94f,.75f));
+        viewport.AddComponent<RectMask2D>();
+        var outcome=Label(viewport.transform,body,Vector2.zero,Vector2.one,25);
+        var scroll=viewport.AddComponent<ScrollRect>();scroll.horizontal=false;scroll.scrollSensitivity=40;scroll.viewport=viewport.GetComponent<RectTransform>();scroll.content=outcome.rectTransform;
+        var r=outcome.rectTransform;r.anchorMin=new Vector2(0,1);r.anchorMax=Vector2.one;r.pivot=new Vector2(.5f,1);
+        Canvas.ForceUpdateCanvases();r.sizeDelta=new Vector2(0,Mathf.Max(viewport.GetComponent<RectTransform>().rect.height,outcome.GetPreferredValues(body,viewport.GetComponent<RectTransform>().rect.width,9999).y+20));r.anchoredPosition=Vector2.zero;
+        AddScrollbar(scroll,modal.transform,new Vector2(.95f,.19f),new Vector2(.96f,.75f));
+
+        }else{
+            var words=Label(modal.transform,body,new Vector2(.55f,top+.01f),new Vector2(.96f,.75f),24);
+            words.enableAutoSizing=true;words.fontSizeMin=14;words.fontSizeMax=24;
+        }
+        int shown=0;
+        for(int i=0;i<FinalStand.Options;i++){
             string order=FinalStand.Order(i);
             if(order==null)continue;
             int choice=i;
-            var button=MakeButton(modal.transform,order,new Vector2(.55f,top-.088f),new Vector2(.97f,top),()=>{
-                if(!FinalStand.Resolve(wave,choice))return;
+            float height=FinalStand.Mode==1?.069f:pairs?.08f:.092f;
+            float y=top-(pairs?shown/2:shown)*(height+.007f);
+            float x=pairs&&shown%2==1?.765f:.55f;
+            shown++;
+            var button=MakeButton(modal.transform,order,new Vector2(x,y-height),new Vector2(pairs?x+.205f:.97f,y),()=>{
+                if(submitted||screen!=FinalStand.Screen||!FinalStand.Resolve(wave,choice))return;
+                submitted=true;
                 if(FinalStand.Active)SaveGames.Checkpoint();
                 CheckEnding();
             });
             ImperialTheme.Button(button);
-            top-=.10f;
+            var caption=button.GetComponentInChildren<TMP_Text>();
+            caption.enableAutoSizing=true;caption.fontSizeMin=13;caption.fontSizeMax=24;
         }
     }
 

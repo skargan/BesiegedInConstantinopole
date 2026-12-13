@@ -238,3 +238,6 @@ OpenAI image edit of the existing Assets/Resources/UI/PalaceLibrary/sunset.png. 
 
 
 The two chess compositions use OpenAI image edits, 13 December 2026. Main-menu garden (c29c0c2c-454e-46cb-8623-eab8dda4c66c) revises the terrace. Sunset of an Empire (7b93be2b-b422-425a-bdac-074ff4fd39e5) retains the two advisers, city and cannon studies. Both put the ivory king behind his infantry pawns.
+
+- Wartime marketplace foreground figure revision. OpenAI image edit of the existing market-war.png, image d682a132-4ddd-4f87-931a-cd77e8bb16a3.
+- Diplomacy and Court palace audience revision. OpenAI image edit of the existing diplomacy.png, image a90f084d-1316-4c0f-a686-c63d6bd6ea95. The hall is a fictional late Byzantine palace interior inspired by Blachernae.

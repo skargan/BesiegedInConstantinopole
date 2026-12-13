@@ -105,8 +105,8 @@ public partial class CouncilUI
 
         var mission=CompactCard(pane,"Current mission",.40f,.67f);
         CompactText(mission,"STANDING ORDERS",.025f,.73f,.975f,.96f,19);
-        var current=CompactText(mission,ships==0?"No warships available":FleetMissionRules.Names[order],.025f,.39f,.66f,.73f,25);
-        if(ships>0)AttachLedgerHint(current,FleetMissionRules.Descriptions[order]);
+        var current=CompactText(mission,ships==0?"No warships available":Relief.Escorting?"Escort · "+CouncilActions.Allies[Relief.Escort].Name:FleetMissionRules.Names[order],.025f,.39f,.66f,.73f,25);
+        if(ships>0)AttachLedgerHint(current,Relief.Escorting?AidRouting.Status(Relief.Escort):FleetMissionRules.Descriptions[order]);
         string missionStatus=ships==0||order>=5?"":FleetMissionRules.Restricted(order)?"Suspended · Contest the seas first":
             order==2&&!VariableSingleton.GetBoolVariable("bStraitsOpen")?"Suspended · Bosphorus closed":
             order==3?"":"Report in "+FleetOperations.DaysRemaining+" active siege days";

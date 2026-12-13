@@ -27,7 +27,7 @@ public static class SiegeTreasury
     public static void ResetForRestore()
     {
         foreach (string key in new[]{"iSiegeTaxPlan","iSiegeTaxActive","iSiegeTaxCollected","iSiegeTaxAudiences",
-            "iEmergencyLevies","iLastLevyDay","iGrainSeizures","iLastSeizureDay"})
+            "iEmergencyLevies","iLastLevyDay","iGrainSeizures","iLastSeizureDay","iChrysopolisTrade"})
             Set(key, 0);
     }
     public static int CollectionIn => 7 - VariableSingleton.CompletedSiegeDays % 7;
@@ -53,13 +53,32 @@ public static class SiegeTreasury
         : NavalState.Dominance == NavalState.Control.Contested ? 75 : 50;
     public static int ImportPenaltyDays => I("iGrainSeizures") == 0 ? 0 :
         Math.Max(0, I("iLastSeizureDay") + 14 - VariableSingleton.SiegeDay);
-    public static int DailyImports
+    public const int SmugglingCost=2500;
+    public static bool Smuggling => I("iChrysopolisTrade")>0;
+    public static string SmugglingBlocked => Smuggling ? "The Chrysopolis route is open." :
+        I("iFocus")!=4 ? "Requires Diplomacy and Spycraft" :
+        I("iMoney")<SmugglingCost ? "Requires 2,500 gold" : null;
+    public static bool OpenSmugglingRoute()
     {
-        get
-        {
-            int normal = 100 - Blockade;
-            // Alternate 12 and 13 for contested seas so fourteen days yield exactly half.
-            return ImportPenaltyDays == 0 ? normal : (normal + ImportPenaltyDays % 2) / 2;
+        if(SmugglingBlocked!=null)return false;
+        VariableSingleton.ChangeInt("iMoney",-SmugglingCost);
+        Set("iChrysopolisTrade",1);
+        return true;
+    }
+    // Ordinary trade follows naval control. Special routes supply their own transport.
+    static int Trade => 100-Blockade;
+    static int BlackSea => I("iFleet")==2 && I("iShips")>0 && VariableSingleton.GetBoolVariable("bStraitsOpen") ? 100 : 0;
+    static int Informal => Smuggling ? 50 : 0;
+    static int Gross => Trade+BlackSea+Informal;
+    public static int DailyImports => ImportPenaltyDays==0 ? Gross : (Gross+ImportPenaltyDays%2)/2;
+    public static string ImportHint {
+        get {
+            string sources="General trade  ·  100"+(Blockade>0?"  −  "+Blockade+" blockaded  =  "+Trade:"");
+            if(BlackSea>0)sources+="\nBlack Sea grain fleet  ·  +100";
+            else if(I("iFleet")==2)sources+="\nBlack Sea fleet  ·  "+(I("iShips")<=0?"No ships":"Straits closed");
+            if(Smuggling)sources+="\nTurkish black market via Chrysopolis  ·  +50";
+            if(ImportPenaltyDays>0)sources+="\nGrain seizure  ·  −"+(Gross-DailyImports)+"  ("+ImportPenaltyDays+" days left)";
+            return sources+"\n<b>Daily market supply  ·  "+DailyImports+" grain</b>";
         }
     }
 

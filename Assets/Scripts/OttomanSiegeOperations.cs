@@ -6,6 +6,8 @@ public static class OttomanSiegeOperations
     public static string Execute(AI ai,OttomanDirector.Operation op)
     {
         switch(op){
+            case OttomanDirector.Operation.OrderShip:return NavalState.CommissionEnemyShip();
+            case OttomanDirector.Operation.Discipline:return OttomanDirector.ExecuteDiscipline();
             case OttomanDirector.Operation.Resupply:return "The siege command waits for its next supply convoy.";
             case OttomanDirector.Operation.AwaitOrders:return "Delayed orders hold the siege works.";
             case OttomanDirector.Operation.Infiltrate:
@@ -13,9 +15,9 @@ public static class OttomanSiegeOperations
                 return "Night patrols report suspicious movement near the gates. The Ottoman camp is trying to establish new contacts inside the City; its success remains uncertain.";
             case OttomanDirector.Operation.GalataAttack:return PreparationCampaign.AttackGalata();
             case OttomanDirector.Operation.Mine:
-                if(OttomanFormations.Count(11)==0)return "The mining crews are unavailable.";
+                if(OttomanFormations.Count(2)==0)return "The mining crews are unavailable.";
                 if(CourtRoster.InService(6) || UnityEngine.Random.Range(0,100)<Mathf.Min(75,I("iEngineers")))
-                    return "The defenders hear picks beneath the wall. Their engineers intercept the Novo Brdo gallery and the miners withdraw.";
+                    return "The defenders hear picks beneath the wall. Their engineers intercept the gallery and the miners withdraw.";
                 VariableSingleton.ChangePercentFloat("f"+VariableSingleton.Instance.EnduringWall.GetCodeName(),-.03f);
                 return "A mine collapses beneath the foundations. Wall condition falls by up to 3 points.";
             case OttomanDirector.Operation.FillMoat:ai.AIFillMoat();break;

@@ -14,18 +14,18 @@ public static class EspionageSystem
     };
     public static readonly string[] IntelligenceLabels = {
         "Enemy soldiers", "Ottoman siege engineering", "Ottoman fleet", "Ottoman logistics",
-        "Sultan's fury", "Detailed Intelligence", "Morale and next operation", "Enemy spies and their assessment", "Ottoman strategy", "Assassinate Mehmed"
+        "Ottoman morale", "Detailed Intelligence", "Next Ottoman operation", "Enemy spies and their assessment", "Ottoman strategy and fury", "Assassinate Mehmed"
     };
     static readonly string[] Sources={
         "Rolls from the pay tent reveal which formations the Sultan can still call upon.",
         "Carpenters and gun crews tell us what the Sultan can bring against the walls.",
         "Boatmen count warships along the shore. Their reports show the strength of the blockade.",
         "Our agents watch the ration wagons to learn how long the army can stay.",
-        "Servants in the command tent follow the Sultan's temper.",
+        "Camp followers hear how the ranks are holding up.",
         "Contacts close to command reveal exact odds and known stakes on informed choices.",
-        "Camp followers hear which orders are being read and how the ranks receive them.",
+        "Contacts near the officers hear which orders are being read.",
         "Captured letters name infiltrators and reveal what the enemy believes about our defences.",
-        "Interpreters learn which campaign strategy the Sultan favours.",
+        "Interpreters follow the Sultan’s strategy and temper.",
         "A contact inside the household can bring an agent within reach of Mehmed."
     };
     public static string Source(int level) => Sources[level];
@@ -48,13 +48,13 @@ public static class EspionageSystem
             case FleetAgents-1: return PlayerCount.Of(NavalState.EnemyShips,"warship");
             case LogisticsAgents-1: return SharedProvisions.Format(SharedProvisions.Stock(SharedProvisions.Camp))+" provisions · "+SharedProvisions.Format(SharedProvisions.OttomanDemand)+" per day · "+PlayerCount.Days(Mathf.FloorToInt((float)SharedProvisions.CampDays))+" remaining";
             case EngineeringAgents-1: return PlayerCount.Of(CouncilActions.Int("iTurkCannons"),"cannon")+(DailyLifeEvents.I("iOttGrandCannon")>0?" and the great bombard":"")+
-                "\nRamp "+VariableSingleton.GetPercentFloat("fSiegeRamp")+" · Tower "+(VariableSingleton.GetBoolVariable("bSiegeTower")?"ready":"absent")+" · Ram "+(VariableSingleton.GetBoolVariable("bBatteringRam")?"ready":"absent")+
+                "\nRamp "+VariableSingleton.GetPercentFloat("fSiegeRamp")+" · Tower "+SiegeEngineering.TowerStatus+" · Ram "+(VariableSingleton.GetBoolVariable("bBatteringRam")?"ready":"absent")+
                 (SiegeEngineering.Active?$"\n{SiegeEngineering.Ladders:N0} ladders in camp ({Mathf.Min(SiegeEngineering.Cap,SiegeEngineering.Ladders)} deployable) · {SiegeEngineering.Screens} shields ({Mathf.Min(SiegeEngineering.Rules.maxScreens,SiegeEngineering.Screens)} deployable)\nEstimated capacity {SiegeEngineering.Capacity:N0} men.":"");
-            case 4: return VariableSingleton.GetPercentFloat("fSultanRage");
+            case 4: return "Ottoman morale · "+OttomanDirector.Morale+"% · assault effectiveness "+(OttomanDirector.Morale==0?"suspended":OttomanDirector.AssaultEffectiveness.ToString("0%"));
             case 5: return "Inspect an informed choice to see exact odds and known commitments or rewards.";
-            case 6: return "Ottoman morale · "+CouncilActions.Int("iMorale")+"\n\nNext Ottoman operation\n"+OttomanDirector.PlanReport+(SiegeEngineering.Active && (OttomanDirector.Plan==OttomanDirector.Operation.BalkanAssault || OttomanDirector.Plan==OttomanDirector.Operation.IrregularAssault || OttomanDirector.Plan==OttomanDirector.Operation.JanissaryAssault)?" · Expected formation: "+SiegeEngineering.Intent:"");
+            case 6: return OttomanDirector.PlanReport+(SiegeEngineering.Active && (OttomanDirector.Plan==OttomanDirector.Operation.BalkanAssault || OttomanDirector.Plan==OttomanDirector.Operation.IrregularAssault || OttomanDirector.Plan==OttomanDirector.Operation.JanissaryAssault)?" · Expected formation: "+SiegeEngineering.Intent:"");
             case 7: return CouncilActions.Int("iTurkSpies")+" infiltrators. "+OttomanDirector.BeliefReport;
-            case 8: return OttomanDirector.StrategyReport;
+            case 8: return OttomanDirector.StrategyReport+"\n\nSultan’s fury · "+VariableSingleton.GetPercentFloat("fSultanRage");
             case 9: return MehmedAssassination.Status;
             default: return VariableSingleton.GetFloatVariable("fMoat")>0?"Preparations at the moat":VariableSingleton.Instance.EnduringWall.GetHealth()>.5f?"Artillery and probing attacks":"Assaults increasingly likely";
         }

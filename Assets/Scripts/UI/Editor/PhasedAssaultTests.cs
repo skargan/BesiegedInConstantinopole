@@ -5,6 +5,11 @@ public static class PhasedAssaultTests {
  static void Check(bool value,string name){if(!value)throw new Exception("ASSAULT TEST: "+name);checks++;}
  static PhasedAssault Make(int seed){return new PhasedAssault(seed){Attackers=5000,EnemyLeft=5000,InitialInfantry=3000,Infantry=3000,InitialArchers=2000,Archers=2000,InitialCavalry=100,Cavalry=100,InitialGuards=200,Guards=200,InitialHealth=100,Health=100,Wall=.5f,ArcherBudget=1000,FootBudget=1500,CavalryBudget=100,EnemyLethality=.1f,GuardPower=3,Breach=20};}
  public static void Run(){
+  Check(Mathf.Approximately(OttomanDirector.EffectivenessAt(100),1.1f)
+   && Mathf.Approximately(OttomanDirector.EffectivenessAt(90),1f)
+   && Mathf.Approximately(OttomanDirector.EffectivenessAt(1),.5f),"Ottoman morale anchors");
+  for(int morale=2;morale<=100;morale++)
+   Check(OttomanDirector.EffectivenessAt(morale)>OttomanDirector.EffectivenessAt(morale-1),"Ottoman effectiveness rises with morale "+morale);
   Check(PhasedAssault.VolleyScore(.5f)==.25f,"perfect volley");Check(PhasedAssault.VolleyScore(0)==-.25f,"early volley");
   var perfect=Make(1);for(int i=0;i<5;i++)perfect.Volley(.25f);Check(perfect.Shots==3&&perfect.VolleyMultiplier==1.25f,"three volleys average, bounded and repeat safe");
   var safeCover=Make(3);safeCover.Shelter(.45f);Check(safeCover.Archers==2000&&safeCover.Cover==1,"safe cover window begins at45percent");var lastSafe=Make(3);lastSafe.Shelter(.8f);Check(lastSafe.Archers==2000,"safe cover includes80percent");var missedCover=Make(3);missedCover.Shelter(1);Check(missedCover.Archers==1970,"missed cover receives bounded exposure casualties");

@@ -15,7 +15,12 @@ public sealed class OttomanActivityCapture:MonoBehaviour
     IEnumerator Run(){yield return null;SaveMenu.StartCampaign(false);float end=Time.realtimeSinceStartup+30;while(!VariableSingleton.IsInitialized&&Time.realtimeSinceStartup<end)yield return null;yield return new WaitForSecondsRealtime(.4f);Check(VariableSingleton.IsInitialized,"campaign initialized");
         var ui=FindObjectOfType<AssaultUI>(true);var manager=FindObjectOfType<ManagerUI>(true);CouncilUI.For(manager).Hide();CampaignHUD.Instance.DismissReport();FindObjectOfType<EventUI>(true).gameObject.SetActive(false);manager.gameObject.SetActive(false);ui.gameObject.SetActive(false);
         var state=VariableSingleton.Instance.CaptureState();state.turn=VariableSingleton.EffectiveSiegeTurn+2;VariableSingleton.Instance.RestoreValidated(state);OttomanDirector.Ensure();VariableSingleton.SetInt("iOttExecutedTurn",VariableSingleton.Turn);
-        VariableSingleton.ChangeFloat("fSiegeRamp",-VariableSingleton.GetFloatVariable("fSiegeRamp")+.4f);VariableSingleton.ChangeFloat("fMoat",-VariableSingleton.GetFloatVariable("fMoat")+.65f);VariableSingleton.SetInt("iOttHornWorks",55);VariableSingleton.SetInt("iOttChainDamage",20);VariableSingleton.ChangeBool("bBatteringRam",false);VariableSingleton.SetInt("iOttArrowScreens",1);AI.Instance.AIBuildTower();
+        VariableSingleton.ChangeFloat("fSiegeRamp",-VariableSingleton.GetFloatVariable("fSiegeRamp")+.4f);VariableSingleton.ChangeFloat("fMoat",-VariableSingleton.GetFloatVariable("fMoat")+.65f);VariableSingleton.SetInt("iOttHornWorks",55);VariableSingleton.SetInt("iOttChainDamage",20);VariableSingleton.ChangeBool("bBatteringRam",false);VariableSingleton.SetInt("iOttArrowScreens",1);VariableSingleton.ChangeBool("bSiegeTower",false);
+        for(int order=1;order<=SiegeEngineering.TowerWorkDays;order++){
+            AI.Instance.AIBuildTower();
+            Check(VariableSingleton.GetBoolVariable("bSiegeTower")== (order==SiegeEngineering.TowerWorkDays),"tower readiness at construction order "+order);
+            Check(SiegeEngineering.TowerPercent==Mathf.RoundToInt(100f*order/SiegeEngineering.TowerWorkDays),"visible tower progress at construction order "+order);
+        }
         SiegeEngineering.Tick();
         int previousLadders=SiegeEngineering.Ladders;
         string ladderReport=OttomanSiegeOperations.Execute(AI.Instance,OttomanDirector.Operation.PrepareLadders);

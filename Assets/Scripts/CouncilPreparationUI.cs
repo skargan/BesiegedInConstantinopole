@@ -10,8 +10,34 @@ public partial class CouncilUI
         CompactText(row,FleetMissionRules.Names[mission],.025f,.66f,.975f,.98f,23);
         CompactText(row,FleetMissionRules.Descriptions[mission],.025f,.06f,.73f,.65f,19);
         bool current=CouncilActions.Int("iFleet")==mission;bool closed=mission==2&&!VariableSingleton.GetBoolVariable("bStraitsOpen");var button=CampaignHUD.MakeButton(row,FleetMissionRules.Restricted(mission)?"Contest the seas first":closed?"Straits closed":current?"Current orders":"Review",new Vector2(.76f,.08f),new Vector2(.975f,.61f),()=>ReviewFleetMission(mission));button.interactable=!current&&!FleetMissionRules.Restricted(mission)&&!closed&&CouncilActions.Int("iShips")>0;}
-        CampaignHUD.MakeButton(pane,"Return",new Vector2(.04f,.025f),new Vector2(.48f,.095f),Fleet);
-        CampaignHUD.MakeButton(pane,"Naval battle",new Vector2(.52f,.025f),new Vector2(.96f,.095f),ReviewNavalBattle);
+        CampaignHUD.MakeButton(pane,"Return",new Vector2(.04f,.025f),new Vector2(.28f,.095f),Fleet);
+        var escort=CampaignHUD.MakeButton(pane,"Escort incoming relief",new Vector2(.29f,.025f),new Vector2(.69f,.095f),()=>EscortOrders(0));
+        escort.interactable=CouncilActions.Int("iShips")>0&&System.Linq.Enumerable.Any(System.Linq.Enumerable.Range(0,CountryDiplomacy.Definitions.Length),Relief.Eligible);
+        CampaignChoiceTooltip.Attach(escort,"Select an incoming expedition. On contact, both fleets lose up to two ships and the cargo gets through.");
+        CampaignHUD.MakeButton(pane,"Naval battle",new Vector2(.70f,.025f),new Vector2(.96f,.095f),ReviewNavalBattle);
+    }
+    void EscortOrders(int page)
+    {
+        var pane=MilitaryCanvas("Escort incoming relief","fleet-orders","",showSceneHeading:false);
+        ControlSingleton.Instance.ReturnAction=FleetOrders;
+        CompactText(pane,"Choose one expedition to escort",.04f,.895f,.96f,.99f,29);
+        CompactText(pane,"Patrol risk "+MercenaryContracts.PatrolRisk+"%. On contact each fleet loses up to two ships. The convoy passes. Changing orders ends its protection.",.04f,.77f,.96f,.89f,21);
+        var list=new System.Collections.Generic.List<int>();
+        for(int i=0;i<CountryDiplomacy.Definitions.Length;i++)if(Relief.Eligible(i))list.Add(i);
+        bool submitted=false;
+        for(int n=0;n<5&&page*5+n<list.Count;n++){
+            int who=list[page*5+n];
+            float top=.75f-.12f*n;
+            var b=CampaignHUD.MakeTurnButton(pane,CouncilActions.Allies[who].Name+" · "+AidRouting.Status(who),new Vector2(.04f,top-.11f),new Vector2(.96f,top),()=>{
+                if(submitted)return;
+                submitted=Relief.Assign(who,out string report);Finish(submitted,report);
+            });
+            b.interactable=!Relief.Escorting||Relief.Escort!=who;
+            CampaignChoiceTooltip.Attach(b,AidRouting.Cargo(who));
+        }
+        CampaignHUD.MakeButton(pane,"Return",new Vector2(.04f,.02f),new Vector2(.33f,.12f),FleetOrders);
+        if(page>0)CampaignHUD.MakeButton(pane,"Previous",new Vector2(.35f,.02f),new Vector2(.65f,.12f),()=>EscortOrders(page-1));
+        if((page+1)*5<list.Count)CampaignHUD.MakeButton(pane,"Next",new Vector2(.67f,.02f),new Vector2(.96f,.12f),()=>EscortOrders(page+1));
     }
     public void ReviewFleetMission(int mission)
     {

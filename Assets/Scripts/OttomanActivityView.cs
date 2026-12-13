@@ -39,7 +39,7 @@ public sealed class OttomanActivityView
         string[] names={"Siege ramp","Siege tower","Battering ram","Arrow shields","Overland slipways","Great Chain anchorage damage","Moat protection remaining"};
         string[] hints={
             "An earth ramp lets more attackers reach the walls. Construction begins once the moat stops obstructing the approach.",
-            "A wheeled tower carries troops up to the rampart. Once ready, it can add up to "+SiegeEngineering.Rules.towerPlaces.ToString("N0")+" places for attackers to reach the wall.",
+            "A wheeled tower carries troops up to the rampart. It takes three construction orders. Once ready, it can add up to "+SiegeEngineering.Rules.towerPlaces.ToString("N0")+" places for attackers to reach the wall.",
             "A covered ram strikes gates and weak masonry, increasing pressure on the defences. Artillery can target it during the approach.",
             "Timber mantlets protect men from arrows. Each deployed shield cuts damage from defending archers by one percentage point. Artillery can break the shields.",
             "The Ottomans lay a timber route to haul warships overland into the Golden Horn. Completion gives their fleet access behind the Great Chain.",
@@ -76,7 +76,7 @@ public sealed class OttomanActivityView
         Refresh();scroll.verticalNormalizedPosition=1;
     }
     public void Hide()=>panel.SetActive(false);
-    public static float[] Progress()=>new[]{Mathf.Clamp01(VariableSingleton.GetFloatVariable("fSiegeRamp")),VariableSingleton.GetBoolVariable("bSiegeTower")?1f:0f,VariableSingleton.GetBoolVariable("bBatteringRam")?1f:0f,DailyLifeEvents.I("iOttArrowScreens")>0?1f:0f,Mathf.Clamp01(DailyLifeEvents.I("iOttHornWorks")/100f),Mathf.Clamp01(DailyLifeEvents.I("iOttChainDamage")/100f),Mathf.Clamp01(VariableSingleton.GetFloatVariable("fMoat"))};
+    public static float[] Progress()=>new[]{Mathf.Clamp01(VariableSingleton.GetFloatVariable("fSiegeRamp")),SiegeEngineering.TowerPercent/100f,VariableSingleton.GetBoolVariable("bBatteringRam")?1f:0f,DailyLifeEvents.I("iOttArrowScreens")>0?1f:0f,Mathf.Clamp01(DailyLifeEvents.I("iOttHornWorks")/100f),Mathf.Clamp01(DailyLifeEvents.I("iOttChainDamage")/100f),Mathf.Clamp01(VariableSingleton.GetFloatVariable("fMoat"))};
     public void Refresh(){
         day.text="Siege day "+VariableSingleton.SiegeDay;
         report.text=AI.Instance.LastReport;
@@ -86,6 +86,7 @@ public sealed class OttomanActivityView
         report.rectTransform.sizeDelta=new Vector2(0,Mathf.Max(viewport.height,report.GetPreferredValues(report.text,viewport.width,99999).y+12));report.rectTransform.anchoredPosition=Vector2.zero;
         var values=Progress();for(int i=0;i<values.Length;i++){
             statuses[i].text=i>=1&&i<=3?(values[i]>0?"Ready":"Not built"):Mathf.RoundToInt(values[i]*100)+"%";
+            if(i==1)statuses[i].text=SiegeEngineering.TowerStatus;
             if(i==3 && SiegeEngineering.Active && engineeringKnown)statuses[i].text=$"{SiegeEngineering.Screens:N0} in camp";
             fills[i].rectTransform.anchorMax=new Vector2(values[i],1);
             statuses[i].color=values[i]>=1?ImperialTheme.Gold:ImperialTheme.Ivory;

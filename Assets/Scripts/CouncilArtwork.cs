@@ -18,7 +18,7 @@ public class CouncilArtwork : RawImage, ICanvasRaycastFilter
     }
     public const float W=1341,H=1173;
     public Vector2[] path;
-    public bool lit;
+    public bool lit,inscription;
     public int visitor=-1;
     public bool chart;
     public Vector2[] skyline;
@@ -27,7 +27,7 @@ public class CouncilArtwork : RawImage, ICanvasRaycastFilter
     void DrawFortification(VertexHelper h){
         var r=rectTransform.rect;
         foreach(var p in skyline){
-            float x=r.xMin+r.width*(p.x-249)/269;
+            float x=r.xMin+r.width*(p.x-241)/277;
             h.AddVert(new Vector2(x,r.yMax-r.height*(p.y-350)/221),color,new Vector2(p.x/W,1-p.y/H));
             h.AddVert(new Vector2(x,r.yMin),color,new Vector2(p.x/W,1-571/H));
         }
@@ -132,6 +132,19 @@ public class CouncilArtwork : RawImage, ICanvasRaycastFilter
             return;
         }
         if(path==null)return;
+        if(inscription){
+            if(lit)Quad(h,path[0],path[1],path[3],path[5],new Color(1,.75f,.30f,.11f));
+            var ink=new Color(.25f,.095f,.028f,.42f);
+            for(int row=0;row<4;row++){
+                for(int letter=0;letter<21-row;letter++){
+                    float x=148+letter*5.5f,y=945+row*4.5f-3*Mathf.Sin(letter*.13f);
+                    float height=1.1f+(letter*7+row*3)%5*.45f;
+                    Stroke(h,new Vector2(x,y-height),new Vector2(x+.8f,y),.8f,ink);
+                    if((letter+row)%3!=0)Stroke(h,new Vector2(x,y),new Vector2(x+2.6f,y-.7f),.65f,ink);
+                }
+            }
+            return;
+        }
         if(texture!=null)Quad(h,path[0],path[1],path[2],path[3],color,uvRect);
         else Quad(h,path[0],path[1],path[2],path[3],Color.clear);
         if(lit)for(int i=0;i<path.Length;i++)

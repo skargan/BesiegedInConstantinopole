@@ -6,7 +6,7 @@ public sealed class CouncilDesk : MonoBehaviour
 {
     CouncilArtwork scroll,focus,chart,guest;
     CanvasGroup quotation;
-    float until,nextCheck,visitAfter;
+    float nextCheck,visitAfter;
     int load=-1;
     int active=-1,shownDay,lastFocus=-2;
     string campaign;
@@ -41,24 +41,24 @@ public sealed class CouncilDesk : MonoBehaviour
         pin.SetParent(a.transform,false);
         pin.anchorMin=pin.anchorMax=a==guest?new Vector2(.5f,.39f):a==focus?new Vector2(.27f,.37f):a==scroll?new Vector2(.68f,.36f):new Vector2(.16f,.295f);
         pin.sizeDelta=Vector2.zero;pin.anchoredPosition=Vector2.zero;
-        t.tip=pin.gameObject.AddComponent<CampaignChoiceTooltip>();t.tip.Hint=hint;return t;
+        t.tip=pin.gameObject.AddComponent<CampaignChoiceTooltip>();t.tip.Hint=hint;
+        if(a==scroll)t.tip.MaxWidth=260;
+        return t;
     }
     public void Bind(GameObject panel){
         quotation=panel.AddComponent<CanvasGroup>();quotation.blocksRaycasts=false;quotation.interactable=false;quotation.alpha=0;
         guest=Art("Visitor by the window");guest.texture=CouncilArtwork.Load("Visitors");
         Touch(guest,null,null).dwell=Acknowledge;guest.gameObject.SetActive(false);
         chart=Art("Imperial siege chart");chart.texture=CouncilArtwork.Load("Miniatures");chart.chart=true;chart.enabled=false;
-        scroll=Art("Rolled chart",813,718,820,705,832,699,850,701,1068,743,1082,754,1084,772,1078,787,1068,795,1055,797,829,749,817,743,812,731);
+        scroll=Art("Rolled chart",826,716,838,708,850,711,1060,750,1072,760,1070,779,1059,786,839,742,828,734);
         Touch(scroll,Toggle,"Unroll the city plan");
         focus=Art("Illuminated siege focus",264,805,388,797,467,917,327,934);
         focus.texture=CouncilArtwork.Load("Pages");focus.color=new Color(.9f,.76f,.61f);
         Touch(focus,null,null);
         var verse=Art("Gospel inscription",133,941,207,926,276,928,292,960,214,959,145,974);
-        Touch(verse,()=>{until=Time.unscaledTime+30;quotation.alpha=1;},"Read the inscription");
-        var text=CampaignHUD.Label(transform,"Ἐν ἀρχῇ ἦν ὁ Λόγος",new Vector2(.106f,.175f),new Vector2(.212f,.21f),13);
-        text.color=new Color(.32f,.11f,.03f);text.alignment=TMPro.TextAlignmentOptions.Center;text.raycastTarget=false;
-        text.enableAutoSizing=true;text.fontSizeMin=6;text.fontSizeMax=13;text.enableWordWrapping=false;
-        text.rectTransform.localRotation=Quaternion.Euler(0,0,4);
+        verse.inscription=true;
+        verse.raycastTarget=true;
+        verse.gameObject.AddComponent<CouncilTouch>().art=verse;
         focus.enabled=false;scroll.gameObject.SetActive(false);
         nextCheck=Time.unscaledTime+.25f;
     }
@@ -139,11 +139,10 @@ public sealed class CouncilDesk : MonoBehaviour
         DecisionJournal.Record("counsel_"+active,CourtRoster.Names[active],notes[n]);
         VariableSingleton.SetInt(keys[active],-1);heard=true;shownDay=VariableSingleton.SiegeDay;
     }
-    void OnDisable(){Dismiss();until=0;if(quotation)quotation.alpha=0;}
+    void OnDisable(){Dismiss();if(quotation)quotation.alpha=0;}
     void OnEnable(){visitAfter=Time.unscaledTime+.2f;nextCheck=0;}
     void Update(){
         if(!quotation)return;
-        if(quotation.alpha>0)quotation.alpha=Mathf.Clamp01(1+(until-Time.unscaledTime)/.65f);
         if(Time.unscaledTime>=nextCheck){nextCheck=Time.unscaledTime+.35f;Refresh();}
     }
 }
@@ -154,7 +153,7 @@ public sealed class CouncilTouch:MonoBehaviour,IPointerEnterHandler,IPointerExit
     public CouncilArtwork art;
     public CampaignChoiceTooltip tip;
     float due;
-    public void OnPointerEnter(PointerEventData e){tip.OnPointerEnter(e);art.lit=true;art.SetVerticesDirty();due=Time.unscaledTime+.45f;}
+    public void OnPointerEnter(PointerEventData e){if(tip)tip.OnPointerEnter(e);art.lit=true;art.SetVerticesDirty();due=Time.unscaledTime+.45f;}
     public void OnPointerExit(PointerEventData e){if(tip)tip.OnPointerExit(e);due=0;art.lit=false;art.SetVerticesDirty();}
     public void OnPointerClick(PointerEventData e){if(e.button==PointerEventData.InputButton.Left)click?.Invoke();}
     void Update(){if(due>0&&Time.unscaledTime>=due){due=0;dwell?.Invoke();}}

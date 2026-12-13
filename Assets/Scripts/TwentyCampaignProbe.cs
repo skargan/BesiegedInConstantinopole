@@ -137,7 +137,7 @@ public partial class TwentyCampaignProbe:MonoBehaviour
         if(CampaignHUD.Instance.HasModal){
             var buttons=FindObjectsOfType<Button>().Where(b=>b.interactable);
             var next=buttons.FirstOrDefault(b=>b.GetComponentInChildren<TMPro.TMP_Text>()?.text=="Continue");
-            if(next==null && FinalStand.Active)next=buttons.FirstOrDefault(b=>b.GetComponentInChildren<TMPro.TMP_Text>()?.text==FinalStand.Order(0));
+            if(next==null && FinalStand.Active)next=buttons.FirstOrDefault(b=>b.GetComponentInChildren<TMPro.TMP_Text>()?.text==FinalStand.Order(FinalStand.Mode==1&&FinalStand.Order(0)==null?6:0));
             if(next!=null){Write(tracePath,run+1,Groups[group],lastTurn,node,"modal",next.name);next.onClick.Invoke();}return "";
         }
 #if AF_BALANCE
@@ -194,7 +194,7 @@ public partial class TwentyCampaignProbe:MonoBehaviour
         if(group==4)acted=CouncilActions.SpyMission(policy.Next(CouncilActions.SpyOrders.Length),false,out report);
         if(group==5)acted=CouncilActions.SupportFaction(policy.Next(4),out report);
         if(group==6)acted=CouncilActions.RequestAid(policy.Next(CouncilActions.Allies.Length),out report);
-        if(group==7){if(SupplyEconomy.DaysLeft<5)SupplyEconomy.Buy("iProvisions",SupplyEconomy.DailyNeed*10,out report);var wall=VariableSingleton.Instance.EnduringWall;if(wall.GetHealth()<.8f&&I("iMoney")>=1000){var repair=FindObjectOfType<DefenseActions>(true);repair.GetSelection("f"+wall.GetCodeName());repair.RepairSelected();return;}}
+        if(group==7){if(SupplyEconomy.DaysLeft<5)SupplyEconomy.Buy("iProvisions",SupplyEconomy.DailyNeed*10,out report);var wall=VariableSingleton.Instance.EnduringWall;if(wall.GetHealth()<.8f&&I("iMoney")>=1000){acted=WallRepairRules.TryRepair("f"+wall.GetCodeName(),out report);}}
         if(group==9&&VariableSingleton.Turn%3==0){var before=VariableSingleton.Instance.CaptureState();SaveGames.Checkpoint();VariableSingleton.ChangeInt("iMoney",-1);if(!SaveGames.Load(VariableSingleton.TestSavePath,out report))Issue("save-load-failed",report);else if(Comparable(before)!=Comparable(VariableSingleton.Instance.CaptureState())){Issue("save-roundtrip-mismatch","State differs after immediate reload");if(diagnostic){File.WriteAllText(Path.Combine(root,"before.json"),JsonUtility.ToJson(before,true));File.WriteAllText(Path.Combine(root,"after.json"),JsonUtility.ToJson(VariableSingleton.Instance.CaptureState(),true));}}saveChecks++;}
         if(acted){Write(tracePath,run+1,Groups[group],lastTurn,node,"action",report);ActionResults.Instance.Message=report;manager.CompleteAction();}else {Write(tracePath,run+1,Groups[group],lastTurn,node,"order","rest");manager.ContinueToRest();}
     }

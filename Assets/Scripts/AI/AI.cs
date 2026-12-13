@@ -73,7 +73,7 @@ public class AI: MonoBehaviour
     }
     PhasedAssault CreateAssault(int type,bool plannedColumn,int seed,bool practice){
         string key=type==0?"iBalkans":type==1?"iBazouks":type==3?"iOttLightCavalry":"iJanissaries";
-        var b=new PhasedAssault(seed){Practice=practice,CurrentCampaignPractice=practice};
+        var b=new PhasedAssault(seed){Practice=practice,CurrentCampaignPractice=practice,EnemyEffectiveness=OttomanDirector.AssaultEffectiveness};
         b.Type=type;b.Attackers=b.EnemyLeft=Mathf.Min(TroopWaveSize(type),VariableSingleton.GetIntVariable(key));
         if(SiegeEngineering.Active && type!=3){
             var intent=SiegeEngineering.Intent;
@@ -135,6 +135,7 @@ public class AI: MonoBehaviour
         medical+=DiplomaticBattleEvents.HeldLandDefence(b.Attackers,r.Held,r.Health>0);
         VariableSingleton.ChangeInt("iAmmunition",-r.AmmoSpent);VariableSingleton.ChangeInt("iMaterials",-r.MaterialsSpent);VariableSingleton.ChangePercentFloat("fHealth",(r.HealthDelta)/100f);
         VariableSingleton.SetInt("iEmperorAtWall",0);
+        OttomanDirector.RecordAssaultMorale(b.Attackers,r.EnemyDead,!r.Held);
         OttomanDirector.AfterAssault(b.Attackers,r.EnemyDead,!r.Held);
         if(b.Engineering)SiegeEngineering.Settle(b);
         else VariableSingleton.SetInt("iOttArrowScreens",r.ArrowScreens?1:0);
@@ -179,6 +180,7 @@ public class AI: MonoBehaviour
             return;
         }
         if (!string.IsNullOrEmpty(supplyReport)) { LastReport=supplyReport; return; }
+        if(OttomanDirector.Morale==0){LastReport="The Ottoman camp is in rout. No assault comes.";return;}
         if(DailyLifeEvents.I("iLifeSurprise")==1)
         {
             VariableSingleton.SetInt("iLifeSurprise",0);
@@ -204,8 +206,15 @@ public class AI: MonoBehaviour
     public void AIBuildTower()
     {
         if(OttomanFormations.Count(10)<250){LastReport="Too few trained engineers are available.";return;}
-        Debug.Log("*Enemy is building a tower!");
-        VariableSingleton.ChangeBool("bSiegeTower", true);
+        if(VariableSingleton.GetBoolVariable("bSiegeTower"))return;
+        int work=SiegeEngineering.TowerWork+1;
+        if(work<SiegeEngineering.TowerWorkDays){
+            VariableSingleton.SetInt("iOttTowerWork",work);
+            LastReport=$"Ottoman carpenters raise the frame of a siege tower. Construction is {SiegeEngineering.TowerPercent}% complete.";
+            return;
+        }
+        VariableSingleton.SetInt("iOttTowerWork",0);
+        VariableSingleton.ChangeBool("bSiegeTower",true);
         LastReport = "The Ottomans have built a siege tower.";
     }
 

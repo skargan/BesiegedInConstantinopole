@@ -176,9 +176,8 @@ public partial class CouncilUI : MonoBehaviour
 
             if(i==5) {
                 button.name="ButtonToContinue";
-                TurnActionButton.Mark(button);
+                TurnActionButton.Mark(button,"Time passes after this order. The Emperor rests and restores 7–15 vitality.");
                 restControl = (RectTransform)button.transform;
-                CampaignChoiceTooltip.Attach(button,"Rest restores 5–10 vitality points. The Palace fountain can also restore vitality.");
             }
 
 

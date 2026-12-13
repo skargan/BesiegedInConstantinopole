@@ -158,10 +158,11 @@ public static class CouncilActions
     }
 
     // Rounded legacy accessor retained for existing scripts; UI and rolls use the exact value.
-    public static int AidChance(int index) => Mathf.RoundToInt(CountryDiplomacy.FinalChance(index));
-    public static float ExactAidChance(int index) => CountryDiplomacy.FinalChance(index);
+    public static int AidChance(int index) => Mathf.RoundToInt(Relief.Chance(index));
+    public static float ExactAidChance(int index) => Relief.Chance(index);
 
-    public static bool RequestAid(int index, out string report)
+    public static bool RequestAid(int index,out string report) => RequestAid(index,index>=0&&index<Allies.Length?Relief.DefaultKind(index):0,out report);
+    public static bool RequestAid(int index,int kind,out string report)
 
     {
 
@@ -169,23 +170,20 @@ public static class CouncilActions
 
         if(index<0 || index>=Allies.Length) return false;
 
-        report=CountryDiplomacy.AidRequestReason(index);
+        report=Relief.Reason(index,kind);
         if(report!=null)return false;
 
         var before=VariableSingleton.Instance.CaptureState();
 
-        VariableSingleton.ChangeInt("iMoney",-1000);
+        VariableSingleton.ChangeInt("iMoney",-Relief.Cost(index));
 
         CountryDiplomacy.ConsumeAidPermission(index);
         DiplomaticStoryAid.ClearLastPackage(index);
         bool accepted=UnityEngine.Random.Range(0f,100f)<ExactAidChance(index);
 
-        VariableSingleton.SetInt("iAidWarships"+index,0);
-        VariableSingleton.SetInt("iAidState"+index,accepted?1:3);
-
-        VariableSingleton.SetInt("iAidDays"+index,accepted?Allies[index].Days:0);
-
-        report=Report(before,accepted?$"{Allies[index].Name} commits aid. Expected in {Allies[index].Days} calendar days.\nPromised: {Allies[index].Cargo}. {AidRouting.Route(index)}.":$"{Allies[index].Name} declines your appeal. No reinforcements are promised.");
+        Relief.Dispatch(index,kind,accepted);
+        if(!accepted)CountryDiplomacy.Refused(index);
+        report=Report(before,accepted?$"{Allies[index].Name} commits aid. Expected in {Allies[index].Days} calendar days.\nPromised: {Relief.Offer(index,kind)}. {AidRouting.Route(index)}.":$"{Allies[index].Name} declines your appeal. No reinforcements are promised.");
         report+=DiplomaticReplies.Format(Allies[index].Name,accepted,Int("iReligion"),index+VariableSingleton.Turn);
 
         return true;
@@ -227,10 +225,20 @@ public static class CouncilActions
         {
 
             if(Int("iAidState"+i)!=1) continue;
+            bool modern=Relief.Kind(i)>0;
+            if(modern&&Relief.Closed(i))continue;
 
             VariableSingleton.SetInt("iAidDays"+i,Mathf.Max(0,Int("iAidDays"+i)-elapsedDays));
 
             if(Int("iAidDays"+i)>0) continue;
+            if(modern){
+                if(!Relief.Approach(i,arrivals,UnityEngine.Random.Range(0,100)))continue;
+                var cargo=Relief.Offer(i,Relief.Kind(i));
+                cargo.Deliver();
+                VariableSingleton.SetInt("iAidState"+i,2);
+                arrivals.AppendLine(Allies[i].Name+" delivers "+cargo+".");
+                continue;
+            }
 
             var before=VariableSingleton.Instance.CaptureState();
 

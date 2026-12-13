@@ -292,7 +292,7 @@ public static class ProvincialWar
     {
         if(p.Get("NextShipment")>day)return;p.Set("NextShipment",day+Rules.ShipmentInterval);
         if(p.Owner>=AllyOwnerOffset)return;
-        var c=p.Config;int[] cargo=p.Owner==Imperial?new[]{0,0,Output(p,2,c.Tribute),0,0,0}:new[]{0,Output(p,1,c.Recruits),Output(p,2,c.Gold),Output(p,3,c.Cannons),Output(p,4,c.Ammunition),Output(p,5,c.Ships)};
+        var c=p.Config;int[] cargo=p.Owner==Imperial?new[]{0,0,Output(p,2,c.Tribute),0,0,0}:new[]{0,Output(p,1,c.Recruits),Output(p,2,c.Gold),Output(p,3,c.Cannons),Output(p,4,c.Ammunition),0};
         int serial=I("ConvoyCount")+1;Put("ConvoyCount",serial);string k="C"+serial+"_";
         if(p.Hostile && OttomanFormations.StagedMuster){
             var provinces=Rules.Provinces;

@@ -26,7 +26,11 @@ using UnityEngine;
     static ProvincialWarRules data;
     public static ProvincialWarRules Data {
         get {
-            if(data==null){data=JsonUtility.FromJson<ProvincialWarRules>(Resources.Load<TextAsset>("Content/ProvincialWarRules").text);Validate(data);}
+            if(data==null){data=JsonUtility.FromJson<ProvincialWarRules>(Resources.Load<TextAsset>("Content/ProvincialWarRules").text);data.Allies=data.Allies.Concat(new[]{
+                new Ally{Id="poland_lithuania",Troops=4000,Cap=4000,Reserve=2000,DailyReplacement=50,Targets=new[]{"bulgaria","thrace"}},
+                new Ally{Id="mamluks",Troops=4000,Cap=4000,Reserve=2000,DailyReplacement=50,Targets=new[]{"anatolia","armeniakon"}}
+            }.Where(a=>!data.Allies.Any(x=>x.Id==a.Id))).ToArray();
+            Validate(data);}
             return data;
         }
     }

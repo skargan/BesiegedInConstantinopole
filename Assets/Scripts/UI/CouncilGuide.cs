@@ -49,17 +49,17 @@ public partial class CampaignHUD
          + "• <b>2.</b> Guns, siege works, ladders and shields. Compare stocks with what the enemy can deploy in one assault.\n"
          + "• <b>3.</b> Ottoman fleet strength.\n"
          + "• <b>4.</b> Camp provisions, daily rations and estimated days of food.\n"
-         + "• <b>5.</b> The Sultan’s fury.\n"
+         + "• <b>5.</b> Ottoman morale and assault effectiveness.\n"
          + "• <b>6.</b> Detailed intelligence on informed choices, including exact odds and known commitments or rewards.\n"
-         + "• <b>7.</b> Ottoman morale and their next operation.\n"
+         + "• <b>7.</b> The next Ottoman operation.\n"
          + "• <b>8.</b> The number of enemy spies in the city and the Ottoman assessment of your defences.\n"
-         + "• <b>9.</b> The Ottoman strategic plan.\n"
+         + "• <b>9.</b> The Ottoman strategic plan and the Sultan’s fury.\n"
          + "• <b>10.</b> The option to review an attempt on Mehmed’s life."),
         ("The Palace",
          "Visit the palace rooms and speak with your advisers, companions and guests. Conversations reveal what each person wants and where their loyalties lie. Court appointments and favours can bear fruit well after the conversation in which you make them. The Senate tracks the support of wider groups in the city.",
          null),
         ("Rest",
-         "Rest restores 5–10 vitality and ends council business for the turn. Make your purchases first. During the siege, resolve the day’s event and face the Ottoman response. As each day passes, the city draws on its stores and relief draws nearer.",
+         "Rest restores 7–15 vitality and ends council business for the turn. Make your purchases first. During the siege, resolve the day’s event and face the Ottoman response. As each day passes, the city draws on its stores and relief draws nearer.",
          "Some events appear automatically as the campaign advances. Others need a certain date, situation or earlier decision. Read the choices and select one. It can change resources, relationships, or what happens later. Watch for the hourglass on choices that advance time."),
         ("Defence of the walls",
          "Inspect the active line, its garrison and its condition before the next assault. Repair orders use engineers and materials. The landward defence has outer, middle and inner lines, so check where the army will fall back before ordering a retreat. The sea walls have their own garrison and integrity.",
