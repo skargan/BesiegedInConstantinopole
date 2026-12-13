@@ -14,6 +14,10 @@ public static class SallyOut {
   return Resolve(sent,mission,emperor,out report,out _);
  }
  public static bool Resolve(int sent,int mission,bool emperor,out string report,out bool covered){
+  return Resolve(sent,mission,emperor,out report,out covered,out _);
+ }
+ public static bool Resolve(int sent,int mission,bool emperor,out string report,out bool covered,out int enemyLoss){
+  enemyLoss=0;
   covered=false;
   report="";if(!VariableSingleton.HasSiegeStarted()||SaveGames.Terminal||sent<1||sent>CouncilActions.Int("iCavalry")||mission<0||mission>6 || (mission==6 && VariableSingleton.GetFloatVariable("fSiegeRamp")<=0))return false;
   LastInterception=null;
@@ -27,14 +31,14 @@ public static class SallyOut {
   bool success=power*Random.Range(.7f,1.3f)>enemyPower;
   if(mission==5){lost=Mathf.Min(sent,Mathf.CeilToInt(defenders*Random.Range(.8f,1.2f)));success=killed>=defenders&&defenders==15000&&sent>lost;}
   int remaining=killed;foreach(var key in new[]{"iBazouks","iBalkans","iJanissaries"}){int n=Mathf.Min(CouncilActions.Int(key),remaining);VariableSingleton.ChangeInt(key,-n);remaining-=n;}
-  killed-=remaining;
+  killed-=remaining;enemyLoss=killed;
   report=(mission==6?"Disrupt the siege ramp":Missions[mission])+". Ottoman troops killed: "+killed+".";
   int survivors=sent-lost;
   if(survivors>0&&Random.Range(0,100)<CutOffChance(sent)){
    int roll=Random.Range(0,ScreenStrength),unit=6;
    while(unit<9 && roll>=Mounted(unit)*(unit==8?2:1)){roll-=Mounted(unit)*(unit==8?2:1);unit++;}
    int intercept=Mathf.Min(Mounted(unit),Random.Range(100,501));int mutual=Mathf.Min(survivors,intercept);
-   survivors-=mutual;lost+=mutual;VariableSingleton.ChangeInt(OttomanFormations.All[unit].Key,-mutual);
+   enemyLoss+=mutual;survivors-=mutual;lost+=mutual;VariableSingleton.ChangeInt(OttomanFormations.All[unit].Key,-mutual);
    LastInterception=OttomanFormations.All[unit].Name+" cut off the road to the gates. Your riders fight through them: "+mutual+" horsemen lost on each side.";report+="\n"+LastInterception;
   }
   VariableSingleton.ChangeInt("iCavalry",-lost);

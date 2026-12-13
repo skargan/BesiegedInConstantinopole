@@ -2,6 +2,7 @@ using UnityEngine;
 
 public static class MoatRecovery
 {
+    public const string CompletionTitle="The Imperial Moat — Work Completed";
     public static bool OuterLine => !VariableSingleton.Instance.EnduringWall.CityLost && VariableSingleton.Instance.EnduringWall.GetCodeName()=="OuterWall";
     public static float Effectiveness => OuterLine ? Mathf.Clamp01(VariableSingleton.GetFloatVariable("fMoat")) : 0;
     public static float Multiplier(float strength) => 1 + .30f * Mathf.Clamp01(strength);
@@ -45,9 +46,11 @@ public static class MoatRecovery
         report=Block(citizens,night,size,cavalry);
         if(report!=null)return false;
         bool covered=false;
-        string sortie="";
+        int enemyLoss=0;
+        int horseBefore=CouncilActions.Int("iCavalry");
+        float moraleBefore=VariableSingleton.GetFloatVariable("fTroopRep");
         if(cavalry>0){
-            if(!SallyOut.Resolve(cavalry,0,false,out sortie,out covered)){report=sortie;return false;}
+            if(!SallyOut.Resolve(cavalry,0,false,out report,out covered,out enemyLoss))return false;
             VariableSingleton.ChangePercentFloat("fHealth",-.10f);
         }
         if(citizens)VariableSingleton.ChangeInt("iMoney",-Wages[size]);
@@ -65,8 +68,22 @@ public static class MoatRecovery
         }
         string[] largeWork={"The last infantry file leaves a fresh bank of spoil beside the ditch.","Before dawn the night watch counts every shovel back through the gate.","By evening the carters have worn two deep ruts between the ditch and the gate.","The work gangs bring the empty baskets back just before the gates open."};
         string account=size==2 && !incident?largeWork[(citizens?2:0)+t]:Accounts[(citizens?4:0)+(incident?2:0)+t];
-        report=account+$"\nMoat effectiveness {before:P0} → {Effectiveness:P0}. Workforce losses: {losses:N0}."+
-            (medical.Length>0?"\n"+medical:"")+(cavalry>0?"\n"+sortie:"");
+        int points=Mathf.RoundToInt((Effectiveness-before)*100);
+        int morale=Mathf.RoundToInt((moraleBefore-VariableSingleton.GetFloatVariable("fTroopRep"))*100);
+        report=CompletionTitle+"\n"+account+
+            $"\n\n<b>Moat effectiveness</b>   {before*100:0}% → {Effectiveness*100:0}%   (+{points})"+
+            $"\n<b>Work party</b>   {Crew[size]:N0} {(citizens?"citizens":"infantry")} dispatched · "+(losses==0?"No casualties":$"Losses: {losses:N0}");
+        if(medical.Length>0)report+="\n"+medical;
+        if(cavalry>0){
+            int lost=horseBefore-CouncilActions.Int("iCavalry");
+            report+="\n\n<b>Covering sortie — "+(covered?"Successful":"Failed")+"</b>\n"+
+                (covered?"The riders held the approaches. The risk to the workers was halved.":
+                "The riders could not secure the approaches. The workers had no cover.")+
+                $"\nRiders dispatched: {cavalry:N0} · Returned: {cavalry-lost:N0} · Lost: {lost:N0}";
+            if(!string.IsNullOrEmpty(SallyOut.LastInterception))report+="\n"+SallyOut.LastInterception;
+            report+=$"\nOttoman losses: {enemyLoss:N0}";
+        }
+        report+=$"\n\nImperial vitality −{(cavalry>0?11:1)} · "+(citizens?$"Gold −{Wages[size]:N0}":$"Army morale −{morale}");
         return true;
     }
 }

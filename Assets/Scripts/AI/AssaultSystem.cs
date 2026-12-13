@@ -62,7 +62,10 @@ public class AssaultSystem : MonoBehaviour
         float ranged=TroopTraining.Lethality(1)*(1+(VariableSingleton.GetIntVariable("iFleet")==3&&VariableSingleton.GetIntVariable("iShips")>0?CourtRoster.Bonus(1,.05f,.15f):0));
         float arrows=moat*ranged*VariableSingleton.GetIntVariable("iArchers");
         float fire=TechnologySystem.Has("GreekFire")?attackerNumbers*.05f:0;
-        float guns=moat*CannonLethality*VariableSingleton.GetIntVariable("iCannons")+FleetMissionRules.Defence;
+        int batteries=CouncilActions.Int("iCannons");
+        float supply=TechnologySystem.AssaultSupply(batteries,out int ammunition);
+        VariableSingleton.ChangeInt("iAmmunition",-ammunition);
+        float guns=moat*CannonLethality*batteries*supply+FleetMissionRules.Defence;
         int reached=Mathf.Clamp(Mathf.RoundToInt(attackerNumbers-arrows-fire-guns),0,attackerNumbers);
 
         float exposure=isWallHeld?1-VariableSingleton.Instance.EnduringWall.GetHealth():1;
@@ -89,7 +92,7 @@ public class AssaultSystem : MonoBehaviour
         playerLossDisplay.SetLossesInfo(infantryLoss,archerLoss,cavalryLoss,VarangiansDeployed,isWallHeld);
         StageReport="<b>1 · THE APPROACH</b>  "+attackerNumbers.ToString("N0")+" attackers\n"+
             "Moat ranged bonus: "+(moat-1).ToString("P0")+" · Archers: "+arrows.ToString("N0")+" ("+ranged.ToString("0%")+" each)\n"+
-            "Cannons: "+guns.ToString("N0")+" ("+CannonLethality.ToString("0%")+" each) · Greek fire: "+fire.ToString("N0")+"\n"+
+            "Ammunition spent: "+ammunition+" · Cannons: "+guns.ToString("N0")+" ("+CannonLethality.ToString("0%")+" each) · Greek fire: "+fire.ToString("N0")+"\n"+
             "Reached the wall: "+reached.ToString("N0")+"\n\n<b>2 · AT THE WALL</b>\n"+
             "Infantry: "+infantryPower.ToString("N0")+" ("+foot.ToString("0%")+" each) · Cavalry: "+cavalryPower.ToString("N0")+"\n"+
             "Guard: "+guards.ToString("N0")+" · Fighting variation: "+ourRoll.ToString("+0;-0;0")+" · Command "+command.ToString("0%")+"\n"+

@@ -30,7 +30,7 @@ public static class TechnologySystem
 
         new Technology("GreekFire","Greek Fire",3,"An additional 5% of an assault's attackers are stopped before they reach the defenders.","Pitch catches on the water. The artificers deliver sealed vessels of incendiary mixture, and the crews practise passing them along the battlements."),
 
-        new Technology("CounterCannons","Counter-battery artillery",3,"Unlock counter-battery fire: spend 3 ammunition to destroy 1–5 Ottoman cannons.","Gunners mark the enemy batteries on their charts. Powder is measured, ranges called and the first counter-battery crews take their stations."),
+        new Technology("CounterCannons","Counter-battery artillery",3,"Unlock counter-battery fire: requires 5 cannons. Spend 10–20 ammunition to destroy 1–5 Ottoman cannons.","Gunners mark the enemy batteries on their charts. Powder is measured, ranges called and the first counter-battery crews take their stations."),
 
         new Technology("RomanConcrete","Advanced Masonry",3,"Assign up to 20 engineers to a land-wall repair instead of 10. Sea-wall repairs retain their separate 25% material saving.","Lime kilns burn through the night. Foremen divide the breach into work faces, allowing twice as many engineers to direct the masons at once."),
 
@@ -100,47 +100,102 @@ public static class TechnologySystem
 
     public static int FleetDefence => VariableSingleton.GetIntVariable("iFleet")==3 ? VariableSingleton.GetIntVariable("iShips")*(Has("ArtilleryShips")?2:1):0;
 
+
+    public static int AssaultCost(int guns) =>
+        guns<=0?0:guns<=3?3:guns<=6?5:guns<=10?7:guns<=15?9:12;
+
+    public static float AssaultSupply(int guns,out int spent)
+    {
+        int cost=AssaultCost(guns);
+        spent=Math.Min(cost,CouncilActions.Int("iAmmunition"));
+        return cost==0?0:spent/(float)cost;
+    }
+
+    public static bool OrbanCommands => CouncilActions.Int("iCommander")==5 && CourtRoster.InService(5);
+    public static int ArtilleryCost(bool grand)
+    {
+        bool discount=OrbanCommands;
+        if(grand)return discount?7:10;
+        // Stable across menu visits and reloads. Never advance the campaign RNG for a preview.
+        int seed=VariableSingleton.Turn;
+        foreach(char c in SaveGames.CampaignId??"")seed=unchecked(seed*31+c);
+        int normal=new System.Random(seed).Next(10,21);
+        return discount?(normal*7+5)/10:normal;
+    }
+
     public static string ArtilleryUnavailable(bool grand)
     {
-        if(grand && CouncilActions.Int("iGrandCannon")!=2) return "Grand Cannon required";
-        if(!grand && !Has("CounterCannons")) return "Research counter-battery artillery";
-        if(!VariableSingleton.HasSiegeStarted()) return "Available during siege";
-        if(!grand && CouncilActions.Int("iCannons")==0) return "Requires a cannon";
-        if(CouncilActions.Int("iTurkCannons")==0) return "No enemy cannons";
-        if(CouncilActions.Int("iAmmunition")<3) return "Requires 3 ammunition";
+        if(grand && CouncilActions.Int("iGrandCannon")!=2)return "Grand Cannon required";
+        if(!grand && !Has("CounterCannons"))return "Research counter-battery artillery";
+        if(!VariableSingleton.HasSiegeStarted())return "Available during siege";
+        if(!grand && CouncilActions.Int("iCannons")<5)return "Requires 5 cannons";
+        if(!grand && CouncilActions.Int("iTurkCannons")==0)return "No enemy cannons";
+        if(CouncilActions.Int("iAmmunition")<ArtilleryCost(grand))return "Insufficient ammunition";
         return null;
     }
 
-    public static bool FireGrandCannon(out string report)
-    {
-        report=ArtilleryUnavailable(true);if(report!=null) return false;
-        int losses=Mathf.Min(CouncilActions.Int("iTurkCannons"),UnityEngine.Random.Range(1,6));
-        VariableSingleton.ChangeInt("iAmmunition",-3);VariableSingleton.ChangeInt("iTurkCannons",-losses);
-        report="The Grand Cannon shakes the parapet. Across the field, "+losses+" Ottoman cannons are shattered.\n\nAmmunition spent: 3. Enemy cannons remaining: "+CouncilActions.Int("iTurkCannons")+".";
-        return true;
-    }
-
     public static bool CounterBattery(out string report)
-
     {
-
-        report="";
-
-        if(!Has("CounterCannons") || !VariableSingleton.HasSiegeStarted()) {report="Requires counter-battery artillery and an active siege.";return false;}
-
-        if(VariableSingleton.GetIntVariable("iAmmunition")<3 || VariableSingleton.GetIntVariable("iTurkCannons")==0 || VariableSingleton.GetIntVariable("iCannons")==0)
-
-        {report="Requires a cannon, 3 ammunition and an enemy cannon target.";return false;}
-
-        int losses=Mathf.Min(VariableSingleton.GetIntVariable("iTurkCannons"),UnityEngine.Random.Range(1,6));
-
-        VariableSingleton.ChangeInt("iAmmunition",-3);VariableSingleton.ChangeInt("iTurkCannons",-losses);
-
-        report="Counter-battery fire destroys "+losses+" Ottoman cannons.\nAmmunition -3; now "+VariableSingleton.GetIntVariable("iAmmunition")+".\nEnemy cannons remaining: "+VariableSingleton.GetIntVariable("iTurkCannons")+".";
-
+        report=ArtilleryUnavailable(false);
+        if(report!=null)return false;
+        int cost=ArtilleryCost(false);
+        int losses=Math.Min(CouncilActions.Int("iTurkCannons"),UnityEngine.Random.Range(1,6));
+        VariableSingleton.ChangeInt("iAmmunition",-cost);
+        VariableSingleton.ChangeInt("iTurkCannons",-losses);
+        report=$"Ottoman cannons destroyed: {losses}. Remaining: {CouncilActions.Int("iTurkCannons")}.\nAmmunition spent: {cost}.";
         return true;
-
     }
 
-}
+    public enum GrandTarget { Fleet, Tower, Ramp, Janissaries, Followers }
+    public static bool TargetPresent(GrandTarget target)
+    {
+        switch(target){
+            case GrandTarget.Fleet:return NavalState.EnemyShips>0;
+            case GrandTarget.Tower:return VariableSingleton.GetBoolVariable("bSiegeTower");
+            case GrandTarget.Ramp:return VariableSingleton.GetFloatVariable("fSiegeRamp")>0;
+            case GrandTarget.Janissaries:return CouncilActions.Int("iJanissaries")>0;
+            case GrandTarget.Followers:return true;
+            default:return false;
+        }
+    }
 
+    public static bool FireGrandCannon(GrandTarget target,out string report)
+    {
+        report=ArtilleryUnavailable(true);
+        if(report!=null)return false;
+        if(!TargetPresent(target)){report="That target is no longer available.";return false;}
+        int cost=ArtilleryCost(true);
+        switch(target){
+            case GrandTarget.Fleet:
+                VariableSingleton.ChangeInt("iTurkShips",-1);
+                NavalState.Sync();
+                report="For a moment the mast still stands above the water. Then the pennant vanishes.\nOne Ottoman warship sunk.";
+                break;
+            case GrandTarget.Tower:
+                VariableSingleton.ChangeBool("bSiegeTower",false);
+                report="The upper gallery pitches forward. A cheer runs along the battlements.\nOne siege tower destroyed.";
+                break;
+            case GrandTarget.Ramp:
+                VariableSingleton.ChangePercentFloat("fSiegeRamp",-1);
+                report="The earth gives way in a long, rolling cloud of dust. The ditch lies open again.\nSiege ramp destroyed.";
+                break;
+            case GrandTarget.Janissaries:
+                int losses=Math.Min(CouncilActions.Int("iJanissaries"),UnityEngine.Random.Range(100,201));
+                VariableSingleton.ChangeInt("iJanissaries",-losses);
+                report=$"The drums fall silent. When the ranks close again, the gaps are plain from the walls.\nJanissaries lost: {losses:N0}.";
+                break;
+            default:
+                int morale=CouncilActions.Int("iMorale");
+                float fury=VariableSingleton.GetFloatVariable("fSultanRage");
+                VariableSingleton.ChangeInt("iMorale",-5);
+                VariableSingleton.ChangePercentFloat("fSultanRage",.03f);
+                VariableSingleton.ChangeInt("iEnemyDelay",1);
+                report="The carts jam the camp roads. By dusk the Sultan has summoned his captains to answer for the disorder."+
+                    $"\nOttoman morale −{morale-CouncilActions.Int("iMorale")} · Sultan’s fury +{Mathf.RoundToInt((VariableSingleton.GetFloatVariable("fSultanRage")-fury)*100)} · Operations delayed one day.";
+                break;
+        }
+        VariableSingleton.ChangeInt("iAmmunition",-cost);
+        report+=$"\nAmmunition spent: {cost}.";
+        return true;
+    }
+}

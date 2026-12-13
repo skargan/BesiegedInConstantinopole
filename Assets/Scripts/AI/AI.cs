@@ -113,8 +113,8 @@ public class AI: MonoBehaviour
         b.MoatEffectiveness=MoatRecovery.Effectiveness;
         float rangedMultiplier=MoatRecovery.Multiplier(b.MoatEffectiveness);
         b.ArcherBudget=rangedMultiplier*b.Archers*TroopTraining.Lethality(1)*(1+(CouncilActions.Int("iFleet")==3&&CouncilActions.Int("iShips")>0?CourtRoster.Bonus(1,.05f,.15f):0));
-        b.Cannons=CouncilActions.Int("iCannons");b.Ammo=Mathf.Min(CouncilActions.Int("iAmmunition"),b.Cannons>0?3:0);
-        b.GunBudget=rangedMultiplier*b.Cannons*assaultSystem.CannonLethality*(b.Ammo/3f)+FleetMissionRules.Defence;
+        b.Cannons=CouncilActions.Int("iCannons");float supply=TechnologySystem.AssaultSupply(b.Cannons,out b.Ammo);
+        b.GunBudget=rangedMultiplier*b.Cannons*assaultSystem.CannonLethality*supply+FleetMissionRules.Defence;
         b.FootBudget=.45f*b.Infantry*(TechnologySystem.Quality("Infantry")+(TechnologySystem.Has("Grenades")?.25f:0))*(1+CourtRoster.Bonus(0,.05f,.15f))*(1+CourtRoster.Bonus(3,.05f,.15f));
         b.CavalryBudget=b.Cavalry*TroopTraining.WallCavalry;b.GuardPower=assaultSystem.GuardLethality;b.EnemyLethality=TroopLethality(b.Type);
         if(!b.Engineering && b.Infantry+b.Archers+b.Cavalry==0)b.Breach=Mathf.Max(b.Breach,b.Attackers/20+1);

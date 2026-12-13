@@ -381,7 +381,7 @@
       "id": "Q034",
       "text": "“For the moment that one of them passes over the threshold of the sacred precinct he becomes a private citizen.”",
       "attribution": "Julian  ·  Letters 22, 431B  [S27]",
-      "displayAttribution": "Julian · Letters 22, 431B",
+      "displayAttribution": "Julian · Letters 22, 431B\n[On government officials entering a temple]",
       "sourceId": "S27",
       "labels": [],
       "sourceUrls": [
@@ -732,7 +732,7 @@
       "id": "Q064",
       "text": "“They termed politeness, whilst, in reality, it constituted a part of their slavery.”",
       "attribution": "Tacitus  ·  Agricola 21  [S46]",
-      "displayAttribution": "Tacitus · Agricola 21",
+      "displayAttribution": "Tacitus · Agricola 21\n[On the Romanisation of conquered Britons]",
       "sourceId": "S46",
       "labels": [],
       "sourceUrls": [
@@ -743,7 +743,7 @@
       "id": "Q065",
       "text": "“For one could insist emphatically without falsehood that this disease, whether by chance or by some providence, chose out with exactitude the worst men and let them go free.”",
       "attribution": "Procopius  ·  Wars II.22  [S41]",
-      "displayAttribution": "Procopius · Wars II.22",
+      "displayAttribution": "Procopius · Wars II.22 [On the Plague of Justinian]",
       "sourceId": "S41",
       "labels": [],
       "sourceUrls": [
@@ -1909,7 +1909,7 @@
       "id": "Q163",
       "text": "“Ye were not made to live like unto brutes, But for pursuit of virtue and of knowledge.”",
       "attribution": "Dante Alighieri  ·  Inferno XXVI.119–120  [S12]  ·  Literary voice",
-      "displayAttribution": "Dante Alighieri · Inferno XXVI.119–120",
+      "displayAttribution": "Dante Alighieri · Inferno XXVI.119–120\n[Ulysses addressing his companions before their final voyage]",
       "sourceId": "S12",
       "labels": [
         "Literary voice"
@@ -3038,7 +3038,7 @@
       "id": "Q266",
       "text": "“Fear of gods or law of man there was none to restrain them.”",
       "attribution": "Thucydides  ·  Peloponnesian War II.53  [S48]",
-      "displayAttribution": "Thucydides · Peloponnesian War II.53",
+      "displayAttribution": "Thucydides · Peloponnesian War II.53\n[On the collapse of public order during the plague of Athens]",
       "sourceId": "S48",
       "labels": [],
       "sourceUrls": [
@@ -3944,7 +3944,7 @@
       "id": "Q342",
       "text": "“All hope abandon, ye who enter in!”",
       "attribution": "Dante Alighieri  ·  Inferno III.9  [S12]  ·  Literary voice",
-      "displayAttribution": "Dante Alighieri · Inferno III.9",
+      "displayAttribution": "Dante Alighieri · Inferno III.9\n[The inscription above the gates of Hell]",
       "sourceId": "S12",
       "labels": [
         "Literary voice"
@@ -4465,7 +4465,7 @@
       "id": "Q387",
       "text": "“He must never shirk either blaming his friends or praising his enemies.”",
       "attribution": "Anna Komnene  ·  Alexiad p. 2  [S04]",
-      "displayAttribution": "Anna Komnene · Alexiad p. 2",
+      "displayAttribution": "Anna Komnene · Alexiad p. 2\n[On the duties of a historian]",
       "sourceId": "S04",
       "labels": [],
       "sourceUrls": [

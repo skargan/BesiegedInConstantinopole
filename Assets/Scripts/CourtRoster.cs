@@ -55,7 +55,7 @@ public static class CourtRoster
             case 2:return "Wall repair labour cost −15%.";
             case 3:return "Assault casualty bonus +15%.";
             case 4:return "Aid acceptance +20 percentage points.";
-            case 5:return "Cannon lethality +20%.";
+            case 5:return "Cannon lethality +20%. Reduced ammunition costs for artillery orders.";
             case 6:return "Wall defence +6 points. Enables night work at the moat.";
             case 7:return "Effective army morale in breach tests +10 points.";
             default:return "No commander bonus active.";

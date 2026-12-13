@@ -26,21 +26,8 @@ public partial class CouncilUI
                     if(selected[column]!=pick)
                         MoatOrders(cavalry,column==0?pick==1:citizens,column==1?pick==1:night,column==2?pick:size);
                 });
-                if(col==1 && i==1 && !MoatRecovery.NightAvailable){
-                    b.interactable=false;
-                    b.GetComponentInChildren<TMPro.TMP_Text>().color=Color.gray;
-                    CampaignChoiceTooltip.Attach(b,"Night work requires Grant in command or the Fortifications and Artillery focus.");
-                }
-                else if(selected[col]==i){
-                    var fill=CampaignHUD.Panel(b.transform,"Selected choice",Vector2.zero,Vector2.one);
-                    var rect=(RectTransform)fill.transform;
-                    rect.offsetMin=new Vector2(6,4);rect.offsetMax=new Vector2(-6,-4);
-                    rect.SetAsFirstSibling();
-                    var tint=fill.GetComponent<UnityEngine.UI.Image>();
-                    tint.color=new Color(.01f,.43f,1f,.84f);
-                    tint.raycastTarget=false;
-                    b.GetComponentInChildren<TMPro.TMP_Text>().color=Color.white;
-                }
+                LedgerChoice(b,selected[col]==i,col==1 && i==1 && !MoatRecovery.NightAvailable
+                    ?"Night work requires Grant in command or the Fortifications and Artillery focus.":null);
             }
         }
         var detail=Row(2,140);

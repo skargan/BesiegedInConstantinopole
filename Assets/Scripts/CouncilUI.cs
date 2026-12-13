@@ -935,15 +935,54 @@ public partial class CouncilUI : MonoBehaviour
         string wall=line=="OuterWall"?"Theodosian Wall":line=="MiddleWall"?"Constantinian Wall":"Severan Wall";
         Order(3,"Abandon wall","Withdraw the garrison from the "+wall+".",last?"Last line of defence · The City will fall":"Surrender this wall permanently","Withdraw",()=>defence.AbandonCurrentWall(),true).interactable=defence!=null&&defence.CanAbandonCurrentWall;
         Order(2,"Sally out","Choose a target and how many riders to send beyond the gates.","Requires cavalry · Riders risk being cut off","Plan sortie",()=>SallyOrders());
-        for(int i=0;i<2;i++){
-            bool grand=i==1;
-            string reason=TechnologySystem.ArtilleryUnavailable(grand);
-            Order(i,grand?"Fire the Grand Cannon":"Counter-battery fire",
-                grand?"The great gun alone can answer the Ottoman batteries.":"Your trained gun crews fire on the Ottoman batteries.",
-                "3 ammunition · Destroy 1–5 enemy cannons"+(reason==null?"":" · "+reason),"Fire",()=>{
-                    string report;bool ok=grand?TechnologySystem.FireGrandCannon(out report):TechnologySystem.CounterBattery(out report);Finish(ok,report);
-                },true).interactable=reason==null;
+        bool fired=false;
+        string reason=TechnologySystem.ArtilleryUnavailable(false);
+        Order(0,"Counter-battery fire","Destroy 1–5 Ottoman cannons.",
+            ArtilleryTerms(false,reason),"Fire",()=>{
+                if(fired)return;
+                fired=TechnologySystem.CounterBattery(out string result);
+                Finish(fired,result);
+            },true).interactable=reason==null;
+        reason=TechnologySystem.ArtilleryUnavailable(true);
+        Order(1,"Fire the Grand Cannon","Choose one of five targets beyond the walls.",
+            ArtilleryTerms(true,reason),"Choose target",GrandOrders).interactable=reason==null;
+    }
+
+    static string ArtilleryTerms(bool grand,string reason=null) =>
+        "Ammunition: "+TechnologySystem.ArtilleryCost(grand)+(TechnologySystem.OrbanCommands?" · Orban’s command":"")+
+        (reason==null?"":" · "+reason);
+
+    void GrandOrders()
+    {
+        Open("Fire the Grand Cannon",ArtilleryTerms(true));
+        ControlSingleton.Instance.ReturnAction=WallSpecialActions;
+        LabelCouncilReturn("Wall special actions");
+        Canvas.ForceUpdateCanvases();
+        float height=Mathf.Max(89f,((RectTransform)body.parent).rect.height/6f);
+        BodyHeight(6*height);
+        var scene=Row(0,height);
+        SceneBackdrop.Apply(scene,"training-cannons",.45f);
+        ImperialTheme.Frame(scene);
+        bool fired=false;
+        void Target(TechnologySystem.GrandTarget target,string title,string effect){
+            var row=Row(1+(int)target,height);
+            bool available=TechnologySystem.TargetPresent(target);
+            var name=CampaignHUD.Label(row.transform,title,new Vector2(.03f,.51f),new Vector2(.72f,.93f),27);
+            var detail=CampaignHUD.Explanation(row.transform,effect,new Vector2(.03f,.09f),new Vector2(.72f,.51f),21);
+            var fire=CampaignHUD.MakeTurnButton(row.transform,"Fire",new Vector2(.74f,.17f),new Vector2(.97f,.83f),()=>{
+                if(fired)return;
+                fired=TechnologySystem.FireGrandCannon(target,out string report);
+                Finish(fired,report);
+            });
+            fire.gameObject.name="Fire at "+title;
+            fire.interactable=available;
+            if(!available)name.color=detail.color=Color.gray;
         }
+        Target(TechnologySystem.GrandTarget.Fleet,"Ottoman fleet","Sink one Ottoman warship.");
+        Target(TechnologySystem.GrandTarget.Tower,"Siege tower","Destroy one siege tower.");
+        Target(TechnologySystem.GrandTarget.Ramp,"Siege ramp","Destroy the ramp and clear the ditch.");
+        Target(TechnologySystem.GrandTarget.Janissaries,"Janissary camp","Kill 100–200 Janissaries.");
+        Target(TechnologySystem.GrandTarget.Followers,"Followers’ camp","Ottoman morale −5 · Sultan’s fury +3 · Delay operations by one day.");
     }
 
     // The palace map now opens the actual defensive orders.

@@ -14,7 +14,11 @@ public class RestUI : UIWindowFam
     private GameObject resultPanel, backdrop;
     private void OnEnable()
     {
-        SaveGames.Checkpoint("action",null,"Order carried out",ActionResults.Instance.GetActionText());
+        string message=ActionResults.Instance.GetActionText()??"";
+        bool moat=message.StartsWith(MoatRecovery.CompletionTitle+"\n",System.StringComparison.Ordinal);
+        string heading=moat?MoatRecovery.CompletionTitle:"Order carried out";
+        SaveGames.Checkpoint("action",null,heading,message);
+        if(moat)message=message.Substring(heading.Length+1);
         // Hide the legacy illustration, report and unbound 100% placeholder.
         foreach(Transform child in transform) child.gameObject.SetActive(false);
         if(resultPanel!=null) Destroy(resultPanel);
@@ -25,11 +29,11 @@ public class RestUI : UIWindowFam
         backdrop.SetActive(true);
         resultPanel=CampaignHUD.Panel(transform,"Completed order",Vector2.zero,Vector2.one);
         ImperialTheme.Panel(resultPanel);
-        var title=CampaignHUD.Label(resultPanel.transform,"Order carried out",new Vector2(.08f,.80f),new Vector2(.92f,.94f),34);title.alignment=TextAlignmentOptions.Center;
+        var title=CampaignHUD.Label(resultPanel.transform,heading,new Vector2(.08f,.80f),new Vector2(.92f,.94f),34);title.alignment=TextAlignmentOptions.Center;
         var viewport=CampaignHUD.Panel(resultPanel.transform,"Order report",new Vector2(.07f,.24f),new Vector2(.91f,.77f));
         viewport.GetComponent<UnityEngine.UI.Image>().color=ImperialTheme.Surface;
         viewport.AddComponent<UnityEngine.UI.RectMask2D>();
-        var report=CampaignHUD.Label(viewport.transform,ActionResults.Instance.GetActionText(),Vector2.zero,Vector2.one,25);report.alignment=TextAlignmentOptions.Top;
+        var report=CampaignHUD.Label(viewport.transform,message,Vector2.zero,Vector2.one,moat?21:25);report.alignment=TextAlignmentOptions.Top;
         report.margin=new Vector4(24,20,24,20);
         var scroll=viewport.AddComponent<UnityEngine.UI.ScrollRect>();scroll.horizontal=false;scroll.scrollSensitivity=35;
         scroll.viewport=viewport.GetComponent<RectTransform>();scroll.content=report.rectTransform;
