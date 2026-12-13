@@ -64,7 +64,7 @@ public partial class CouncilUI
             CompactText(row,tech,.025f,.43f,.975f,.63f,19);
             CompactText(row,TroopTraining.Breakdown(i),.025f,.035f,.625f,.43f,20);
             string reason=TroopTraining.Unavailable(i);
-            string label=TroopTraining.Due(i)>0?"Training · "+Mathf.Max(0,TroopTraining.Due(i)-TrainingPool.Day(VariableSingleton.GetDate()))+" days left":reason??"Upgrade training\n5,000 gold · 5 days";
+            string label=TroopTraining.Due(i)>0?"Training · "+PlayerCount.Days(Mathf.Max(0,TroopTraining.Due(i)-TrainingPool.Day(VariableSingleton.GetDate())))+" left":reason??"Upgrade training\n5,000 gold · 5 days";
             var button=CampaignHUD.MakeButton(row,label,new Vector2(.65f,.025f),new Vector2(.975f,.425f),()=>ReviewTraining(unit));
             button.name="Review training "+unit;button.interactable=reason==null;
         }

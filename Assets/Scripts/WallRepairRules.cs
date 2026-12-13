@@ -100,7 +100,7 @@ public static class WallRepairRules
         if (!plan.CanRepair) return false;
         // Do not spend on a different detail if affordability changed after the preview.
         if (engineers != plan.Engineers) {
-            report = "Only " + plan.MaximumEngineers + " engineers can now be assigned. Review the repair before confirming.";
+            report = "Only " + PlayerCount.Of(plan.MaximumEngineers, "engineer") + " can now be assigned. Review the repair before confirming.";
             return false;
         }
         if (!SpecialistPersonnel.TryReserveWallRepair(engineers, out var reservation)) {

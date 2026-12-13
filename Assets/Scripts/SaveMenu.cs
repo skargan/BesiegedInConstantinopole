@@ -124,18 +124,18 @@ public static class SaveMenu {
     public static void Show(Transform parent){
         Close();parent=Surface();panel=CampaignHUD.Panel(parent,"Campaign archives",new Vector2(.025f,.025f),new Vector2(.975f,.975f));ImperialTheme.Panel(panel);panel.transform.SetAsLastSibling();
         CampaignHUD.Label(panel.transform,"Campaign archives",new Vector2(.04f,.91f),new Vector2(.96f,.985f),35);
-        string mode=VariableSingleton.IsInitialized?(SaveGames.Ironman?"Ironman · rolling autosave · achievements enabled":"Normal campaign · achievements disabled"):"Select a campaign to continue";
+        string mode=VariableSingleton.IsInitialized?(SaveGames.Ironman?"Ironman · rolling autosave · achievements enabled":"Standard campaign · named saves"):"Select a campaign to continue";
         CampaignHUD.Explanation(panel.transform,mode,new Vector2(.04f,.80f),new Vector2(.96f,.91f),20);
-        var viewport=CampaignHUD.Panel(panel.transform,"Saved campaigns",new Vector2(.04f,.27f),new Vector2(.93f,.79f));viewport.AddComponent<RectMask2D>();
+        var viewport=CampaignHUD.Panel(panel.transform,"Saved campaigns",new Vector2(.04f,SaveGames.CanManualSave ? .28f : .14f),new Vector2(.93f,.79f));viewport.AddComponent<RectMask2D>();
         var entries=SaveGames.Entries();var content=CampaignHUD.Panel(viewport.transform,"Archive rows",Vector2.zero,Vector2.one);content.GetComponent<Image>().color=Color.clear;
         var cr=content.GetComponent<RectTransform>();cr.anchorMin=new Vector2(0,1);cr.anchorMax=Vector2.one;cr.pivot=new Vector2(.5f,1);cr.sizeDelta=new Vector2(0,Mathf.Max(300,entries.Count*135));
         if(entries.Count==0)CampaignHUD.Label(content.transform,"No campaigns saved here yet.",new Vector2(.04f,.5f),new Vector2(.96f,.95f),27);
-        var hint=CampaignHUD.Label(panel.transform,"",new Vector2(.04f,.074f),new Vector2(.95f,.125f),18);
+        var hint=CampaignHUD.Label(panel.transform,"",new Vector2(.04f,.082f),new Vector2(.95f,.125f),18);
         for(int i=0;i<entries.Count;i++){
             var entry=entries[i];float top=1-i*135f/cr.sizeDelta.y,bottom=1-(i+1)*135f/cr.sizeDelta.y;
             var row=CampaignHUD.Panel(content.transform,"Save "+i,new Vector2(.01f,bottom+5f/cr.sizeDelta.y),new Vector2(.99f,top-5f/cr.sizeDelta.y));ImperialTheme.Panel(row,false);
             var a=entry.archive;
-            string name=a?.name??Path.GetFileName(entry.path);
+            string name=a?.name??"Unreadable campaign";
             if(SaveGames.CanRename(entry)){
                 var field=NameField(row.transform,"Rename saved campaign",new Vector2(.025f,.48f),new Vector2(.68f,.94f),name);
                 field.onEndEdit.AddListener(value=>{
@@ -146,13 +146,14 @@ public static class SaveMenu {
                 CampaignChoiceTooltip.Attach(field,"Click the campaign name to rename it. Press Enter to keep it.");
             }else{
                 var heading=CampaignHUD.Label(row.transform,name,new Vector2(.025f,.48f),new Vector2(.68f,.94f),25);
-                heading.richText=false;
+                heading.richText=false;heading.enableAutoSizing=true;heading.fontSizeMin=17;heading.fontSizeMax=25;
             }
             string when=SaveGames.SavedTime(entry).ToString("d MMM yyyy · HH:mm");
-            string details=a==null?when:(a.ironman?"Ironman":"Normal")+"  ·  "+(a.calendar??("Turn "+a.campaign.turn))+"     |     Saved "+when;
+            string details=a==null?when:(a.ironman?"Ironman":"Standard")+"  ·  "+(a.calendar??("Turn "+a.campaign.turn))+"     |     Saved "+when;
             if(entry.error!=null)details+="\n"+entry.error;
             else if(a.build!=CouncilUI.BuildLabel)details+="\n"+a.build;
             var meta=CampaignHUD.Label(row.transform,details,new Vector2(.025f,.06f),new Vector2(.70f,.47f),20);
+            meta.enableAutoSizing=true;meta.fontSizeMin=16;meta.fontSizeMax=20;
             meta.color=new Color(.79f,.79f,.74f);meta.richText=false;
             if(entry.Compatible){
                 var crown=CampaignHUD.MakeButton(row.transform,"Campaign briefing",new Vector2(.715f,.25f),new Vector2(.77f,.76f),()=>{});
@@ -165,19 +166,21 @@ public static class SaveMenu {
             }
             var load=CampaignHUD.MakeButton(row.transform,entry.Compatible?"Load":"Unavailable",new Vector2(.79f,.23f),new Vector2(.975f,.76f),()=>ConfirmLoad(parent,entry));load.interactable=entry.Compatible;
         }
-        var scroll=viewport.AddComponent<ScrollRect>();scroll.viewport=viewport.GetComponent<RectTransform>();scroll.content=cr;scroll.horizontal=false;scroll.scrollSensitivity=40;scroll.movementType=ScrollRect.MovementType.Clamped;CampaignHUD.AddScrollbar(scroll,panel.transform,new Vector2(.94f,.27f),new Vector2(.955f,.79f));
+        var scroll=viewport.AddComponent<ScrollRect>();scroll.viewport=viewport.GetComponent<RectTransform>();scroll.content=cr;scroll.horizontal=false;scroll.scrollSensitivity=40;scroll.movementType=ScrollRect.MovementType.Clamped;CampaignHUD.AddScrollbar(scroll,panel.transform,new Vector2(.94f,SaveGames.CanManualSave ? .28f : .14f),new Vector2(.955f,.79f));
+        var location=CampaignHUD.MakeButton(panel.transform,"Open save folder",new Vector2(.04f,.015f),new Vector2(.33f,.075f),SaveGames.OpenFolder);
+        CampaignChoiceTooltip.Attach(location,SaveGames.Root);
+        CampaignHUD.MakeButton(panel.transform,"Return",new Vector2(.67f,.015f),new Vector2(.96f,.075f),()=>Close());
+        if(!SaveGames.CanManualSave)return;
         CampaignHUD.Label(panel.transform,"Save name",new Vector2(.04f,.24f),new Vector2(.66f,.275f),21);
-        var input=NameField(panel.transform,"Save name",new Vector2(.04f,.16f),new Vector2(.616f,.235f),"");
+        var input=NameField(panel.transform,"Save name",new Vector2(.04f,.16f),new Vector2(.66f,.235f),"");
         input.interactable=SaveGames.CanManualSave;
-        var location=CampaignHUD.MakeButton(panel.transform,"L",new Vector2(.618f,.16f),new Vector2(.66f,.235f),SaveGames.OpenFolder);
-        CampaignChoiceTooltip.Attach(location,"Save location\n"+SaveGames.Root);
         var save=CampaignHUD.MakeButton(panel.transform,"Save campaign",new Vector2(.70f,.16f),new Vector2(.96f,.235f),()=>{
             if(SaveGames.Named(input.text,out var message))Show(parent);else hint.text=message;
         });
         save.interactable=false;
         input.onValueChanged.AddListener(value=>save.interactable=SaveGames.CanManualSave&&!string.IsNullOrWhiteSpace(value));
         input.onSubmit.AddListener(_=>{if(save.interactable)save.onClick.Invoke();});
-        CampaignHUD.MakeButton(panel.transform,"Return",new Vector2(.67f,.015f),new Vector2(.96f,.06f),()=>Close());
+
     }
     static TMP_InputField NameField(Transform parent,string title,Vector2 min,Vector2 max,string initial){
         var box=CampaignHUD.Panel(parent,title,min,max);box.GetComponent<Image>().color=ImperialTheme.Surface;
@@ -193,7 +196,8 @@ public static class SaveMenu {
     static void ConfirmLoad(Transform parent,SaveGames.Entry entry){
         Close();parent=Surface();panel=CampaignHUD.Panel(parent,"Load campaign confirmation",new Vector2(.18f,.22f),new Vector2(.82f,.78f));ImperialTheme.Panel(panel);panel.transform.SetAsLastSibling();
         CampaignHUD.Label(panel.transform,"Continue this campaign?",new Vector2(.06f,.77f),new Vector2(.94f,.95f),33);
-        CampaignHUD.Explanation(panel.transform,entry.archive.name+"\n"+entry.archive.build+"\n\nCurrent unsaved progress will be left behind. The selected campaign keeps its original mode. Loading a Normal or legacy campaign does not enable achievements.",new Vector2(.06f,.26f),new Vector2(.94f,.75f),25);
+        var confirmation=CampaignHUD.Explanation(panel.transform,entry.archive.name+"\n"+entry.archive.build+"\n\nLoading this campaign will discard unsaved progress.",new Vector2(.06f,.26f),new Vector2(.94f,.75f),25);
+        confirmation.richText=false;
         CampaignHUD.MakeButton(panel.transform,"Cancel",new Vector2(.06f,.07f),new Vector2(.46f,.20f),()=>Show(parent));
         CampaignHUD.MakeButton(panel.transform,"Load campaign",new Vector2(.54f,.07f),new Vector2(.94f,.20f),()=>{SaveGames.RequestedFile=entry.path;VariableSingleton.ContinueRequested=true;VariableSingleton.QuickStartRequested=false;Close();SceneManager.LoadScene("Continue Game");});
     }

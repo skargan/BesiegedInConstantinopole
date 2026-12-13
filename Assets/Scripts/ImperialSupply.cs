@@ -17,7 +17,7 @@ public static class ImperialSupply
         if(planned==0){report="";return 0;}
         VariableSingleton.SetInt("iWbwSupplyLoss",GetSupplyPressure()-loss);
         VariableSingleton.SetInt("iWbwLastDeliveryLoss",loss);
-        report=loss>0?"The Thessaloniki forwarding depot cannot fulfil its quota. Provincial agents have removed "+loss+" days of stores from this convoy; "+(planned-loss)+" days reach the siege camp.":"";
+        report=loss>0?"The Thessaloniki forwarding depot cannot fulfil its quota. Provincial agents have removed "+PlayerCount.Days(loss)+" of supplies from this convoy. The remaining supplies will last the siege camp "+PlayerCount.Days(planned-loss)+".":"";
         return planned-loss;
     }
 }

@@ -42,9 +42,9 @@ public static class EspionageSystem
         if(CouncilActions.Int("iSpies")<level+1) return "Unknown";
         switch(level) {
             case 0: return OttomanFormations.Total.ToString("N0");
-            case 1: return NavalState.EnemyShips+" warships";
-            case 2: return SharedProvisions.Format(SharedProvisions.Stock(SharedProvisions.Camp))+" provisions · "+SharedProvisions.Format(SharedProvisions.OttomanDemand)+" per day · "+Mathf.FloorToInt((float)SharedProvisions.CampDays)+" days remaining";
-            case 3: return CouncilActions.Int("iTurkCannons")+" cannons"+(DailyLifeEvents.I("iOttGrandCannon")>0?" and the great bombard":"")+
+            case 1: return PlayerCount.Of(NavalState.EnemyShips,"warship");
+            case 2: return SharedProvisions.Format(SharedProvisions.Stock(SharedProvisions.Camp))+" provisions · "+SharedProvisions.Format(SharedProvisions.OttomanDemand)+" per day · "+PlayerCount.Days(Mathf.FloorToInt((float)SharedProvisions.CampDays))+" remaining";
+            case 3: return PlayerCount.Of(CouncilActions.Int("iTurkCannons"),"cannon")+(DailyLifeEvents.I("iOttGrandCannon")>0?" and the great bombard":"")+
                 "\nRamp "+VariableSingleton.GetPercentFloat("fSiegeRamp")+" · Tower "+(VariableSingleton.GetBoolVariable("bSiegeTower")?"ready":"absent")+" · Ram "+(VariableSingleton.GetBoolVariable("bBatteringRam")?"ready":"absent")+
                 (SiegeEngineering.Active?$"\n{SiegeEngineering.Ladders:N0} ladders in camp ({Mathf.Min(SiegeEngineering.Cap,SiegeEngineering.Ladders)} deployable) · {SiegeEngineering.Screens} shields ({Mathf.Min(SiegeEngineering.Rules.maxScreens,SiegeEngineering.Screens)} deployable)\nEstimated capacity {SiegeEngineering.Capacity:N0} men.":"");
             case 4: return VariableSingleton.GetPercentFloat("fSultanRage");

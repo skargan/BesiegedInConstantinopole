@@ -107,7 +107,7 @@ public static class TrainingPool
             if(completed>0)VariableSingleton.SetInt(order.unit,DailyLifeEvents.I(order.unit)+completed);
             if(order.kind==EnvoyInstruction) EnvoyRoster.CompleteTraining(completed,order.readyDay);
             if(returned>0)VariableSingleton.ChangeInt("iEngineers",returned);
-            report.Add(OrderName(order)+": +"+completed.ToString("N0")+" ready for service. Total now "+DailyLifeEvents.I(order.unit).ToString("N0")+"."+(returned>0?" "+returned.ToString("N0")+" engineers return to available duty.":""));
+            report.Add(OrderName(order)+": +"+completed.ToString("N0")+" ready for service. Total now "+DailyLifeEvents.I(order.unit).ToString("N0")+"."+(returned>0?" "+PlayerCount.Of(returned,"engineer")+(returned==1?" returns":" return")+" to duty.":""));
             Orders.Remove(order);
         }
         return report.Count==0 ? "" : "\n\nTraining and construction completed\n"+string.Join("\n",report);

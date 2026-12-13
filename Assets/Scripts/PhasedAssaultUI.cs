@@ -216,7 +216,7 @@ public class PhasedAssaultUI : MonoBehaviour
             CommandOrder("Replay the same assault",1,()=>NextPractice(true),true,rows);
             CommandOrder("Face another assault",2,()=>NextPractice(false),true,rows);
         }
-        CommandOrder(Battle.Practice?"Return to Development Options":"Continue to siege report",practice?3:1,()=>{
+        CommandOrder(Battle.Practice?"Return to assault practice":"Continue to siege report",practice?3:1,()=>{
             panel.SetActive(false);Destroy(panel);Current=null;
             if(Battle.Practice)AssaultPractice.Return();else FindObjectOfType<AssaultUI>(true).AssaultAftermathUI();
             Destroy(gameObject);

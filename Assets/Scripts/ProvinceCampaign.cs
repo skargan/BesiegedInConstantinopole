@@ -24,8 +24,8 @@ public static class ProvinceCampaign
     public static string Status(string id)
     {
         var p=ProvincialWar.Find(id);int day=ProvincialWar.Ready?ProvincialWar.I("LastDay"):Day;
-        string rule=p.Owner==ProvincialWar.Chaos?"Chaos · "+Mathf.Max(0,p.Get("ChaosUntil")-day)+" days remain":p.Owner==ProvincialWar.Imperial?"Imperial control":p.Owner>=ProvincialWar.AllyOwnerOffset?CountryDiplomacy.Definitions[p.Owner-ProvincialWar.AllyOwnerOffset].Name+" controls this province":p.Get("Settlement")>0?"Settlement awaiting your decision":p.Get("BattleStage")>0?"Battle awaiting your command":Rebellion(id)?"Rebellion in progress":"Ottoman-held";
-        string agent=Agent(id)==2?"Resident imperial agent":Agent(id)==1?"Agent travelling · "+Mathf.Max(0,Get("Arrival_"+id)-Day)+" days":Agent(id)==3?"Agent returning · "+Mathf.Max(0,Get("Arrival_"+id)-Day)+" days":"No resident agent";
+        string rule=p.Owner==ProvincialWar.Chaos?"Chaos · "+PlayerCount.Days(Mathf.Max(0,p.Get("ChaosUntil")-day))+" remaining":p.Owner==ProvincialWar.Imperial?"Imperial control":p.Owner>=ProvincialWar.AllyOwnerOffset?CountryDiplomacy.Definitions[p.Owner-ProvincialWar.AllyOwnerOffset].Name+" controls this province":p.Get("Settlement")>0?"Settlement awaiting your decision":p.Get("BattleStage")>0?"Battle awaiting your command":Rebellion(id)?"Rebellion in progress":"Ottoman-held";
+        string agent=Agent(id)==2?"Resident imperial agent":Agent(id)==1?"Agent travelling · "+PlayerCount.Days(Mathf.Max(0,Get("Arrival_"+id)-Day)):Agent(id)==3?"Agent returning · "+PlayerCount.Days(Mathf.Max(0,Get("Arrival_"+id)-Day)):"No resident agent";
         return rule+" · "+agent;
     }
     public static string DispatchReason(string id)

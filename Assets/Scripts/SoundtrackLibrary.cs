@@ -26,8 +26,8 @@ public sealed class SoundtrackLibrary:MonoBehaviour
     public static SoundtrackLibrary Instance {get{if(instance==null){var go=new GameObject("Custom soundtrack");DontDestroyOnLoad(go);instance=go.AddComponent<SoundtrackLibrary>();instance.Refresh();}return instance;}}
     public int Count=>files.Length;
     public static bool Supports(string path)=>new[]{".mp3",".wav",".ogg"}.Contains(Path.GetExtension(path).ToLowerInvariant());
-    public void OpenFolder(){try{Directory.CreateDirectory(Folder);Application.OpenURL(new Uri(Folder+Path.DirectorySeparatorChar).AbsoluteUri);}catch(Exception e){Status="Cannot open soundtrack folder: "+e.Message;}}
-    public void Refresh(){try{Directory.CreateDirectory(Folder);files=Directory.GetFiles(Folder).Where(Supports).OrderBy(p=>p,StringComparer.OrdinalIgnoreCase).ToArray();index=-1;Status=files.Length+" custom tracks found.";}catch(Exception e){files=new string[0];Status="Cannot read soundtrack folder: "+e.Message;}}
+    public void OpenFolder(){try{Directory.CreateDirectory(Folder);Application.OpenURL(new Uri(Folder+Path.DirectorySeparatorChar).AbsoluteUri);}catch(Exception e){Debug.LogWarning(e.Message);Status="Could not open the soundtrack folder. Check folder permissions.";}}
+    public void Refresh(){try{Directory.CreateDirectory(Folder);files=Directory.GetFiles(Folder).Where(Supports).OrderBy(p=>p,StringComparer.OrdinalIgnoreCase).ToArray();index=-1;Status=PlayerCount.Of(files.Length,"custom track")+" found.";}catch(Exception e){files=new string[0];Debug.LogWarning(e.Message);Status="Could not read the soundtrack folder. Check folder permissions.";}}
     public void SetEnabled(bool value){PlayerPrefs.SetInt("Besieged.CustomSoundtrack",value?1:0);PlayerPrefs.Save();if(!value)Restore();else{Refresh();Next();}}
     public void Next(){if(!Enabled||loading||files.Length==0)return;index=(index+1)%files.Length;StartCoroutine(Load(files[index]));}
     IEnumerator Load(string path){loading=true;string ext=Path.GetExtension(path).ToLowerInvariant();AudioType type=ext==".mp3"?AudioType.MPEG:ext==".ogg"?AudioType.OGGVORBIS:AudioType.WAV;

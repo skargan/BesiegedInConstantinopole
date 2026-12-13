@@ -21,8 +21,8 @@ public static class IntelligenceSpySummaryChecks
                     if(operations)GameObject.Find("Council screen").GetComponentsInChildren<Button>().Single(b=>b.name=="Intelligence operations tab").onClick.Invoke();
                     Canvas.ForceUpdateCanvases();
                     var network=GameObject.Find("Intelligence network");check(network!=null,"summary exists in both tabs");
-                    var count=network.GetComponentsInChildren<TMP_Text>().Single(t=>t.name=="Enemy spies summary");
-                    check(count.text=="ENEMY SPIES  "+(agents>=8?enemies.ToString("N0"):"?"),"count respects current infiltration, including zero and lost access");
+                    var count=network.transform.Find("Enemy spies summary").GetComponentInChildren<TMP_Text>();
+                    check(count.text=="Enemy spies in the City · "+(agents>=8?enemies.ToString("N0"):"?"),"count respects current infiltration, including zero and lost access");
                     foreach(var label in network.GetComponentsInChildren<TMP_Text>()){
                         label.ForceMeshUpdate();check(!label.isTextOverflowing,"header text fits: "+label.text);
                     }

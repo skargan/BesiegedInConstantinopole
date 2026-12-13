@@ -20,7 +20,7 @@ public static class MehmedAssassination
             if(Victory || SaveGames.Terminal) return "This campaign has ended.";
             if(!VariableSingleton.HasSiegeStarted()) return "Available once the siege begins.";
             if(CouncilActions.Int("iSpies") < RequiredAgents) return "Requires 10 agents in the enemy camp.";
-            if(CooldownDays > 0) return "Next attempt: " + ReadyOn.ToString("d MMM yyyy") + " (" + CooldownDays + " days).";
+            if(CooldownDays > 0) return "Next attempt: " + ReadyOn.ToString("d MMM yyyy") + " (" + PlayerCount.Days(CooldownDays) + ").";
             return null;
         }
     }

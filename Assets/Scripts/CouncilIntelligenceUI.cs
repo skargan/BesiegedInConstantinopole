@@ -13,7 +13,7 @@ public partial class CouncilUI
         ImperialTheme.Panel(network,false);
         IntelligenceStat(network.transform,"Our agents in the camp",agents.ToString("N0"),0,0,"Agents embedded in the Ottoman camp unlock reports and carry out operations.");
         IntelligenceStat(network.transform,"Our agents abroad",ProvinceCampaign.Assigned.ToString("N0"),0,1,"Agents assigned to provincial networks beyond Constantinople.");
-        IntelligenceStat(network.transform,"Enemy operations delay",CouncilActions.Int("iEnemyDelay")+" days",1,0,"Days of delay secured against Ottoman operations.");
+        IntelligenceStat(network.transform,"Enemy operations delay",PlayerCount.Days(CouncilActions.Int("iEnemyDelay")),1,0,"Days of delay secured against Ottoman operations.");
         IntelligenceStat(network.transform,"Secrets",CouncilActions.Int("iSecrets").ToString("N0"),0,2,"Knowledge available for research and covert operations.");
         // Do not read the hidden enemy count below intelligence level VIII.
         string enemySpies=agents>=8?CouncilActions.Int("iTurkSpies").ToString("N0"):"?";

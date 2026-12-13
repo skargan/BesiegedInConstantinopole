@@ -10,7 +10,7 @@ public static class FocusReorganisation
         if(focus<0||focus>=FocusIcon.Names.Length)return "Unknown focus.";
         if(focus==CouncilActions.Int("iFocus"))return "This is your current focus.";
         if(DailyLifeEvents.I("iFocusChanges")>0&&!AdviserAvailable)return "A focus change has already been used. Further changes require Sphrantzes in service and available.";
-        if(DaysRemaining>0)return "Another focus change is available in "+DaysRemaining+" days.";
+        if(DaysRemaining>0)return "Another focus change is available in "+PlayerCount.Days(DaysRemaining)+".";
         if(CouncilActions.Int("iMoney")<Cost)return "Requires "+Cost.ToString("N0")+" gold.";
         return null;
     }

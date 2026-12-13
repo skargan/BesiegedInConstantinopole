@@ -33,7 +33,7 @@ public class LocationHotspot:MaskableGraphic,ICanvasRaycastFilter,IPointerEnterH
             overlay.sortingOrder=canvas.sortingOrder+1;
         }
         hotspot.caption=box.GetComponent<RectTransform>();hotspot.caption.pivot=new Vector2(0,1);hotspot.caption.sizeDelta=new Vector2(220,43);
-        var text=CampaignHUD.Label(box.transform,label,new Vector2(.05f,.05f),new Vector2(.95f,.95f),21);text.color=new Color(1f,.86f,.54f);text.raycastTarget=false;text.alignment=TMPro.TextAlignmentOptions.Center;
+        var text=CampaignHUD.Label(box.transform,label,new Vector2(.05f,.05f),new Vector2(.95f,.95f),21);text.enableAutoSizing=true;text.fontSizeMin=16;text.fontSizeMax=21;text.color=new Color(1f,.86f,.54f);text.raycastTarget=false;text.alignment=TMPro.TextAlignmentOptions.Center;
         box.SetActive(false);hotspot.SetVerticesDirty();return hotspot;
     }
     public bool Contains(Vector2 p)

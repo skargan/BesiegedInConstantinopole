@@ -19,7 +19,7 @@ public sealed class ReturnNavigationCapture : MonoBehaviour
     string State()=>JsonUtility.ToJson(VariableSingleton.Instance.CaptureState());
     GameObject Root()=>GameObject.Find("Council screen");
     Button Button(string name)=>Root().GetComponentsInChildren<Button>().Single(b=>b.name==name);
-    IEnumerator Start(){File.WriteAllText(Path.Combine(output,"checks.txt"),"RUNNING");var stack=new Stack<IEnumerator>();stack.Push(Run());
+    IEnumerator Start(){Application.runInBackground=true;File.WriteAllText(Path.Combine(output,"checks.txt"),"RUNNING");var stack=new Stack<IEnumerator>();stack.Push(Run());
         while(stack.Count>0){object next=null;bool moved=false;Exception failure=null;try{moved=stack.Peek().MoveNext();if(moved)next=stack.Peek().Current;}catch(Exception e){failure=e;}
             if(failure!=null){File.WriteAllLines(Path.Combine(output,"details.txt"),results);File.WriteAllText(Path.Combine(output,"checks.txt"),"FAILED\n"+failure);Debug.LogException(failure);Application.Quit(1);yield break;}
             if(!moved){stack.Pop();continue;}if(next is IEnumerator nested)stack.Push(nested);else yield return next;}
@@ -31,8 +31,16 @@ public sealed class ReturnNavigationCapture : MonoBehaviour
             Screen.SetResolution(size.x,size.y,false);yield return new WaitForSecondsRealtime(.3f);
             foreach(System.Action open in new System.Action[]{council.CivicRelations,council.Overview,council.Market,council.Spies,council.Diplomacy,council.Technologies}){
                 manager.gameObject.SetActive(true);open();yield return null;
-                var root=GameObject.Find("Council screen");var back=root.GetComponentsInChildren<Button>().First(b=>b.GetComponentsInChildren<TMP_Text>().Any(t=>t.text=="Return"));
-                back.onClick.Invoke();yield return null;Check(manager.gameObject.activeInHierarchy,"Return restores council");Check(!root.activeSelf,"Return closes child");
+                string caption=open==new Action(council.CivicRelations)||open==new Action(council.Diplomacy)?"Imperial Council":"Return";
+                var root=GameObject.Find("Council screen");var back=root.GetComponentsInChildren<Button>().First(b=>b.GetComponentsInChildren<TMP_Text>().Any(t=>t.text==caption));
+                back.onClick.Invoke();yield return null;
+                if(open==new Action(council.Market)){
+                    root=Root();
+                    Check(root.GetComponentsInChildren<TMP_Text>().Any(t=>t.text=="Treasury and Granaries"),"Market returns to Treasury");
+                    root.GetComponentsInChildren<Button>().Single(b=>b.GetComponentsInChildren<TMP_Text>().Any(t=>t.text=="Return")).onClick.Invoke();
+                    yield return null;
+                }
+                Check(manager.gameObject.activeInHierarchy,open.Method.Name+" returns to council");Check(!root.activeSelf,"Return closes child");
             }
             council.CivicRelations();council.ReviewFaction(0);yield return null;ControlSingleton.Instance.GoBack();yield return null;
             Check(GameObject.Find("Council screen").GetComponentsInChildren<TMP_Text>().Any(t=>t.text=="THE SENATE"),"Audience returns to Senate");ControlSingleton.Instance.GoBack();yield return null;Check(manager.gameObject.activeInHierarchy,"Nested Society returns to council");

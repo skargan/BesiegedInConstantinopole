@@ -80,7 +80,7 @@ public sealed class CouncilChamberCapture : MonoBehaviour
         Check(SaveGames.Load(VariableSingleton.SavePath,out error),"journal archive loads: "+error);
         Check(DecisionJournal.Entries.Count==2&&DecisionJournal.Entries.Last().decision,"daily and decision entries persist across save/load");
         Check(manager.GetComponentsInChildren<Button>().Any(b=>b.name=="Decision Journal"),"journal occupies council menu");
-        Check(!manager.GetComponentsInChildren<Button>().Any(b=>b.name=="Development Options"),"development options no longer occupy council");
+        Check(!manager.GetComponentsInChildren<Button>().Any(b=>b.name=="Assault practice"),"development options no longer occupy council");
         manager.GetComponentsInChildren<Button>().Single(b=>b.name=="Decision Journal").onClick.Invoke();yield return null;
         var journal=JournalRoot();
         Check(journal!=null&&journal.GetComponentsInChildren<TMP_Text>().Any(t=>t.text.Contains("convoy reaches")),"daily notes tab displays public history");
@@ -95,8 +95,8 @@ public sealed class CouncilChamberCapture : MonoBehaviour
         Check(JournalRoot()==null&&manager.gameObject.activeInHierarchy,"journal back navigation closes only journal");
         CampaignHUD.Instance.TogglePause();yield return null;
         var modal=GameObject.Find("Campaign Modal");
-        Check(modal!=null&&modal.GetComponentsInChildren<Button>().Any(b=>b.name=="Development Options"),"campaign menu contains development options");
-        modal.GetComponentsInChildren<Button>().Single(b=>b.name=="Development Options").onClick.Invoke();yield return null;
+        Check(modal!=null&&modal.GetComponentsInChildren<Button>().Any(b=>b.name=="Assault practice"),"campaign menu contains development options");
+        modal.GetComponentsInChildren<Button>().Single(b=>b.name=="Assault practice").onClick.Invoke();yield return null;
         Check(AssaultPractice.Active&&GameObject.Find("Campaign Modal")==null,"campaign development button opens practice menu");
         Check(!FindObjectsOfType<TMP_Text>().Any(t=>t.text.Contains("Albanian war test")),"standalone Albanian test absent from practice menu");
         ControlSingleton.Instance.GoBack();yield return null;

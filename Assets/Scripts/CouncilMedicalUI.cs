@@ -29,7 +29,7 @@ public partial class CouncilUI
         }
         ImperialTheme.Panel(desk,false);medicalCanvas=desk.transform;
         MedicalText(medicalCanvas,"INFIRMARY & MONASTERIES",new Vector2(.035f,.935f),new Vector2(.965f,.99f),29,TextAlignmentOptions.Center);
-        MedicalText(medicalCanvas,MonasticResearch.TotalMonks.ToString("N0")+" monks  ·  "+MonasticResearch.InfirmaryMonks.ToString("N0")+" tending the wounded  ·  "+MonasticResearch.ResearchMonks.ToString("N0")+" researching",
+        MedicalText(medicalCanvas,PlayerCount.Of(MonasticResearch.TotalMonks,"monk")+"  ·  "+MonasticResearch.InfirmaryMonks.ToString("N0")+" tending the wounded  ·  "+MonasticResearch.ResearchMonks.ToString("N0")+" researching",
             new Vector2(.035f,.87f),new Vector2(.965f,.935f),22,TextAlignmentOptions.Center);
         string[] tabs={"Infirmary","Monastic research"};
         for(int i=0;i<tabs.Length;i++) {

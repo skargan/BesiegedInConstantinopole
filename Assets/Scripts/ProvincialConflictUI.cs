@@ -75,7 +75,7 @@ public sealed class ProvincialConflictUI : MonoBehaviour
             var supply=Text("Local output   "+output,.045f,peaceful?.43f:.565f,.91f,.07f,21);
             supply.raycastTarget=true;
             supply.gameObject.AddComponent<CampaignChoiceTooltip>().Hint=p.Known||!p.Hostile
-                ?"Reserve: "+SharedProvisions.Format(p.FoodReserve)+" provisions. Fortnightly capacity: "+SharedProvisions.Format(c.FortnightlyProvisions*p.Wealth/100d)+". Base output: "+c.Recruits+" troops, "+c.Gold+" gold, "+c.Cannons+" cannons, "+c.Ships+" ships."
+                ?"Reserve: "+SharedProvisions.Format(p.FoodReserve)+" provisions. Fortnightly capacity: "+SharedProvisions.Format(c.FortnightlyProvisions*p.Wealth/100d)+". Base output: "+c.Recruits+" troops, "+c.Gold+" gold, "+PlayerCount.Of(c.Cannons,"cannon")+", "+PlayerCount.Of(c.Ships,"ship")+"."
                 :"Assign a resident agent for local supply figures.";
         }
         if(!peaceful){
@@ -83,7 +83,7 @@ public sealed class ProvincialConflictUI : MonoBehaviour
             if(forces.Length>1)Button("‹",.04f,.49f,.045f,.07f,()=>{armySlot=forces[(current+forces.Length-1)%forces.Length].Slot;Draw();});
             if(forces.Length>1)Button("›",.91f,.49f,.045f,.07f,()=>{armySlot=forces[(current+1)%forces.Length].Slot;Draw();});
             Text(a.Name+"  ·  "+a.Troops.ToString("N0")+" troops  ·  "+(a.Control/100f).ToString("0")+"% territory"+(forces.Length>1?"  ·  "+(current+1)+" / "+forces.Length:""),.11f,.49f,.77f,.07f,23);
-            Text("Order: "+a.Stance+(a.Protected?" · Hidden Muster: "+Mathf.Max(0,p.Get("MusterUntil")-ProvincialWar.I("LastDay"))+" days remaining":"")+(a.Rebel?" · Recruit from Resistance":" · Committed replacements: "+ProvincialWar.I("Reserve"+a.Country)),.04f,.43f,.92f,.05f,20);
+            Text("Order: "+a.Stance+(a.Protected?" · Hidden Muster: "+PlayerCount.Days(Mathf.Max(0,p.Get("MusterUntil")-ProvincialWar.I("LastDay")))+" remaining":"")+(a.Rebel?" · Recruit from Resistance":" · Committed replacements: "+ProvincialWar.I("Reserve"+a.Country)),.04f,.43f,.92f,.05f,20);
             string[] titles={"Gather Strength","Seek Battle","Capture Territory","Skirmish","Pillage","Hold position"};
             for(int i=0;i<6;i++){var order=(ProvincialWar.Order)i;string reason=ProvincialWar.OrderReason(a,order);Button(titles[i],.04f+(i%3)*.31f,.33f-(i/3)*.09f,.29f,.075f,()=>Commit(()=>ProvincialWar.GiveOrder(a,order,out _)),reason==null);}
             Text(a.Troops<ProvincialWar.Rules.MinimumArmy?"Below 1,000 troops: gather strength or defend; offensive orders are unavailable.":a.Protected?"Any offensive order ends Hidden Muster immediately.":"Orders persist. Territory claims strengthen an ally's claim at settlement.",.04f,.18f,.92f,.05f,18);

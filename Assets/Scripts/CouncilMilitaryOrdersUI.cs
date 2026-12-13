@@ -28,10 +28,10 @@ public partial class CouncilUI
  {
   Action previous=back??(()=>MilitarySelectionDesk.ShowUnit(manager,4));var pane=MilitaryCanvas("The Imperial Shipyard","shipyard","");screen.name="Shipyard screen";ControlSingleton.Instance.ReturnAction=()=>{Hide();previous();};
   CompactText(pane,"THE IMPERIAL SHIPYARD",.05f,.89f,.95f,.985f,28);
-  CompactText(pane,CouncilActions.Int("iShips")+" warships in service",.05f,.80f,.95f,.89f,24);
+  CompactText(pane,PlayerCount.Of(CouncilActions.Int("iShips"),"warship")+" in service",.05f,.80f,.95f,.89f,24);
   CampaignHUD.MakeButton(pane,"Build warships",new Vector2(.05f,.68f),new Vector2(.95f,.79f),()=>RecruitmentOrder(5,()=>Shipyard(previous)));
   CompactText(pane,"ORDERS IN PROGRESS",.05f,.58f,.95f,.67f,23);
-  var lines=TrainingPool.Orders.Where(o=>o.unit=="iShips").Select(o=>o.quantity+" warships \u00B7 "+(o.kind==TrainingPool.ShipRepair?"repairing":"building")+"\nReady "+TrainingPool.ReadyDate(o).ToString("d MMM yyyy")+" \u00B7 "+TrainingPool.Remaining(o)+" days").ToArray();
+  var lines=TrainingPool.Orders.Where(o=>o.unit=="iShips").Select(o=>PlayerCount.Of(o.quantity,"warship")+" \u00B7 "+(o.kind==TrainingPool.ShipRepair?"repairing":"building")+"\nReady "+TrainingPool.ReadyDate(o).ToString("d MMM yyyy")+" \u00B7 "+PlayerCount.Days(TrainingPool.Remaining(o))).ToArray();
   CompactText(pane,lines.Length==0?"No shipyard orders in progress.":string.Join("\n\n",lines.Take(4)),.05f,.19f,.95f,.58f,22);
   CampaignHUD.MakeButton(pane,"All orders & recruitment logistics",new Vector2(.05f,.105f),new Vector2(.95f,.18f),()=>{Training();ControlSingleton.Instance.ReturnAction=()=>Shipyard(previous);});
   CampaignHUD.MakeButton(pane,"Return",new Vector2(.25f,.025f),new Vector2(.75f,.09f),()=>ControlSingleton.Instance.GoBack());

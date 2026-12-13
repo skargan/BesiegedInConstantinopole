@@ -434,7 +434,7 @@ public partial class CouncilUI : MonoBehaviour
         ControlSingleton.Instance.ReturnAction=()=>{Hide();manager.BringUpTroopsUI();};
         var orders=new System.Collections.Generic.List<TrainingPool.Order>(TrainingPool.Orders);orders.Sort((a,b)=>a.readyDay.CompareTo(b.readyDay));
         var lines=new System.Collections.Generic.List<string>();
-        foreach(var o in orders)lines.Add(TrainingPool.OrderName(o)+" · "+o.quantity.ToString("N0")+"\nReady "+TrainingPool.ReadyDate(o).ToString("d MMM")+(lines.Count==0?" · in "+TrainingPool.Remaining(o)+" days":"")+(o.engineersReserved>0?" · "+o.engineersReserved+" engineers committed":""));
+        foreach(var o in orders)lines.Add(TrainingPool.OrderName(o)+" · "+o.quantity.ToString("N0")+"\nReady "+TrainingPool.ReadyDate(o).ToString("d MMM")+(lines.Count==0?" · in "+PlayerCount.Days(TrainingPool.Remaining(o)):"")+(o.engineersReserved>0?" · "+PlayerCount.Of(o.engineersReserved,"engineer")+" committed":""));
         for(int i=0;i<3;i++)if(TroopTraining.Due(i)>0){var ready=new DateTime((long)TroopTraining.Due(i)*TimeSpan.TicksPerDay);lines.Add(TroopTraining.Units[i]+" · advanced drills\nReady "+ready.ToString("d MMM"));}
         float height=Mathf.Max(620,90+lines.Count*100);BodyHeight(height+92);
         var queue=SpyPanel("Recruitment queue",0,height-8);var qr=queue.GetComponent<RectTransform>();qr.anchorMax=new Vector2(.51f,1);
@@ -489,7 +489,7 @@ public partial class CouncilUI : MonoBehaviour
 
         ReviewCard(.06f,.48f,"COST",useSecret?"SECRETS":"GOLD",useSecret?"−1":"−1,000","Available: "+CouncilActions.Int(useSecret?"iSecrets":"iMoney").ToString("N0"),new Color(.89f,.67f,.59f));
 
-        ReviewCard(.52f,.94f,"BENEFIT","OPERATIONS DELAY","+1 siege day","Current delay: "+CouncilActions.Int("iEnemyDelay")+" days",new Color(.72f,.80f,.67f));
+        ReviewCard(.52f,.94f,"BENEFIT","OPERATIONS DELAY","+1 siege day","Current delay: "+PlayerCount.Days(CouncilActions.Int("iEnemyDelay")),new Color(.72f,.80f,.67f));
 
         var terms=CampaignHUD.Explanation(screen.transform,"Enemy camp alert +20 points · Agent loss risk "+EspionageSystem.LossChance(5).ToString("0")+"%\nDelays accumulate and begin taking effect during the siege.",new Vector2(.06f,.23f),new Vector2(.94f,.37f),22);terms.alignment=TextAlignmentOptions.Center;
 
@@ -631,7 +631,7 @@ public partial class CouncilUI : MonoBehaviour
 
 
     public void AssaultPracticeMenu(){
-        Open("Development Options","Test successive assaults from your current garrison. Replay the same attack to compare orders, or draw another. Each attempt starts with fresh troops from the same campaign position.");ControlSingleton.Instance.ReturnAction=AssaultPractice.Exit;BodyHeight(650);
+        Open("Assault practice","Practise with your current garrison. Replay an attack to compare orders or try another. Each attempt starts from the same campaign position.");ControlSingleton.Instance.ReturnAction=AssaultPractice.Exit;BodyHeight(650);
         bool available=AI.PracticeFormation()>=0 && FindObjectOfType<AI>(true)!=null;
         var launch=CampaignHUD.MakeButton(body,available?"Ottoman assault simulator · current campaign":"No Ottoman infantry available",new Vector2(.012f,.795f),new Vector2(.988f,.985f),AssaultPractice.LaunchCurrent);
         launch.interactable=available;
@@ -639,7 +639,7 @@ public partial class CouncilUI : MonoBehaviour
         for(int i=0;i<6;i++){int n=i;float x=i%2*.5f,y=.78f-i/2*.245f;var tile=CampaignHUD.Panel(body,names[i],new Vector2(x+.012f,y-.225f),new Vector2(x+.488f,y-.015f));ImperialTheme.Panel(tile,false);CampaignHUD.Label(tile.transform,names[i],new Vector2(.04f,.55f),new Vector2(.96f,.94f),25);CampaignHUD.MakeButton(tile.transform,i==5?"Choose an incident":"Launch practice",new Vector2(.04f,.07f),new Vector2(.96f,.48f),()=>{if(n==4)AssaultPractice.Duel();else if(n==5)AssaultIncidentPractice();else {AssaultPractice.ForcedIncident=-1;AssaultPractice.Launch(n);}});}
     }
     public void AssaultIncidentPractice(){
-        Open("Assault incident catalogue","Choose one of the 24 situations to force it into a practice assault. These encounters run in development practice.");ControlSingleton.Instance.ReturnAction=AssaultPracticeMenu;BodyHeight(24*130);
+        Open("Assault incident catalogue","Choose an incident to practise during an assault.");ControlSingleton.Instance.ReturnAction=AssaultPracticeMenu;BodyHeight(24*130);
         for(int i=0;i<AssaultIncidents.All.Length;i++){int n=i;var e=AssaultIncidents.All[i];var row=Row(i,130);CampaignHUD.Label(row.transform,(i+1)+" · "+e.Title+"\n"+e.Condition,new Vector2(.03f,.1f),new Vector2(.70f,.9f),24);CampaignHUD.MakeButton(row.transform,"Test incident",new Vector2(.75f,.15f),new Vector2(.97f,.85f),()=>{AssaultPractice.ForcedIncident=n;AssaultPractice.Launch(n==23?2:1);});}
     }
 
@@ -738,7 +738,7 @@ public partial class CouncilUI : MonoBehaviour
                 int n=row*2+col;bool known=CouncilActions.Int("iSpies")>n;
                 var item=SpyPanel("Enemy report "+n,top,height);var rect=item.GetComponent<RectTransform>();rect.anchorMin=new Vector2(col*.5f,1);rect.anchorMax=new Vector2(col*.5f+.5f,1);
                 var label=CampaignHUD.Label(item.transform,EspionageSystem.IntelligenceLabels[n],new Vector2(.04f,.71f),new Vector2(.96f,.96f),24);
-                var value=CampaignHUD.Label(item.transform,known?EspionageSystem.IntelligenceValue(n):"Requires "+(n+1)+" agents",new Vector2(.04f,.06f),new Vector2(.96f,.69f),23);
+                var value=CampaignHUD.Label(item.transform,known?EspionageSystem.IntelligenceValue(n):"Requires "+PlayerCount.Of(n+1,"agent"),new Vector2(.04f,.06f),new Vector2(.96f,.69f),23);
                 value.enableAutoSizing=true;value.fontSizeMin=19;value.fontSizeMax=23;
                 if(!known){label.color=value.color=new Color(.55f,.60f,.63f);value.fontStyle|=FontStyles.Italic;}
                 if(n==0){label.text="Enemy soldiers · View types";EnemyTroopsLink(item,Overview);ButtonAudio.Attach(item.GetComponent<Button>());label.margin=Vector4.zero;}

@@ -42,7 +42,7 @@ public static class TroopTraining
     public static string Pending()
     {
         string result="";
-        for(int i=0;i<3;i++) if(Due(i)>0) result+=Units[i]+" drills · "+Mathf.Max(0,Due(i)-TrainingPool.Day(VariableSingleton.GetDate()))+" days remaining\n";
+        for(int i=0;i<3;i++) if(Due(i)>0) result+=Units[i]+" drills · "+PlayerCount.Days(Mathf.Max(0,Due(i)-TrainingPool.Day(VariableSingleton.GetDate())))+" remaining\n";
         return result;
     }
     public static float Lethality(int unit)=>(TechnologySystem.Quality(Units[unit])+(unit==0&&TechnologySystem.Has("Grenades")?.25f:unit==1&&TechnologySystem.Has("Handcannons")?.5f:0))*(unit==1&&TheodoroDiplomacy.Archery?1.05f:1f);

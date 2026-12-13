@@ -82,7 +82,7 @@ public static class SharedProvisions
         foreach(var key in new[]{"fTroopRep","fPriestRep","fNobleRep"})VariableSingleton.ChangePercentFloat(key,-others/100f);
         Set("cityPenalty",penalty);VariableSingleton.SetInt("iProvisionCommunityPenalty",others);
         return (usePolicy?rationReport+" ":"Daily provisions: "+Format(used)+" consumed; "+Format(Stock(City))+" remain. Demand: "+Format(need)+". ")+
-            (days>0?"Shortage day "+days+": public morale −"+Format(penalty)+" points; army morale, clergy and noble support −"+others+" each.":Math.Floor(CityDays)+" full days of food remain.")+"\n\n";
+            (days>0?"Shortage day "+days+": public morale −"+Format(penalty)+" points; army morale, clergy and noble support −"+others+" each.":"Food remaining: "+PlayerCount.Of((long)Math.Floor(CityDays),"full day")+".")+"\n\n";
     }
     public static string ConsumeOttomanDay()
     {
@@ -99,9 +99,9 @@ public static class SharedProvisions
         VariableSingleton.SetInt("iProvisionDeserters",losses);
         if(days==0)return "";
         if(I("iSpies")<4)return "Ottoman foraging parties leave the camp. Hunger interrupts today's operation; the full losses are unknown.";
-        return "Ottoman food shortage, day "+days+". "+losses.ToString("N0")+" soldiers desert. Demand before desertions: "+Format(need)+" provisions; unmet: "+Format(missing)+".";
+        return "Ottoman food shortage, day "+days+". "+PlayerCount.Of(losses,"soldier")+(losses==1?" deserts":" desert")+". Demand before desertions: "+Format(need)+" provisions; unmet: "+Format(missing)+".";
     }
-    public static string CityReport=>Format(Stock(City))+" provisions · "+Format(CityDemand)+" / day · shortage "+I("iHungerDays")+" days";
-    public static string CampStockReport=>Format(Stock(Camp))+" provisions"+(I("iSpies")>=4?" · "+Format(Math.Floor(CampDays))+" days at current strength":"");
-    public static string CampConsumptionReport=>Format(OttomanDemand)+" provisions / day · shortage "+I("iProvisionOttomanHungerDays")+" days · deserters today "+I("iProvisionDeserters").ToString("N0");
+    public static string CityReport=>Format(Stock(City))+" provisions · "+Format(CityDemand)+" / day · shortage "+PlayerCount.Days(I("iHungerDays"));
+    public static string CampStockReport=>Format(Stock(Camp))+" provisions"+(I("iSpies")>=4?" · "+PlayerCount.Days((long)Math.Floor(CampDays))+" at current strength":"");
+    public static string CampConsumptionReport=>Format(OttomanDemand)+" provisions / day · shortage "+PlayerCount.Days(I("iProvisionOttomanHungerDays"))+" · deserters today "+I("iProvisionDeserters").ToString("N0");
 }

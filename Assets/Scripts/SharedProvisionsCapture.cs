@@ -76,7 +76,7 @@ public sealed class SharedProvisionsCapture : MonoBehaviour
             File.WriteAllText(VariableSingleton.PreparationPresetPath,JsonUtility.ToJson(VariableSingleton.Instance.CaptureState()));
             SaveMenu.NewCampaign(null);yield return null;Canvas.ForceUpdateCanvases();Capture("new-campaign-"+width+".png");
             tips=FindObjectsOfType<CampaignChoiceTooltip>().OrderByDescending(t=>t.transform.position.y).ToArray();
-            Check(tips.Length==3&&tips[0].GetComponentInChildren<TMP_Text>().text=="Normal campaign"&&tips[1].GetComponentInChildren<TMP_Text>().text=="Start at the Siege"&&tips[2].GetComponentInChildren<TMP_Text>().text=="Ironman · achievements","three campaign choices have the requested order at "+width);
+            Check(tips.Length==3&&tips[0].GetComponentInChildren<TMP_Text>().text=="Standard campaign"&&tips[1].GetComponentInChildren<TMP_Text>().text=="Start at the Siege"&&tips[2].GetComponentInChildren<TMP_Text>().text=="Ironman · achievements","three campaign choices have the requested order at "+width);
             var first=(RectTransform)tips[0].transform;Check(tips.All(t=>Vector2.Distance(((RectTransform)t.transform).rect.size,first.rect.size)<.1f&&Mathf.Abs(t.transform.position.x-first.position.x)<.1f),"campaign buttons have equal size and a shared centre at "+width);
             Check(GameObject.Find("Campaign choice explanation")==null,"campaign explanations remain hidden until hover at "+width);
             tips[1].OnPointerEnter(null);yield return null;Capture("campaign-siege-hover-"+width+".png");tips[1].OnPointerExit(null);

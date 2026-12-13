@@ -15,7 +15,7 @@ public static class MercenaryContracts
  public static int Get(int id,string key)=>DailyLifeEvents.I(K(id,key));
  public static void Put(int id,string key,int value)=>VariableSingleton.SetInt(K(id,key),value);
  public static Status State(int id)=>(Status)Get(id,"State");
- public static string StatusText(int id)=>State(id)==Status.Decision?"Decision required":State(id)==Status.Payment?"Arrived · payment due":State(id)==Status.Travelling?"At sea · "+Remaining(id)+" days":State(id).ToString();
+ public static string StatusText(int id)=>State(id)==Status.Decision?"Decision required":State(id)==Status.Payment?"Arrived · payment due":State(id)==Status.Travelling?"At sea · "+PlayerCount.Days(Remaining(id)):State(id).ToString();
  public static int Remaining(int id)=>Math.Max(0,Get(id,"Due")-Today);
  public static int Pending=>Enumerable.Range(0,MercenaryRoster.All.Length).Count(i=>State(i)==Status.Decision||State(i)==Status.Payment);
  public static int Rhodian=>Array.FindIndex(MercenaryRoster.All,c=>c.Order);
@@ -49,7 +49,7 @@ public static class MercenaryContracts
  Put(id,"State",(int)Status.Travelling);Put(id,"Start",Today);Put(id,"Due",Today+c.Days);Put(id,"Price",c.Gold);Put(id,"Paid",c.Gold/2);Put(id,"Incident",(int)incident);Put(id,"IncidentDay",Today+UnityEngine.Random.Range(1,c.Days));Put(id,"Safe",SafeChance(id));Put(id,"EnemyLoss",UnityEngine.Random.Range(1,4));Put(id,"Delay",incident==Incident.Evasion?UnityEngine.Random.Range(8,17):incident==Incident.OffCourse?10:15);
  VariableSingleton.ChangeInt("iMoney",-c.Gold/2);
  if(c.Sanctuary)VariableSingleton.ChangePercentFloat("fNobleRep",-.05f);
- report=c.Name+" signs under "+c.Captain+". "+(c.Gold/2).ToString("N0")+" gold paid; "+(c.Gold/2).ToString("N0")+" due on arrival. Departure: "+c.Port+"; baseline journey "+c.Days+" days.";
+ report=c.Name+" signs under "+c.Captain+". "+(c.Gold/2).ToString("N0")+" gold paid; "+(c.Gold/2).ToString("N0")+" due on arrival. Departure: "+c.Port+" · expected journey "+c.Days+" days.";
  DecisionJournal.Record("merc-contract-"+id,c.Name+" contracted",report,true);return true;
  }
  static void Lose(int id,string reason,bool defect=false)

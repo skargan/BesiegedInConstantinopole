@@ -27,6 +27,15 @@ public static class SaveGames {
     public static bool Terminal {get;private set;}
     public static string CampaignId {get;private set;}="";
     public static int Sequence {get;private set;}
+    static string ReadFailure(Exception error)
+    {
+        if(error is InvalidDataException && (error.Message=="An older Ironman checkpoint cannot replace the rolling save." || error.Message=="This Ironman campaign has ended.")) return error.Message;
+        if(error is DirectoryNotFoundException || error is FileNotFoundException) return "Save file missing. Check the save folder.";
+        if(error is UnauthorizedAccessException) return "Access denied. Check save folder permissions.";
+        if(error is InvalidDataException && (error.Message.StartsWith("Save format ") || error.Message.StartsWith("Unsupported campaign schema")))
+            return "This campaign needs a different version of the game.";
+        return "Could not read this campaign. Try another save.";
+    }
     public static string LastError {get;private set;}="";
     public static string Phase {get;private set;}="council";
     public static Archive PendingResume;
@@ -163,11 +172,11 @@ public static class SaveGames {
             if(Automated){AtomicWrite(VariableSingleton.SavePath,JsonUtility.ToJson(a,true));Written(a,VariableSingleton.SavePath);VariableSingleton.LastCheckpointTurn=VariableSingleton.Turn;LastError="";return true;}
 #endif
             AtomicWrite(CurrentPath,JsonUtility.ToJson(a,true));Written(a,CurrentPath);VariableSingleton.LastCheckpointTurn=VariableSingleton.Turn;LastError="";AchievementPlatform.Sync();return true;
-        }catch(Exception e)when(e is IOException||e is UnauthorizedAccessException||e is InvalidDataException||e is ArgumentException){LastError="Could not save: "+e.Message;Debug.LogError(LastError);return false;}
+        }catch(Exception e)when(e is IOException||e is UnauthorizedAccessException||e is InvalidDataException||e is ArgumentException){LastError="Could not save. Check free space and folder permissions.";Debug.LogError(e);return false;}
     }
     public static bool Named(string name,out string message){
         if(!CanManualSave){message=Ironman?"Ironman uses its rolling autosave. Manual slots are disabled.":"Return to the council before making a named save.";return false;}
-        try {PalaceAdministration.Checkpoint();name=(name??"").Trim();if(name.Length==0)name="Council save";if(name.Length>60)name=name.Substring(0,60);var a=Snapshot(name);string path=Path.Combine(Root,"save-"+DateTime.UtcNow.ToString("yyyyMMdd-HHmmss-fff")+"-"+Guid.NewGuid().ToString("N").Substring(0,6)+".besieged.json");AtomicWrite(path,JsonUtility.ToJson(a,true));Written(a,path);message="Saved: "+Path.GetFileName(path);return true;}catch(Exception e){message="Could not save: "+e.Message;return false;}
+        try {PalaceAdministration.Checkpoint();name=(name??"").Trim();if(name.Length==0)name="Council save";if(name.Length>60)name=name.Substring(0,60);var a=Snapshot(name);string path=Path.Combine(Root,"save-"+DateTime.UtcNow.ToString("yyyyMMdd-HHmmss-fff")+"-"+Guid.NewGuid().ToString("N").Substring(0,6)+".besieged.json");AtomicWrite(path,JsonUtility.ToJson(a,true));Written(a,path);message="Saved: "+name;return true;}catch(Exception e){Debug.LogWarning(e);message="Could not save. Check free space and folder permissions.";return false;}
     }
     public static bool CanRename(Entry entry)=>entry.Compatible && !entry.archive.ironman &&
         Path.GetFileName(entry.path).StartsWith("save-",StringComparison.OrdinalIgnoreCase);
@@ -182,12 +191,12 @@ public static class SaveGames {
                 AtomicWrite(entry.path,JsonUtility.ToJson(archive,true));entry.archive=archive;
             }
             return true;
-        }catch(Exception e){error="Could not rename this save. "+e.Message;return false;}
+        }catch(Exception e){Debug.LogWarning(e);error="Could not rename this save. Check folder permissions.";return false;}
     }
     public static DateTime SavedTime(Entry entry)=>DateTimeOffset.TryParse(entry.archive?.savedUtc,out var time)
         ?time.LocalDateTime:File.GetLastWriteTime(entry.path);
     public static List<Entry> Entries(){
-        var result=new List<Entry>();foreach(var path in Directory.GetFiles(Root,"*.besieged.json")){var entry=new Entry{path=path};try {entry.archive=Read(path);if(entry.archive.ironman&&entry.archive.sequence<PlayerPrefs.GetInt("Besieged.IronSequence."+entry.archive.campaignId,0))entry.error="Older Ironman checkpoint; rolling progress has moved on.";if(entry.archive.terminal&&entry.archive.ironman)entry.error="Finished Ironman campaign.";}catch(Exception e){entry.error=e.Message;}result.Add(entry);}return result.OrderByDescending(SavedTime).ToList();
+        var result=new List<Entry>();foreach(var path in Directory.GetFiles(Root,"*.besieged.json")){var entry=new Entry{path=path};try {entry.archive=Read(path);if(entry.archive.ironman&&entry.archive.sequence<PlayerPrefs.GetInt("Besieged.IronSequence."+entry.archive.campaignId,0))entry.error="Older Ironman checkpoint; rolling progress has moved on.";if(entry.archive.terminal&&entry.archive.ironman)entry.error="Finished Ironman campaign.";}catch(Exception e){Debug.LogWarning("Cannot read campaign: "+e.Message);entry.error=ReadFailure(e);}result.Add(entry);}return result.OrderByDescending(SavedTime).ToList();
     }
     public static string LatestPath(){
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
@@ -197,7 +206,7 @@ public static class SaveGames {
     }
     public static bool Load(string path,out string error){
         try {var a=Read(path);if(a.ironman&&a.sequence<PlayerPrefs.GetInt("Besieged.IronSequence."+a.campaignId,0))throw new InvalidDataException("An older Ironman checkpoint cannot replace the rolling save.");if(a.terminal&&a.ironman)throw new InvalidDataException("This Ironman campaign has ended.");restoring=true;VariableSingleton.Instance.RestoreValidated(a.campaign);Ironman=a.ironman;Terminal=a.terminal;CampaignId=a.campaignId;Sequence=a.sequence;Phase=a.phase;VariableSingleton.ArrivalNotice=a.notice??"";VariableSingleton.LastCheckpointTurn=VariableSingleton.Turn;PendingResume=a.phase=="council"?null:a;RequestedFile=null;error=null;return true;}
-        catch(Exception e){error="Cannot load this save: "+e.Message;LastError=error;return false;}finally{restoring=false;}
+        catch(Exception e){Debug.LogWarning(e);error=ReadFailure(e);LastError=error;return false;}finally{restoring=false;}
     }
     public static void ImportLegacy(){
         if(Automated)return;

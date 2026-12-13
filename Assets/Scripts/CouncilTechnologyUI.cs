@@ -58,7 +58,7 @@ public partial class CouncilUI
         });
         research.name="Research selected technology";
         TechnologyResearchAvailability.Attach(research,choice,benefit);
-        var summary=MedicalText(desk.transform,MonasticResearch.ResearchMonks+" monks assigned\n"+(MonasticResearch.ProductionEnabled?"+"+MonasticResearch.DailyProgress+"/day · "+MonasticResearch.Progress+"/"+MonasticResearch.Rules.ProgressPerSecret+" next secret":"Research begins with the siege"),new Vector2(.025f,.105f),new Vector2(.365f,.18f),20);
+        var summary=MedicalText(desk.transform,PlayerCount.Of(MonasticResearch.ResearchMonks,"monk")+" assigned\n"+(MonasticResearch.ProductionEnabled?"+"+MonasticResearch.DailyProgress+"/day · "+MonasticResearch.Progress+"/"+MonasticResearch.Rules.ProgressPerSecret+" next secret":"Research begins with the siege"),new Vector2(.025f,.105f),new Vector2(.365f,.18f),20);
         summary.name="Technology monastery summary";
         var monastery=CampaignHUD.MakeButton(desk.transform,"Monastic research",new Vector2(.025f,.025f),new Vector2(.325f,.095f),()=>{
             MonasticResearchView();ControlSingleton.Instance.ReturnAction=Technologies;
@@ -102,7 +102,7 @@ public sealed class TechnologyResearchAvailability:MonoBehaviour
         button.interactable=!unlocked&&secrets>=tech.Cost;
         if(button.interactable)TurnActionButton.Mark(button);
         else TurnActionButton.Unmark(button);
-        caption.text=unlocked?"Researched":secrets<tech.Cost?"Requires "+tech.Cost+" secrets":"Research · "+tech.Cost+" secrets";
+        caption.text=unlocked?"Researched":secrets<tech.Cost?"Requires "+PlayerCount.Of(tech.Cost,"secret"):"Research · "+PlayerCount.Of(tech.Cost,"secret");
         caption.color=benefit.color=unlocked?Researched:ImperialTheme.Ivory;
     }
 }

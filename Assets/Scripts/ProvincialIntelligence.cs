@@ -24,7 +24,7 @@ public static class ProvincialIntelligence
         foreach(var pair in VariableSingleton.Instance.CaptureState().ints)
             if(pair.key.StartsWith("iWbw",StringComparison.Ordinal))VariableSingleton.SetInt(pair.key,0);
     }
-    public static string Status=>State==CellState.Travelling?"Travelling to "+ProvinceName+" · "+Remaining+" days":State==CellState.Resident?"Resident in "+ProvinceName:State==CellState.Operating?"Operation in progress · "+Remaining+" days":State==CellState.Returning?"Returning to the camp · "+Remaining+" days":State==CellState.Lost?"The last agent was lost":"No provincial agent assigned";
+    public static string Status=>State==CellState.Travelling?"Travelling to "+ProvinceName+" · "+PlayerCount.Days(Remaining):State==CellState.Resident?"Resident in "+ProvinceName:State==CellState.Operating?"Operation in progress · "+PlayerCount.Days(Remaining):State==CellState.Returning?"Returning to the camp · "+PlayerCount.Days(Remaining):State==CellState.Lost?"The last agent was lost":"No provincial agent assigned";
     public static string LastReport {
         get {
             switch(I("Report")) {

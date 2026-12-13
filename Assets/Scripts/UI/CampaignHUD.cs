@@ -164,9 +164,7 @@ public partial class CampaignHUD : MonoBehaviour
         if (FinalStand.Stage < 4) CouncilMusic.Silence(6f);
         CouncilMusic.Finale(gameObject);
 
-        ShowModal(title, reason + "\n\nSiege days survived: " + VariableSingleton.CompletedSiegeDays +
-
-            "\nYour next attempt begins with what you learned.", false);
+        ShowModal(title, reason + "\n\nSiege days survived: " + VariableSingleton.CompletedSiegeDays, false);
 
     }
 
@@ -365,11 +363,11 @@ public partial class CampaignHUD : MonoBehaviour
         var card=Panel(modal.transform,"Campaign menu card",new Vector2(.31f,.18f),new Vector2(.69f,.82f));ImperialTheme.Panel(card,false);
         var title=Label(card.transform,"Campaign menu",new Vector2(.10f,.83f),new Vector2(.90f,.95f),34);title.alignment=TextAlignmentOptions.Center;
         var version=Label(card.transform,CouncilUI.BuildLabel,new Vector2(.06f,.025f),new Vector2(.94f,.085f),16);version.alignment=TextAlignmentOptions.Center;version.enableAutoSizing=true;version.fontSizeMin=12;version.fontSizeMax=16;
-        var mode=Explanation(card.transform,SaveGames.Ironman?"Ironman · achievements enabled":"Normal campaign · achievements disabled",new Vector2(.08f,.73f),new Vector2(.92f,.83f),21);mode.alignment=TextAlignmentOptions.Center;
+        var mode=Explanation(card.transform,SaveGames.Ironman?"Ironman · achievements enabled":"Standard campaign · named saves",new Vector2(.08f,.73f),new Vector2(.92f,.83f),21);mode.alignment=TextAlignmentOptions.Center;
         ImperialTheme.Button(MakeButton(card.transform,"Resume",new Vector2(.12f,.59f),new Vector2(.88f,.69f),TogglePause));
         ImperialTheme.Button(MakeButton(card.transform,"Save / load",new Vector2(.12f,.47f),new Vector2(.88f,.57f),()=>SaveMenu.Show(canvas.transform)));
         ImperialTheme.Button(MakeButton(card.transform,"Settings",new Vector2(.12f,.35f),new Vector2(.88f,.45f),()=>AudioSettingsUI.Show(canvas.transform)));
-        ImperialTheme.Button(MakeButton(card.transform,"Development Options",new Vector2(.12f,.23f),new Vector2(.88f,.33f),()=>{TogglePause();AssaultPractice.Show(FindObjectOfType<ManagerUI>(true));}));
+        ImperialTheme.Button(MakeButton(card.transform,"Assault practice",new Vector2(.12f,.23f),new Vector2(.88f,.33f),()=>{TogglePause();AssaultPractice.Show(FindObjectOfType<ManagerUI>(true));}));
         ImperialTheme.Button(MakeButton(card.transform,"Return to main menu",new Vector2(.12f,.11f),new Vector2(.88f,.21f),()=>{if(SaveGames.CanCheckpointCouncil)VariableSingleton.Instance.Save();SceneManager.LoadScene("Menu");}));
     }
 

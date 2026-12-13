@@ -58,7 +58,7 @@ public static class RagusaDiplomacy
     public static string FoodStatus
     {
         get {
-            if(FoodAtSea)return FoodQuantity+" provisions at sea · expected "+Date(I("FoodDue"))+" ("+Math.Max(0,I("FoodDue")-Day)+" days).";
+            if(FoodAtSea)return FoodQuantity+" provisions at sea · expected "+Date(I("FoodDue"))+" ("+PlayerCount.Days(Math.Max(0,I("FoodDue")-Day))+").";
             if(I("FoodState")==2)return "The last private shipment delivered "+FoodQuantity+" provisions.";
             if(I("FoodState")==4)return "The last private shipment was lost at sea.";
             return "No private provision shipment is on its way.";

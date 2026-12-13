@@ -108,7 +108,7 @@ public static class SpecialistPersonnel
         foreach(var order in TrainingPool.Orders.Where(o=>o!=null&&o.kind==TrainingPool.Recuperation&&o.readyDay<=TrainingPool.Day(date)).ToArray()){
             returned+=order.quantity;VariableSingleton.ChangeInt("iEngineers",order.quantity);TrainingPool.Orders.Remove(order);
         }
-        return returned>0?returned.ToString("N0")+" engineers have rested after wall repairs and return to duty.\n\n":"";
+        return returned>0?PlayerCount.Of(returned,"engineer")+(returned==1?" returns":" return")+" to duty after resting from wall repairs.\n\n":"";
     }
     public static bool BeginMentoring()
     {
