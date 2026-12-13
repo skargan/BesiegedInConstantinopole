@@ -98,8 +98,8 @@ title: random3
     Seeing an opportunity in the storm's cover, the Emperor orders a swift and surprise assault by sending out the cavalry to exploit the disorientation it may cause among the enemy forces. The surprise assault catches the enemy off guard, causing confusion and inflicting casualties. However, the storm also poses challenges for the cavalry, as many riders get lost in the storm and fail to return.
     <<Change iCavalry -10>>
     <<StormRaid>>
--> Use the storm as cover for covert operations — send an agent into the enemy camp #reward:+1_spies
-    Recognising the storm's potential for concealment, the Emperor dispatches a skilled spy to infiltrate the enemy camp. The goal is to gather critical intelligence or disrupt enemy plans without direct confrontation. Under the cover of the storm the spy successfully infiltrates the enemy camp, he will now work there for your cause.
+-> Use the storm as cover for covert operations — send an agent into the enemy camp. #reward:1_agent
+    Recognising the storm's potential for concealment, the Emperor dispatches a skilled spy to infiltrate the enemy camp. The goal is to gather critical intelligence or disrupt enemy plans without direct confrontation. Under cover of the storm, the spy slips into the enemy camp. He will report to you from there.
     <<Change iSpies 1>>
 -> Let the troops rest beneath the cover of the storm #reward:+10_army_morale_points
     Acknowledging the toll of the prolonged siege on the troops, the Emperor opts to let them rest during the storm, providing an opportunity for recuperation and regaining strength, as there is little chance of any major attack by the enemy tonight. Troops appreciate the respite, and their overall morale improves.
@@ -417,7 +417,7 @@ title: random15
     We are not completely sure if he's really a traitor, but we don't have the luxury of investigating. George Sphrantzes is a man of many talents and while most know him as our foremost diplomat, he also moonlights as our spymaster. After receiving your request, he simply nods - where there is no man, there is no problem. The next time the suspected traitor goes for a walk, he simply never returns. Unfortunately you will also never know whether he was a real traitor or merely an unlucky servant, but that doesn't really matter. Sphrantzes also notes that he did find a cache of jewelry in the servants' quarters, most likely stolen from the palace nobles and he will not need them anyway, so they are added to our treasury.
     <<RndChange iTurkSpies 0 -1>>
     <<Change iMoney 575>>
--> We could confront the suspected spy and offer him to work for us instead, promising him a better reward and harsher punishment if he would refuse. (Diplomacy and Spycraft) <<if GetInt("iFocus") == 4>> #needfocus:4 #reward:1_agent__1_secret
+-> Confront the suspected spy. Offer him better pay to work for us and a harsher punishment if he refuses. (Diplomacy and Spycraft) <<if GetInt("iFocus") == 4>> #needfocus:4 #reward:1_agent__1_secret
     In the dimly lit chamber, the suspected spy is brought before you, the air heavy with tension and suspicion. As you confront the shadow lurking within your ranks, your offer is simple - great reward or even greater punishment. The spy for a moment considers trying to lie, but your unflinching tone forces him to drop this idea. The traitor drops to his knees and accepts your offer, begging for mercy and simultaneously promising his undying loyalty. While you have little trust for his words, you know that under close supervision of your other agents, this spy could be of great use to you. Now you have a double agent who will be very useful for your future schemes...
     <<Change iTurkSpies -1>>
     <<Change iSpies 1>>

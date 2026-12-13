@@ -15,6 +15,12 @@ public static class KjoldConversations
     }
     public static bool SecurityHeard=>DailyLifeEvents.I("iKjoldSecurityHeard")>0;
     public static string SecurityAssessment()=>Text.securityOpening+"\n\n"+
-        (CouncilActions.Int("iSpies")>=8?string.Format(Text.spiesKnown,Mathf.Max(0,CouncilActions.Int("iTurkSpies"))):Text.spiesUnknown)+"\n\n"+Text.securityAdvice;
+        (CouncilActions.Int("iSpies")>=8?KnownSpies(Mathf.Max(0,CouncilActions.Int("iTurkSpies"))):Text.spiesUnknown)+"\n\n"+Text.securityAdvice;
+    static string KnownSpies(int count)
+    {
+        if(count==0)return "“Our agents report no enemy spies in the City.";
+        if(count==1)return "“Our agents report one enemy spy in the City.";
+        return string.Format(Text.spiesKnown,count);
+    }
     public static void HearSecurity(){VariableSingleton.SetInt("iKjoldSecurityHeard",1);}
 }

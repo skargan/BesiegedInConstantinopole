@@ -16,7 +16,7 @@ public partial class CouncilUI
             ConversationText(greeting,new Vector2(.32f,.05f),new Vector2(.96f,.97f));return;
         }
         if(person==ChurchCourt.Gennadios){Open("Gennadios Scholarios","Tell me about yourself");ControlSingleton.Instance.ReturnAction=()=>Location(conversationLocation);FitConversation();CharacterPortraits.Draw(body,203,new Vector2(.025f,.12f),new Vector2(.29f,.97f));ConversationText(ChurchCourt.Biography,new Vector2(.32f,.05f),new Vector2(.96f,.97f));return;}
-        Open(GardenConversations.Name(person),new[]{"In the Palace","In the palace garden","In Hagia Sophia"}[conversationLocation]);ControlSingleton.Instance.ReturnAction=()=>Location(conversationLocation);FitConversation();
+        Open(GardenConversations.Name(person),new[]{"In the Palace","In the Palace Garden","In Hagia Sophia"}[conversationLocation]);ControlSingleton.Instance.ReturnAction=()=>Location(conversationLocation);FitConversation();
         CharacterPortraits.Draw(body,person,new Vector2(.025f,.35f),new Vector2(.29f,.97f));
         string text=topic==0?GardenConversations.Introduction(person):topic==1?GardenConversations.Siege(person):GardenConversations.Advice(person);
         ConversationText(text,new Vector2(.32f,.32f),new Vector2(.97f,.96f));

@@ -2,25 +2,25 @@ title: courtLady
 ---
 <<LadyBegin>>
 <b>Promiscuous Court Lady</b>: <br> Lady Helena, a widowed noblewoman of thirty-two, has made the besieged palace considerably less monastic. A captain's signet has been found beneath her cushions; a minister has discovered that his supposedly private compliment was also delivered to his rival. Helena calls this generosity. The Patriarch prefers another word.<br>Tonight she approaches you with wine, a neckline calculated to test imperial discipline, and an observation: men who say nothing useful at council become remarkably candid after midnight. Her fingers linger on your wrist.<br>"Must everything at this court be a matter of duty, Majesty?"
--> A. Invite her to your private apartments. #cost:Noble_support_-5__clergy_support_-10 #terms:Begins_a_personal_intrigue
+-> Invite her to your private apartments. #cost:Noble_support_-5__clergy_support_-10 #terms:Begins_a_personal_intrigue
     <<ChangeFraction fNobleRep -0.05>>
     <<ChangeFraction fPriestRep -0.10>>
     <<LadyRoute 1>>
     You dismiss the attendants. By dawn, Helena knows which imperial door sticks in its frame, and the servants know considerably more than they should. For once, the council's whispers concern something other than the walls.
--> B. Ignore her advances. #terms:No_immediate_effect
+-> Ignore her advances. #terms:No_immediate_effect
     <<LadyRoute 0>>
     You return to your papers. Helena studies the dispatches, then your expression. "How fortunate for the dispatches." She takes the wine with her.
--> C. Arrange a marriage with {LadyMatchName()}. <<if LadyHasMatch()>> #cost:noble_support_-5 #reward:His_loyalty_+15 #terms:Begins_a_marriage_intrigue
+-> Arrange a marriage with {LadyMatchName()}. <<if LadyHasMatch()>> #cost:noble_support_-5 #reward:His_loyalty_+15 #terms:Begins_a_marriage_intrigue
     <<LadyLoyalty 15>>
     <<ChangeFraction fNobleRep -0.05>>
     <<LadyRoute 2>>
     You offer Helena an imperial dowry in prestige rather than coin, and a place beside {LadyMatchName()}. Both accept. He sees an honour; she sees a household of her own. The families passed over for the match discover an urgent concern for proper breeding.
--> D. Diplomacy: cultivate her as a source of secrets. <<if GetInt("iFocus") == 4>> #needfocus:4 #cost:noble_support_-3 #reward:1_secret
+-> Diplomacy: cultivate her as a source of secrets. <<if GetInt("iFocus") == 4>> #needfocus:4 #cost:noble_support_-3 #reward:1_secret
     <<Change iSecrets 1>>
     <<ChangeFraction fNobleRep -0.03>>
     <<LadyRoute 0>>
     "Keep your admirers," you tell her. "Remember what they say." Helena laughs and names an official whose night-time boasting contradicts his accounts. By the following council, several nobles have noticed how closely you listen when she speaks.
--> E. Diplomacy: recruit her as an agent. <<if GetInt("iFocus") == 4>> #needfocus:4 #cost:clergy_support_-5 #reward:1_agent
+-> Diplomacy: recruit her as an agent. <<if GetInt("iFocus") == 4>> #needfocus:4 #cost:clergy_support_-5 #reward:1_agent
     <<Change iSpies 1>>
     <<ChangeFraction fPriestRep -0.05>>
     <<LadyRoute 0>>
