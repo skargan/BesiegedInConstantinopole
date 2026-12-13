@@ -18,6 +18,7 @@ public partial class CouncilUI
         ImperialTheme.Panel(desk,false);
         var title=MedicalText(desk.transform,ImperialAudiences.Titles[index],new Vector2(.04f,.885f),new Vector2(.96f,.975f),34);
         title.color=ImperialTheme.Gold;
+        if(index==0){DrawInspection(desk.transform,session);return;}
         if(index==2){
             MedicalText(desk.transform,
                 "Three nobles are vying for your attention. You can honour one in public and favour another in private. Weigh your words carefully. What pleases one man may offend another.",
@@ -84,6 +85,67 @@ public partial class CouncilUI
             if(submitted)return;
             if(!ImperialAudiences.Confirm(session,first,second,out string report)){Refresh();terms.text=report;return;}
             submitted=true;confirm.interactable=false;Finish(true,report);
+        });
+        confirm.name="Confirm society action";ImperialTheme.Button(confirm);TurnActionButton.Mark(confirm);Refresh();
+    }
+    void DrawInspection(Transform desk,ImperialAudiences.Session session){
+        MedicalText(desk,"“Majesty, three matters have come to my attention since your last visit. The men are waiting for your judgement.”",
+            new Vector2(.04f,.795f),new Vector2(.96f,.89f),22);
+        int[] answers={-1,-1,-1};
+        var captions=new TMP_Text[3];
+        var terms=MedicalText(desk,"",new Vector2(.04f,.13f),new Vector2(.96f,.198f),20);
+        GameObject menu=null;
+        Button confirm=null;
+        bool sent=false;
+        void Refresh(){
+            int cost=ImperialAudiences.InspectionCost(answers);
+            bool affordable=CouncilActions.Int("iMoney")>=cost;
+            string blocked=ImperialAudiences.Unavailable(0);
+            terms.text=blocked??("On confirmation · −1% vitality"+(cost>0?" · "+cost+" gold":"")+(affordable?"":" · Insufficient gold"));
+            confirm.interactable=!sent && affordable && blocked==null && Array.IndexOf(answers,-1)<0;
+        }
+        void CloseMenu(){
+            if(menu==null)return;
+            menu.SetActive(false);Destroy(menu);menu=null;
+        }
+        void Choose(int row){
+            CloseMenu();
+            menu=CampaignHUD.Panel(desk,"Judgements",Vector2.zero,Vector2.one);
+            menu.GetComponent<Image>().color=new Color(0,0,0,.2f);
+            menu.AddComponent<Button>().onClick.AddListener(CloseMenu);
+            var list=CampaignHUD.Panel(menu.transform,"Judgement list",new Vector2(.665f,.14f),new Vector2(.97f,.92f));
+            ImperialTheme.Panel(list,false);
+            MedicalText(list.transform,ImperialAudiences.Rules.inspection[session.incidents[row]].title,new Vector2(.05f,.88f),new Vector2(.95f,.99f),22).color=ImperialTheme.Gold;
+            for(int j=0;j<7;j++){
+                int choice=j;
+                float top=.88f-.122f*j;
+                var option=CampaignHUD.MakeButton(list.transform,ImperialAudiences.Judgements[j],new Vector2(.035f,top-.11f),new Vector2(.965f,top),()=>{
+                    answers[row]=choice;
+                    captions[row].text=ImperialAudiences.Judgements[choice];
+                    captions[row].color=ImperialTheme.Gold;
+                    CloseMenu();Refresh();
+                });
+                option.name="Judgement "+j;ImperialTheme.Button(option);
+            }
+        }
+        for(int i=0;i<3;i++){
+            int row=i;
+            var incident=ImperialAudiences.Rules.inspection[session.incidents[i]];
+            float top=.795f-.20f*i;
+            var panel=CampaignHUD.Panel(desk,"Report "+i,new Vector2(.035f,top-.19f),new Vector2(.965f,top));
+            ImperialTheme.Panel(panel,false);
+            MedicalText(panel.transform,incident.title,new Vector2(.018f,.66f),new Vector2(.67f,.99f),22).color=ImperialTheme.Gold;
+            var body=MedicalText(panel.transform,incident.text,new Vector2(.018f,.035f),new Vector2(.665f,.68f),21);
+            body.enableAutoSizing=true;body.fontSizeMin=16;body.fontSizeMax=21;
+            var button=CampaignHUD.MakeButton(panel.transform,"Give judgement",new Vector2(.68f,.24f),new Vector2(.98f,.76f),()=>Choose(row));
+            button.name="Decide "+i;ImperialTheme.Button(button);
+            captions[i]=button.GetComponentInChildren<TMP_Text>();
+        }
+        ImperialTheme.Button(CampaignHUD.MakeButton(desk,"Return to Senate",new Vector2(.04f,.03f),new Vector2(.43f,.12f),ShowSenate));
+        confirm=CampaignHUD.MakeButton(desk,"Confirm judgements",new Vector2(.48f,.03f),new Vector2(.96f,.12f),()=>{
+            if(sent)return;
+            if(!ImperialAudiences.ConfirmInspection(session,answers,out string report)){Refresh();terms.text=report;return;}
+            sent=true;confirm.interactable=false;Finish(true,report);
         });
         confirm.name="Confirm society action";ImperialTheme.Button(confirm);TurnActionButton.Mark(confirm);Refresh();
     }

@@ -43,6 +43,7 @@ public class VariableSingleton : MonoBehaviour
         }
         else ArrivalNotice="";
         SiegeTreasury.Replenish(Math.Max(0,(GetDate()-previousDate).Days),grainImports);
+        ArrivalNotice+=ImperialAudiences.InspectionNews();
         ArrivalNotice+=ProvinceCampaign.TakeDeliveryReport();
         if(completedSiegeDay) { ArrivalNotice+=SupplyEconomy.CompleteDay(); ArrivalNotice+=SiegeTreasury.CompleteTaxDay(CompletedSiegeDays); NavalState.CompleteDay(); ArrivalNotice+=FleetOperations.CompleteDay(); }
         if(CompletedSiegeDays>0 && GetIntVariable("iIncome")>0) {int income=GetIntVariable("iIncome");ChangeInt("iMoney",income);ArrivalNotice+="Merchant levy: +"+income+" gold.\n\n";}

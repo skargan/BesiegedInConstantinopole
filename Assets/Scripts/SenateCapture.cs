@@ -48,8 +48,15 @@ public sealed class SenateCapture:MonoBehaviour
                 var detail=GameObject.Find("Senate review action");Check(detail.GetComponentInChildren<TMP_Text>().text==ImperialAudiences.Titles[i],"selected delegation displays its action alone");
                 Check(CouncilActions.Int("iMoney")==gold,"selection does not spend");
                 GameObject.Find("Senate review action").GetComponent<Button>().onClick.Invoke();yield return null;Check(GameObject.Find("Confirm society action")!=null,"existing confirmation reached");var audience=GameObject.Find("Imperial audience");Check(audience!=null && !GameObject.Find("Confirm society action").GetComponent<Button>().interactable,"confirmation awaits complete selections");foreach(var label in audience.GetComponentsInChildren<TMP_Text>()){label.ForceMeshUpdate();Check(!label.isTextOverflowing,"audience fits "+label.text);}var picks=audience.GetComponentsInChildren<Button>().Where(b=>b.name!="Confirm society action"&&b.name!="Return to Senate").ToArray();
+                if(i==0){
+                    for(int j=0;j<3;j++){
+                        GameObject.Find("Decide "+j).GetComponent<Button>().onClick.Invoke();yield return null;
+                        if(j==0&&size.x==1600)EventPresentationCapture.CaptureCanvas(Path.Combine(folder,"judgements.png"));
+                        GameObject.Find("Judgement "+(j==2?6:j)).GetComponent<Button>().onClick.Invoke();yield return null;
+                    }
+                }else{
                 picks[0].onClick.Invoke();
-                if(i==2)picks[3].onClick.Invoke();else if(i==4)picks[3].onClick.Invoke();else if(i!=3)picks[1].onClick.Invoke();
+                if(i==2)picks[3].onClick.Invoke();else if(i==4)picks[3].onClick.Invoke();else if(i!=3)picks[1].onClick.Invoke();}
                 Check(GameObject.Find("Confirm society action").GetComponent<Button>().interactable,"actual choices enable a legal confirmation for "+i);
                 if(size.x==1600)EventPresentationCapture.CaptureCanvas(Path.Combine(folder,"audience-"+i+".png"));Check(CouncilActions.Int("iMoney")==gold,"review does not spend");council.CivicRelations();yield return null;
             }
@@ -72,6 +79,23 @@ public sealed class SenateCapture:MonoBehaviour
         EventPresentationCapture.CaptureCanvas(Path.Combine(folder,"giovanni-outline.png"));yield return new WaitForSecondsRealtime(.2f);
         ControlSingleton.Instance.GoBack();
         council.PrivateChamber();yield return null;Check(GameObject.Find("Private chamber painting").GetComponent<Image>().sprite!=null,"private chamber painting loads without former null reference");ControlSingleton.Instance.GoBack();yield return null;
+        if(Environment.GetCommandLineArgs().Contains("-inspection-result")){
+            council.ReviewFaction(0);yield return null;
+            float prior=VariableSingleton.GetFloatVariable("fHealth");
+            int cash=CouncilActions.Int("iMoney");
+            for(int j=0;j<3;j++){
+                GameObject.Find("Decide "+j).GetComponent<Button>().onClick.Invoke();
+                GameObject.Find("Judgement "+(j==2?6:j)).GetComponent<Button>().onClick.Invoke();
+            }
+            GameObject.Find("Confirm society action").GetComponent<Button>().onClick.Invoke();yield return null;
+            Check(CouncilActions.Int("iMoney")==cash-50,"award deducted");
+            Check(Mathf.Abs(VariableSingleton.GetFloatVariable("fHealth")-(prior-.01f))<.0001f,"inspection vitality");
+            Check(GameObject.Find("Completed order").GetComponentsInChildren<TMP_Text>().Count(t=>t.transform.parent.name=="Soldier response")==3,"inspection reactions");
+            Canvas.ForceUpdateCanvases();
+            EventPresentationCapture.CaptureCanvas(Path.Combine(folder,"inspection-result.png"));
+            Check(errors.Count==0,"inspection exceptions");
+            yield break;
+        }
         council.ReviewFaction(2);yield return null;
         float vitality=VariableSingleton.GetFloatVariable("fHealth");
         int treasury=CouncilActions.Int("iMoney");

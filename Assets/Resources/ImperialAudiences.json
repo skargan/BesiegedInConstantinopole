@@ -1,95 +1,147 @@
 {
+  "inspection": [
+    {
+      "title": "The third watch",
+      "text": "We found Petros asleep on duty, Majesty. I asked him who had relieved him the night before. He said nobody. I checked the roll. He was right.",
+      "best": 1,
+      "other": 2,
+      "reason": "His comrades know whose turn it was to send relief."
+    },
+    {
+      "title": "A comfortable post",
+      "text": "We found Stephanos asleep on watch again. He had brought a pillow this time. The man who woke him has already served a punishment in his place.",
+      "best": 3,
+      "other": 2,
+      "reason": "The men want the favouritism to end."
+    },
+    {
+      "title": "The Emperor’s boots",
+      "text": "When I asked why his boots were split, Leon said he was waiting for Your Majesty to grow tired of yours. I regret to report that I laughed first.",
+      "best": 0,
+      "other": 1,
+      "reason": "The company has been waiting to see if you can take a joke."
+    },
+    {
+      "title": "Two dead men on the roll",
+      "text": "Our pay clerk has drawn wages for two dead men these past three months. Both widows came to ask why the money had stopped. We found it in his chest.",
+      "best": 3,
+      "other": 2,
+      "reason": "The clerk stole from men who can no longer speak for themselves."
+    },
+    {
+      "title": "A loaf under his coat",
+      "text": "A recruit slipped a loaf into his coat. His mess had already agreed to give it to his mother. He was too proud to tell me that until they spoke up.",
+      "best": 1,
+      "other": 0,
+      "reason": "His mess regards the bread as theirs to give."
+    },
+    {
+      "title": "A captain’s supper",
+      "text": "The captain took the best cuts from the common pot for his guests. When the cook objected, the captain put him on report. I have the cook here, if you wish to hear him.",
+      "best": 2,
+      "other": 3,
+      "reason": "A public rebuke restores the cook’s standing. The man before you is the captain."
+    },
+    {
+      "title": "The empty sleeve",
+      "text": "Our drummer, who lost an arm, asked for half a day’s leave. He says he can wash all his clothes in half the time now. The captain has reported him for insolence.",
+      "best": 0,
+      "other": 1,
+      "reason": "The drummer has waited a long time to hear his friends laugh again."
+    },
+    {
+      "title": "A promise kept",
+      "text": "A dying Roman asked a Genoese sailor to take his purse home to his wife. He knew her only as ‘Maria, by the cistern’. It took him eleven Marias, Majesty. The seal was still intact.",
+      "best": 5,
+      "other": 6,
+      "reason": "The men of both companies are here to see him thanked."
+    },
+    {
+      "title": "The kitchen tent",
+      "text": "I found Andreas in the kitchen tent with two whores after midnight. He’s one of my best men, Majesty. His watch was over. The cook says he’d like his tent back.",
+      "best": 2,
+      "other": 0,
+      "reason": "The cook wants his kitchen back. The men think the tale has travelled far enough."
+    },
+    {
+      "title": "A borrowed mule",
+      "text": "A soldier commandeered a widow’s mule to carry timber and stone to camp. He returned it sound at dusk. The widow says she spent the day carrying her own baskets.",
+      "best": 2,
+      "other": 1,
+      "reason": "His purpose was decent. The widow still deserves an apology."
+    },
+    {
+      "title": "The missing silver",
+      "text": "A guard took a silver cup from a house whose owners had fled. He swore the family was dead. This morning their daughter recognised it at the market.",
+      "best": 3,
+      "other": 2,
+      "reason": "The watch was entrusted with the houses."
+    },
+    {
+      "title": "An empty bed",
+      "text": "A young man left his quarters to be with his wife in labour. He found a substitute before he went. In all the excitement he forgot to ask my leave.",
+      "best": 1,
+      "other": 0,
+      "reason": "His duty was covered, and he came straight back."
+    },
+    {
+      "title": "A visit by night",
+      "text": "One of our men slipped out beyond the walls. Two freed captives saw him in the Turkish camp, taking money from an officer. He was back by dawn. He refuses to say why.",
+      "best": 4,
+      "other": 3,
+      "reason": "Both captives told the same story when questioned separately."
+    },
+    {
+      "title": "The interpreter",
+      "text": "An interpreter stood between two furious companies until he found the trouble. The word one captain took for an insult was the other man’s surname.",
+      "best": 5,
+      "other": 0,
+      "reason": "A public word of thanks lets both companies save face."
+    },
+    {
+      "title": "The night’s labour",
+      "text": "A mason in our ranks worked until dawn beside his daughters, filling barrels with earth where the wall had fallen. He has lost a day’s wages and ruined his tools.",
+      "best": 6,
+      "other": 5,
+      "reason": "A purse would let the family earn its living again."
+    },
+    {
+      "title": "Loaded dice",
+      "text": "Three drunken soldiers came to blows over a game of dice. The man who started the fight has a broken nose. We found a second pair of dice in his sleeve. Both come up six.",
+      "best": 3,
+      "other": 2,
+      "reason": "His comrades have been losing their pay to him for weeks."
+    },
+    {
+      "title": "The monk’s turn",
+      "text": "A monk came to take his turn on the sea wall. A veteran gave him his own cloak and stood beside him all night, though his watch had ended.",
+      "best": 5,
+      "other": 6,
+      "reason": "The whole company saw the example he set."
+    },
+    {
+      "title": "The second purse",
+      "text": "A soldier has been taking money from frightened families in exchange for places on a ship. There is no ship. His own brother brought him to me.",
+      "best": 3,
+      "other": 2,
+      "reason": "The families have been robbed of their last savings."
+    },
+    {
+      "title": "The price of silence",
+      "text": "A sergeant murdered the pay clerk who had caught him stealing. His own men seized him. He admits it and asks only for a priest.",
+      "best": 4,
+      "other": 3,
+      "reason": "The men expect justice for a confessed murder."
+    },
+    {
+      "title": "The widow’s pension",
+      "text": "For six months a soldier has signed the roll for a dead comrade. Every coin went to the widow. Her petition for a pension lay unanswered all that time. I found it this morning, Majesty. On my desk.",
+      "best": 1,
+      "other": 2,
+      "reason": "The men know who kept the family fed while the petition gathered dust."
+    }
+  ],
   "families": [
-    {
-      "group": 0,
-      "context": "The quartermaster unrolls the ration tally. The last column is almost bare.",
-      "lines": [
-        "A corporal lays his company’s issue slip beside the tally. The figures disagree.",
-        "A file leader asks leave to speak for the cooks who stretch every ration.",
-        "The youngest soldiers look to the veterans who have been making the bread go round."
-      ],
-      "weights": [
-        0,
-        3,
-        1,
-        2
-      ]
-    },
-    {
-      "group": 0,
-      "context": "At roll call, the wounded men’s names are answered by their comrades.",
-      "lines": [
-        "One officer reads the names aloud before he makes his report.",
-        "A soldier leaves a place beside him for the man who shared his watch.",
-        "A sergeant asks leave to carry your words back to the infirmary."
-      ],
-      "weights": [
-        0,
-        1,
-        2,
-        3
-      ]
-    },
-    {
-      "group": 0,
-      "context": "The captains report heavy Ottoman losses. The men who held the wall have come to hear what you make of the last assault.",
-      "lines": [
-        "A standard bearer has brought his torn banner for the Emperor to see.",
-        "A young officer asks leave to name the men who held their posts.",
-        "The veterans turn to the younger soldiers when the Emperor asks who stood firm."
-      ],
-      "weights": [
-        1,
-        0,
-        3,
-        2
-      ]
-    },
-    {
-      "group": 0,
-      "context": "The recruits fall in beside the garrison. Several are still looking for their places.",
-      "lines": [
-        "The drillmaster asks the Emperor to watch a change of guard.",
-        "An officer pairs an old hand with a recruit for the Emperor’s inspection.",
-        "A sergeant asks to repeat the roll slowly so each man knows his file."
-      ],
-      "weights": [
-        3,
-        0,
-        2,
-        1
-      ]
-    },
-    {
-      "group": 0,
-      "context": "The night watch has come straight from the walls. One man leans on his neighbour while the officers speak.",
-      "lines": [
-        "A corporal has brought a pair of boots for the officers to inspect.",
-        "An older sentry asks the Emperor to hear the watchmen before he speaks.",
-        "A file leader asks who will thank the men posted far from the main gate."
-      ],
-      "weights": [
-        1,
-        3,
-        0,
-        2
-      ]
-    },
-    {
-      "group": 0,
-      "context": "Two companies heard the same signal last night and understood it differently. The captains want the order settled before the next watch.",
-      "lines": [
-        "Two officers consult different copies of the duty roster.",
-        "A standard bearer asks which signal the last file should follow.",
-        "A junior officer asks permission to repeat the orders before the men disperse."
-      ],
-      "weights": [
-        3,
-        1,
-        2,
-        0
-      ]
-    },
     {
       "group": 1,
       "context": "The bakers are running short of flour.",

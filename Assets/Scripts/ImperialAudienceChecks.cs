@@ -19,7 +19,7 @@ public static class ImperialAudienceChecks
         var state=VariableSingleton.Instance;var original=state.CaptureState();
         try {
             var configs=ImperialAudiences.Rules;
-            var sizes=new[]{6,7,3,8,6};
+            var sizes=new[]{0,7,3,8,6};
             for(int g=0;g<5;g++){
                 var s=ImperialAudiences.Open(g);
                 check(s.pool.Length==sizes[g] && s.pool.All(f=>f.lines.Distinct().Count()==(g==2?10:3)),"authored families and clues "+g);
@@ -45,7 +45,46 @@ public static class ImperialAudienceChecks
             foreach(int g in Enumerable.Range(0,5))SetSupport(g,50);
             VariableSingleton.SetInt("iMoney",5000);
             var initial=state.CaptureState();
-            for(int g=0;g<5;g++){
+            var cases=configs.inspection;
+            check(cases.Length==20 && cases.All(c=>c.best!=c.other&&c.Points(c.best)==2&&c.Points(c.other)==1),"twenty ranked reports");
+            foreach(var c in cases)for(int j=0;j<7;j++)
+                if(c.best!=j&&c.other!=j)check(c.Points(j)==(j==4?-2:j==3||j==6?-1:0),"other judgements "+c.title+" "+j);
+            var setup=state.CaptureState();setup.turn=PreparationCampaign.SiegeTurn;state.RestoreValidated(setup);
+            VariableSingleton.SetInt("iTurkSpies",1);
+            for(int serial=0;serial<300;serial++){
+                VariableSingleton.SetInt("iAudience0Count",serial);
+                var a=ImperialAudiences.Open(0);
+                if(!a.incidents.Contains(12))continue;
+                var before=state.CaptureState();
+                int[] perfect=a.incidents.Select(id=>cases[id].best).ToArray();
+                check(!ImperialAudiences.ConfirmInspection(a,new[]{0,0,-1},out _),"incomplete");
+                check(ImperialAudiences.ConfirmInspection(a,perfect,out _)&&Mathf.Abs(ImperialAudiences.Support(0)-56)<.001f&&DailyLifeEvents.I("iTurkSpies")==0,"perfect plus six and spy removed");
+                check(!ImperialAudiences.ConfirmInspection(a,perfect,out _)&&ImperialAudiences.InspectionNews()=="","no duplicate or immediate news");
+                var later=state.CaptureState();later.turn++;state.RestoreValidated(later);
+                check(ImperialAudiences.InspectionNews().Contains("Turkish spy")&&ImperialAudiences.InspectionNews()=="","delayed spy news once");
+                state.RestoreValidated(before);
+                check(ImperialAudiences.ConfirmInspection(a,a.incidents.Select(id=>cases[id].other).ToArray(),out _)&&Mathf.Abs(ImperialAudiences.Support(0)-53)<.001f&&DailyLifeEvents.I("iTurkSpies")==1,"second best plus three");
+                break;
+            }
+            check(ImperialAudiences.Wait(0)==10,"spy report reached");
+            state.RestoreValidated(initial);
+            for(int serial=0;serial<100;serial++){
+                VariableSingleton.SetInt("iAudience0Count",serial);
+                var a=ImperialAudiences.Open(0);
+                if(a.incidents.Any(id=>cases[id].best==4))continue;
+                check(a.incidents.Distinct().Count()==3&&!a.incidents.Contains(12)&&a.briefing==ImperialAudiences.Open(0).briefing,"stable trio");
+                int[] awards={6,6,6};
+                VariableSingleton.SetInt("iMoney",149);
+                check(!ImperialAudiences.ConfirmInspection(a,awards,out _)&&DailyLifeEvents.I("iMoney")==149,"unaffordable");
+                VariableSingleton.SetInt("iMoney",150);
+                check(ImperialAudiences.ConfirmInspection(a,awards,out _)&&DailyLifeEvents.I("iMoney")==0,"three awards");
+                check(!a.incidents.Intersect(ImperialAudiences.Open(0).incidents).Any(),"fresh next trio");
+                state.RestoreValidated(initial);VariableSingleton.SetInt("iAudience0Count",serial);
+                check(ImperialAudiences.ConfirmInspection(a,new[]{4,4,4},out _)&&Mathf.Abs(ImperialAudiences.Support(0)-44)<.001f,"minus six");
+                break;
+            }
+            state.RestoreValidated(initial);
+            for(int g=1;g<5;g++){
                 var snap=JsonUtility.ToJson(state.CaptureState());
                 var s=ImperialAudiences.Open(g);var other=ImperialAudiences.Open(g);
                 check(s.seed==other.seed&&s.briefing==other.briefing&&s.order.SequenceEqual(other.order),"reopen is identical");
@@ -62,12 +101,12 @@ public static class ImperialAudienceChecks
             }
             state.RestoreValidated(initial);check(ImperialAudiences.Wait(0)==0,"older save clears later history");
             var siege=state.CaptureState();siege.turn=PreparationCampaign.SiegeTurn;state.RestoreValidated(siege);
-            SetSupport(0,89);var army=ImperialAudiences.Open(0);var win=Choices(army).OrderByDescending(p=>p.score).First();
-            check(ImperialAudiences.Confirm(army,win.a,win.b,out _)&&Mathf.Abs(ImperialAudiences.Support(0)-92)<.001f,"89 percent capped at three");
-            var day=state.CaptureState();day.turn+=9;state.RestoreValidated(day);check(ImperialAudiences.Wait(0)==1,"ninth day still locked");
-            day.turn++;state.RestoreValidated(day);check(ImperialAudiences.Wait(0)==0,"tenth day unlocked");
-            SetSupport(0,99.5f);army=ImperialAudiences.Open(0);win=Choices(army).OrderByDescending(p=>p.score).First();
-            check(ImperialAudiences.Confirm(army,win.a,win.b,out _)&&Mathf.Abs(ImperialAudiences.Support(0)-100)<.001f,"fractional cap respected");
+            SetSupport(1,89);var army=ImperialAudiences.Open(1);var win=Choices(army).OrderByDescending(p=>p.score).First();
+            check(ImperialAudiences.Confirm(army,win.a,win.b,out _)&&Mathf.Abs(ImperialAudiences.Support(1)-92)<.001f,"89 percent capped at three");
+            var day=state.CaptureState();day.turn+=9;state.RestoreValidated(day);check(ImperialAudiences.Wait(1)==1,"ninth day still locked");
+            day.turn++;state.RestoreValidated(day);check(ImperialAudiences.Wait(1)==0,"tenth day unlocked");
+            SetSupport(1,99.5f);army=ImperialAudiences.Open(1);win=Choices(army).OrderByDescending(p=>p.score).First();
+            check(ImperialAudiences.Confirm(army,win.a,win.b,out _)&&Mathf.Abs(ImperialAudiences.Support(1)-100)<.001f,"fractional cap respected");
             check(ImperialAudiences.Ceiling(79)==5&&ImperialAudiences.Ceiling(80)==3&&ImperialAudiences.Ceiling(90)==1,"diminishing thresholds");
             SharedProvisions.Set(SharedProvisions.City,0);
             for(int i=0;i<3;i++){VariableSingleton.SetInt("iAudience1Count",i);VariableSingleton.SetInt("iAudience1Last",1);
@@ -87,6 +126,13 @@ public static class ImperialAudienceChecks
                 var date=state.CaptureState();date.turn=PreparationCampaign.SiegeTurn+d;state.RestoreValidated(date);
                 if(policy=="ignore")continue;
                 for(int g=0;g<5;g++){var s=ImperialAudiences.Open(g);if(ImperialAudiences.Unavailable(g)!=null)continue;
+                    if(g==0){
+                        var answers=s.incidents.Select(id=>policy=="random"?rng.Next(7):policy=="optimal"?ImperialAudiences.Rules.inspection[id].best:ImperialAudiences.Rules.inspection[id].other).ToArray();
+                        float old=ImperialAudiences.Support(0);
+                        if(!ImperialAudiences.ConfirmInspection(s,answers,out string failure))throw new Exception(failure);
+                        if(ImperialAudiences.Support(0)<=old)zero++;
+                        count++;continue;
+                    }
                     var picks=Choices(s);var pick=policy=="random"?picks[rng.Next(picks.Count)]:policy=="optimal"?picks.OrderByDescending(p=>p.score).ThenBy(p=>p.cost).First():picks.OrderBy(p=>Math.Abs(3-p.score)).ThenBy(p=>p.cost).First();
                     var before=ImperialAudiences.Support(g);
                     if(!ImperialAudiences.Confirm(s,pick.a,pick.b,out string why))throw new Exception(why);

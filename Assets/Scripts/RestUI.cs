@@ -17,8 +17,9 @@ public class RestUI : UIWindowFam
         string message=ActionResults.Instance.GetActionText()??"";
         bool moat=message.StartsWith(MoatRecovery.CompletionTitle+"\n",System.StringComparison.Ordinal);
         var rows=message.Split(new[]{"\n\n"},System.StringSplitOptions.None);
-        bool patronage=rows.Length==5 && rows[0]==ImperialAudiences.PatronageTitle;
-        string heading=patronage?rows[0]:moat?MoatRecovery.CompletionTitle:"Order carried out";
+        bool inspection=rows.Length==5 && rows[0]==ImperialAudiences.Titles[0];
+        bool individual=inspection || (rows.Length==5 && rows[0]==ImperialAudiences.PatronageTitle);
+        string heading=individual?rows[0]:moat?MoatRecovery.CompletionTitle:"Order carried out";
         SaveGames.Checkpoint("action",null,heading,message);
         if(moat)message=message.Substring(heading.Length+1);
         // Hide the legacy illustration, report and unbound 100% placeholder.
@@ -32,10 +33,10 @@ public class RestUI : UIWindowFam
         resultPanel=CampaignHUD.Panel(transform,"Completed order",Vector2.zero,Vector2.one);
         ImperialTheme.Panel(resultPanel);
         var title=CampaignHUD.Label(resultPanel.transform,heading,new Vector2(.08f,.80f),new Vector2(.92f,.94f),34);title.alignment=TextAlignmentOptions.Center;
-        if(patronage){
+        if(individual){
             for(int i=0;i<3;i++){
                 float top=.80f-i*.16f;
-                var row=CampaignHUD.Panel(resultPanel.transform,"Noble response",new Vector2(.06f,top-.15f),new Vector2(.94f,top));
+                var row=CampaignHUD.Panel(resultPanel.transform,inspection?"Soldier response":"Noble response",new Vector2(.06f,top-.15f),new Vector2(.94f,top));
                 ImperialTheme.Panel(row,false);
                 var label=CampaignHUD.Label(row.transform,rows[i+1],new Vector2(.025f,.03f),new Vector2(.975f,.97f),23);
                 label.alignment=TextAlignmentOptions.MidlineLeft;

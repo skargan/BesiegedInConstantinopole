@@ -8,7 +8,7 @@ public static class ImperialAudiences
     [Serializable] public class Family { public int group; public string context; public string[] lines; public int[] weights; }
     [Serializable] public class Theme { public string name; public string[] lines; }
     [Serializable] public class Catalogue {
-        public Family[] families; public Theme[] themes;
+        public Incident[] inspection; public Family[] families; public Theme[] themes;
         public int cooldown, maxReward, highThreshold, veryHighThreshold, highCap, veryHighCap, patronageCost, giftStep;
         public int[] negotiationPreferred, negotiationOther;
         public int patronagePairBonus;
@@ -17,14 +17,10 @@ public static class ImperialAudiences
     static Catalogue data;
     public static Catalogue Rules => data ?? (data=JsonUtility.FromJson<Catalogue>(Resources.Load<TextAsset>("ImperialAudiences").text));
     public static readonly string[] Titles = {"Imperial inspection","Imperial address","Imperial patronage","Theological audience","Commercial negotiation"};
-    public static readonly string[] Directions = {"Choose two priorities.","Choose two passages for your address.","Honour one noble in public and favour another in private.","Choose one reply that addresses both priests’ concerns.","Choose an approach and a gift."};
+    public static readonly string[] Directions = {"Hear the three reports and give a judgement in each case.","Choose two passages for your address.","Honour one noble in public and favour another in private.","Choose one reply that addresses both priests’ concerns.","Choose an approach and a gift."};
     static readonly string[][] choices = {
         new[]{"Discipline","Provisions","Courage","Recognition"}, null, null,
         new[]{"Concord","Tradition","Pastoral duty","Restraint"},new[]{"Commercial security","Neutrality and autonomy","Mutual goodwill"} };
-    static readonly string[][] words = {
-        new[]{"Have the files repeat their orders together.","Hear the watchmen’s concerns about rations and equipment.","Speak to the men about standing firm.","Ask the officers to name those who deserve the City’s thanks."},
-        new[]{"Review the signals with the officers.","Ask each file what it still needs.","Speak to the recruits before their first watch.","Let a soldier name the comrades who helped him."},
-        new[]{"Inspect the watch roster.","Have the quartermaster hear the men’s complaints.","Praise the men who stood their ground.","Call the men forward and thank them by name."} };
     static readonly string[][] clergyWords = {
         new[]{"Begin with the faith you share.","Keep the prayers handed down to you.","Go where your people need you.","Give both parties time to be heard."},
         new[]{"Invite both parishes to pray together.","Let the congregation hear its familiar responses.","Attend to the sick and those in want.","Let tempers cool before the next sermon."} };
@@ -37,14 +33,15 @@ public static class ImperialAudiences
         new[]{"The visitors thank you before the herald can dismiss them.","Word of your answer reaches the doorway before the audience ends.","Those at the back ask to hear your answer again."} };
     public sealed class Session {
         public int group, family, serial, seed, variant;
-        public int[] delegates, order;
+        public int[] delegates, order, incidents;
         public string[] names, requests;
         public Family[] pool;
         public string briefing;
         public string Option(int i) {
+            if(group==0)return Rules.inspection[incidents[i]].text;
             if(group==2)return names[i];
             if(group==1){var theme=Rules.themes[i];return "“"+theme.lines[(variant+i)%theme.lines.Length]+"”";}
-            string[] phrases=group==0?words[variant%words.Length]:group==3?clergyWords[variant%clergyWords.Length]:merchantWords[variant%merchantWords.Length];
+            string[] phrases=group==3?clergyWords[variant%clergyWords.Length]:merchantWords[variant%merchantWords.Length];
             return phrases[i];
         }
     }
@@ -75,12 +72,11 @@ public static class ImperialAudiences
         var planned=(OttomanDirector.Operation)DailyLifeEvents.I("iOttPlan");
         bool imminent=siege && DailyLifeEvents.I("iOttPlanTurn",-1)==VariableSingleton.Turn &&
             (planned==OttomanDirector.Operation.BalkanAssault || planned==OttomanDirector.Operation.IrregularAssault || planned==OttomanDirector.Operation.JanissaryAssault || planned==OttomanDirector.Operation.NavalAssault);
-        bool training=TrainingPool.Orders.Any(o=>o.quantity>0 && (o.unit=="iInfantry"||o.unit=="iArchers"||o.unit=="iCavalry"||o.unit=="iVarangians"));
         bool publicLow=Support(1)<r.lowSupport, clergyLow=Support(3)<r.lowSupport;
         bool policy=DailyLifeEvents.I("iReligion")!=0;
         bool interrupted=!VariableSingleton.GetBoolVariable("bStraitsOpen");
         switch(g){
-        case 0:return new[]{hardship?3:shortage?2:0,wounded?2:0,repelled?2:0,training?2:0,Support(0)<r.lowSupport?2:1,1};
+        case 0:return Array.Empty<int>();
         case 1:return new[]{hardship?3:shortage?2:0,imminent?2:0,repelled?2:0,publicLow?2:0,siege?1:0,clergyLow?2:1,1};
         case 2:return Array.Empty<int>();
         case 3:return new[]{policy&&clergyLow?3:1,policy?2:1,hardship?3:wounded?2:0,policy?2:1,clergyLow?2:0,1,policy&&clergyLow?3:1,policy?2:1};
@@ -100,6 +96,7 @@ public static class ImperialAudiences
         int seed=Hash(SaveGames.CampaignId+"/"+g+"/"+serial+"/"+string.Join(",",priorities));
         var rng=new System.Random(seed);
         var s=new Session {group=g,pool=pool,serial=serial,seed=seed};
+        if(g==0){PrepareInspection(s,rng);return s;}
         if(g==2){
             PreparePatronage(s,rng);
             return s;
@@ -114,6 +111,63 @@ public static class ImperialAudiences
         s.briefing=g==3?"“"+line.Replace(" / ","”\n“")+"”":g==4?"“"+line+"”":f.context+" "+line;
         s.order=Shuffle(g==1?5:g==4?3:4,rng);
         return s;
+    }
+    [Serializable] public class Incident {
+        public string title,text,reason;
+        public int best,other;
+        public int Points(int choice)=>choice==best?2:choice==other?1:choice==4?-2:choice==3||choice==6?-1:0;
+    }
+    public static readonly string[] Judgements={"Make a joke of it","Grant a pardon","Reprimand him","Order a beating","Order execution","Praise him before the men","Award him 50 gold"};
+    public static int InspectionCost(int[] answers)=>50*answers.Count(a=>a==6);
+    const int Spy=12;
+    static void PrepareInspection(Session s,System.Random rng){
+        bool siege=VariableSingleton.HasSiegeStarted();
+        bool spy=siege && DailyLifeEvents.I("iTurkSpies")>0;
+        int previous=Read(0,"Cases");
+        s.incidents=Shuffle(Rules.inspection.Length,rng)
+            .Where(i=>(i!=Spy||spy)&&(i!=14||siege)&&(previous&(1<<i))==0).Take(3).ToArray();
+        s.briefing=string.Join("\n",s.incidents.Select(i=>Rules.inspection[i].text));
+        s.order=new[]{0,1,2};
+    }
+    public static string InspectionNews(){
+        int due=Read(0,"SpyDue");
+        if(due==0 || VariableSingleton.Turn<due)return "";
+        Write(0,"SpyDue",0);
+        return "A letter found among the dead man’s belongings confirms that the soldier you had executed was a Turkish spy. The Sultan has lost an agent in the City.\n\n";
+    }
+    public static bool ConfirmInspection(Session s,int[] answers,out string result){
+        result=Directions[0];
+        if(s==null||s.group!=0||answers==null||answers.Length!=3||answers.Any(a=>a<0||a>=Judgements.Length))return false;
+        result=Unavailable(0);
+        if(result!=null)return false;
+        var live=Open(0);
+        if(live.serial!=s.serial||live.seed!=s.seed||!live.incidents.SequenceEqual(s.incidents)){
+            result="The reports have changed. Hear the officer again.";return false;
+        }
+        int cost=InspectionCost(answers);
+        if(DailyLifeEvents.I("iMoney")<cost){result="The treasury cannot cover these awards.";return false;}
+        var rows=new List<string>{Titles[0]};
+        int score=0,mask=0;
+        for(int i=0;i<3;i++){
+            int id=s.incidents[i],answer=answers[i];
+            var incident=Rules.inspection[id];
+            int points=incident.Points(answer);
+            score+=points; mask|=1<<id;
+            string colour=points>0?"#91E2AD":points<0?"#E79B92":"#D6C7AB";
+            rows.Add("<b>"+incident.title+"</b>  ·  "+Judgements[answer]+"  <color="+colour+">"+points.ToString("+0;-0;0")+"\n"+incident.reason+"</color>");
+            if(id==Spy && answer==4){
+                VariableSingleton.ChangeInt("iTurkSpies",-1);
+                Write(0,"SpyDue",VariableSingleton.Turn+1);
+            }
+        }
+        float before=Support(0);
+        if(cost>0)VariableSingleton.ChangeInt("iMoney",-cost);
+        VariableSingleton.ChangePercentFloat(CouncilActions.FactionKeys[0],score/100f);
+        Write(0,"Cases",mask);Write(0,"Count",s.serial+1);Write(0,"Due",Today+Rules.cooldown);
+        float after=Support(0);
+        rows.Add("Army morale   "+before.ToString("0.##")+"% → "+after.ToString("0.##")+"%    ("+(after-before).ToString("+0.##;-0.##;0")+")"+(cost>0?"  ·  "+cost+" gold spent":""));
+        result=string.Join("\n\n",rows);
+        return true;
     }
     static readonly string[] NobleNames={
         "Alexios Philanthropenos","Demetrios Laskaris","Manuel Tarchaneiotes",
@@ -173,6 +227,7 @@ public static class ImperialAudiences
     }
     public static int Cost(Session s,int b)=>s.group==2?Rules.patronageCost:s.group==4?Math.Max(0,b)*Rules.giftStep:0;
     public static int Score(Session s,int a,int b) {
+        if(s.group==0)return s.incidents.Select((id,i)=>Rules.inspection[id].Points(i==0?a:i==1?b:2)).Sum();
         if(s.group==2){int points=s.pool[s.delegates[a]].weights[0]+s.pool[s.delegates[b]].weights[1];return points==4?points+Rules.patronagePairBonus:points;}
         var w=s.pool[s.family].weights;
         if(s.group==4){bool right=a==w[0];int expected=Math.Max(1,w[1]/100-(right?1:0));
@@ -183,6 +238,8 @@ public static class ImperialAudiences
         result=Unavailable(s.group);
         if(result!=null)return false;
         if(!Valid(s,a,b)){result=Directions[s.group];return false;}
+        // Legacy two-choice simulation policy supplies a reprimand for the third report.
+        if(s.group==0)return ConfirmInspection(s,new[]{a,b,2},out result);
         var live=Open(s.group);
         if(live.seed!=s.seed || live.family!=s.family || live.serial!=s.serial){result="Circumstances have changed. Hear the delegation again.";return false;}
         int cost=Cost(s,b);
