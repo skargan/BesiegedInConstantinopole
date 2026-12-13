@@ -16,6 +16,7 @@ public sealed class PlayerPresentationAudit : MonoBehaviour
     {
         if (!Environment.GetCommandLineArgs().Contains("-audit-presentation")) return;
         folder = Path.GetFullPath(Path.Combine(Application.dataPath,"../Captures/Presentation"));
+        Directory.CreateDirectory(folder);
         SaveGames.TestRoot = Path.Combine(Path.GetTempPath(),"AFQuality",Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(SaveGames.TestRoot);
         VariableSingleton.TestSavePath = Path.Combine(SaveGames.TestRoot,"checkpoint.json");

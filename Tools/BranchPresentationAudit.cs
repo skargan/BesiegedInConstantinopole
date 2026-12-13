@@ -81,7 +81,7 @@ public sealed class BranchPresentationAudit : MonoBehaviour
                 }
             }
         };
-        foreach(var node in result.Program.Nodes.Keys){
+        foreach(var node in runner.yarnProject.NodeNames){
             for(int attempt=0;attempt<20;attempt++){
                 try{
                     VariableSingleton.Instance.RestoreValidated(state);
@@ -138,7 +138,13 @@ public sealed class BranchPresentationAudit : MonoBehaviour
         var compiled=Yarn.Compiler.Compiler.Compile(job);
         foreach(var d in compiled.Diagnostics.Where(x=>x.Severity==Yarn.Compiler.Diagnostic.DiagnosticSeverity.Error))Issue(d.ToString());
         if(compiled.Program==null)return;
-        var dialogue=FindObjectOfType<Yarn.Unity.DialogueRunner>(true).Dialogue;
+        var runner=FindObjectOfType<Yarn.Unity.DialogueRunner>(true);
+        var dialogue=runner.Dialogue;
+        var imported=runner.yarnProject;
+        foreach(var pair in compiled.StringTable){
+            if(imported.baseLocalization.GetLocalizedString(pair.Key)!=pair.Value.text)
+                Issue("Exported text mismatch "+pair.Key);
+        }
         var list=FindObjectOfType<Yarn.Unity.OptionListButtons>(true);
         var prefab=(Yarn.Unity.OptionButton)list.GetType().GetField("optionButtonPrefab",Hidden).GetValue(list);
         var canvas=FindObjectsOfType<Canvas>().First(c=>c.isRootCanvas);
@@ -172,7 +178,7 @@ public sealed class BranchPresentationAudit : MonoBehaviour
         }
         Destroy(button.gameObject);
         if(tested!=choices.Length*4)Issue("Incomplete choice coverage "+tested+" / "+choices.Length*4);
-        File.WriteAllText(Path.Combine(folder,"compiler.txt"),tested+" option layouts, "+files.Length+" files, "+compiled.Program.Nodes.Count+" nodes, "+compiled.StringTable.Count+" strings");
+        File.WriteAllText(Path.Combine(folder,"compiler.txt"),tested+" option layouts, "+files.Length+" files, "+FindObjectOfType<Yarn.Unity.DialogueRunner>(true).yarnProject.NodeNames.Length+" nodes, "+compiled.StringTable.Count+" strings");
         Outcomes(compiled,FindObjectOfType<Yarn.Unity.DialogueRunner>(true));
     }
     IEnumerator Start()
