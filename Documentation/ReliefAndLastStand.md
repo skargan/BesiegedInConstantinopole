@@ -2,7 +2,7 @@
 
 ## Implementation record • 14 December 2026
 
-This section supersedes the earlier concept below. Private development build only.
+This section supersedes the earlier concept below. Published in Version 53 after private testing.
 
 * Envoy dispatch uses an envoy and a turn, with no gold fee. An appeal costs 1,000 by letter with a 30-point penalty or 250 through a resident. Refusals require 15 resident days of automatic work, paused while absent. Aid and military aid share a single dispatch. External war remains independent with the older war-specific renewal.
 * Venice offers 300 materials, 100 ammunition and 500 provisions or 500 infantry, 500 archers and 10 ships. France offers 7,500 gold and 75 ammunition or 300 cavalry and 3 ships. Naples offers 12,500 gold or 750 archers and 4 ships. Rome offers 8,000 gold and 1,500 provisions or 300 archers and 2 ships. Generic military aid includes one warship per started 200 troops.

@@ -4,7 +4,11 @@
 
 ## 0. Current Snapshot
 
-14 December 2026 · ConstantineX owns the Version 53 Windows export and release. Source includes The Last Days of Rome, diplomatic relief, revised Ottoman formations and the court and Council updates. Preserve Versions 51 and 52. See [design record](Documentation/ReliefAndLastStand.md).
+**14 December 2026 · [Version 53 published](https://github.com/skargan/BesiegedInConstantinopole/releases/tag/v53)**
+
+Official tag v53 at e5d038b. Public download HTTP 200. GitHub and local ZIP SHA-256 match 4e45a1af466b15e6d2220bc78af208ccfa563ebd8c589d4c67e1bbf1f397619d. Verified desktop shortcut to Builds/Version-53/Saving Constantinople.exe. Shared build reservation released. See [release notes](Documentation/Version53%20release%20notes.md).
+
+Unity 2022.3.15f1 exports passed. Private output/Release53QA passed 44 stand and 37 diplomacy checks, 3,090 engineering checks, 43 campaign polish checks, 179 moat checks, 403 chamber checks and 1,209 quotation layouts. Larger campaign balance validation remains open. Check disk before another export (about 12 GiB free). Source includes The Last Days of Rome, diplomatic relief, revised Ottoman formations and the court and Council updates. Preserve Versions 51 and 52. See [design record](Documentation/ReliefAndLastStand.md).
 
 **13 December 2026 · [Version 52 published](https://github.com/skargan/BesiegedInConstantinopole/releases/tag/v52)**
 
