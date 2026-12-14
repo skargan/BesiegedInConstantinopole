@@ -143,7 +143,28 @@ public sealed class CouncilChamberCapture : MonoBehaviour
         var overlay=quote.transform.parent.GetComponent<CanvasGroup>();
         var inscription=chamber.transform.Find("Gospel inscription").GetComponent<CouncilTouch>();
         inscription.OnPointerEnter(null);
-        Check(inscription.art.lit&&inscription.tip==null&&inscription.click==null&&overlay.alpha==0,"inscription lights without opening a report");
+        Check(inscription.art.lit&&inscription.tip==null&&overlay.alpha==0,"inscription glows without opening on hover");
+        Check(inscription.art.texture!=null,"Greek manuscript ink loaded");
+        var pointer=new UnityEngine.EventSystems.PointerEventData(UnityEngine.EventSystems.EventSystem.current);
+        pointer.button=UnityEngine.EventSystems.PointerEventData.InputButton.Left;
+        Canvas.ForceUpdateCanvases();
+        var page=inscription.art.rectTransform;
+        var rect=page.rect;
+        var inkPoint=new Vector2(rect.xMin+212f/CouncilArtwork.W*rect.width,
+            rect.yMax-946f/CouncilArtwork.H*rect.height);
+        var canvas=page.GetComponentInParent<Canvas>().rootCanvas;
+        var camera=canvas.renderMode==RenderMode.ScreenSpaceOverlay?null:canvas.worldCamera;
+        pointer.position=RectTransformUtility.WorldToScreenPoint(camera,page.TransformPoint(inkPoint));
+        var hits=new List<UnityEngine.EventSystems.RaycastResult>();
+        UnityEngine.EventSystems.EventSystem.current.RaycastAll(pointer,hits);
+        Check(hits.Count>0&&hits[0].gameObject==inscription.gameObject,"visible inscription receives the pointer raycast");
+        string prior=State(), random=JsonUtility.ToJson(UnityEngine.Random.state);
+        inscription.OnPointerClick(pointer);
+        Check(overlay.alpha==1&&!string.IsNullOrEmpty(quote.QuoteId),"inscription reveals the current council quote");
+        yield return Capture("gospel-quotation");
+        inscription.OnPointerClick(pointer);
+        Check(overlay.alpha==0&&State()==prior&&JsonUtility.ToJson(UnityEngine.Random.state)==random,
+            "second click hides quote without advancing or changing the campaign");
         inscription.OnPointerExit(null);
         Check(!inscription.art.lit,"inscription glow clears on exit");
         var exterior=chamber.transform.Find("Candle effects/Exterior window layers");

@@ -58,9 +58,17 @@ public sealed class CouncilDesk : MonoBehaviour
         var verse=Art("Gospel inscription",133,941,207,926,276,928,292,960,214,959,145,974);
         verse.inscription=true;
         verse.raycastTarget=true;
-        verse.gameObject.AddComponent<CouncilTouch>().art=verse;
+        verse.texture=CouncilArtwork.Load("GospelInk");
+        var inscription=verse.gameObject.AddComponent<CouncilTouch>();
+        inscription.art=verse;
+        inscription.click=ToggleQuotation;
         focus.enabled=false;scroll.gameObject.SetActive(false);
         nextCheck=Time.unscaledTime+.25f;
+    }
+    void ToggleQuotation(){
+        if(!quotation || !ClearView())return;
+        quotation.alpha=quotation.alpha==0?1:0;
+        if(quotation.alpha>0)quotation.GetComponentInChildren<CouncilQuoteView>().Refresh();
     }
     void Toggle(){
         if(!VariableSingleton.HasSiegeStarted())return;
