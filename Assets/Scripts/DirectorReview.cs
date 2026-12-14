@@ -32,7 +32,7 @@ public sealed class DirectorReview : MonoBehaviour
     static GameObject layer;
     static string original, branch, pending, choice, status="", filter="Recommended";
     static int checkpoint, page, variation;
-    static bool busy, leaving, right=false, expanded=true;
+    static bool busy, leaving, right=false;
     static R.State rng;
     public static bool Active => original!=null;
 
@@ -299,11 +299,44 @@ public sealed class DirectorReview : MonoBehaviour
         ScreenCapture.CaptureScreenshot(path+".png");yield return new WaitForEndOfFrame();yield return null;Draw();
     }
     string draft="";
+    // Each review scene starts unobstructed. Keep the toggle below the HUD.
+    bool expanded;
+    static Texture2D eye;
+    void EyeButton(Transform root)
+    {
+        var b=H.MakeButton(root,"Review guidance",Vector2.zero,Vector2.zero,()=>{expanded=true;Draw();});
+        ImperialTheme.Button(b);
+        b.GetComponentInChildren<TMP_Text>().gameObject.SetActive(false);
+        var rect=(RectTransform)b.transform;
+        rect.anchorMin=rect.anchorMax=new Vector2(right?1:0,.875f);
+        rect.anchoredPosition=new Vector2(right?-35:35,0);
+        rect.sizeDelta=new Vector2(58,44);
+        if(eye==null)
+        {
+            // Supersampled almond, iris and glint, independent of installed fonts.
+            eye=new Texture2D(160,104,TextureFormat.RGBA32,true){name="Review eye",wrapMode=TextureWrapMode.Clamp};
+            var gold=new Color(1f,.77f,.31f);
+            for(int y=0;y<104;y++)
+            for(int x=0;x<160;x++)
+            {
+                float u=(x-79.5f)/76f,v=(y-51.5f)/76f;
+                float lid=.53f*(1-u*u)-Mathf.Abs(v),r=Mathf.Sqrt(u*u+v*v);
+                bool glint=(u+.09f)*(u+.09f)+(v-.1f)*(v-.1f)<.004f;
+                eye.SetPixel(x,y,glint?Color.white:lid>=0&&(lid<.095f||r<.34f&&r>.17f)?gold:Color.clear);
+            }
+            eye.Apply(true,true);
+        }
+        var icon=new GameObject("Golden eye",typeof(RectTransform),typeof(RawImage)).GetComponent<RawImage>();
+        icon.transform.SetParent(rect,false);icon.rectTransform.sizeDelta=new Vector2(40,26);
+        icon.texture=eye;icon.raycastTarget=false;
+        CampaignChoiceTooltip.Attach(b,"What to look for");
+    }
+
     void Draw()
     {
         if(note!=null)draft=note.text;
         var root=CanvasRoot();
-        if(!expanded){Button(root,"Review",right?.89f:.01f,.935f,.10f,.055f,()=>{expanded=true;Draw();});return;}
+        if(!expanded){EyeButton(root);return;}
         bool compact=current.group=="Events"&&!right;
         var p=compact?Panel(root,.034f,.456f,.405f,.379f):Panel(root,right?.713f:.008f,.32f,.279f,.655f);
         Text(p,"WHAT TO LOOK FOR",.04f,.89f,.92f,.1f,23);
