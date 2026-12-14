@@ -17,7 +17,7 @@ public class EnemyTroopsCapture:MonoBehaviour
   output=Path.GetFullPath(Path.Combine(Application.dataPath,"../EnemyTroopsCaptures"));SaveGames.TestRoot=Path.Combine(output,"Saves");Directory.CreateDirectory(SaveGames.TestRoot);VariableSingleton.TestSavePath=Path.Combine(SaveGames.TestRoot,"test-save.json");
   yield return null;FindObjectOfType<MainMenuUI>().NewGame();yield return new WaitForSeconds(.5f);
   var c=CouncilUI.For(FindObjectOfType<ManagerUI>());
-  VariableSingleton.SetInt("iSpies",1);VariableSingleton.SetInt("iBalkans",12345);VariableSingleton.SetInt("iBazouks",23456);VariableSingleton.SetInt("iJanissaries",3456);
+  VariableSingleton.SetInt("iSpies",1);VariableSingleton.SetInt("iOttUnitAzab",12345);VariableSingleton.SetInt("iOttUnitVolunteer",23456);VariableSingleton.SetInt("iJanissaries",3456);
   int money=CouncilActions.Int("iMoney");int turn=VariableSingleton.Turn;
   c.Spies();yield return null;
   var card=GameObject.Find("Intelligence troop details");Check(card!=null&&card.GetComponent<Button>()!=null,"Troop details button unavailable");card.GetComponent<Button>().onClick.Invoke();yield return Capture("enemy-troops-known");

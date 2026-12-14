@@ -65,7 +65,14 @@ public partial class CouncilUI
                 top-=.073f;
             }
         }
-        Select(0);
+        if (EspionageSystem.HasDetailedIntelligence)
+        {
+            var intelligence=CampaignHUD.Panel(body,"Camp intelligence",new Vector2(.025f,.02f),new Vector2(.58f,.185f));
+            ImperialTheme.Panel(intelligence,false);
+            string summary=$"Cannons · {CouncilActions.Int("iTurkCannons"):N0}   |   Prisoners · {OttomanFormations.Captives:N0}\nForced labour · +{Mathf.RoundToInt(OttomanFormations.Labour*100)}% work   |   Raids · {OttomanFormations.Raids}/3";
+            ArmyCell(intelligence.transform,summary,.04f,.98f,.05f,.95f,20,false);
+        }
+        Select(1);
     }
 
     // The corps is historical. The three Janissary entries describe assignments in this campaign.
@@ -79,7 +86,7 @@ public partial class CouncilUI
         null,
         "Provincial sipahis owed mounted service. The game counts them together with household horsemen and frontier riders.\n\nMounted forces give the siege army reach beyond the walls and strength in the field.",
         null,
-        "Serbian horsemen served Mehmed under Despot Đurađ Branković’s vassal obligations.\n\nIn the game, their contingent guards the Ottoman camp while it remains in service.",
+        "Serbian horsemen served Mehmed under Despot Đurađ Branković’s vassal obligations.\n\nIn the game, they dismount to fight as infantry during major assaults.",
         "The siege train relied on carpenters and other skilled workers to build and maintain its equipment.\n\nTheir numbers affect how quickly Ottoman siege works advance."
     };
 
