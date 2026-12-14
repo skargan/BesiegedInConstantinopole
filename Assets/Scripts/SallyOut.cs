@@ -2,13 +2,13 @@ using UnityEngine;
 // Standing cavalry operations; all persistent values use the campaign dictionaries.
 public static class SallyOut {
  public static readonly string[] Missions={"Attack Ottoman troops","Skirmish and withdraw","Burn the siege works","Attack the batteries","Raid the provisions","Strike at Mehmed"};
- public static void EnsureLightCavalry(){if(DailyLifeEvents.I("iOttLightCavalryReady")!=0)return;VariableSingleton.SetInt("iOttLightCavalryReady",1);VariableSingleton.SetInt("iOttLightCavalry",3000);}
+ public static void EnsureLightCavalry(){if(DailyLifeEvents.I("iOttLightCavalryReady")!=0)return;VariableSingleton.SetInt("iOttLightCavalryReady",1);VariableSingleton.SetInt("iOttUnitTimariot",3000);}
  static int Mounted(int i){
   var battle=AI.Instance==null?null:AI.Instance.PendingPhased;
   return Mathf.Max(0,OttomanFormations.Count(i)-(battle==null?0:battle.StillCommitted(i)));
  }
- static int ScreenStrength=>Mounted(6)+Mounted(7)+2*Mounted(8)+Mounted(9);
- public static int CutOffChance(int sent)=>sent<=50?0:Mathf.Clamp(Mathf.RoundToInt((sent/50)*Mathf.Min(1.5f,ScreenStrength/(float)(OttomanFormations.All[6].Start+OttomanFormations.All[7].Start+2*OttomanFormations.All[8].Start+OttomanFormations.All[9].Start))),0,100);
+ static int ScreenStrength=>Mounted(7);
+ public static int CutOffChance(int sent)=>sent<=50?0:Mathf.Clamp(Mathf.RoundToInt((sent/50)*Mathf.Min(1.5f,ScreenStrength/(float)OttomanFormations.All[7].Start)),0,100);
  public static string LastInterception {get;private set;}
  public static bool Resolve(int sent,int mission,bool emperor,out string report){
   return Resolve(sent,mission,emperor,out report,out _);
@@ -24,21 +24,20 @@ public static class SallyOut {
   if(DailyLifeEvents.I("iSallyLastDay")==TrainingPool.Day(VariableSingleton.GetDate())){report="A contingent has already sallied today.";return false;}
   VariableSingleton.SetInt("iSallyLastDay",TrainingPool.Day(VariableSingleton.GetDate()));
   EnsureLightCavalry();
-  int enemy=CouncilActions.Int("iBazouks"), defenders=mission==5?15000:Mathf.Min(enemy,Random.Range(60,301));
+  int enemy=CouncilActions.Int("iOttUnitVolunteer"), defenders=mission==5?15000:Mathf.Min(enemy,Random.Range(60,301));
   float power=sent*TroopTraining.Lethality(2), enemyPower=defenders*(mission==5?1f:.5f);
   int killed=Mathf.Min(defenders,Mathf.FloorToInt(power*Random.Range(.65f,1.05f)));
   int lost=Mathf.Min(sent,Mathf.CeilToInt(enemyPower*Random.Range(.45f,.85f)*(mission==1?.35f:1f)));
   bool success=power*Random.Range(.7f,1.3f)>enemyPower;
   if(mission==5){lost=Mathf.Min(sent,Mathf.CeilToInt(defenders*Random.Range(.8f,1.2f)));success=killed>=defenders&&defenders==15000&&sent>lost;}
-  int remaining=killed;foreach(var key in new[]{"iBazouks","iBalkans","iJanissaries"}){int n=Mathf.Min(CouncilActions.Int(key),remaining);VariableSingleton.ChangeInt(key,-n);remaining-=n;}
+  int remaining=killed;foreach(var key in new[]{"iOttUnitVolunteer","iOttUnitAzab","iOttUnitSerb"}){int n=Mathf.Min(CouncilActions.Int(key),remaining);VariableSingleton.ChangeInt(key,-n);remaining-=n;}int elite=Mathf.Min(remaining,OttomanFormations.Janissaries);OttomanFormations.LoseJanissaries(elite);remaining-=elite;
   killed-=remaining;enemyLoss=killed;
   report=(mission==6?"Disrupt the siege ramp":Missions[mission])+". Ottoman troops killed: "+killed+".";
   int survivors=sent-lost;
   if(survivors>0&&Random.Range(0,100)<CutOffChance(sent)){
-   int roll=Random.Range(0,ScreenStrength),unit=6;
-   while(unit<9 && roll>=Mounted(unit)*(unit==8?2:1)){roll-=Mounted(unit)*(unit==8?2:1);unit++;}
+   const int unit=7;
    int intercept=Mathf.Min(Mounted(unit),Random.Range(100,501));int mutual=Mathf.Min(survivors,intercept);
-   enemyLoss+=mutual;survivors-=mutual;lost+=mutual;VariableSingleton.ChangeInt(OttomanFormations.All[unit].Key,-mutual);
+   enemyLoss+=mutual;survivors-=mutual;lost+=mutual;OttomanFormations.CombatLoss(unit,mutual);
    LastInterception=OttomanFormations.All[unit].Name+" cut off the road to the gates. Your riders fight through them: "+mutual+" horsemen lost on each side.";report+="\n"+LastInterception;
   }
   VariableSingleton.ChangeInt("iCavalry",-lost);

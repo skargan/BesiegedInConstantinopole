@@ -153,7 +153,7 @@ public static class TechnologySystem
             case GrandTarget.Fleet:return NavalState.EnemyShips>0;
             case GrandTarget.Tower:return VariableSingleton.GetBoolVariable("bSiegeTower");
             case GrandTarget.Ramp:return VariableSingleton.GetFloatVariable("fSiegeRamp")>0;
-            case GrandTarget.Janissaries:return CouncilActions.Int("iJanissaries")>0;
+            case GrandTarget.Janissaries:return OttomanFormations.Janissaries>0;
             case GrandTarget.Followers:return true;
             default:return false;
         }
@@ -205,8 +205,8 @@ public static class TechnologySystem
                 report=$"A section of the ramp slumps into the ditch. The embankment still stands.\nRamp progress: {before*100:0.#}% → {after*100:0.#}%.";
                 break;
             case GrandTarget.Janissaries:
-                int losses=Math.Min(CouncilActions.Int("iJanissaries"),UnityEngine.Random.Range(100,201));
-                VariableSingleton.ChangeInt("iJanissaries",-losses);
+                int losses=Math.Min(OttomanFormations.Janissaries,UnityEngine.Random.Range(100,201));
+                OttomanFormations.LoseJanissaries(losses);
                 report=$"The drums fall silent. When the ranks close again, the gaps are plain from the walls.\nJanissaries lost: {losses:N0}.";
                 break;
             default:

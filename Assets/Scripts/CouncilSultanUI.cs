@@ -7,7 +7,8 @@ public partial class CouncilUI
     private void SultanAudience()
     {
         const string title="Messages to the Sultan";
-        Open(title,"History, poetry and theology share one exchange per day, carried by your envoys.");
+        if(SultanNegotiations.Broken)return;
+        Open(title,SultanNegotiations.Compromised?"Diplomatic customs compromised. Gifts may still cool the Sultan’s fury.":"History, poetry and theology share one exchange per day, carried by your envoys.");
         ControlSingleton.Instance.ReturnAction=Diplomacy;
 
         // This audience uses the full page; the common scrolling list is not needed here.

@@ -1,6 +1,8 @@
 {
   "schemaVersion": 1,
   "entries": [
+    {"node":"story21Rush","path":"EventArt/Covers/story21Rush","source":"OpenAI exec-8b5d31cd-ccda-421c-8b36-09b15b7899e7.png","fit":"contain","focusY":0.5},
+    {"node":"story21","path":"EventArt/Covers/story21","source":"OpenAI exec-b4a54c16-d98b-452a-9574-30145db64a63.png","fit":"contain","focusY":0.5},
     {
       "node": "story24",
       "path": "EventArt/Covers/story24",

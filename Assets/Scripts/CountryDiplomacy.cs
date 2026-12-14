@@ -246,9 +246,9 @@ public static class CountryDiplomacy
         if(success) {Put(K("Attitude",i),4);Put(K("WarDue",i),Day+Definitions[i].MobilisationDays);}
         report=success?Definitions[i].Name+" agrees to intervene. The court is now Allied; mobilisation completes on "+MobilisationDue(i).ToString("d MMM yyyy")+". "+WarInterventions.Terms(i):Definitions[i].Name+" refuses war. A resident envoy can renew this war appeal after ten further days of paid diplomatic work.";
         if(success && Definitions[i].Id=="serbia"){
-            int recalled=OttomanFormations.Count(9);
-            VariableSingleton.SetInt(OttomanFormations.All[9].Key,0);
-            if(recalled>0)report+=" The Despot recalls "+recalled.ToString("N0")+" Serbian cavalry from Mehmed’s service.";
+            int recalled=DailyLifeEvents.I("iOttUnitSerb");
+            OttomanFormations.Recall(recalled);
+            if(recalled>0)report+=" The Despot recalls "+recalled.ToString("N0")+" men of the Serbian contingent from Mehmed’s service.";
         }
         report+=DiplomaticReplies.FormatWar(Definitions[i].Id,Definitions[i].Name,success,Policy);return true;
     }

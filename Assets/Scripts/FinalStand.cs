@@ -15,11 +15,12 @@ public static class FinalStand
     public static int Stage=>Read("Stage");
     public static bool Active=>Stage>=1&&Stage<=3;
     public static bool Won=>Stage==5||Stage==6;
-    public static int Mode=>Read("Mode"); // 0 battle, 1 civil, 2 confidant, 3 report
-    public static int Screen=>Stage*10+Mode;
+    public static int Mode=>Read("Mode"); // 0 battle, 1 civil, 2 confidant, 3 report, 4 exchange, 5 Sultan, 6 succession
+    public static int Screen=>Stage*10+Mode+100*Read("Round");
     public static string Condition(int level)=>new[]{"Untouched","Damaged","Ravaged","Ruined","Razed"}[Mathf.Clamp(level,0,4)];
     static int Damage=>Read("Damage");
     static bool Church=>Read("Church")>0;
+    static bool FortifiedChurch=>Church||Read("FortifiedChurch")>0;
     static int Commander=>DailyLifeEvents.I("iCommander",-1);
     static int Fleet=>Math.Max(0,I("iShips"));
     static int Fit=>Enumerable.Range(0,4).Sum(Ready);
@@ -31,11 +32,12 @@ public static class FinalStand
     static readonly string[] Titles={"","Through the Breach","The Agony of the City","The Last Emperor","Constantinople Has Fallen","The City Lives. The Emperor Has Fallen.","The Emperor Holds Constantinople","The Emperor in Exile"};
     static readonly string[] Art={"","breach","reserve","standard","fallen","mourning","endures","fallen"};
     public static string Artwork=>"stand-"+Art[Stage];
-    public static string Title=>Mode==1?(Stage==1?"The Bells of Constantinople":"What Can Still Be Saved?"):
+    public static string Title=>Mode==6?"The standard passes":Mode==5?"The Sultan’s Hour":
+        Mode==4?(Read("Round")==0?"Where will you stand?":RoundTitles[(Read("Round")-1)%RoundTitles.Length]):Mode==1?(Stage==1?"The Bells of Constantinople":"What Can Still Be Saved?"):
         Mode==2?"Who will stay behind?":Mode==3?GardenConversations.Name(Read("Report")-1):Titles[Stage];
-    public static string Chapter=>Mode==3?"A last dispatch":"The Last Days of Rome · "+(Stage*2-1+(Mode==1?1:0))+" of 5";
+    public static string Chapter=>Mode>=4?"The Last Emperor · Exchange "+(Read("Round")+(Mode==4?1:0)):Mode==3?"A last dispatch":"The Last Days of Rome · "+(Stage*2-1+(Mode==1?1:0))+" of 5";
     public static void Reset(){
-        foreach(string key in new[]{"Stage","Seed","Lost","EnemyLost","Escaped","EmperorDead","SultanDead","Routed","LastWave","LastOwn","LastEnemy","Mode","Damage","FireDead","Church","Sailed","Crews","Citizens","Rallied","Secrets","Relics","Charts","Cross","Fire","Gate","Report","Flight","Decoy","Consent","Docks","Version","Refuge","Archive","Led","Legacy"})
+        foreach(string key in new[]{"Stage","Seed","Lost","EnemyLost","Escaped","EmperorDead","SultanDead","Routed","LastWave","LastOwn","LastEnemy","Mode","Damage","FireDead","Church","FortifiedChurch","Sailed","Crews","Citizens","Rallied","Secrets","Relics","Charts","Cross","Fire","Gate","Report","Flight","Decoy","Consent","Docks","Version","Refuge","Archive","Led","Legacy","Round","Stance","Successor","Crisis","Initial","AfterDeath","DiedInLine"})
             Write(key,0);
         foreach(int id in Courtiers)Write("Fate"+id,0);
         for(int i=0;i<10;i++)Write("Third"+i,0);
@@ -47,7 +49,7 @@ public static class FinalStand
             Write("Third"+i,(n+carry)/3);
             carry=(n+carry)%3;
         }
-        Write("Version",1);
+        Write("Version",1);Write("Initial",OttomanFormations.Counts().Take(10).Sum());
     }
     static int WaveCount(int i){
         int n=OttomanFormations.Count(i);
@@ -104,6 +106,7 @@ public static class FinalStand
     public static string Description {
         get {
             if(!Active)return Epilogue();
+            if(Mode>=4)return FinalText();
             if(Mode==3)return ReportText(Read("Report")-1);
             if(Mode==2)return "Someone must keep the standard flying. If they agree, you have a 50% chance of reaching the docks. Otherwise, 10%. Failure means death. Your command ends here.";
             if(Mode==1)return (Stage==1?"Priests, magistrates and frightened officers demand an order. The bells have not stopped ringing. There is time for one decision.":"The clerk carries a bundle of keys. For nearly eleven centuries men have entrusted such keys to the Emperors of Constantinople. What shall he save?")+"\n\nCity · "+Condition(Damage)+"   Ships · "+Fleet;
@@ -113,9 +116,14 @@ public static class FinalStand
             return line+"\n\n"+Incoming.ToString("N0")+" attackers · "+Fit.ToString("N0")+" fit defenders · "+Enumerable.Range(0,4).Sum(Wounded)+" wounded";
         }
     }
-    public static int Options=>Mode==2?Courtiers.Length+1:Mode==1?7:3;
+    public static int Options=>Mode==4?4:Mode==2?Courtiers.Length+1:Mode==1?7:3;
     public static string Order(int choice){
         if(!Active||choice<0||choice>=Options)return null;
+        if(Mode==5||Mode==6)return choice==0?"Continue":null;
+        if(Mode==4){
+            if(Read("EmperorDead")!=0)return choice==0?"The guard fights on":null;
+            return Orders[Read("Round")%3,choice]+(choice==0?" · No personal risk":" · +"+choice*10+"% defence · "+choice*15+"% risk of death");
+        }
         if(Mode==3)return choice==0?"Continue":null;
         if(Mode==2){
             if(choice==0)return "Return to the battle";
@@ -133,8 +141,13 @@ public static class FinalStand
                 case 6:return "Leave the orders unchanged";
             }
         }
-        if(choice==0)return Stage==1?"Lead the counterattack":Stage==3?"Here I stand beneath the eagles":Church?"Hold the doors of the Great Church":"With me. We shall hold the streets";
-        if(Stage==3)return choice==1?"Fight as a common soldier · risk martyrdom":Fleet>0&&Civilians>0?"Hold the docks for one last voyage":null;
+        if(Stage==3){
+            if(choice==0)return Church?"Stand beneath the dome":"Defend the imperial square";
+            if(choice==1)return Church?"Leave the church and hold the square":null;
+            return Fleet>0&&Civilians>0?"Hold the docks for one last voyage":null;
+        }
+        if(choice==0)return Stage==1?"Lead the counterattack":Church?"Hold the doors of the Great Church":"With me. We shall hold the streets";
+
         if(choice==2)return Fleet>0&&Courtiers.Any(Present)?"Flee to the harbour · choose a confidant":null;
         if(Stage==2)return "Burn the lower city · ruin the City, defer this wave";
         return Warrior(Commander)&&Present(Commander)&&Fit>0?Name(Commander)+" and "+GateLoss+" defenders die holding the gate":null;
@@ -145,7 +158,7 @@ public static class FinalStand
     }
     static void Civil(int choice){
         switch(choice){
-            case 0:Write("Church",1);break;
+            case 0:Write("FortifiedChurch",1);Write("Church",1);break;
             case 1:Write("Sailed",1);Evacuate(Fleet*100);Write("Archive",1);break;
             case 2:
                 int crews=Fleet*SpecialistPersonnel.ShipCrew;
@@ -168,7 +181,7 @@ public static class FinalStand
     }
     static int EnemyLosses(int[] available,int wanted){
         int[] losses=OttomanFormations.Allocate(wanted,available,available.Select(n=>(double)n).ToArray());
-        for(int i=0;i<losses.Length;i++)if(losses[i]>0)VariableSingleton.ChangeInt(OttomanFormations.All[i].Key,-losses[i]);
+        for(int i=0;i<losses.Length;i++)if(losses[i]>0)OttomanFormations.CombatLoss(i,losses[i]);
         int n=losses.Sum();Write("EnemyLost",Read("EnemyLost")+n);return n;
     }
     static int OurLosses(int count,double patientRate){
@@ -229,6 +242,13 @@ public static class FinalStand
         if(!Active||Stage!=wave||Order(choice)==null)return false;
         int mode=Mode;
         var rng=new System.Random(unchecked(Read("Seed")+wave*7919+mode*1877));
+        if(mode==6){AfterDeath();return true;}
+        if(mode==5){
+            if(Read("Crisis")==1){Write("Mode",4);OttomanDirector.ChangeMorale(15);}
+            else Rout();
+            return true;
+        }
+        if(mode==4){Exchange(choice);return true;}
         if(mode==3){Write("Mode",1);return true;}
         if(mode==2){if(choice==0)Write("Mode",0);else Flee(Courtiers[choice-1],rng);return true;}
         if(mode==1){Civil(choice);return true;}
@@ -249,7 +269,16 @@ public static class FinalStand
             Write("LastOwn",0);Write("LastEnemy",0);
             AfterBattle(rng);return true;
         }
-        if(wave==3&&choice==2){Write("Church",0);Write("Docks",1);Evacuate(Fleet*100);}
+        if(wave==3){
+            if(choice!=0){
+                if(Church)Write("FortifiedChurch",1);
+                Write("Church",0);
+                if(choice==2){Write("Docks",1);Evacuate(Fleet*100);}
+            }
+            if(Church)Write("Damage",Math.Min(4,Damage+1));
+            if(Read("Initial")==0)Write("Initial",Incoming+Read("EnemyLost"));
+            Write("Mode",4);return true;
+        }
         if(Church||wave==1)Write("Damage",Math.Min(4,Damage+1));
         double attack=0;
         for(int i=0;i<10;i++){
@@ -258,24 +287,98 @@ public static class FinalStand
         }
         attack*=OttomanDirector.AssaultEffectiveness;
         double power=Power();
-        if(wave==3&&choice==1){
-            Write("Led",1);power*=1.25;
-            if(rng.Next(100)<60)Die();
-        }
         if(TechnologySystem.Has("GreekFire"))power*=1.05;
         double effective=power*(.90+.20*rng.NextDouble());
         bool held=attack==0||effective>=attack;
-        // A repulse leaves survivors. Wave III requires outright superiority.
+        // Survivors of these two waves return during the final exchanges.
         double pressure=attack/Math.Max(1,effective);
         double loss=held?Math.Min(.85,.38*pressure):1;
         double killed=attack==0?0:Math.Min(.85,.38*effective/attack);
         Write("LastEnemy",EnemyLosses(enemies,(int)Math.Round(enemies.Sum()*killed)));
         Write("LastOwn",OurLosses((int)Math.Round(Fit*loss),loss));
-        if(!held||wave==3){
-            if(held)Write("Routed",Enumerable.Range(0,10).Sum(OttomanFormations.Count));
-            Finish(held);
-        }else AfterBattle(rng);
+        if(!held)Finish(false);else AfterBattle(rng);
         return true;
+    }
+
+    static readonly string[] RoundTitles={"Thousands more are coming","The bells","The silence of the drums","No reserves remain","The purple"};
+    static readonly string[] ReportsOfBattle={
+        "Behind the broken ranks fresh standards come into view. The men close the gaps.",
+        "A bell begins to ring. Another answers it. You had thought there was nobody left to ring them.",
+        "The drums fall silent. A wounded man begins to laugh. “I believe they are as frightened as we are.”",
+        "A messenger asks for the reserves. The captain points to the men beside him.",
+        "The soldiers have forgotten the titles of their sovereign. They call out a single name. Constantine."
+    };
+    static readonly string[,] Orders={
+        {"Direct the reserves","Bring me my bow","Make room in the front rank","Men of Rome, follow me!"},
+        {"Command from the rear","I shall stand with the archers","Close the line around me","Once more into the breach, Romans!"},
+        {"Send my orders down the line","My bow, once more","I shall take his place in the line","With me, sons of Rome!"}
+    };
+    static string Heir=>Read("Successor")==0?"The senior captain":Name(Read("Successor")-1);
+    static string SultanFate=>Read("Crisis")==1?"Mehmed has come among his men. The drums resume. He stakes his throne on one last advance.":
+        Read("Crisis")==2?"Men are fighting behind the Ottoman lines. A rider comes forward carrying a bloodstained cloth. Mehmed is dead, struck down by rivals in his own camp.":
+        "Mehmed sits before a map of the City, his fingers on the little painted dome. At sunset he orders the withdrawal. His dream of Rome ends here.";
+    static string FinalText(){
+        int n=Read("Round");
+        string lead=Mode==6?"The Emperor falls. "+Heir+" takes the standard. The last order stands for the rest of the battle. Defence +"+Read("Stance")*10+"%.":
+            Mode==5?SultanFate:n==0?"A young officer offers you his shield. “Where shall we tell the men to look for you, Majesty?”\nChoose again each exchange. If you fall, your successor keeps your last bonus.":
+            ReportsOfBattle[(n-1)%ReportsOfBattle.Length];
+        return lead+"\n\n"+(Church?"Hagia Sophia":Read("Docks")>0?"The docks":"Imperial square")+" · "+Incoming.ToString("N0")+" attackers · "+Fit.ToString("N0")+" defenders"+
+            (n==0?"":"\nLast exchange · "+Read("LastOwn").ToString("N0")+" Romans lost · "+Read("LastEnemy").ToString("N0")+" Ottomans lost");
+    }
+    static void Rout(){Write("Routed",Incoming);Finish(true);}
+    static void AfterDeath(){
+        if(Fit<=0){Finish(false);return;}
+        if(Incoming==0||Read("AfterDeath")==2){Rout();return;}
+        Write("Mode",Read("AfterDeath")==1?5:4);
+    }
+    static void Exchange(int choice){
+        int n=Read("Round")+1;
+        var rng=new System.Random(unchecked(Read("Seed")+n*104729+37));
+        int[] enemies=Enumerable.Range(0,10).Select(WaveCount).ToArray();
+        int strength=enemies.Sum(),ours=Fit;
+        if(ours==0){Finish(false);return;}
+        if(strength==0){Rout();return;}
+        Write("Round",n);
+        bool alive=Read("EmperorDead")==0;
+        if(alive)Write("Stance",choice);
+        int stance=Read("Stance");
+        bool fatal=alive&&rng.Next(100)<stance*15;
+        if(stance>0)Write("Led",1);
+        double attack=0;
+        for(int i=0;i<enemies.Length;i++){
+            var f=OttomanFormations.All[i];
+            attack+=enemies[i]*(f.Contact*(Church?1:2)+f.Ranged);
+        }
+        bool surge=Read("Crisis")==1;
+        attack*=OttomanDirector.AssaultEffectiveness*(surge?1.25:1);
+        double power=Power()*(1+.1*stance)*(TechnologySystem.Has("GreekFire")?1.05:1)*(.90+.20*rng.NextDouble());
+        // Both armies strike from the same opening state. Escalating fatigue guarantees termination.
+        double pressure=attack/Math.Max(1,power);
+        double pace=.15+.035*(n-1);
+        double loss=Math.Min(1,pace*pressure);
+        int enemyLoss=Math.Max(1,(int)Math.Round(strength*Math.Min(.55,pace/Math.Max(.01,pressure))));
+        Write("LastEnemy",EnemyLosses(enemies,enemyLoss));
+        Write("LastOwn",OurLosses(Math.Max(1,(int)Math.Round(ours*loss)),loss));
+        int remaining=Incoming;
+        int initial=Math.Max(1,Read("Initial"));
+        bool crisis=Read("Crisis")==0&&remaining>0&&Fit>0&&(remaining*4<=initial||
+            (remaining*5<=initial*2&&rng.Next(100)<Mathf.Clamp(115-OttomanDirector.Morale,15,95)));
+        if(crisis){
+            Write("Crisis",rng.Next(1,4));
+            if(Read("Crisis")==2)Write("SultanDead",1);
+            DecisionJournal.Record("last-sultan","The Sultan’s Hour",SultanFate);
+        }
+        // A repulsed personal surge ends the siege. Otherwise the Sultan stays until one army breaks.
+        if(surge)Write("Crisis",4);
+        int next=crisis?1:surge&&power>=attack?2:0;
+        if(fatal){
+            Die();Write("DiedInLine",1);
+            int id=Courtiers.Where(Present).OrderByDescending(x=>x==200?100:DailyLifeEvents.I("iLoyalty"+x,50)).DefaultIfEmpty(-1).First();
+            Write("Successor",id+1);Write("AfterDeath",next);Write("Mode",6);
+            DecisionJournal.Record("last-succession","The standard passes",Heir+" took command after the Emperor fell.");
+            return;
+        }
+        Write("AfterDeath",next);AfterDeath();
     }
     // Retrospective scenes belong to a fallen City. Never spend resources or roll
     // fresh outcomes while displaying an ending or loading a terminal save.
@@ -287,7 +390,7 @@ public static class FinalStand
         if(Read("LastWave")>=2&&Present(6)){
             lines.Add("Johannes Grant · The Measure of a Man\n\nThroughout the siege, whenever the Emperor asked Johannes Grant how long a particular section of the walls might hold, the Scotsman would produce a little book, consult several columns of figures and invariably ask for more materials.\n\nThis morning, for the first time, he asks for nothing.\n\n“How long, Johannes?”\n\nThe engineer looks towards the smoke rising above the rooftops.\n\n“How long do you require?”\n\n“An hour.”\n\nGrant closes his little book.\n\n“Then you shall have an hour.”\n\nTwo hours pass before the last messenger returns from his position. The Scotsman is dead. Of the men who remained with him, scarcely a dozen have survived.\n\nThe messenger carries Grant’s little book. On its final page, beneath some unfinished calculations, the engineer has written a single sentence.\n\nThe estimate proved somewhat conservative.");
         }
-        if(Church&&Present(7)){
+        if(FortifiedChurch&&Present(7)){
             lines.Add("Cardinal Isidore · That They All May Be One\n\nThe Cardinal has taken off his scarlet robes. He gives them to a wounded priest who is shivering upon the marble floor.\n\nBeneath the immense dome of the Holy Wisdom, Greeks and Latins kneel together. Men who only yesterday would sooner have died than received Communion from one another have shared the same chalice this morning.\n\nA young Greek deacon asks whether they are to say the Creed in Latin or in Greek.\n\nIsidore looks towards the great bronze doors, which are beginning to give way.\n\n“My son, I believe that question has troubled us long enough.”\n\nHe begins the Creed in Greek.\n\nThe congregation answers.\n\nThe doors burst open. Isidore turns to face them. His voice carries to the furthest gallery.\n\n“And I believe in one holy, catholic and apostolic Church.”");
         }
         if(Present(GardenConversations.Kjold)){
@@ -296,6 +399,52 @@ public static class FinalStand
         if(Present(ChurchCourt.Gennadios)){
             lines.Add("Gennadios Scholarios · The Last Roman\n\nThey bring him before Mehmed in chains.\n\nThe Sultan asks whether the Empire of the Romans is dead.\n\n“There is no Emperor,” Gennadios says at last.\n\n“That was not my question.”\n\n“No, Your Majesty. It was not.”\n\nMonths later, with the assent of Mehmed, Sultan of the Ottomans, Gennadios Scholarios is enthroned as Ecumenical Patriarch of Constantinople. He takes up the pastoral staff in a city whose Emperor is dead.\n\nIn the years that follow, beneath the shadow of the crescent, Gennadios devotes what strength remains to him to gathering the scattered clergy, finding churches for their congregations and keeping the faith of the Romans alive.\n\nA child is baptised. A marriage is celebrated. An old woman is buried beside her husband.\n\nIn a little school adjoining a church, a boy struggles through his first lines of Homer.\n\nYears later, when that boy is asked what manner of man he is, he answers without hesitation.\n\n“Rhōmaîos.”\n\nA Roman.\n\nThe Empire has ended. The Romans have not.");
         }
+    }
+    public static string Reckoning(bool won){
+        var paragraphs=new List<string>();
+        int surrender=I("iSurrenderEnding");
+        bool taken=Stage==4&&Read("Flight")==0 || surrender==1;
+        string rule=won?"Roman rule endures":taken?"Under Ottoman rule":I("iDeposed")>0?"Roman rule under Giovanni":Stage==7?"The Emperor has gone into exile":"Control unresolved at the end of the reign";
+        paragraphs.Add("The City  ·  "+rule+"  ·  "+Condition(Damage));
+        if(surrender==0){
+            if(won){
+                paragraphs.Add(Damage>=4?"A Crown of Ashes\nThe bells proclaim deliverance. In the lower quarters the survivors mark the streets with stones, so that each family may find the place where its house stood.":
+                    Stage>=4?"The Miracle of the Last Day\nThe men who defended the City come home by twos and threes. At every door a lamp is left burning for those still missing.":
+                    "The Unconquered City\nThe watchmen stayed at their posts until the last of the Sultan’s standards vanished from the hills.");
+            }
+            if(!won&&!taken){
+                paragraphs.Add(Stage==7?"The imperial household  ·  The court dispersed. Those who found passage took their seals with them, but no orders came back from the ship.":
+                    I("iDeposed")>0?"The court  ·  Giovanni held the throne. The garrison answered to a new Emperor.":
+                    VariableSingleton.GetFloatVariable("fPeopleRep")<=0?"The inhabitants  ·  "+(I("iHungerDays")>0?"The crowds came from the bread queues. The watch let them through.":"When the palace sent for the people, they came demanding a new ruler."):
+                    "The court  ·  The last dispatches bore the old imperial seal. The next orders would have to come from another hand.");
+            }
+            if(taken){
+                paragraphs.Add("The inhabitants  ·  "+(Read("Escaped")>0?"The ships carried some to safety. Those left behind faced the uncertainty of conquest.":"Those still within the walls were left to the mercy of the conquerors."));
+                paragraphs.Add("The garrison  ·  The imperial companies ceased to exist. Their last muster rolls were never completed.");
+                paragraphs.Add("The household and nobility  ·  Those who had no passage out sought protection where they could. Office and birth no longer guaranteed it.");
+                paragraphs.Add("Worship  ·  The imperial liturgy fell silent. In private houses the faithful still gathered to pray.");
+            }else if(won){
+                paragraphs.Add("The inhabitants  ·  "+I("iPopulation").ToString("N0")+" souls remained on the City’s rolls. "+
+                    (Read("Escaped")>0?"The harbour filled with families waiting for news of the ships.":"Families returned to the streets to search for those who had defended them."));
+                paragraphs.Add(Read("EmperorDead")>0?"The imperial household  ·  The court went into mourning. The nobles were summoned to acclaim a successor.":
+                    "The imperial household  ·  Constantine kept the throne. "+(VariableSingleton.GetFloatVariable("fNobleRep")<.35f?"Few of the great houses came to offer their congratulations.":"The great houses renewed their oaths."));
+                paragraphs.Add("The garrison  ·  "+Fit.ToString("N0")+" fit defenders remained on the rolls. The court assembled again "+(Read("EmperorDead")>0?"to settle the succession.":"under the Emperor.")+
+                    "\nThe churches  ·  "+(JournalStrategicStatus.UnionPosition=="Implemented"?"The Union of Florence remained the declared policy of the crown.":"The question of union with Rome outlived the siege."));
+            }
+        }
+        var entries=DecisionJournal.Entries;
+        foreach(var e in entries.Where(e=>e.id=="envoy-executed"||e.id=="envoy-terms"||(e.id?.StartsWith("terms-")==true)).Take(4))
+            paragraphs.Add(e.date+"  ·  "+e.title+"\n"+e.text);
+        var moments=new List<string>();
+        foreach(var e in entries.Where(e=>e.id!=null&&e.id.StartsWith(EventDecisionHistory.Prefix))){
+            var r=EventDecisionHistory.Read(e);
+            if(r==null||r.outcome==null||string.IsNullOrWhiteSpace(r.outcome.order))continue;
+            if(r.node!="story21"&&r.node!="story24"&&r.node!="story19"&&r.node!="story3")continue;
+            moments.Add(e.date+"  ·  "+r.title+"\n"+EventDecisionHistory.Plain(r.outcome.order));
+        }
+        if(moments.Count>0)paragraphs.Add("From the Decision Journal\n\n"+string.Join("\n\n",moments.Take(4)));
+        paragraphs.Add("At the close of the reign\n"+string.Join("\n",JournalStrategicStatus.Read().Where(x=>x.Id=="customs"||x.Id=="union"||x.Id=="sea"||x.Id=="galata"||x.Id=="chain").Select(x=>x.Name+"  ·  "+x.Status)));
+        return "\n\n"+string.Join("\n\n",paragraphs);
     }
     static string Epilogue(){
         var lines=new List<string>();
@@ -311,8 +460,12 @@ public static class FinalStand
             Stage==5?"The City lives. When the bells begin to ring, the men who carried the Emperor from the square lay his crown beside him.":
             "The last defenders lose sight of one another in the smoke. By dusk the standard has fallen. The Emperor lies among his men.");
         lines.Add("The City · "+Condition(Damage)+"\n"+Read("Lost").ToString("N0")+" imperial losses · "+Read("EnemyLost").ToString("N0")+" Ottoman losses.");
+        if(Read("DiedInLine")>0)lines.Add(Heir+" took up the Emperor’s standard and carried out his last order.");
+        if(Read("Crisis")==4)lines.Add(Stage==4?"Mehmed came in person to see the last Roman line give way.":"Even the Sultan’s own charge could not save the siege.");
+        else if(Read("Crisis")>=2)lines.Add(SultanFate);
+        if(Read("Round")>0)lines.Add("The last battle lasted "+Read("Round")+(Read("Round")==1?" exchange. ":" exchanges. ")+(Read("Routed")>0?Read("Routed").ToString("N0")+" Ottomans withdrew.":""));
         if(Read("Fire")>0)lines.Add("The lower city burned by imperial command. "+Read("FireDead").ToString("N0")+" civilians perished.");
-        if(Read("Church")>0&&Read("Flight")==0)lines.Add("The final service beneath the dome continued long after the doors began to shake.");
+        if(FortifiedChurch&&Read("Flight")==0)lines.Add("The final service beneath the dome continued long after the doors began to shake.");
         if(Read("Rallied")>0)lines.Add(Read("Rallied").ToString("N0")+" citizens answered the bells.");
         if(Read("Docks")>0)lines.Add("The last standard seen from the water stood on the quay.");
         if(Read("Escaped")>0){

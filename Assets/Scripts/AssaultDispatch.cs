@@ -3,7 +3,7 @@ using System.Text;
 
 public static class AssaultDispatch
 {
-    static readonly string[] Troops = {"Balkan troops", "bashi-bazouks", "Janissaries", "Ottoman light cavalry"};
+    static readonly string[] Troops = {"Azab infantry", "Gönüllü irregulars", "Janissaries", "Sipahi cavalry"};
     static readonly string[] ClashLines = {
         "The wall watch meets the attack in earnest.",
         "The parapet fills with shouted orders.",
@@ -48,8 +48,8 @@ public static class AssaultDispatch
         if(battle.Expanded && DailyLifeEvents.I("iSpies")<1)return "The watch sounds the alarm. Ottoman troops are advancing towards "+position+".";
         if(battle.Engineering)return $"The watch sounds the alarm. {battle.Attackers:N0} men are advancing towards {position}.\n{battle.FormationReport}";
         if (battle.Mixed)
-            return "The watchmen ring the alarm. " + Number(battle.RoleStrength(0)) + " bashi-bazouks lead the advance towards " +
-                position + ", with " + Number(battle.RoleStrength(1)) + " Balkan troops behind them and " +
+            return "The watchmen ring the alarm. " + Number(battle.RoleStrength(0)) + " Gönüllü irregulars lead the advance towards " +
+                position + ", with " + Number(battle.RoleStrength(1)) + " Azab infantry behind them and " +
                 Number(battle.RoleStrength(2)) + " Janissaries held in reserve.";
 
         string movement;

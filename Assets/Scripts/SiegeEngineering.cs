@@ -44,7 +44,7 @@ public static class SiegeEngineering
     public static int RequiredLadders(int men)=>Mathf.CeilToInt(Mathf.Max(0,men-FixedPlaces)/(float)Rules.menPerLadder);
     public static float Pressure(int irregular,int balkan,int elite)=>100*(Rules.irregularWeight*irregular+Rules.balkanWeight*balkan+Rules.eliteWeight*elite)/Rules.regularsPerHundred;
     public enum Doctrine { Attrition, Breakthrough, BroadFront, Probe, General }
-    public static int Army=>DailyLifeEvents.I("iBalkans")+DailyLifeEvents.I("iBazouks")+DailyLifeEvents.I("iJanissaries");
+    public static int Army=>OttomanFormations.Foot;
     public static string IntentName=>Intent==Doctrine.BroadFront?"Supported":Intent.ToString();
     public static Doctrine Intent{
         get{
@@ -59,7 +59,7 @@ public static class SiegeEngineering
             bool aidNear=false;
             for(int i=0;i<CouncilActions.Allies.Length && !aidNear;i++)aidNear=DailyLifeEvents.I("iAidState"+i)==1 && DailyLifeEvents.I("iAidDays"+i)<=3;
             if(aidNear || SharedProvisions.CampDays<=5 || (DailyLifeEvents.I("iOttEstimateWall")<35 && Capacity>=20000))return Doctrine.General;
-            if(DailyLifeEvents.I("iOttEstimateWall")<50 && DailyLifeEvents.I("iJanissaries")>0)return Doctrine.Breakthrough;
+            if(DailyLifeEvents.I("iOttEstimateWall")<50 && OttomanFormations.Janissaries>0)return Doctrine.Breakthrough;
             if(OttomanDirector.CurrentStrategy==OttomanDirector.Strategy.MethodicalAssault)return Doctrine.Attrition;
             if(Capacity<6000 || OttomanDirector.Personality==OttomanDirector.Temperament.Cautious)return Doctrine.Probe;
             return Doctrine.BroadFront;

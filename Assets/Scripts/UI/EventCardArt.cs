@@ -204,8 +204,9 @@ public sealed class EventArtworkView : MonoBehaviour
         viewport.offsetMin = Vector2.one * ArtInset; viewport.offsetMax = -Vector2.one * ArtInset;
         Picture.transform.SetParent(viewport, false);
         Picture.maskable = true;
+        ImperialTheme.Frame(Picture.gameObject);
         var image = GetComponent<Image>();
-        image.sprite = null; image.color = new Color(.012f, .025f, .04f, 1); image.raycastTarget = true;
+        ImperialTheme.Panel(gameObject,false); image.raycastTarget = true;
         var button = GetComponent<Button>() ?? gameObject.AddComponent<Button>();
         button.targetGraphic = image; button.transition = Selectable.Transition.None;
         button.onClick.AddListener(() => EventCardArt.OpenPreview(this));

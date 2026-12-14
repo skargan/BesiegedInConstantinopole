@@ -187,6 +187,8 @@ def run_case(player, key, session, spec, tag, preset=None):
     if spec.get("mode"):
         args.append("-balance-trace")
         if spec["mode"]=="light":args.append("-balance-light")
+        if spec.get("winter"):args.append("-winter-siege")
+        if spec.get("start_level"):args.extend(["-start-level",str(spec["start_level"])])
         if spec.get("historian"):args.extend(["-historian","-strategy",spec.get("strategy","control")])
         if spec.get("prefer_focus"):args.append("-prefer-focus")
     if spec.get("fixture"):

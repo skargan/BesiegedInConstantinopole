@@ -44,6 +44,14 @@ namespace Yarn.Unity
         {
             if(choiceScroll!=null) return;
             ImperialTheme.Panel(gameObject);
+            var backing=CampaignHUD.Panel(transform,"Choice background",Vector2.zero,Vector2.one);
+            ImperialTheme.Panel(backing);
+            backing.transform.SetAsFirstSibling();
+            backing.GetComponent<UnityEngine.UI.Image>().raycastTarget=false;
+            foreach(var img in GetComponentsInParent<UnityEngine.UI.Image>(true)){
+                if(img.gameObject==gameObject||img.GetComponentInParent<EventUI>()==null)continue;
+                if(img.color.a>.5f)ImperialTheme.Panel(img.gameObject,false);
+            }
             var eventRoot=GetComponentInParent<EventUI>();
             if(eventRoot!=null){var er=(RectTransform)eventRoot.transform;er.anchorMin=new Vector2(0,0);er.anchorMax=new Vector2(1,.88f);er.offsetMin=er.offsetMax=Vector2.zero;}
             var controller=GetComponentInParent<DialogueController>();
@@ -52,7 +60,7 @@ namespace Yarn.Unity
             var viewport=new GameObject("Scrollable choices",typeof(RectTransform),typeof(UnityEngine.UI.Image),typeof(UnityEngine.UI.RectMask2D),typeof(UnityEngine.UI.ScrollRect));
             viewport.transform.SetParent(optionPanel.parent,false);
             var r=viewport.GetComponent<RectTransform>();r.anchorMin=new Vector2(.465f,.025f);r.anchorMax=new Vector2(.985f,.975f);r.offsetMin=r.offsetMax=Vector2.zero;
-            viewport.GetComponent<UnityEngine.UI.Image>().color=ImperialTheme.Navy;
+            ImperialTheme.Panel(viewport,false);
             choiceScroll=viewport.GetComponent<UnityEngine.UI.ScrollRect>();choiceScroll.viewport=r;choiceScroll.horizontal=false;choiceScroll.vertical=true;choiceScroll.scrollSensitivity=45;
             choiceScroll.movementType=UnityEngine.UI.ScrollRect.MovementType.Clamped;
             optionPanel.SetParent(viewport.transform,false);optionPanel.anchorMin=new Vector2(0,1);optionPanel.anchorMax=Vector2.one;optionPanel.pivot=new Vector2(.5f,1);
@@ -60,7 +68,7 @@ namespace Yarn.Unity
             CampaignHUD.AddScrollbar(choiceScroll,viewport.transform,new Vector2(.984f,.01f),new Vector2(1,.99f));
             var hint=transform.Find("Choice scroll hint");if(hint!=null) hint.gameObject.SetActive(false);
             var story=CampaignHUD.Panel(transform,"Event narrative",new Vector2(.018f,.025f),new Vector2(.448f,.49f));
-            story.GetComponent<UnityEngine.UI.Image>().color=ImperialTheme.Navy;ImperialTheme.Frame(story);
+            ImperialTheme.Panel(story,false);
             var storyViewport=new GameObject("Narrative viewport",typeof(RectTransform),typeof(UnityEngine.UI.RectMask2D));
             var storyRect=storyViewport.GetComponent<RectTransform>();
             storyRect.SetParent(story.transform,false);
@@ -156,6 +164,13 @@ namespace Yarn.Unity
                 optionViewsCreated += 1;
             }
 
+            float extra=Mathf.Clamp((choiceScroll.viewport.rect.height-usedHeight-8)/Mathf.Max(1,optionViewsCreated),0,34);
+            for(int j=0;j<optionViewsCreated && extra>0;j++){
+                var rect=optionButtons[j].GetComponent<RectTransform>();
+                rect.offsetMin-=Vector2.up*(extra*(j+1));
+                rect.offsetMax-=Vector2.up*(extra*j);
+            }
+            usedHeight+=extra*optionViewsCreated;
             optionPanel.sizeDelta=new Vector2(0,Mathf.Max(usedHeight,choiceScroll.viewport.rect.height));
             optionPanel.anchoredPosition=Vector2.zero;
             choiceScroll.verticalNormalizedPosition=1;

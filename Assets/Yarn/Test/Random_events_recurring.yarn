@@ -313,7 +313,7 @@ title: random13
     <<if $chance <= 50>>
     <<EventVerdict success>>
     The attack catches the Ottomans off guard, causing confusion and heavy casualties in their camp. Morale in the city surges as the enemy struggles to recover.
-    <<Change iBazouks -300>>
+    <<Change iOttUnitVolunteer -300>>
     <<Change iInfantry -20>>
     <<ChangeFraction fTroopRep 0.03>>
     <<else>>
@@ -327,7 +327,7 @@ title: random13
     <<if $chance <= 50>>
     <<EventVerdict success>>
     At sunrise, the cavalry charges from the gates, using the blinding light to confuse the enemy. This bold move inspires our troops and creates panic in the Ottoman ranks.
-    <<Change iBazouks -250>>
+    <<Change iOttUnitVolunteer -250>>
     <<Change iCavalry -10>>
     <<else>>
     <<EventVerdict failure>>
@@ -340,7 +340,7 @@ title: random13
     <<EventVerdict success>>
     Orhan's hand-picked Turkish defectors blend into the Ottoman camp, taking out key guards and sabotaging supplies before escaping. This is a great victory for us, sowing chaos and terror among our enemies.
     <<EnemyFoodDays -3>>
-    <<Change iBazouks -150>>
+    <<Change iOttUnitVolunteer -150>>
     <<else>>
     <<EventVerdict failure>>
     Unfortunately Orhan's infiltrators are caught and executed - their screams wake the City in the morning as they are tortured to death in front of the Walls. Even worse, some among our own are whispering that maybe Orhan is only pretending to be on our side and he made our plan fail. While you know that this is nonsense and that Prince Orhan would be the first one to lose his head if Mehmed took the City, these rumours lower morale of the troops.
@@ -352,7 +352,7 @@ title: random13
     <<EventVerdict success>>
     In a spot where neither side usually attacks, we launch a surprise strike. The Turks are taken completely by surprise, allowing us to break through their lines, burn their food stores and inflict significant damage to their forces.
     <<EnemyFoodDays -4>>
-    <<Change iBazouks -250>>
+    <<Change iOttUnitVolunteer -250>>
     <<else>>
     <<EventVerdict failure>>
     Unfortunately the Turk spies catch wind of our plan and anticipate the attack. We don't manage to achieve our goals, but neither do we suffer any serious casualties ourselves.
@@ -455,7 +455,7 @@ title: random17
     We warn our own artillerists to be careful and avoid something like this.
 -> Prince Orhan urges you to use the opportunity and let him launch a swift raid with his Turkish lancers! <<if GetBool("bCharNomad3") && GetInt("iCavalry") >= 5>> #need:iCavalry:5 #needflag:bCharNomad3 #cost:-5_cavalry #terms:-150_enemy_irregulars
     Prince Orhan's Turkish blood can be clearly seen to give him an edge of nomadic warlike insights, so you listen to him. Seizing the moment, you order a swift raid, capitalising on the enemy's confusion to inflict further damage and send out a small party of Turkish riders to cut down deafened and confused enemies. They strike swiftly and within minutes turn back, having reaped a bloody harvest, prince Orhan rides in front of the pack, waving a cut-off head of an Ottoman gunner.
-    <<Change iBazouks -150>>
+    <<Change iOttUnitVolunteer -150>>
     <<Change iCavalry -5>>
 ===
 

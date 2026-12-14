@@ -23,7 +23,7 @@ public static class EventOutcome
 
         {"iEngineers","Engineers"},{"iSpies","Spies"},{"iSecrets","Secrets"},{"iAmmunition","Ammunition"},{"iHealers","Monks"},
 
-        {"iBalkans","Ottoman levied infantry"},{"iBazouks","Ottoman volunteers and irregulars"},{"iJanissaries","Janissaries"},{"iFood","Ottoman provisions"},
+        {"iBalkans","Azab infantry"},{"iBazouks","Gönüllü irregulars"},{"iJanissaries","Janissaries"},{"iFood","Ottoman provisions"},
 
         {"fHealth","Emperor's vitality"},{"fOuterWall","Theodosian Wall"},{"fMiddleWall","Constantinian Wall"},{"fInnerWall","Severan Wall"},
 
@@ -70,10 +70,20 @@ public static class EventOutcome
         foreach(var v in after.ints)
 
         {
+            if(v.key=="iGiftsSent"||v.key=="iSerbianService"||System.Array.IndexOf(OttomanFormations.Pools,v.key)>=0)continue;
+            if(v.key.StartsWith("iOttUnit")){
+                var formation=System.Array.Find(OttomanFormations.All,f=>f.Key==v.key);
+                if(formation!=null&&formation.Group>=0&&ints.TryGetValue(v.key,out int previous)&&previous!=v.value){
+                    int diff=v.value-previous;
+                    report.AppendLine(formation.Name+": "+Delta("iCampAlert",diff,diff.ToString("+#,0;-#,0;0"))+"  →  now "+v.value.ToString("N0"));
+                }
+                continue;
+            }
             if(v.key=="iCardinalReceptionDone"||v.key=="iGennadiosPresent")continue;
             if(v.key==SharedProvisions.City||v.key==SharedProvisions.Camp||v.key.StartsWith("iRecruitmentLost")||v.key==TheodoroVisit.FailedRiddleDayKey)continue;
             if(v.key.StartsWith("iProvision")&&v.key!="iProvisions")continue;
 
+            if(v.key=="iCustomsBroken"||v.key=="iEnvoyRush"||v.key=="iEnvoyLoss"||v.key=="iStartLevel")continue;
             if(v.key.StartsWith("iWbw") || v.key.StartsWith("iOtt") || v.key.StartsWith("iHard") || v.key.StartsWith("iCombat") || v.key=="iEmperorAtWall" || v.key=="iFencing" || v.key.StartsWith("iLife") || v.key.StartsWith("iPopulation") || v.key=="iMerchantFavor")continue;
             if(v.key.StartsWith("iPrepDone") || v.key.StartsWith("iGalataEvent") || v.key=="iPreparationVersion" || v.key.StartsWith("iShah") || v.key=="iFoodShortfall" || v.key=="iHungerDays" || v.key=="iHungerOfferedDay") continue;
             if(v.key.StartsWith("iSultanVisit") || v.key.StartsWith("iSultanTalk") || v.key.StartsWith("iSultanSeen") || v.key=="iSultanConversationDay" || v.key=="iTurkPolicy" || v.key.StartsWith("iAdventurer")) continue;

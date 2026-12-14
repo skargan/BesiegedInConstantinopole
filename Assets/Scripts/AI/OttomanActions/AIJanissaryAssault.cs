@@ -6,7 +6,7 @@ public class AIJanissaryAssault : OttomanAction
 {
     public override bool IsRestricted()
     {
-        return VariableSingleton.GetIntVariable("iJanissaries") == 0;
+        return OttomanFormations.Janissaries == 0;
     }
 
     public override void Execute()

@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -53,7 +54,10 @@ public partial class CouncilUI
     }
     void UnifiedDiplomaticRelations()
     {
-        CountryDiplomacy.Ensure();int total=CountryDiplomacy.Definitions.Length,perPage=8,pages=(total+perPage-1)/perPage;
+        CountryDiplomacy.Ensure();
+        var courts=Enumerable.Range(0,CountryDiplomacy.Definitions.Length)
+            .Where(i=>!WarTheatre.InformationOnly(CountryDiplomacy.Definitions[i].Id)).ToArray();
+        int total=courts.Length,perPage=8,pages=(total+perPage-1)/perPage;
         diplomacyPage=Mathf.Clamp(diplomacyPage,0,pages-1);
         var stage=DiplomacyPage("Relations Overview","Choose a court. Letters cost 1,000 gold and lose 30 points. Resident appeals cost 250 gold.",Diplomacy);
         var back=screen.transform.Find("Return").GetComponent<Button>();
@@ -62,7 +66,7 @@ public partial class CouncilUI
         notice.gameObject.SetActive(false);
         CampaignHUD.MakeButton(screen.transform,"War Beyond the Walls",new Vector2(.035f,.02f),new Vector2(.31f,.09f),()=>WarTheatreUI.Show("Relations Overview",DiplomaticRelations));
         for(int n=0;n<perPage&&diplomacyPage*perPage+n<total;n++) {
-            int index=diplomacyPage*perPage+n;float left=(n%2)*.505f,top=1-(n/2)*.222f;
+            int index=courts[diplomacyPage*perPage+n];float left=(n%2)*.505f,top=1-(n/2)*.222f;
             var tile=CampaignHUD.MakeButton(stage,"",new Vector2(left,top-.207f),new Vector2(left+.495f,top),()=>DiplomaticPower(index));
             tile.GetComponentInChildren<TMP_Text>().gameObject.SetActive(false);ImperialTheme.Button(tile);
             tile.gameObject.name="Diplomatic court "+CountryDiplomacy.Definitions[index].Id;
@@ -87,9 +91,8 @@ public partial class CouncilUI
     {
         if(index>=0&&index<CountryDiplomacy.Definitions.Length&&CountryDiplomacy.Definitions[index].Id=="theodoro"){TheodoroCourt();return;}
         if(index>=0&&index<CountryDiplomacy.Definitions.Length&&CountryDiplomacy.Definitions[index].Id=="gazaria"){GazariaCourt();return;}
-        if(index>=0&&index<CountryDiplomacy.Definitions.Length&&CountryDiplomacy.Definitions[index].Id=="ragusa"){RagusanCourt();return;}
         if(index<0||index>=CountryDiplomacy.Definitions.Length){DiplomaticRelations();return;}
-        if(IonianDiplomacy.IsCountry(index)){IonianCourt();return;}
+        if(WarTheatre.InformationOnly(CountryDiplomacy.Definitions[index].Id)){DiplomaticRelations();return;}
         var d=CountryDiplomacy.Definitions[index];var ally=CouncilActions.Allies[index];
         var stage=DiplomacyPage(d.Name,DiplomaticChronicles.All[index].Religion,DiplomaticRelations,d.Id);
         var heading=CampaignHUD.Panel(stage,"Relationship",new Vector2(0,.73f),Vector2.one);ImperialTheme.Panel(heading,false);

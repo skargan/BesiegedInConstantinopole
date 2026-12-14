@@ -40,14 +40,14 @@ public sealed class PhasedAssault
     public bool HasIncident(string id)=>appliedIncidents.Contains(id);
     public bool RecordIncident(string id)=>!Finished&&appliedIncidents.Add(id);
     public PhasedAssault(int seed){Journal.Add("Assault seed: "+seed);Seed=seed;random=new System.Random(seed);MainFront=random.Next(2);SignalFront=random.NextDouble()<.75?MainFront:1-MainFront;}
-    // Role order follows exposure: irregulars cross first, then Balkan troops, then the reserve.
+    // Role order follows exposure: irregulars cross first, then Azab infantry, then the reserve.
     int[] assigned, remaining;
     int exposedRole;
     bool heldShot, reserveJoined;
     float reserveLethality;
     public bool Mixed=>assigned!=null;
-    public string FormationReport=>Expanded?DoctrineName+" · "+FormationList(false):Engineering?$"{Doctrine} · {assigned[0]:N0} irregulars · {assigned[1]:N0} Balkan troops · {assigned[2]:N0} Janissaries":Mixed ? $"Vanguard: {assigned[0]:N0} irregulars · Main body: {assigned[1]:N0} Balkan troops · Reserve: {assigned[2]:N0} Janissaries" : "";
-    public string LossReport=>Expanded?FormationList(true):$"Irregulars lost: {RoleLoss(0):N0} · Balkan troops lost: {RoleLoss(1):N0} · Janissaries lost: {RoleLoss(2):N0}";
+    public string FormationReport=>Expanded?DoctrineName+" · "+FormationList(false):Engineering?$"{Doctrine} · {assigned[0]:N0} irregulars · {assigned[1]:N0} Azab infantry · {assigned[2]:N0} Janissaries":Mixed ? $"Vanguard: {assigned[0]:N0} irregulars · Main body: {assigned[1]:N0} Azab infantry · Reserve: {assigned[2]:N0} Janissaries" : "";
+    public string LossReport=>Expanded?FormationList(true):$"Irregulars lost: {RoleLoss(0):N0} · Azab infantry lost: {RoleLoss(1):N0} · Janissaries lost: {RoleLoss(2):N0}";
     public bool Engineering;
     public SiegeEngineering.Doctrine Doctrine;
     public int BrokenLadders,LaddersUsed,ScreensIssued,ScreensLeft,LaddersRecovered,ScreensRecovered,RecoveryDead,GuardDemand;
@@ -207,7 +207,7 @@ public sealed class PhasedAssault
             (InitialArchers==0?0:(float)Archers/InitialArchers)*(aimed?.75f:1));
         int killed=Hit(aimed?Mathf.Min(remaining[role],budget):budget);
         ArcherApplied+=killed;
-        TargetReport=aimed?(role==1?"Balkan troops":"Janissaries")+" lost to concentrated fire: "+killed+".":
+        TargetReport=aimed?(role==1?"Azab infantry":"Janissaries")+" lost to concentrated fire: "+killed+".":
             "The archers resume general fire. Enemy losses: "+killed+".";
         Journal.Add(TargetReport);
     }

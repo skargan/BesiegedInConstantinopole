@@ -74,7 +74,7 @@ public static class ImperialTheme
         foreach(var image in root.GetComponentsInChildren<Image>(true)) {
             if(image.GetComponent<Selectable>()!=null || image.GetComponentInParent<Selectable>()!=null)continue;
             if(image.sprite==null && image.color.a>.25f) {
-                image.color=Surface;
+                image.sprite=MaterialFor(image);image.color=new Color(.27f,.34f,.41f,1);
                 if(image.rectTransform.rect.height>25)Frame(image.gameObject);
             }
         }
@@ -89,12 +89,15 @@ public static class ImperialTheme
     }
     public static void Panel(GameObject obj,bool textured=true) {
         var image=obj.GetComponent<Image>();if(image==null)return;
-        image.sprite=textured?MaterialFor(image):null;image.type=Image.Type.Simple;
-        image.color=textured?new Color(.40f,.49f,.57f,1):Navy;
+        image.sprite=MaterialFor(image);image.type=Image.Type.Simple;
+        image.color=textured?new Color(.40f,.49f,.57f,1):new Color(.195f,.245f,.31f,1);
         Frame(obj);
     }
     public static void Button(Selectable button) {
+        if(button.GetComponent<EventArtworkView>()!=null)return;
         if(button.GetComponent<VicinityCampArt>()!=null)return; // Camp silhouettes own their appearance.
+        if(button.GetComponent<MapLandmarks>()!=null)return;
+        if(button.targetGraphic is RawImage mapIcon&&mapIcon.texture!=null&&mapIcon.texture.name.StartsWith("map-"))return;
         if(button.GetComponent<CapitalSealHover>()!=null)return; // The circular capital medallion owns its appearance.
         if(button.GetComponent<MaritimeMapMedallions>()!=null)return; // Circular artwork owns its hover outline.
         var image=button.GetComponent<Image>();

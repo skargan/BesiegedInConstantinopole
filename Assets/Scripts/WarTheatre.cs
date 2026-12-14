@@ -15,6 +15,7 @@ public static class WarTheatre
     public static string CanonicalProvince(string id)=>id=="saruhan"?"aydin":id;
     public static Region Find(string id)=>Data.regions.FirstOrDefault(r=>r.id==CanonicalProvince(id));
     // Possessions remain separate polygons, but share one diplomatic identity.
+    public static bool InformationOnly(string id)=>id=="ragusa"||id=="ionian_tocco";
     public static string HighlightKey(Region r)=>r.kind=="province"||r.kind=="neutral"||r.kind=="capital"?r.id:r.group;
     public static Region DiplomaticPower(Region r)=>r.kind=="province"||r.kind=="neutral"||r.kind=="capital"?r:Find(r.group)??r;
     public static int Control(Region r)=>r.kind=="province"?ProvinceCampaign.Authority(r.id):100;

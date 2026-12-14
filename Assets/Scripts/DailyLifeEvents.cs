@@ -26,7 +26,7 @@ public static class DailyLifeEvents
     // Compatibility entry point for older narrative checkpoints; merchant favour is retired.
     [YarnCommand("MerchantFavor")] public static void Merchant(int delta) { }
     [YarnCommand("LifePoison")] public static void Poison(){if(CourtServiceBenefits.TryRescue())return;VariableSingleton.SetInt("iLifePoisonEnding",1);VariableSingleton.ChangePercentFloat("fHealth",-1f);}
-    [YarnFunction("LifeCanSurprise")] public static bool CanSurprise()=>I("iEnemyDelay")==0&&I("iBazouks")>0;
+    [YarnFunction("LifeCanSurprise")] public static bool CanSurprise()=>I("iEnemyDelay")==0&&I("iOttUnitVolunteer")>0;
     [YarnCommand("LifeSurprise")] public static void Surprise()=>VariableSingleton.SetInt("iLifeSurprise",1);
     // Only The Apprentice Gunner event uses this five-day assignment; it is not a general training system.
     [YarnCommand("LifeMentor")] public static void Mentor(){if(!SpecialistPersonnel.BeginMentoring())return;VariableSingleton.SetInt("iLifeMentorDue",Day+5);VariableSingleton.SetInt("iLifeMentorSuccess",Random.Range(0,100)<80?1:0);}

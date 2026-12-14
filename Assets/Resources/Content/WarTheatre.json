@@ -14846,12 +14846,12 @@
       },
       "role": "",
       "group": "gazaria",
-      "note": "Genoese colony of Gazaria; shares diplomacy with Genoa.",
+      "note": "Genoese colony with shared Gazarian diplomacy.",
       "front": {
         "x": 0.62451171875,
         "y": 0.7862371888726207
       },
-      "summary": "Caffa lies within the Mediterranean world."
+      "summary": "Caffa (Kaffa) is Gazaria’s principal harbour and the seat of its Genoese consul."
     },
     {
       "id": "soldaia",
@@ -14863,13 +14863,13 @@
         "y": 0.7833089311859444
       },
       "role": "",
-      "group": "genoa",
-      "note": "Genoese colony of Gazaria; shares diplomacy with Genoa.",
+      "group": "gazaria",
+      "note": "Genoese colony with shared Gazarian diplomacy.",
       "front": {
         "x": 0.60693359375,
         "y": 0.7906295754026355
       },
-      "summary": "Soldaia lies within the Mediterranean world."
+      "summary": "Soldaia (Sudak) is a fortified port on the southeastern Crimean coast."
     },
     {
       "id": "cembalo",
@@ -14881,13 +14881,13 @@
         "y": 0.7598828696925329
       },
       "role": "",
-      "group": "genoa",
-      "note": "Genoese colony of Gazaria; shares diplomacy with Genoa.",
+      "group": "gazaria",
+      "note": "Genoese colony with shared Gazarian diplomacy.",
       "front": {
         "x": 0.58447265625,
         "y": 0.7774524158125915
       },
-      "summary": "Cembalo lies within the Mediterranean world."
+      "summary": "Cembalo (Balaklava) guards a sheltered harbour beneath its fortress in southwestern Crimea."
     },
     {
       "id": "amasra",
@@ -17364,7 +17364,7 @@
         "x": 0.60546875,
         "y": 0.7510980966325036
       },
-      "summary": "Genoese Gazaria lies within the Mediterranean world."
+      "summary": "Genoese Gazaria is administered from Caffa. Its Crimean possessions include Caffa (Kaffa), Soldaia (Sudak) and Cembalo (Balaklava)."
     },
     {
       "id": "candar",

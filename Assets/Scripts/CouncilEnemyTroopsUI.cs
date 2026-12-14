@@ -21,6 +21,11 @@ public partial class CouncilUI
         Canvas.ForceUpdateCanvases();BodyHeight(Mathf.Max(650,((RectTransform)body.parent).rect.height));
         var heading=CampaignHUD.Label(body,known?"Reported strength"+" · "+OttomanFormations.Total.ToString("N0"):"Strength unknown · Requires one camp agent",new Vector2(.025f,.92f),new Vector2(.97f,1),25);
         heading.color=ImperialTheme.Gold;
+        if(EspionageSystem.HasDetailedIntelligence){
+            var details=CampaignHUD.Panel(body,"Camp intelligence",new Vector2(.015f,.074f),new Vector2(.98f,.162f));
+            ImperialTheme.Panel(details,false);
+            ArmyCell(details.transform,"Cannons  ·  "+CouncilActions.Int("iTurkCannons")+"      Prisoners in camp  ·  "+OttomanFormations.Captives.ToString("N0")+"      Forced labour  ·  works +"+Mathf.RoundToInt(OttomanFormations.Labour*100)+"%      Countryside raids  ·  "+OttomanFormations.Raids+"/3",.025f,.97f,0,1,20,false);
+        }
         float top=.92f;
         for(int group=0;group<OttomanFormations.Groups.Length;group++){
             ArmyCell(body,OttomanFormations.Groups[group]+(known?"  ·  "+OttomanFormations.GroupCount(group).ToString("N0"):""),.025f,.96f,top-.045f,top,21,false).color=ImperialTheme.Gold;

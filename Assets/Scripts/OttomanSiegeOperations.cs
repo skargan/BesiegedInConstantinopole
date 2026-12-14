@@ -6,6 +6,7 @@ public static class OttomanSiegeOperations
     public static string Execute(AI ai,OttomanDirector.Operation op)
     {
         switch(op){
+            case OttomanDirector.Operation.RaidVillages:return OttomanFormations.Raid();
             case OttomanDirector.Operation.OrderShip:return NavalState.CommissionEnemyShip();
             case OttomanDirector.Operation.Discipline:return OttomanDirector.ExecuteDiscipline();
             case OttomanDirector.Operation.Resupply:return "The siege command waits for its next supply convoy.";

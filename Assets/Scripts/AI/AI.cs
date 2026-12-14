@@ -53,18 +53,18 @@ public class AI: MonoBehaviour
         WasAssault=true;AwaitingBreachDecision=false;assaultType=(AssaultType)type;
         var b=CreateAssault(type,plannedColumn,Random.Range(1,int.MaxValue),false);
         if(b==null){WasAssault=false;PendingPhased=null;LastReport="No troops remain to mount this assault.";return;}
-        PendingPhased=b;LastReport=(type==2?"Janissaries":type==1?"Bashi-bazouks":"Ottoman Balkan troops")+" assemble for an assault: "+b.Attackers.ToString("N0")+" committed attackers. Prepare to command the defence.";
+        PendingPhased=b;LastReport=(type==3?"Sipahi cavalry":type==2?"Janissaries":type==1?"Gönüllü irregulars":"Azab infantry")+" assemble for an assault: "+b.Attackers.ToString("N0")+" committed attackers. Prepare to command the defence.";
         if(b.Mixed)LastReport=DailyLifeEvents.I("iSpies")>0?"An Ottoman column approaches. "+b.FormationReport:"The watch reports an Ottoman column approaching the walls.";
         assaultUI.SetAssaultResultButton(true);
     }
     public static int PracticeFormation(){
         if(OttomanDirector.Active){
-            if(OttomanDirector.Plan==OttomanDirector.Operation.JanissaryAssault && CouncilActions.Int("iJanissaries")>0)return 2;
-            if(OttomanDirector.Plan==OttomanDirector.Operation.BalkanAssault && CouncilActions.Int("iBalkans")>0)return 0;
+            if(OttomanDirector.Plan==OttomanDirector.Operation.JanissaryAssault && OttomanFormations.Janissaries>0)return 2;
+            if(OttomanDirector.Plan==OttomanDirector.Operation.BalkanAssault && OttomanFormations.LineInfantry>0)return 0;
         }
-        if(CouncilActions.Int("iBazouks")>0)return 1;
-        if(CouncilActions.Int("iBalkans")>0)return 0;
-        return CouncilActions.Int("iJanissaries")>0?2:-1;
+        if(CouncilActions.Int("iOttUnitVolunteer")>0)return 1;
+        if(OttomanFormations.LineInfantry>0)return 0;
+        return OttomanFormations.Janissaries>0?2:-1;
     }
     public PhasedAssault CurrentPractice()=>CurrentPractice(new System.Random().Next());
     public PhasedAssault CurrentPractice(int seed){
@@ -72,9 +72,9 @@ public class AI: MonoBehaviour
         return type<0?null:CreateAssault(type,OttomanDirector.MixedColumnAvailable,seed,true);
     }
     PhasedAssault CreateAssault(int type,bool plannedColumn,int seed,bool practice){
-        string key=type==0?"iBalkans":type==1?"iBazouks":type==3?"iOttLightCavalry":"iJanissaries";
+        string key=type==0?"iOttUnitAzab":type==1?"iOttUnitVolunteer":"iOttUnitTimariot";
         var b=new PhasedAssault(seed){Practice=practice,CurrentCampaignPractice=practice,EnemyEffectiveness=OttomanDirector.AssaultEffectiveness};
-        b.Type=type;b.Attackers=b.EnemyLeft=Mathf.Min(TroopWaveSize(type),VariableSingleton.GetIntVariable(key));
+        b.Type=type;b.Attackers=b.EnemyLeft=Mathf.Min(TroopWaveSize(type),type==2?OttomanFormations.Janissaries:VariableSingleton.GetIntVariable(key));
         if(SiegeEngineering.Active && type!=3){
             var intent=SiegeEngineering.Intent;
             b.DeployRoster(SiegeEngineering.DesiredSize(intent),intent);
@@ -82,7 +82,7 @@ public class AI: MonoBehaviour
             b.SpareLadderCapacity=Mathf.Min(SiegeEngineering.Cap,SiegeEngineering.Ladders-b.LaddersUsed)*SiegeEngineering.Rules.menPerLadder;
             b.ScreensIssued=b.ScreensLeft=Mathf.Min(SiegeEngineering.Screens,Mathf.Min(SiegeEngineering.Rules.maxScreens,Mathf.CeilToInt(b.Attackers/100f)));
         }
-        else if(plannedColumn && b.FormColumn(TroopWaveSize(type),CouncilActions.Int("iBazouks"),CouncilActions.Int("iBalkans"),CouncilActions.Int("iJanissaries"),TroopLethality(2)))b.Type=0;
+        else if(plannedColumn && b.FormColumn(TroopWaveSize(type),CouncilActions.Int("iOttUnitVolunteer"),CouncilActions.Int("iOttUnitAzab"),OttomanFormations.Janissaries,TroopLethality(2)))b.Type=0;
         if(b.Attackers==0)return null;
         if(practice)b.PersonalBudget=EmperorCombat.PersonalContribution;
         else EmperorCombat.PrepareAssault(b);
@@ -141,10 +141,7 @@ public class AI: MonoBehaviour
         else VariableSingleton.SetInt("iOttArrowScreens",r.ArrowScreens?1:0);
         if(b.Expanded){
             for(int i=0;i<b.FormationCount;i++){
-                var f=OttomanFormations.All[i];int lost=b.RoleLoss(i);
-                if(lost<=0)continue;
-                VariableSingleton.ChangeInt(f.Key,-lost);
-                if(f.Pool>=0)Achievements.TroopLoss(OttomanFormations.Pools[f.Pool],lost);
+                OttomanFormations.CombatLoss(i,b.RoleLoss(i));
             }
             enemyLossDisplay.SetMixedLosses(b.LossReport);
         }else if(b.Mixed){
@@ -184,7 +181,7 @@ public class AI: MonoBehaviour
         if(DailyLifeEvents.I("iLifeSurprise")==1)
         {
             VariableSingleton.SetInt("iLifeSurprise",0);
-            if(VariableSingleton.GetIntVariable("iBazouks")>0){OttomanDirector.MarkAssault();AIBashiBazoukAssault();return;}
+            if(VariableSingleton.GetIntVariable("iOttUnitVolunteer")>0){OttomanDirector.MarkAssault();AIBashiBazoukAssault();return;}
         }
         // Paid Candar postponement applies only after supply, existing delays and forced attacks.
         if(CandarDiplomacy.DelayOperation(planned,out var candarReport)){LastReport=candarReport;return;}
@@ -205,7 +202,7 @@ public class AI: MonoBehaviour
         }
         if (!MoatRecovery.OuterLine) return;
         VariableSingleton.ChangePercentFloat("fMoat", -OttomanFormations.Productivity*Random.Range(9,21)/100f);
-        LastReport = "Ottoman labourers fill the moat, reducing its protection.";
+        LastReport = OttomanFormations.Captives>0?"The Ottomans drive prisoners to the moat. The works advance.":"Ottoman labourers fill the moat, reducing its protection.";
     }
 
     public void AIBuildTower()
@@ -290,15 +287,15 @@ public class AI: MonoBehaviour
         switch (resolvedType)
         {
             case AssaultType.Balkan:
-                VariableSingleton.ChangeInt("iBalkans", -enemyLosses); break;
+                VariableSingleton.ChangeInt("iOttUnitAzab", -enemyLosses); break;
 
             case AssaultType.Bazouk:
-                VariableSingleton.ChangeInt("iBazouks", -enemyLosses); break;
+                VariableSingleton.ChangeInt("iOttUnitVolunteer", -enemyLosses); break;
 
             case AssaultType.LightCavalry:
-                VariableSingleton.ChangeInt("iOttLightCavalry",-enemyLosses); break;
+                VariableSingleton.ChangeInt("iOttUnitTimariot",-enemyLosses); break;
             case AssaultType.Janissary:
-                VariableSingleton.ChangeInt("iJanissaries", -enemyLosses); break;
+                OttomanFormations.LoseJanissaries(enemyLosses); break;
         }
 
         enemyLossDisplay.SetLossesInfo((int)resolvedType, enemyLosses);
@@ -309,9 +306,9 @@ public class AI: MonoBehaviour
         if(PhasedAssaultUI.Enabled){BeginPhased(0);return;}
         WasAssault = true;
         assaultType = AssaultType.Balkan;
-        LastReport = "Ottoman Balkan troops launch an assault.";
+        LastReport = "Azab infantry launch an assault.";
         Debug.Log("*Enemy launched Balkan Subject Assault");
-        int balkanSubjectNumbers = VariableSingleton.GetIntVariable("iBalkans");
+        int balkanSubjectNumbers = VariableSingleton.GetIntVariable("iOttUnitAzab");
         assaultTest = assaultSystem.TestAssault(christianBalkanSubjectAV) - WallOverrunThreshold;
         if (assaultTest > 0) 
         {
@@ -336,7 +333,7 @@ public class AI: MonoBehaviour
         assaultType = AssaultType.Bazouk;
         LastReport = "Ottoman Bazouk troops launch an assault.";
         Debug.Log("*Enemy launched Bashi Bazouk Assault");
-        int bashiBazoukNumbers = VariableSingleton.GetIntVariable("iBazouks");
+        int bashiBazoukNumbers = VariableSingleton.GetIntVariable("iOttUnitVolunteer");
         assaultTest = assaultSystem.TestAssault(bashiBazoukAV) - WallOverrunThreshold;
         if (assaultTest > 0) 
         {
@@ -361,7 +358,7 @@ public class AI: MonoBehaviour
         assaultType = AssaultType.Janissary;
         LastReport = "Ottoman Janissary troops launch an assault.";
         Debug.Log("*Enemy launched Janissary Assault");
-        int janissaryNumbers = VariableSingleton.GetIntVariable("iJanissaries");
+        int janissaryNumbers = OttomanFormations.Janissaries;
         assaultTest = assaultSystem.TestAssault(janissaryAV) - WallOverrunThreshold;
         if (assaultTest > 0)
         {

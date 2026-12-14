@@ -25,31 +25,30 @@ public sealed class MapLandmarks : MonoBehaviour, IPointerEnterHandler, IPointer
     string title; TMP_Text hint; Action clear; Outline glow;
     static GameObject view;
     public static bool ViewOpen=>view!=null;
-    public static void Add(Transform map,TMP_Text hover,Action clearHover)
+    public static void Add(Transform map,TMP_Text hover,Action clearHover,UnityEngine.Events.UnityAction showRagusa)
     {
-        var capital=Create(map,"Constantinople",WarTheatre.Find("constantinople").label+new Vector2(-.008f,.006f),56,hover,clearHover,ConstantinopleVicinityUI.Show);CapitalSeal.Add(capital.transform);
-        Create(map,"Ragusa",WarTheatre.Find("ragusa").label+new Vector2(0,-.035f),29,hover,clearHover,()=>OpenCourt("ragusa"));
-        Create(map,"Rome",WarTheatre.Find("papacy").label+new Vector2(0,-.045f),29,hover,clearHover,RomeVisitUI.Show);
-        Create(map,"Genoa",MaritimeCityVisitUI.MapPosition("genoa"),25,hover,clearHover,()=>MaritimeCityVisitUI.Show("genoa"));
-        Create(map,"Venice",MaritimeCityVisitUI.MapPosition("venice"),25,hover,clearHover,()=>MaritimeCityVisitUI.Show("venice"));
+        var capital=Create(map,"Constantinople",WarTheatre.Find("constantinople").label+new Vector2(-.008f,.006f),46,hover,clearHover,ConstantinopleVicinityUI.Show);CapitalSeal.Add(capital.transform);
+        Create(map,"Ragusa",WarTheatre.Find("ragusa").label+new Vector2(0,-.035f),29,hover,clearHover,showRagusa);
+        Create(map,"Rome",WarTheatre.Find("papacy").label+new Vector2(0,-.045f),29,hover,clearHover,RomeVisitUI.Show,"church");
+        Create(map,"Genoa",MaritimeCityVisitUI.MapPosition("genoa"),25,hover,clearHover,()=>MaritimeCityVisitUI.Show("genoa"),"harbour");
+        Create(map,"Venice",MaritimeCityVisitUI.MapPosition("venice"),25,hover,clearHover,()=>MaritimeCityVisitUI.Show("venice"),"harbour");
         // Isthmus of Corinth, at the Morea/Athens boundary in WarTheatre.json.
-        Create(map,"The Hexamilion",new Vector2(.2985f,.3236f),25,hover,clearHover,HexamilionVisitUI.Show);
+        Create(map,"The Hexamilion",new Vector2(.2985f,.3236f),25,hover,clearHover,HexamilionVisitUI.Show,"fortress");
         // Alamut's Alborz location, aligned to the illustrated (non-georeferenced) map.
-        Create(map,"Nameless Fortress",new Vector2(.925f,.255f),27,hover,clearHover,NamelessFortressUI.Show);
-        Create(map,"Malta · Mercenary brokers",MercenaryMapMarkers.Malta,29,hover,clearHover,()=>MercenaryUI.Show());
-        Create(map,"Copa · Circassian coast",new Vector2(.655f,.786f),29,hover,clearHover,()=>{WarTheatreUI.Close();FindObjectOfType<CouncilUI>(true).CircassianPort();});
+        Create(map,"Nameless Fortress",new Vector2(.925f,.255f),27,hover,clearHover,NamelessFortressUI.Show,"fortress");
+        Create(map,"Malta · Mercenary brokers",MercenaryMapMarkers.Malta,29,hover,clearHover,()=>MercenaryUI.Show(),"harbour");
         // Rumeli belongs on the local Bosphorus map, not the regional overview.
     }
-    static void OpenCourt(string id){var council=FindObjectOfType<CouncilUI>(true);if(council==null)return;int country=id==null?-1:CountryDiplomacy.Index(id);if(id!=null&&country<0)return;WarTheatreUI.Close();if(id==null)council.Palace();else council.DiplomaticPower(country);}
-    static GameObject Create(Transform parent,string name,Vector2 pos,float size,TMP_Text hover,Action clearHover,UnityEngine.Events.UnityAction click)
+    static GameObject Create(Transform parent,string name,Vector2 pos,float size,TMP_Text hover,Action clearHover,UnityEngine.Events.UnityAction click,string icon="settlement")
     {
         var go=new GameObject("Landmark · "+name,typeof(RectTransform),typeof(RawImage),typeof(Button),typeof(Outline),typeof(MapLandmarks));go.transform.SetParent(parent,false);
         var rt=(RectTransform)go.transform;rt.anchorMin=rt.anchorMax=pos;rt.sizeDelta=Vector2.one*size;
-        var image=go.GetComponent<RawImage>();image.texture=Resources.Load<Texture2D>("UI/Maps/Landmarks/city");image.uvRect=new Rect(.115f,.115f,.77f,.77f);
+        var image=go.GetComponent<RawImage>();image.texture=LoadIcon(icon);
         var marker=go.GetComponent<MapLandmarks>();marker.title=name;marker.hint=hover;marker.clear=clearHover;marker.glow=go.GetComponent<Outline>();marker.glow.effectColor=new Color(1,.85f,.4f,1);marker.glow.effectDistance=new Vector2(2,2);marker.glow.enabled=false;
         var button=go.GetComponent<Button>();button.targetGraphic=image;button.transition=Selectable.Transition.None;button.onClick.AddListener(click);
         return go;
     }
+    internal static Texture2D LoadIcon(string icon)=>Resources.Load<Texture2D>("UI/Maps/Landmarks/map-"+icon);
     public void OnPointerEnter(PointerEventData e){clear?.Invoke();glow.enabled=true;if(hint!=null)hint.text=title;}
     public void OnPointerExit(PointerEventData e){glow.enabled=false;if(hint!=null&&hint.text==title)hint.text="";}
     public bool IsRaycastLocationValid(Vector2 p,Camera c){var r=(RectTransform)transform;return RectTransformUtility.ScreenPointToLocalPointInRectangle(r,p,c,out var local)&&(local-r.rect.center).magnitude<=r.rect.width*.5f;}

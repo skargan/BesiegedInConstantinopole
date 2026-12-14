@@ -4,7 +4,7 @@ using Yarn.Unity;
 public static class SultanNegotiations
 {
     public static readonly string[] Titles={"Surrender — request terms","Talk of history","Send a gift to Mehmed","Recite poetry","Talk theology","Demand his surrender","Taunt him"};
-    public static readonly string[] Effects={"Receive a sealed offer to review. Once per day; you may continue issuing orders.","An exchange about rulers, conquest and inheritance. One conversation per day; you may continue issuing orders.","Choose from eight gifts. Review gold, resources and effect before confirming. A return gift is possible.","Exchange verses about desire, victory and loss. One conversation per day; you may continue issuing orders.","Discuss providence, judgement and the duties of a ruler. One conversation per day; you may continue issuing orders.","Army morale +3 points · Sultan's fury +5 points.","Public morale +3 points · Sultan's fury +5 points."};
+    public static readonly string[] Effects={"Request terms every 30 days. Rumours cost 1 noble support. The offer expires tonight.","An exchange about rulers, conquest and inheritance. One conversation per day; you may continue issuing orders.","Choose from eight gifts. Review gold, resources and effect before confirming. A return gift is possible.","Exchange verses about desire, victory and loss. One conversation per day; you may continue issuing orders.","Discuss providence, judgement and the duties of a ruler. One conversation per day; you may continue issuing orders.","Army morale +3 · Fury +5 · Once every 30 days.","Public morale +3 points · Sultan's fury +5 points."};
     public static bool IsConversation(int i)=>i==0 || i==1 || i==3 || i==4;
     public static bool IsTalk(int i)=>i==1 || i==3 || i==4;
     static int Topic(int i)=>i==1?0:i==3?1:2;
@@ -14,9 +14,39 @@ public static class SultanNegotiations
         int oldCount=Math.Min(Exchanges[topic].Length,CouncilActions.Int("iSultanTalk"+topic));
         return mask | ((1<<oldCount)-1);
     }
+    public static bool Broken=>DailyLifeEvents.I("iCustomsBroken")>0;
+    public static bool Compromised=>!Broken && VariableSingleton.GetFloatVariable("fSultanRage")>.500001f;
+    public static string Customs=>Broken?"Broken":Compromised?"Compromised":"In force";
+    public static string CustomsHint=>"Above 50 fury, conversation ceases. Gifts, taunts and demands may still pass. Killing the envoy ends all contact.";
+    [YarnCommand("BreakCustoms")]
+    public static void BreakCustoms(){
+        if(Broken)return;
+        VariableSingleton.SetInt("iCustomsBroken",1);
+        int chance=10+UnityEngine.Mathf.RoundToInt(100*VariableSingleton.GetFloatVariable("fSultanRage"));
+        VariableSingleton.ChangePercentFloat("fSultanRage",.2f);
+        VariableSingleton.ChangePercentFloat("fNobleRep",-.05f);
+        VariableSingleton.SetInt("iEnvoyRush",0);
+        DecisionJournal.Record("envoy-executed","The broken truce","The envoy died by imperial command. No more letters passed between the two rulers.",true);
+        if(OttomanFormations.Count(1)==0||UnityEngine.Random.Range(0,100)>=chance)return;
+        int guns=DailyLifeEvents.I("iCannons");
+        float supply=TechnologySystem.AssaultSupply(guns,out int ammunition);
+        float damage=TroopTraining.Lethality(1)*DailyLifeEvents.I("iArchers")+
+            UnityEngine.Object.FindObjectOfType<AssaultSystem>(true).CannonLethality*guns*supply;
+        int lost=UnityEngine.Mathf.Clamp(UnityEngine.Mathf.RoundToInt(damage),0,OttomanFormations.Count(1));
+        VariableSingleton.ChangeInt("iAmmunition",-ammunition);
+        OttomanFormations.CombatLoss(1,lost);
+        VariableSingleton.SetInt("iEnvoyRush",1);
+        VariableSingleton.SetInt("iEnvoyLoss",lost);
+    }
     public static string Unavailable(int i) {
         if(i<0 || i>=Titles.Length)return "Unavailable";
         int today=TrainingPool.Day(VariableSingleton.GetDate());
+        if(Broken)return "Diplomatic customs broken";
+        if(IsTalk(i)&&Compromised)return "Fury above 50 · no conversation";
+        if(i==0||i==5){
+            int last=DailyLifeEvents.I("iSultanVisit"+i);
+            if(last>0&&today-last<30)return "Available in "+(30-today+last)+" days";
+        }
         if(IsTalk(i)) {
             if(!VariableSingleton.HasSiegeStarted())return "Available once the siege begins";
             if(CouncilActions.Int("iSultanConversationDay")==today || CouncilActions.Int("iSultanVisit1")==today || CouncilActions.Int("iSultanVisit3")==today || CouncilActions.Int("iSultanVisit4")==today)return "Conversation held today";
@@ -52,7 +82,7 @@ public static class SultanNegotiations
         if(IsConversation(index))
         {
             VariableSingleton.SetInt("iSultanVisit"+index,TrainingPool.Day(VariableSingleton.GetDate()));
-            if(index==0) {SurrenderTerms.Request();VariableSingleton.Instance.Save();report="The envoy brings a sealed offer. Its terms remain open until the end of this day. The council awaits your decision.";return true;}
+            if(index==0) {VariableSingleton.ChangePercentFloat("fNobleRep",-.01f);DecisionJournal.Record("terms-"+VariableSingleton.Turn,"Rumours in the palace","Word of your request for terms has spread among the nobility. Noble support −1.",true);SurrenderTerms.Request();VariableSingleton.Instance.Save();report="The envoy brings a sealed offer. Its terms remain open until the end of this day. The council awaits your decision.";return true;}
             int topic=index==1?0:index==3?1:2;
             VariableSingleton.SetInt("iSultanConversationDay",TrainingPool.Day(VariableSingleton.GetDate()));
             var unread=new System.Collections.Generic.List<int>();int seen=Seen(topic);
@@ -66,6 +96,7 @@ public static class SultanNegotiations
             report=Exchanges[topic][chosen];return true;
         }
         var before=VariableSingleton.Instance.CaptureState();
+        if(index==5)VariableSingleton.SetInt("iSultanVisit5",TrainingPool.Day(VariableSingleton.GetDate()));
         if(index==2) {VariableSingleton.ChangeInt("iMoney",-1000);VariableSingleton.ChangePercentFloat("fSultanRage",-.05f);report="Mehmed examines the gifts before dismissing his attendants. ‘Someone in your treasury still has excellent taste. Tell your Emperor I shall remember the courtesy.’ The siege continues, but his reply is measured.";}
         else if(index==5) {VariableSingleton.ChangePercentFloat("fSultanRage",.05f);VariableSingleton.ChangePercentFloat("fTroopRep",.03f);report="Your herald demands that the Sultan lay down his arms. The defenders cheer from the walls. Mehmed sends the herald back unharmed. ‘He delivered his master's words bravely. Let his master show equal courage when I deliver mine.’";}
         else {VariableSingleton.ChangePercentFloat("fSultanRage",.05f);VariableSingleton.ChangePercentFloat("fPeopleRep",.03f);report="Your message asks whether his engineers require directions to the gate. The joke spreads through the City. Mehmed returns a small drawing of the walls, with the damaged sections carefully marked. ‘Please correct any errors. My engineers dislike wasting powder.’";}

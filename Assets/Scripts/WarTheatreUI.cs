@@ -18,7 +18,7 @@ public class WarTheatreUI : MonoBehaviour
         shapes.Add(shape);shape.Click=()=>{if(region.id=="bisevo")BisevoUI.Show();else Select(region);};
         var power=WarTheatre.DiplomaticPower(region);
         int country=CountryDiplomacy.Index(string.IsNullOrEmpty(power.group)?power.id:power.group);
-        if(region.id!="bisevo" && country>=0 && region.kind!="province" && region.kind!="capital")shape.DoubleClick=()=>{Close();FindObjectOfType<CouncilUI>(true).DiplomaticPower(country);};shape.Hover=on=>HoverPower(region,shape,on);
+        if(region.id!="bisevo" && !WarTheatre.InformationOnly(power.id) && country>=0 && region.kind!="province" && region.kind!="capital")shape.DoubleClick=()=>{Close();FindObjectOfType<CouncilUI>(true).DiplomaticPower(country);};shape.Hover=on=>HoverPower(region,shape,on);
     }
     void ClearHover() {
         foreach(var shapes in powerShapes.Values)foreach(var shape in shapes)if(shape!=null)shape.SetHighlighted(false);
@@ -109,12 +109,12 @@ public class WarTheatreUI : MonoBehaviour
                 // Edge possessions remain readable even when their territory continues beyond the atlas.
                 Vector2 centre=new Vector2(Mathf.Clamp(r.label.x,half.x,1-half.x),Mathf.Clamp(r.label.y,half.y,1-half.y));
                 if(r.id=="savoy")centre.y-=.028f;
-                var text=CampaignHUD.Label(overlays,caption,centre-half,centre+half,r.kind=="capital"?14:compact?13:16);text.alignment=TextAlignmentOptions.Center;text.raycastTarget=false;text.fontStyle=FontStyles.Bold;text.enableAutoSizing=true;text.fontSizeMin=10;text.fontSizeMax=compact?13:16;text.color=new Color(1,.95f,.78f);text.gameObject.AddComponent<Shadow>().effectDistance=new Vector2(1,-1);if(r.kind=="capital")text.rectTransform.anchoredPosition+=new Vector2(0,-19);}
+                var text=CampaignHUD.Label(overlays,caption,centre-half,centre+half,r.kind=="capital"?14:compact?13:16);text.alignment=TextAlignmentOptions.Center;text.raycastTarget=false;text.fontStyle=FontStyles.Bold;text.enableAutoSizing=true;text.fontSizeMin=10;text.fontSizeMax=compact?13:16;text.color=new Color(1,.95f,.78f);text.gameObject.AddComponent<Shadow>().effectDistance=new Vector2(1,-1);if(r.kind=="capital")text.rectTransform.anchoredPosition+=new Vector2(0,-23);}
             if(r.kind=="province")ProvincialMapMarkers.Add(overlays,r);
         }
-        foreach(var r in WarTheatre.Data.regions.Where(r=>r.id==r.group&&CountryDiplomacy.Index(r.group)>=0&&WarTheatre.AtWar(r)))Icon(overlays,new[]{"venice","genoa","naples","cyprus"}.Contains(r.group)?5:4,r.front,38,()=>WarReport(r));
+        foreach(var r in WarTheatre.Data.regions.Where(r=>r.id==r.group&&!WarTheatre.InformationOnly(r.id)&&CountryDiplomacy.Index(r.group)>=0&&WarTheatre.AtWar(r)))Icon(overlays,new[]{"venice","genoa","naples","cyprus"}.Contains(r.group)?5:4,r.front,38,()=>WarReport(r));
         MaritimeMapMedallions.Add(overlays,detail,hover,ClearHover);
-        MapLandmarks.Add(overlays,hover,ClearHover);
+        MapLandmarks.Add(overlays,hover,ClearHover,()=>Select(WarTheatre.Find("ragusa")));
         MercenaryMapMarkers.Add(overlays,hover,ClearHover);
     }
     static void Icon(Transform parent,int index,Vector2 point,float size,UnityEngine.Events.UnityAction action=null){
@@ -128,12 +128,13 @@ public class WarTheatreUI : MonoBehaviour
         var heading=CampaignHUD.Label(detail,TerritoryName(r),new Vector2(.02f,.72f),new Vector2(.73f,.97f),28);
         if(country>=0)DiplomaticNames.Bind(heading,r.id=="sicily"?"sicily":r.id.StartsWith("sardinia")?"sardinia":CountryDiplomacy.Definitions[country].Id,TerritorySuffix(r));
         string summary=TerritorySummary(r);
-        if(country>=0) {
+        bool informationOnly=WarTheatre.InformationOnly(power.id);
+        if(country>=0&&!informationOnly) {
             bool tributary=r.group=="serbia"&&!CountryDiplomacy.IsIntervening(country);
             DiplomaticSummary.Draw(detail,country,new Vector2(.02f,.44f),new Vector2(.73f,.70f),21,tributary?" · Ottoman vassal":"");
             CampaignHUD.MakeButton(detail,power.group=="naples"?"Alfonso’s court at Naples":"Diplomatic relations",new Vector2(.76f,.36f),new Vector2(.98f,.80f),()=>{Close();FindObjectOfType<CouncilUI>(true).DiplomaticPower(country);});
         }
-        var body=CampaignHUD.Explanation(detail,summary,new Vector2(.02f,.08f),new Vector2(.73f,.40f),20);body.enableAutoSizing=true;body.fontSizeMin=17;body.fontSizeMax=20;
+        var body=CampaignHUD.Explanation(detail,summary,new Vector2(.02f,.08f),informationOnly?new Vector2(.96f,.71f):new Vector2(.73f,.40f),20);body.enableAutoSizing=true;body.fontSizeMin=17;body.fontSizeMax=20;
     }
     static string DisplayName(WarTheatre.Region r)=>r.id=="ionian_tocco"?"Ionian Lordships":r.name;
     public static string TerritorySuffix(WarTheatre.Region region){
@@ -152,6 +153,7 @@ public class WarTheatreUI : MonoBehaviour
         return DisplayName(WarTheatre.DiplomaticPower(region));
     }
     public static string TerritorySummary(WarTheatre.Region region){
+        if(region.group=="gazaria")return region.id=="gazaria"?region.summary:region.summary+"\n\n"+WarTheatre.Find("gazaria").summary;
         if(region.kind=="island"&&!string.IsNullOrEmpty(region.summary))return region.summary;
         if(region.id=="sicily")return "Sicily guards the passage between the western and eastern Mediterranean. Alfonso rules the island through a viceroy, while its barons defend privileges distinct from those of his mainland kingdom.";
         if(region.id.StartsWith("sardinia"))return "Sardinia lies across the western sea, its ports and fortresses held for the Crown of Aragon. Alfonso’s authority binds the island to his other realms, but its institutions and troubled history remain its own.";
@@ -174,7 +176,7 @@ public class WarTheatreUI : MonoBehaviour
                 if(faith.StartsWith("Muslim",System.StringComparison.OrdinalIgnoreCase))return "Muslim";
             }
         }
-        switch(power.id){case "milan":case "savoy":case "po_lordships":case "florence":case "siena":case "sardinia":return "Catholic";case "candar_realm":return "Muslim";default:return "Unclassified";}
+        switch(power.group){case "milan":case "savoy":case "po_lordships":case "florence":case "siena":case "sardinia":return "Catholic";case "candar_realm":return "Muslim";default:return "Unclassified";}
     }
     static Color ReligionColour(WarTheatre.Region r) {
         string religion=CourtReligion(r);

@@ -45,7 +45,7 @@ public class VariableSingleton : MonoBehaviour
         SiegeTreasury.Replenish(Math.Max(0,(GetDate()-previousDate).Days),grainImports);
         ArrivalNotice+=ImperialAudiences.InspectionNews();
         ArrivalNotice+=ProvinceCampaign.TakeDeliveryReport();
-        if(completedSiegeDay) { ArrivalNotice+=SupplyEconomy.CompleteDay(); ArrivalNotice+=SiegeTreasury.CompleteTaxDay(CompletedSiegeDays); NavalState.CompleteDay(); ArrivalNotice+=FleetOperations.CompleteDay(); }
+        if(completedSiegeDay) { ChangePercentFloat("fSultanRage",-.01f); ArrivalNotice+=SupplyEconomy.CompleteDay(); ArrivalNotice+=SiegeTreasury.CompleteTaxDay(CompletedSiegeDays); NavalState.CompleteDay(); ArrivalNotice+=FleetOperations.CompleteDay(); }
         if(CompletedSiegeDays>0 && GetIntVariable("iIncome")>0) {int income=GetIntVariable("iIncome");ChangeInt("iMoney",income);ArrivalNotice+="Merchant levy: +"+income+" gold.\n\n";}
         ArrivalNotice+=CampaignPersonnelCalendar.Advance(previousDate,GetDate());
         if(completedSiegeDay)ArrivalNotice+=DefencePosture.Advance();
@@ -60,6 +60,9 @@ public class VariableSingleton : MonoBehaviour
 
     [SerializeField] int turnsToSiege;
 
+    public static int StartLevel;
+    public static bool? WinterRequested;
+    internal static bool BardRequested;
     public static bool QuickStartRequested;
     public static string PreparationPresetPath => Path.Combine(SaveGames.Root,"preparation-preset-v1.json");
     public static bool HasPreparationPreset => File.Exists(PreparationPresetPath);
@@ -109,6 +112,7 @@ public class VariableSingleton : MonoBehaviour
     static public int GetIntVariable(string varName)
     {
         int pool=Array.IndexOf(OttomanFormations.Pools,varName);
+        if(varName=="iSerbianService")return OttomanFormations.Count(9);
         if(pool>=0 && iDict.ContainsKey(OttomanFormations.All[0].Key))return OttomanFormations.PoolTotal(iDict,pool);
         return iDict[varName];
     }
@@ -192,7 +196,8 @@ public class VariableSingleton : MonoBehaviour
             Achievements.TroopLoss(varName,Math.Min(before,Math.Max(0,-delta)));
             SetInt(varName,before+delta);return;
         }
-        Achievements.TroopLoss(varName,Math.Min(iDict[varName],Math.Max(0,-delta)));
+        var formation=delta<0&&varName.StartsWith("iOttUnit")?Array.Find(OttomanFormations.All,x=>x.Key==varName):null;
+        if(formation!=null&&formation.Pool>=0)Achievements.TroopLoss(OttomanFormations.Pools[formation.Pool],Math.Min(iDict[varName],-delta));
         RecruitmentLogistics.RecordLoss(varName,Math.Min(iDict[varName],Math.Max(0,-delta)));
         if (iDict[varName] + delta < 0)
         {
@@ -449,6 +454,8 @@ public class VariableSingleton : MonoBehaviour
     {
         CouncilLoad++;
         foreach(string key in new[]{"iCounselWalls","iCounselFood","iCounselSea","iCouncilCleanChart","iCouncilDamage","iCouncilImpact","iCouncilSeverity"})iDict.Remove(key);
+        iDict["iWinterSiege"]=0; iDict["iBardStart"]=0; iDict["iStartLevel"]=0; iDict["iCustomsBroken"]=0; iDict["iEnvoyLoss"]=0; iDict["iEnvoyRush"]=0;
+        foreach(string unit in new[]{"Infantry","Archers","Cavalry"})iDict["iMercForeign"+unit]=0;
         iDict["iCouncilGuideSeen"] = 0;
         foreach(string key in new[]{BisevoDiscovery.EncounterKey,BisevoDiscovery.SecretKey}) iDict[key]=0;
         KjoldCourtOrders.ResetForRestore();
@@ -477,7 +484,7 @@ public class VariableSingleton : MonoBehaviour
         // New systems also reset when loading an older checkpoint in the same session.
         foreach(string key in new[]{"bTechVarangianDrills","bTechDismountedChampions"}) bDict[key]=false;
         foreach(string key in new System.Collections.Generic.List<string>(iDict.Keys))
-            if(key.StartsWith("iAudience") || key.StartsWith("iAchievement") || key.StartsWith("iHard") || key.StartsWith("iCombat") || key=="iEmperorAtWall" || key.StartsWith("iLife") || key.StartsWith("iLady") || (key.StartsWith("iPopulation") && key!="iPopulation") || key.StartsWith("iDrill") || key.StartsWith("iTerms") || key.StartsWith("iSurrender") || key.StartsWith("iSultanSeen") || key=="iSultanConversationDay") iDict[key]=0;
+            if(key.StartsWith("iAudience") || key.StartsWith("iAchievement") || key.StartsWith("iHard") || key.StartsWith("iCombat") || key=="iEmperorAtWall" || key.StartsWith("iLife") || key.StartsWith("iLady") || (key.StartsWith("iPopulation") && key!="iPopulation") || key.StartsWith("iDrill") || key.StartsWith("iTerms") || key.StartsWith("iSurrender") || key.StartsWith("iSultanSeen") || key.StartsWith("iSultanVisit") || key=="iSultanConversationDay") iDict[key]=0;
         turn = data.turn;
         TrainingOrders = new List<TrainingPool.Order>();
         if(data.training!=null) foreach(var order in data.training) TrainingOrders.Add(order.Copy());
@@ -485,6 +492,9 @@ public class VariableSingleton : MonoBehaviour
         foreach (var pair in data.bools) bDict[pair.key] = pair.value;
         if(!data.ints.Any(p=>p.key=="iTurkShips")) iDict["iTurkShips"]=bDict["bTurkFleet"]?NavalState.StartingShips:0;
         iDict["iCampAlert"] = 0; // Saves from before the alert system start at zero.
+        foreach(var k in new[]{"iOttCaptives","iOttRaids","iOttRaidDay","iGiftsSent"})iDict.Remove(k);
+        iDict["iWinterSiege"]=0;
+        iDict.Remove("iSerbianService");
         iDict.Remove("iOttStagedMuster");
         foreach(var f in OttomanFormations.All)iDict.Remove(f.Key);
         foreach(var key in OttomanFormations.Pools)iDict.Remove(key);
@@ -520,6 +530,39 @@ public class VariableSingleton : MonoBehaviour
         if (QuickStartRequested && HasPreparationPreset)
             RestoreState(JsonUtility.FromJson<CampaignSave>(File.ReadAllText(PreparationPresetPath)));
         else if (ContinueRequested) Load();
+        if(!ContinueRequested && WinterRequested.HasValue)SetInt("iWinterSiege",WinterRequested.Value?1:0);
+        WinterRequested=null;
+        int level=BardRequested?1:StartLevel;
+        bool fresh=!QuickStartRequested && !ContinueRequested;
+        StartLevel=0;
+        if(fresh){
+            SetInt("iStartLevel",level);
+            ChangeInt("iProvisions",level==1?3000:level==2?500:level==3?0:1000);
+            if(level>=2){
+                SetInt("iMoney",level==2?45000:25000);
+                SetInt("iInfantry",level==2?2700:2200);
+                SetInt("iArchers",level==2?1600:1200);
+                SetInt("iCavalry",level==2?150:100);
+                SetInt("iVarangians",level==2?50:25);
+            }
+        }
+        if(fresh && level==1)
+        {
+            SetInt("iBardStart",1);
+            ChangeInt("iMoney",100000);
+            ChangeInt("iVarangians",100);
+            // Reinforcements arrive from abroad, preserving the local recruitment pool.
+            void Reinforce(string unit,int number)
+            {
+                ChangeInt("i"+unit,number);
+                string key="iMercForeign"+unit;
+                SetInt(key,DailyLifeEvents.I(key)+number);
+            }
+            Reinforce("Infantry",4000);
+            Reinforce("Archers",1000);
+            Reinforce("Cavalry",500);
+        }
+        BardRequested=false;
         QuickStartRequested = false;
         ContinueRequested = false;
     }

@@ -6,6 +6,21 @@ using UnityEngine;
 public static class JournalStrategicStatus
 {
     public sealed class Indicator { public string Id,Name,Status; public Indicator(string id,string name,string status){Id=id;Name=name;Status=status;} }
+    public static string Explanation(string id){
+        switch(id){
+            case "city":return "Damage to Constantinople, from untouched to razed. The final fighting can leave permanent scars.";
+            case "customs":return SultanNegotiations.CustomsHint;
+            case "food":return "Consecutive days of shortages and their cost in public morale.";
+            case "bosphorus":return "Whether Black Sea expeditions can pass the strait.";
+            case "chain":return "The harbour barrier. Overland slipways can bypass an intact chain.";
+            case "galata":return "Which ruler the Genoese colony favours.";
+            case "union":return "Your policy towards union with Rome shapes church relations and western relief.";
+            case "sea":return "The balance between the fleets affects blockades and interception.";
+            case "battalion":return "Whether the Turkish mercenary battalion remains in service.";
+            case "shelter":return "Whether the Ionian islands offer shelter to evacuees.";
+            default:return "Whether the Emperor has secured a refuge in exile.";
+        }
+    }
     public static string UnionPosition {
         get {
             int policy=DailyLifeEvents.I("iReligion");
@@ -17,7 +32,7 @@ public static class JournalStrategicStatus
     }
     public static List<Indicator> Read(){
         return Rows(key=>DailyLifeEvents.I(key), VariableSingleton.GetBoolVariable, id=>DecisionJournal.Entries.Any(e=>e.id==id),
-            UnionPosition, SharedProvisions.Stock("cityPenalty"));
+            UnionPosition, SultanNegotiations.Customs, SharedProvisions.Stock("cityPenalty"));
     }
     public static string SavedBriefing(VariableSingleton.CampaignSave save){
         var numbers=save.ints.ToDictionary(v=>v.key,v=>v.value);
@@ -26,18 +41,19 @@ public static class JournalStrategicStatus
         bool Recorded(string id)=>save.journal!=null&&save.journal.Any(e=>e.id==id);
         int focus=Number("iFocus",-1), religion=Number("iReligion");
         string union=religion==1?"Implemented":religion==2?"Symbolic":Recorded("union-of-florence")||save.turn>11?"Rejected":"Undecided";
-        var rows=Rows(k=>Number(k),Flag,Recorded,union,Number("iProvisionStock_cityPenalty")+Number("iProvisionPart_cityPenalty")/1000000d);
+        var rows=Rows(k=>Number(k),Flag,Recorded,union,Number("iCustomsBroken")>0?"Broken":save.floats.Any(x=>x.key=="fSultanRage"&&x.value>.500001f)?"Compromised":"In force",Number("iProvisionStock_cityPenalty")+Number("iProvisionPart_cityPenalty")/1000000d);
         return "Siege focus · "+(focus>=0&&focus<FocusIcon.Names.Length?FocusIcon.Names[focus]:"Undecided")+
             "\nCommander · "+CourtRoster.CommanderName(Number("iCommander",-1))+"\n\n"+
             string.Join("\n",rows.Take(10).Select(r=>r.Name+" · "+r.Status));
     }
-    static List<Indicator> Rows(System.Func<string,int> number,System.Func<string,bool> flag,System.Func<string,bool> recorded,string union,double penalty){
+    static List<Indicator> Rows(System.Func<string,int> number,System.Func<string,bool> flag,System.Func<string,bool> recorded,string union,string customs,double penalty){
         int galata=number("iGalataState"),shortageDays=number("iHungerDays");
         var dominance=NavalState.CompareFleets(number("iShips"),number("iTurkShips"));
         string foodStatus=shortageDays==0?"No shortages":
             "Shortage day "+shortageDays+" · Public morale −"+SharedProvisions.Format(penalty)+" points";
         var rows=new List<Indicator>{
             new Indicator("city","Condition of the City",FinalStand.Condition(number("iFinalStandDamage"))),
+            new Indicator("customs","Diplomatic customs",customs),
             new Indicator("food","Food situation",foodStatus),
             new Indicator("bosphorus","Bosphorus Passage",flag("bStraitsOpen")?"Open":"Closed"),
             new Indicator("chain","Golden Horn Chain",flag("bGoldenHornChain")?"Present":"Absent"),

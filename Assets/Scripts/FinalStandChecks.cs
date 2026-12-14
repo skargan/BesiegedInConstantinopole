@@ -34,7 +34,7 @@ public class FinalStandChecks : MonoBehaviour
                     game.RestoreValidated(JsonUtility.FromJson<VariableSingleton.CampaignSave>(File.ReadAllText(file)));
                     game.EnduringWall.Restore("InnerWall",true);
                     FinalStand.Begin();
-                    for(int j=0;j<7&&FinalStand.Active;j++){
+                    for(int j=0;j<40&&FinalStand.Active;j++){
                         int pick=0;
                         if(FinalStand.Mode==1)pick=FinalStand.Stage==1?0:policy==0?6:FinalStand.Order(3)!=null?3:2;
                         if(FinalStand.Mode==0&&FinalStand.Stage==3&&policy>0)pick=1;
@@ -146,16 +146,49 @@ public class FinalStandChecks : MonoBehaviour
         VariableSingleton.SetInt("iGennadiosPresent",1);
         VariableSingleton.SetInt("iFinalStandStage",6);
         Check(!FinalStand.Description.Contains("The Last Roman"),"victory excludes conquest");
+        fixture();
+        VariableSingleton.ChangePercentFloat("fSultanRage",.51f-VariableSingleton.GetFloatVariable("fSultanRage"));
+        Check(SultanNegotiations.Compromised&&!SultanNegotiations.Available(1)&&SultanNegotiations.Available(2),"limited contact");
+        float noble=VariableSingleton.GetFloatVariable("fNobleRep");
+        Check(SultanNegotiations.Act(0,out _)&&!SultanNegotiations.Available(0)&&Mathf.Abs(VariableSingleton.GetFloatVariable("fNobleRep")-noble+.01f)<.0001f,"request cooldown and nobility");
+        Check(SultanNegotiations.Act(5,out _)&&!SultanNegotiations.Available(5),"demand cooldown");
+        VariableSingleton.ChangePercentFloat("fSultanRage",1);
+        int todayTerms=TrainingPool.Day(VariableSingleton.GetDate());
+        VariableSingleton.SetInt("iSultanVisit5",todayTerms-29);
+        Check(!SultanNegotiations.Available(5),"demand day 29");
+        VariableSingleton.SetInt("iSultanVisit5",todayTerms-30);
+        Check(SultanNegotiations.Available(5),"demand day 30");
+        int volunteers=OttomanFormations.Count(1),azabs=OttomanFormations.Count(2),pool=DailyLifeEvents.I("iBazouks");
+        SultanNegotiations.BreakCustoms();SultanNegotiations.BreakCustoms();
+        Check(SultanNegotiations.Broken&&!SurrenderTerms.Valid&&Enumerable.Range(0,7).All(x=>!SultanNegotiations.Available(x))&&!SultanGifts.Send(0,out _),"all contact closed");
+        int losses=DailyLifeEvents.I("iEnvoyLoss");
+        Check(losses>0&&volunteers-OttomanFormations.Count(1)==losses&&pool-DailyLifeEvents.I("iBazouks")==losses&&azabs==OttomanFormations.Count(2),"volunteer losses reconcile");
+        fixture();
+        Check(!SultanNegotiations.Broken&&SultanNegotiations.Available(5),"restoring earlier save clears diplomatic restrictions");
+        var legacy=OttomanFormations.All.ToDictionary(x=>x.Key,x=>0);
+        legacy["iOttUnitHouseHorse"]=50;legacy["iOttUnitAkinci"]=7;legacy["iOttUnitMiner"]=4;legacy["iOttUnitVoynuk"]=6;
+        OttomanFormations.Initialize(legacy,true);OttomanFormations.Initialize(legacy,true);
+        Check(legacy["iOttUnitTimariot"]==57&&legacy["iOttUnitAzab"]==10&&OttomanFormations.All.Sum(f=>legacy[f.Key])==67,"retired counters migrate once plus readiness flag");
+        VariableSingleton.SetInt("iKjoldState",1);
+        VariableSingleton.SetInt("iFinalStandStage",3);
+        int seed=1;
+        while(new System.Random(seed+104729+37).Next(100)>=45)seed++;
+        VariableSingleton.SetInt("iFinalStandSeed",seed);
+        Check(FinalStand.Resolve(3,0)&&FinalStand.Mode==4&&FinalStand.Resolve(3,3)&&FinalStand.Mode==6,"fatal charge transfers command");
+        var succession=game.CaptureState();game.RestoreValidated(succession);
+        Check(FinalStand.Mode==6&&DailyLifeEvents.I("iFinalStandSuccessor")>0,"successor survives reload");
+        for(int i=0;i<40&&FinalStand.Active;i++)FinalStand.Resolve(3,0);
+        Check(FinalStand.Stage==5&&DailyLifeEvents.I("iFinalStandStance")==3,"posthumous victory preserves the final order");
         fixture();CampaignHUD.Instance.CheckEnding();
         int orders=0;
-        for(int j=0;j<7&&FinalStand.Active;j++){
+        for(int j=0;j<40&&FinalStand.Active;j++){
             var panel=GameObject.Find("Final stand wave "+FinalStand.Stage+" mode "+FinalStand.Mode);
             Check(panel!=null && panel.GetComponentInChildren<RawImage>().texture!=null,"illustrated screen "+FinalStand.Screen);
             int choice=FinalStand.Mode==1&&FinalStand.Stage==2?6:0;
             if(FinalStand.Mode!=3)orders++;
             panel.GetComponentsInChildren<Button>().First(b=>b.name==FinalStand.Order(choice)).onClick.Invoke();
         }
-        Check(orders==5&&FinalStand.Stage==6&&CampaignHUD.Instance.HasEnded&&SaveGames.Terminal,"five UI orders reach living Emperor ending");
+        Check(orders>=6&&FinalStand.Stage==6&&CampaignHUD.Instance.HasEnded&&SaveGames.Terminal,"repeated UI orders reach living Emperor ending");
         Check(SaveGames.Read(VariableSingleton.SavePath).phase=="ended","terminal checkpoint recorded");
     }
 }

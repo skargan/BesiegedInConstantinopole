@@ -86,7 +86,7 @@ internal static class SiegeEngineeringChecks
     }
     static void CheckFormations(VariableSingleton v){
         var start=v.CaptureState();
-        Check(OttomanFormations.Total==59000 && OttomanFormations.GroupCount(3)==1500,"opening muster and support");
+        Check(OttomanFormations.Total==59000 && OttomanFormations.GroupCount(3)==500,"opening muster and support");
         var retired=v.CaptureState();
         retired.ints.Add(new VariableSingleton.IntValue{key="iOttUnitVoynuk",value=1700});
         v.RestoreValidated(retired);
@@ -108,12 +108,20 @@ internal static class SiegeEngineeringChecks
         Check(SharedProvisions.OttomanDemand==59,"only arrived camp mouths counted");
         foreach(int engineers in new[]{0,250,500,750}){
             VariableSingleton.SetInt("iOttUnitEngineer",engineers);
-            Check(Mathf.Approximately(OttomanFormations.Productivity,.5f+engineers/1000f),"engineer productivity");
+            Check(Mathf.Approximately(OttomanFormations.Productivity,(.5f+engineers/1000f)*(1+OttomanFormations.Labour)),"engineer productivity");
             Check(OttomanDirector.Legal(OttomanDirector.Operation.Ram)==(engineers>=100),"ram threshold");
         }
         v.RestoreValidated(start);
         VariableSingleton.SetInt("iOttUnitAzab",0);
         Check(!OttomanDirector.Legal(OttomanDirector.Operation.Mine),"underground work requires available levy labour");
+        v.RestoreValidated(start);
+        Check(OttomanFormations.Count(9)==1500 && OttomanFormations.GroupCount(2)==18800,"separate Serbian contingent");
+        var combined=OttomanFormations.All.ToDictionary(f=>f.Key,f=>0);
+        combined["iOttUnitTimariot"]=1889;combined["iSerbianService"]=1500;
+        OttomanFormations.Initialize(combined,true);OttomanFormations.Initialize(combined,true);
+        Check(combined["iOttUnitSerb"]==1500 && combined["iOttUnitTimariot"]==389,"interim migration conserves riders exactly once");
+        OttomanFormations.Recall(500);
+        Check(OttomanFormations.Count(9)==1000 && OttomanFormations.Count(7)==18800 && OttomanFormations.Total==58500,"recall never removes Sipahis");
         v.RestoreValidated(start);
         var legacy=v.CaptureState();legacy.ints.RemoveAll(x=>x.key.StartsWith("iOttUnit"));
         foreach(var entry in legacy.ints)if(entry.key=="iJanissaries")entry.value=17;
@@ -121,7 +129,7 @@ internal static class SiegeEngineeringChecks
         Check(OttomanFormations.Total==58500-3000+17 && DailyLifeEvents.I("iJanissaries")==17,"legacy aggregate migration conserves survivors");
         v.RestoreValidated(start);
         OttomanFormations.Reinforce(1000);
-        Check(OttomanFormations.Total==60000 && OttomanFormations.Count(9)==1500 && OttomanFormations.Count(3)>1800,"legacy convoy replenishes formations");
+        Check(OttomanFormations.Total==60000 && DailyLifeEvents.I("iOttUnitSerb")==1500 && OttomanFormations.Count(3)>1800,"legacy convoy replenishes formations");
         v.RestoreValidated(start);
         foreach(SiegeEngineering.Doctrine doctrine in Enum.GetValues(typeof(SiegeEngineering.Doctrine))){
             var b=new PhasedAssault(4530){InitialInfantry=5000,Infantry=5000,InitialArchers=2000,Archers=2000,ArcherBudget=900,Wall=.5f};

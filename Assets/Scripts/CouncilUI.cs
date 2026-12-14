@@ -556,7 +556,12 @@ public partial class CouncilUI : MonoBehaviour
         const int linksHeight=290;
         var links=Row(0,linksHeight);
         CampaignHUD.MakeButton(links.transform,"Relations Overview · "+CouncilActions.Allies.Length+" powers",new Vector2(.04f,.77f),new Vector2(.96f,.97f),DiplomaticRelations);
-        CampaignHUD.MakeButton(links.transform,"Negotiate with the Sultan",new Vector2(.04f,.53f),new Vector2(.96f,.73f),Sultan);
+        var audience=CampaignHUD.MakeButton(links.transform,"Negotiate with the Sultan",new Vector2(.04f,.53f),new Vector2(.96f,.73f),Sultan);
+        audience.interactable=!SultanNegotiations.Broken;
+        if(!audience.interactable){
+            audience.GetComponentInChildren<TMP_Text>().color=Color.gray;
+            CampaignChoiceTooltip.Attach(audience,"The envoy was executed. Diplomatic customs are broken.");
+        }
         CampaignHUD.MakeButton(links.transform,"Blachernae Imperial Court",new Vector2(.04f,.29f),new Vector2(.96f,.49f),Court);
         CampaignHUD.MakeButton(links.transform,"War Beyond the Walls",new Vector2(.04f,.05f),new Vector2(.96f,.25f),()=>WarTheatreUI.Show("Diplomacy and Court",()=>Diplomacy(foreignAid)));
 
@@ -659,55 +664,27 @@ public partial class CouncilUI : MonoBehaviour
 
     public void Sultan()=>SultanAudience();
 
-    public void ReviewTerms()
-
-    {
-
-        Open("The Sultan's terms",SurrenderTerms.Valid?"The sealed offer remains open today. Your council awaits your decision.":"This offer has expired. Send an envoy to request fresh terms.");
-
-        ControlSingleton.Instance.ReturnAction=Sultan;BodyHeight(7*185+220);
-
-        for(int i=0;i<7;i++) {
-
-            var row=Row(i,185);
-
-            CampaignHUD.Label(row.transform,SurrenderTerms.Groups[i],new Vector2(.025f,.15f),new Vector2(.24f,.87f),26);
-
-            CampaignHUD.Label(row.transform,SurrenderTerms.Heading(i),new Vector2(.27f,.70f),new Vector2(.97f,.97f),25);
-
-            CampaignHUD.Explanation(row.transform,SurrenderTerms.Detail(i),new Vector2(.27f,.08f),new Vector2(.97f,.68f),22);
-
-        }
-
-        var footer=Row(7,185);
-
-        CampaignHUD.Label(footer.transform,"Assassination risk: "+SurrenderTerms.AssassinationRisk+"%\nInhabitants "+(SurrenderTerms.Severe(0)?10:0)+"% + military "+(SurrenderTerms.Severe(1)?50:0)+"% + household "+(SurrenderTerms.Severe(3)?20:0)+"%",new Vector2(.03f,.12f),new Vector2(.65f,.9f),23);
-
-        var accept=CampaignHUD.MakeButton(footer.transform,"Accept terms…",new Vector2(.70f,.2f),new Vector2(.97f,.8f),ConfirmTerms);accept.interactable=SurrenderTerms.Valid;
-
-        notice.text="At offer: fury "+CouncilActions.Int("iTermsFury")+"% · camp alert "+CouncilActions.Int("iTermsAlert")+"% · active wall "+CouncilActions.Int("iTermsWalls")+"%";
-
-    }
-
-    public void ConfirmTerms()
-
-    {
-
-        Open("Confirm surrender","Your acceptance ends this campaign. The terms shown in the sealed offer will determine the City's fate.");
-
-        ControlSingleton.Instance.ReturnAction=ReviewTerms;BodyHeight(600);
-
-        var text=CampaignHUD.Label(body,"Your fate: "+SurrenderTerms.Heading(2)+"\n\nInhabitants: "+SurrenderTerms.Heading(0)+"\nMilitary: "+SurrenderTerms.Heading(1)+"\nHousehold: "+SurrenderTerms.Heading(3)+"\nNobility: "+SurrenderTerms.Heading(4)+"\n\nAssassination risk: "+SurrenderTerms.AssassinationRisk+"%",new Vector2(.06f,.25f),new Vector2(.94f,.96f),28);text.alignment=TextAlignmentOptions.Center;
-
+    public void ReviewTerms()=>TermsPage(false);
+    public void ConfirmTerms()=>TermsPage(true);
+    void TermsPage(bool confirmation){
+        Open("The Sultan’s terms","");
+        foreach(Transform child in screen.transform)child.gameObject.SetActive(false);
+        var page=CampaignHUD.Panel(screen.transform,"Sealed offer",Vector2.zero,Vector2.one);
+        ImperialTheme.Panel(page);
+        var parent=page.transform;
+        SurrenderTerms.Charter(parent,false,confirmation);
+        void Back(){if(confirmation)ReviewTerms();else Sultan();}
+        ControlSingleton.Instance.ReturnAction=Back;
+        CampaignHUD.MakeButton(parent,confirmation?"Return to terms":"Return",new Vector2(.09f,.02f),new Vector2(.46f,.11f),Back);
         bool submitted=false;
-
-        var confirm=CampaignHUD.MakeButton(body,"Confirm surrender",new Vector2(.55f,.05f),new Vector2(.94f,.20f),()=>{if(submitted)return;if(SurrenderTerms.Accept(out var report)){submitted=true;Hide();CampaignHUD.Instance.CheckEnding();}else notice.text=report;});confirm.interactable=SurrenderTerms.Valid;
-
-        CampaignHUD.MakeButton(body,"Return to terms",new Vector2(.06f,.05f),new Vector2(.45f,.20f),ReviewTerms);
-
+        var accept=CampaignHUD.MakeButton(parent,confirmation?"Confirm surrender":"Accept terms…",new Vector2(.54f,.02f),new Vector2(.91f,.11f),()=>{
+            if(submitted||!SurrenderTerms.Valid)return;
+            submitted=true;
+            if(!confirmation){ConfirmTerms();return;}
+            if(SurrenderTerms.Accept(out _)){Hide();CampaignHUD.Instance.CheckEnding();}
+        });
+        accept.interactable=SurrenderTerms.Valid;
     }
-
-
 
     // Retired faction screen: preserve the callback for older scene bindings.
     public void Politics()=>CivicRelations();
@@ -762,7 +739,7 @@ public partial class CouncilUI : MonoBehaviour
     private void OverviewMeter(Transform parent,string name,float value,float left,float right)
     {
         var title=CampaignHUD.Label(parent,name,new Vector2(left,.70f),new Vector2(right,.96f),25);
-        var amount=CampaignHUD.Label(parent,Mathf.RoundToInt(value*100)+"% integrity",new Vector2(left,.38f),new Vector2(right,.68f),30);
+        var amount=CampaignHUD.Label(parent,name=="MOAT"?Mathf.RoundToInt(value*100)+"% integrity":WallRepairRules.ConditionText(value),new Vector2(left,.38f),new Vector2(right,.68f),30);
         var track=CampaignHUD.Panel(parent,name+" meter",new Vector2(left,.15f),new Vector2(right,.29f));ImperialTheme.Panel(track,false);
         var fill=CampaignHUD.Panel(track.transform,"Integrity",new Vector2(0,.12f),new Vector2(Mathf.Clamp01(value),.88f));
         var image=fill.GetComponent<Image>();image.sprite=null;image.color=name=="MOAT"?new Color(.23f,.66f,.67f):new Color(.83f,.77f,.63f);image.raycastTarget=false;

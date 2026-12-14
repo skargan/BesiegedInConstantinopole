@@ -55,7 +55,7 @@ public static class MercenaryContracts
  static void Lose(int id,string reason,bool defect=false)
  {
  if(State(id)==Status.Lost||State(id)==Status.Arrived)return;Put(id,"State",(int)Status.Lost);var c=MercenaryRoster.All[id];
- if(defect){VariableSingleton.ChangeInt("iBazouks",c.Land);reason+=" "+c.Land+" land combatants join the Ottoman infantry.";}
+ if(defect){VariableSingleton.ChangeInt("iOttUnitVolunteer",c.Land);reason+=" "+c.Land+" land combatants join the Ottoman infantry.";}
  DecisionJournal.Record("merc-end-"+id,c.Name,reason,true);Put(id,"Ended",Today);
  }
  public static void FailedLocalNegotiation(int id,string reason)=>Lose(id,reason);

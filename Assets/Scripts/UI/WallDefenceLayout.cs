@@ -53,7 +53,7 @@ public static class WallDefenceLayout
         {
             var row=panel.Find("Wall row "+Keys[i]);if(row==null)continue;
             var label=row.GetComponentInChildren<TMP_Text>(true);
-            label.text=Names[i]+"  ·  "+VariableSingleton.GetPercentFloat(Keys[i]);
+            label.text=Names[i]+"  ·  "+(i==3?VariableSingleton.GetPercentFloat(Keys[i]):WallRepairRules.Dismantled(Keys[i])?"Dismantled":WallRepairRules.ConditionText(VariableSingleton.GetFloatVariable(Keys[i])));
             label.enableAutoSizing=true;label.fontSizeMin=16;label.fontSizeMax=23;label.alignment=TextAlignmentOptions.Center;
             Place(label.transform,.025f,.20f,.975f,.97f);
             var bar=row.Find("Integrity colour");

@@ -124,12 +124,18 @@ public sealed class WarTheatreCapture : MonoBehaviour
                 Check(hits.Count>0&&hits[0].gameObject==marker.gameObject,suffix+" "+name+" has independent unobstructed click target");
             }
             yield return Capture("theatre-fit-"+suffix);
-            // Every new or newly visible court must open actionable diplomacy, not a context-only card.
+            // Deferred courts show their territory summary without opening negotiations.
             foreach(string id in new[]{"ragusa","ionian_tocco","florence","milan","siena","theodoro","crimea","mamluks","poland_lithuania","papacy"}) {
                 int index=CountryDiplomacy.Index(id);Check(index>=0,suffix+" diplomatic identity "+id);
                 Check(groups.ContainsKey(id)&&groups[id].Count>0,suffix+" selectable territory for "+id);
                 var members=groups[id];Hover(members[0],true);Check(members.All(s=>s.Highlighted),suffix+" grouped possessions "+id);
-                Click(members[0]);Check(Text(Map()).Contains("Diplomatic relations"),suffix+" map offers working diplomacy for "+id);
+                Click(members[0]);
+                if(WarTheatre.InformationOnly(id)){
+                    Check(!Text(Map()).Contains("Diplomatic relations")&&Text(Map()).Contains(WarTheatreUI.TerritorySummary(WarTheatre.Find(id))),suffix+" information-only territory for "+id);
+                    yield return Capture(id+"-map-"+suffix);
+                    continue;
+                }
+                Check(Text(Map()).Contains("Diplomatic relations"),suffix+" map offers working diplomacy for "+id);
                 yield return Capture(id+"-map-"+suffix);
                 Button("Diplomatic relations");yield return null;
                 var panel=GameObject.Find("Council screen");string panelText=Text(panel);

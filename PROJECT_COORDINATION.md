@@ -4,6 +4,12 @@
 
 ## 0. Current Snapshot
 
+**14 December 2026 | Winter and the Sultan** [Design, QA and event proposals](Documentation/WinterAndTheSultan.md). Private WinterViews54 and BalkanAutumn54 / BalkanWinter54. Christian Balkan subjects use roster index 9 as infantry. No release or ongoing build reservation. Reconcile isolated 536ec39 against this roster before integration. Keep 00121b5 and the d191a83 then 3ae4770 pair queued. Preserve separate wall panel and Bithynian work.
+
+**14 December 2026 | Unpublished last order** [Campaign panel and QA](Documentation/LastOrder54.md). Four starts with Balanced default. Endgame54B completed 100 campaigns. EndgameViews54 verified follow-up scripts privately. Preserve output/EndgamePanel, the staged shots and the overnight baseline. No release. Queue isolated manuscript 00121b5 and portrait 536ec39 for integration checks before next release.
+
+**14 December 2026 | Private campaign review** [Findings and next experiments](Documentation/CampaignReview54.md). Normal remains default. Bard enabled, labelled wall integrity, Hagia Sophia history retained at docks. Private StandReview54 recompiled against ArcheryQA, 44 stand checks and targeted start/restore checks passed. No public build or balance changes to Normal. Keep OperationConstantinople baseline frozen.
+
 **14 December 2026 · Unpublished event pass** · [Review scope and release checklist](Documentation/ReleaseReadiness.md). New opening audience and day-two moat event, deferred crusades, recurring events and sea storms. Private output/Petitions54 passed 193 checks including current Yarn source compilation against a recompiled private player. Fresh content export and end-to-end playthrough pending. Reserve visual-polish-v53 (fb3aebf, de47f9b and forthcoming emblem/recruitment handover) for next integrated QA. Check free space first.
 
 **14 December 2026 · [Version 53 published](https://github.com/skargan/BesiegedInConstantinopole/releases/tag/v53)**

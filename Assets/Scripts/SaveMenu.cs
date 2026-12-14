@@ -44,11 +44,22 @@ public static class SaveMenu {
 
     static readonly (string Name,string Description,string Art,Action<bool,bool> Start)[] Difficulties =
     {
-        ("Bard","Explore the City and its stories with more room to recover.","senate-landmarks",null),
-        ("Normal","Prepare the City, choose your allies and withstand the siege.","council-chamber-clean",StartNormalDifficulty),
-        ("Historical","Hold out against a stronger siege with less dependable relief.","walls-war",null),
-        ("Against Fate","Endure the siege with tight reserves and few chances to recover.","assault-battlefield",null)
+        ("Bard","200,000 gold · 6,000 provisions · 10,950 defenders. A well supplied capital.","senate-landmarks",StartBard),
+        ("Balanced","100,000 gold · 4,000 provisions · 5,350 defenders. Recommended for your first campaign.","council-chamber-clean",StartNormalDifficulty),
+        ("Historical","45,000 gold · 3,500 provisions · 4,500 defenders. A treasury stretched thin.","walls-war",(s,i)=>StartScarce(2,s,i)),
+        ("Against Fate","25,000 gold · 3,000 provisions · 3,525 defenders. Every promise costs you dearly.","assault-battlefield",(s,i)=>StartScarce(3,s,i))
     };
+
+    static void StartScarce(int level,bool siege,bool ironman)
+    {
+        VariableSingleton.StartLevel=level;
+        StartNormalDifficulty(siege,ironman);
+    }
+    static void StartBard(bool siege,bool ironman)
+    {
+        VariableSingleton.BardRequested=true;
+        StartNormalDifficulty(siege,ironman);
+    }
 
     static void StartNormalDifficulty(bool siege,bool ironman)
     {
@@ -58,7 +69,11 @@ public static class SaveMenu {
 
     static void ChooseDifficulty(bool siege,bool ironman)
     {
-        if(siege&&!VariableSingleton.HasPreparationPreset)return;
+        if(siege){
+            // A siege start reuses the actual prepared ledger, including its difficulty.
+            if(VariableSingleton.HasPreparationPreset) StartSiegeCampaign(ironman);
+            return;
+        }
         Close();
         var parent=Surface();
         panel=CampaignHUD.Panel(parent,"Campaign difficulty",new Vector2(.055f,.065f),new Vector2(.945f,.935f));
@@ -73,10 +88,13 @@ public static class SaveMenu {
         ImperialTheme.Panel(artwork,false);
         var caption=CampaignHUD.Label(panel.transform,"",new Vector2(.565f,.17f),new Vector2(.95f,.30f),21);
         caption.alignment=TextAlignmentOptions.TopLeft;
-        var defaultDifficulty=Array.FindIndex(Difficulties,d=>d.Start!=null);
+        var defaultDifficulty=Array.FindIndex(Difficulties,d=>d.Name=="Balanced");
         void Preview(int index){
             var difficulty=Difficulties[index];
             SceneBackdrop.Apply(artwork,difficulty.Art);
+            caption.enableAutoSizing=true;
+            caption.fontSizeMin=16;
+            caption.fontSizeMax=21;
             caption.text="<b>"+difficulty.Name+"</b>  "+difficulty.Description;
         }
 
@@ -115,8 +133,14 @@ public static class SaveMenu {
 
         CampaignHUD.MakeButton(panel.transform,"Back",new Vector2(.10f,.055f),new Vector2(.25f,.125f),
             ()=>{if(siege)StartAtSiege(parent);else NewCampaign(parent);});
+        bool winter=false;
+        Button length=null;
+        length=CampaignHUD.MakeButton(panel.transform,"Autumn · 165 days",new Vector2(.712f,.055f),new Vector2(.973f,.125f),()=>{
+            winter=!winter;
+            length.GetComponentInChildren<TMP_Text>().text=winter?"Winter · 240 days":"Autumn · 165 days";
+        });
         launch=CampaignHUD.MakeButton(panel.transform,siege?"Begin the siege":"Begin campaign",new Vector2(.32f,.055f),new Vector2(.68f,.125f),()=>{
-            if(selected>=0)Difficulties[selected].Start?.Invoke(siege,ironman);
+            if(selected>=0){VariableSingleton.WinterRequested=winter;Difficulties[selected].Start?.Invoke(siege,ironman);}
         });
         launch.interactable=selected>=0;
         if(selected>=0)Select(selected);

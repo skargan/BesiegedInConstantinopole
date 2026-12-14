@@ -28,6 +28,7 @@ namespace Yarn.Unity
         {
             if (choiceInk != null) return choiceInk;
             choiceInk = new Material(font.material) { name = "Event choice ink", hideFlags = HideFlags.HideAndDontSave };
+            choiceInk.SetFloat(ShaderUtilities.ID_FaceDilate,.065f);
             choiceInk.EnableKeyword("UNDERLAY_ON");
             choiceInk.SetColor(ShaderUtilities.ID_UnderlayColor, new Color(.015f, .022f, .035f, .85f));
             choiceInk.SetFloat(ShaderUtilities.ID_UnderlayOffsetX, .12f);
@@ -108,6 +109,23 @@ namespace Yarn.Unity
                     text.text="<b>"+FocusIcon.Names[focus]+"</b> — "+(openingFocus ? authoredText : text.text);
                     if (openingFocus) selectedOrder = FocusIcon.Names[focus];
                 }
+                text.text=text.text.Replace("<b>","").Replace("</b>","");
+                var mark=transform.Find("Historical note");
+                if(mark!=null)mark.gameObject.SetActive(false);
+                string note=value.Line.Metadata?.Contains("history:refusal")==true?"Constantine XI refused to surrender. Doukas reports his reply in the final negotiations of May 1453. This line adapts that account for the opening audience. The exact words and day are uncertain.":
+                    value.Line.Metadata?.Contains("history:chain")==true?"On 2 April 1453 Constantine ordered Bartolomeo Soligo to stretch the chain to Pera. Nicolò Barbaro, Diary of the Siege, entry for 2 April.":
+                    value.Line.Metadata?.Contains("history:command")==true?"Giustiniani arrived on 29 January 1453. He commanded the defence near the Gate of St Romanos. See The Fall of Constantinople to the Ottomans, introduction. The game broadens his command.":null;
+                if(note!=null){
+                    if(mark==null){
+                        var h=CampaignHUD.Label(transform,"H",new Vector2(1,1),new Vector2(1,1),18);
+                        h.name="Historical note";mark=h.transform;
+                        h.rectTransform.pivot=Vector2.one;h.rectTransform.anchoredPosition=new Vector2(-8,-7);h.rectTransform.sizeDelta=new Vector2(30,27);
+                        h.alignment=TextAlignmentOptions.Center;h.color=new Color(1,.82f,.42f);h.raycastTarget=true;
+                        mark.gameObject.AddComponent<CampaignChoiceTooltip>();
+                    }
+                    mark.GetComponent<CampaignChoiceTooltip>().Hint=note;mark.gameObject.SetActive(true);
+                    var margin=text.margin;margin.z=42;text.margin=margin;
+                }
                 interactable = value.IsAvailable;
             }
         }
@@ -125,6 +143,35 @@ namespace Yarn.Unity
             InvokeOptionSelected();
         }
 
+        bool reviewing;
+        void ReviewOffer(){
+            reviewing=true;
+            var canvas=GetComponentInParent<Canvas>().rootCanvas;
+            var layer=CampaignHUD.Panel(canvas.transform,"Envoy terms",Vector2.zero,new Vector2(1,.88f));
+            layer.GetComponent<UnityEngine.UI.Image>().color=new Color(.01f,.04f,.07f,1);
+            layer.transform.SetAsLastSibling();
+            var blocker=layer.AddComponent<CanvasGroup>();
+            blocker.blocksRaycasts=true;
+            var group=transform.parent.gameObject.AddComponent<CanvasGroup>();
+            group.interactable=false;
+            ImperialTheme.Panel(layer);
+            SurrenderTerms.Charter(layer.transform,true);
+            void Close(){
+                group.interactable=true;Destroy(group);reviewing=false;layer.SetActive(false);Destroy(layer);
+            }
+            var back=CampaignHUD.MakeButton(layer.transform,"Return to the envoy",new Vector2(.09f,.025f),new Vector2(.46f,.113f),()=>{Close();UnityEngine.EventSystems.EventSystem.current?.SetSelectedGameObject(gameObject);});
+            CampaignHUD.MakeButton(layer.transform,"Confirm surrender",new Vector2(.54f,.025f),new Vector2(.91f,.113f),()=>{
+                if(!reviewing)return;
+                Close();
+                SurrenderTerms.Request();
+                if(SurrenderTerms.Accept(out _)){
+                    DecisionJournal.Record("envoy-terms","The keys of Constantinople","You accepted the Sultan’s terms.",true);
+                    FindObjectOfType<EventUI>()?.gameObject.SetActive(false);
+                    CampaignHUD.Instance.CheckEnding();
+                }
+            });
+            UnityEngine.EventSystems.EventSystem.current?.SetSelectedGameObject(back.gameObject);
+        }
         public void InvokeOptionSelected()
         {
             // turns out that Selectable subclasses aren't intrinsically interactive/non-interactive
@@ -139,6 +186,8 @@ namespace Yarn.Unity
             // prevent this, we'll only invoke this if the flag hasn't been cleared already.
             if (hasSubmittedOptionSelection == false)
             {
+                  if(reviewing)return;
+                  if(Option.Line.Metadata?.Contains("envoy-terms")==true){ReviewOffer();return;}
                 ButtonAudio.Play();
                 FindObjectOfType<EventUI>()?.RecordChoice(Option.Line.Text.Text,selectedOrder);
                 OnOptionSelected.Invoke(Option);
@@ -245,7 +294,7 @@ namespace Yarn.Unity
             }
             else commitments.Add(UnavailableReason(tags));
             if(Tag("terms") is string terms)commitments.Insert(0,terms);
-            string caption="<b>"+order+"</b>"+(context.Length==0?"":"  "+context);
+            string caption=order+(context.Length==0?"":"  "+context);
             if(commitments.Count>0)caption+="\n<color="+(available?"#B8CFDA":"#9A9D98")+">"+string.Join("  ·  ",commitments)+"</color>";
             return (caption,EventDecisionHistory.Plain(order),detail);
         }

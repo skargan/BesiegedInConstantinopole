@@ -439,7 +439,7 @@ title: story13
 title: story14
 ---
 <b>Siege Preparation — Commander</b>: <br> The council awaits your choice. Your commander will direct the defence and receive the stronger command benefit shown below.
--> Appoint Giustiniani. <<if GetBool("bCharWarrior0")>> #needflag:bCharWarrior0 #reward:Infantry_lethality_+15%
+-> Appoint Giustiniani. <<if GetBool("bCharWarrior0")>> #needflag:bCharWarrior0 #reward:Infantry_lethality_+15% #history:command
     Giustiniani takes command. His captains begin drilling the infantry for the fighting at the breaches.
     <<SetInt iCommander 0>>
 -> Appoint Orhan. <<if GetBool("bCharNomad3")>> #needflag:bCharNomad3 #reward:Enemy_casualties_in_assaults_+15%
@@ -672,7 +672,7 @@ title: story18a
 title: story19
 ---
 <b>Siege Preparation — The Great Chain of the Golden Horn</b> <br> Few of our City’s defences are as famous as the Great Chain of the Golden Horn. It was initially constructed as a response to naval threats from hostile forces during times of siege and first proved itself during the Arab assaults on our city in the 8th century of our Lord. Composed of massive interlocking iron links, the chain spans the width of the Golden Horn, reaching around 750 metres in length, effectively blocking enemy ships from entering the harbour and providing an additional layer of defence to the city. However, some of our advisers claim that the Chain has outlived its usefulness and could be repurposed, either sold as scrap metal to raise funds for the siege preparations or melted to cast cannons and ammunition, to strengthen our artillery.
--> They are fools! Without the Chain, Golden Horn will be open to enemy fleet assaults and we could lose access to Galata! We must keep the Chain.
+-> They are fools! Without the Chain, Golden Horn will be open to enemy fleet assaults and we could lose access to Galata! We must keep the Chain. #history:chain
     Your decision to retain the Great Chain proves crucial. As enemy fleets attempt to navigate the Golden Horn, they will be met with the formidable obstacle to their plans. The Chain holds strong, safeguarding the harbour and preventing potential assaults and our strategic access to Galata is preserved.
 -> They are right, the Chain serves no purpose in modern times. Scrap it and sell the metal. #reward:10,000_gold
     Workers dismantle the Chain and sell the metal. The treasury receives the proceeds; the harbour entrance must now be defended by ships and shore batteries.
@@ -714,18 +714,30 @@ title: story20
 ===
 title: story21
 ---
-<b>The Sultan's Envoy Arrives</b>: <br> Beneath a white pennant, a rider approaches the gate. The guns fall silent long enough for the iron shoes of his horse to be heard upon the stones. In the audience chamber he bows with exquisite care, as though already measuring the distance between a sovereign and a subject. <br> The Sultan offers peace, he says. Beyond the windows lie the roofs, gardens and church domes of a thousand years; beyond the walls, the army that would inherit them. The sealed letter rests between you. Your answer will travel farther than this room.
+<b>The Sultan's Envoy Arrives</b> <br> Beneath a white pennant a rider approaches the gate. The guns fall silent long enough for the iron shoes of his horse to be heard upon the stones. <br> In the audience chamber he bows with exquisite care, as though already measuring the distance between a sovereign and a subject. <br> “My master offers you your life, your household and lands elsewhere. To the inhabitants he promises safety of person and property.” <br> The interpreter hesitates. <br> “In return, Majesty, he requires the keys.”
 -> Refuse publicly #reward:+5_troop_morale_points #terms:+10_Sultan_fury_points
     <<Change fTroopRep 0.05>>
     <<Change fSultanRage 0.1>>
-    Your refusal is read aloud at the gates. Your soldiers take heart; the envoy leaves in anger.
--> Receive him courteously and question him before declining #reward:1_secret
+    Your refusal is read aloud at the gates. Your soldiers take heart. The envoy leaves in anger.
+-> Receive him cautiously and question him before declining <<if GetInt("iFocus") == 4>> #focus:4 #needfocus:4 #reward:1_secret
     <<Change iSecrets 1>>
-    Your household prolongs the audience and compares the envoy's claims with the reports of your scouts. You gain a useful piece of intelligence without making a promise of surrender.
--> Execute the envoy. #cost:noble_support_−5_points #terms:Sultan's_fury_+20_points
-    You order the envoy taken from the chamber. His letter remains unopened upon the table. By evening his riderless horse is sent through the gate; by dawn the Ottoman drums answer. Even those who praised your defiance find little to say of this.
-    <<Change fSultanRage 0.2>>
-    <<Change fNobleRep -0.05>>
+    You ask after the health of the men who witnessed the letter. By the time he has finished answering, you know which of the Sultan’s captains are still on the road.
+-> “The City is neither mine to give nor yours to demand.” <<if GetInt("iFocus") == 3>> #focus:3 #needfocus:3 #reward:+1_support_from_all_four_factions #history:refusal
+    <<Change fNobleRep 0.01>>
+    <<Change fTroopRep 0.01>>
+    <<Change fPriestRep 0.01>>
+    <<Change fPeopleRep 0.01>>
+    The interpreter repeats your words in Turkish. No one in the chamber moves. The envoy inclines his head and departs.
+-> Execute the envoy to provoke the Sultan #cost:5_noble_support #terms:+20_fury__breaks_diplomatic_customs
+    <<BreakCustoms>>
+    <<if GetInt("iEnvoyRush") == 1>>
+        <<EventOutcomeArt story21Rush>>
+        Whether the Sultan gave the order in his fury, or whether the foremost companies could bear the waiting no longer, nobody could tell. The Gönüllü irregulars came running with what few ladders they had. Our men were waiting. By dusk the field was quiet again.
+    <<else>>
+        By evening his riderless horse is sent through the gate. At dawn the drums answer. No messenger will cross between the two courts again.
+    <<endif>>
+-> “I will not sacrifice my people for a pile of stones. I shall yield to Sultan Mehmed, son of Murad Khan, ever victorious.” #envoy-terms #terms:Review_the_terms_before_accepting
+    The council waits for your seal.
 
 ===
 title: story22
@@ -773,11 +785,11 @@ title: story23
     <<if $chance <= (GetInt("iCavalry")/10+10)>> 
     Your cavalry, adept at hit-and-run tactics, successfully disrupts the Ottoman vanguard, overrunning a surprised column of slaves, engineers and cooks and inflicting notable damage without being drawn into a decisive battle. One of your knights even manages to set a gunpowder wagon on fire, exploding it and destroying a few enemy cannons. The manoeuvre not only sets the stage for a more fortified defence but also instills a renewed sense of confidence among your ranks.
     <<Change iTurkCannons -5>> 
-    <<RndChange iBazouks -517 -1578>> 
+    <<RndChange iOttUnitVolunteer -517 -1578>>
     <<RndChange iCavalry -5 -25>>
     <<else>>
     Your decision to send the cavalry to harass Ottoman forward formations takes a disastrous turn. The seemingly straightforward plan unravels as the Turks send their light steppe horsemen to intercept your force. They are more formidable than expected and manage to repel your cavalry. What was intended as a show of strength turns into a minor defeat as both sides suffer casualties.
-    <<RndChange iBazouks -312 -895>> 
+    <<RndChange iOttUnitVolunteer -312 -895>>
     <<RndChange iCavalry -25 -50>>
     <<endif>>
 -> Personally lead the cavalry against the Ottoman vanguard, then withdraw before their main force arrives. #odds:charge #cost:Cavalry_and_the_Emperor_at_risk #reward:On_success,_disrupt_the_vanguard__a_gun_train_may_be_captured
@@ -791,11 +803,11 @@ title: story23
     <<RndChange iCavalry -5 -25>>
     <<elseif $chance <= (GetInt("iCavalry")/10+20)>>
     You strike before the vanguard can form. Your horsemen scatter the leading companies and cut down men trying to rally beside the road. When fresh Ottoman banners appear beyond them, you sound the withdrawal. The gates close behind your last riders; several horses return with empty saddles.
-    <<RndChange iBazouks -751 -2565>>
+    <<RndChange iOttUnitVolunteer -751 -2565>>
     <<RndChange iCavalry -5 -25>>
     <<elseif $chance <= (GetInt("iCavalry")/10+45)>>
     The first Ottoman ranks give way, drawing your riders farther from the walls. Then enemy horsemen sweep across your flank. You fight your way back through a closing gap, leaving wounded men behind where their horses have fallen. You reach the gate alive, but the muster that follows makes the cost plain.
-    <<RndChange iBazouks -312 -895>>
+    <<RndChange iOttUnitVolunteer -312 -895>>
     <<RndChange iCavalry -50 -100>>
     <<else>>
     Ottoman horsemen close the road to the city. Your standard disappears in the crush as the charge turns into a desperate struggle to escape. A handful of riders reach the gates without you. By evening, the defenders know that their Emperor will not return.
@@ -819,25 +831,26 @@ title: story24
 -> We have no choice. Order the archers to fire indiscriminately, killing both Turks and our enslaved people. #cost:severe_army_morale_loss #reward:Ottoman_losses__minimal_filling
     The order passes down the wall. It has to be given twice.<br>Turks and Romans fall together. The survivors flee, leaving little more than a bank of loose earth in the moat. When the order comes to cease fire, some of the archers are already sitting with their backs to the parapet, their faces in their hands.
     <<Change fTroopRep -0.15>>
-    <<RndChange iBazouks -300 -100>>
+    <<LoseCaptives 1000>>
+    <<RndChange iOttUnitVolunteer -300 -100>>
     <<RndChange fMoat -0.10 -0.05>>
 -> Fire only at the Turkish guards. Spare the labourers. May God save their souls. #cost:moderate_filling #reward:Ottoman_losses__slight_army_morale_gain
     The guards fall in considerable numbers. A few prisoners break away and your men throw ropes down to them. Others keep carrying earth until the Turks sound the recall.<br>Part of the moat is filled. That evening the archers share their supper with the men they pulled up over the wall.
     <<Change fTroopRep 0.05>>
-    <<RndChange iBazouks -700 -300>>
+    <<RndChange iOttUnitVolunteer -700 -300>>
     <<RndChange fMoat -0.20 -0.10>>
 -> Open the gates for the labourers to escape. Ignore the Ottoman works. #cost:heavy_filling #reward:a_few_thousand_refugees__slight_army_morale_gain
     At first nobody moves. Then a man drops his basket and runs. In the confusion a few of the fugitives are shot before an Ottoman captain rides along the line, shouting at his men to stop.<br>You understand why as you watch the crowd pour through the gates. A few thousand more mouths to feed, and the same grain in your granaries.<br>Your soldiers cheer until they are hoarse. All the while the Ottoman work gangs tip cartload after cartload of earth into the moat.
     <<Change fTroopRep 0.05>>
-    <<RndChange iPopulation 1000 3000>>
+    <<FreeCaptives 1000 3000>>
     <<RndChange fMoat -0.45 -0.30>>
 -> An emperor cannot abandon his people. Sally out! <<if GetInt("iCavalry") >= 100>> #need:iCavalry:100 #cost:cavalry_losses__risk_of_death
     <<set $chance = dice(100)>>
     <<if $chance <= 30>>
     <b>The rescue succeeds</b><br>For a time the fighting is so close that you lose sight of the gate. Then the Turkish infantry gives way. Your riders hold the passage open until the last of the prisoners are through. The carts stand abandoned, still full of earth.<br>You ride home bleeding. From the walls to the harbour the bells are ringing, and the whole City rejoices.
     <<RndChange iCavalry -80 -40>>
-    <<RndChange iBazouks -900 -300>>
-    <<RndChange iPopulation 1000 5000>>
+    <<RndChange iOttUnitVolunteer -900 -300>>
+    <<FreeCaptives 1000 5000>>
     <<RndChange fHealth -0.20 -0.01>>
     <<Change fTroopRep 0.05>>
     <<Change fPeopleRep 0.05>>
@@ -846,8 +859,8 @@ title: story24
     <<elseif $chance <= 60>>
     <b>A partial rescue</b><br>Your cavalry breaks through the Turkish infantry and a great crowd of prisoners runs for the gates. The gap closes before you can reach the rest. Wounded and short of riders, you give the order to withdraw.<br>Work resumes at the moat. Inside the gates, families search the faces of the rescued. Every few moments you hear a cry of recognition.
     <<RndChange iCavalry -90 -45>>
-    <<RndChange iBazouks -900 -300>>
-    <<RndChange iPopulation 1000 2000>>
+    <<RndChange iOttUnitVolunteer -900 -300>>
+    <<FreeCaptives 1000 2000>>
     <<RndChange fHealth -0.35 -0.05>>
     <<RndChange fMoat -0.20 -0.10>>
     <<Change fTroopRep 0.03>>
@@ -857,7 +870,7 @@ title: story24
     <<elseif $chance <= 90>>
     <b>The rescue fails</b><br>The Turkish infantry closes ranks around the prisoners. Despite heavy losses, the ring holds. Your men bring you back wounded, with dozens of their comrades left on the field.<br>Not a single prisoner has made it to the gates. Even as the surgeons tend to you, you can hear the carts tipping earth into the moat.
     <<RndChange iCavalry -80 -40>>
-    <<RndChange iBazouks -500 -250>>
+    <<RndChange iOttUnitVolunteer -500 -250>>
     <<RndChange fHealth -0.50 -0.10>>
     <<RndChange fMoat -0.30 -0.15>>
     <<else>>
@@ -868,9 +881,10 @@ title: story24
     <<SetInt iMoatRescueFatal 1>>
     <<endif>>
 -> Blessed be the martyrs in the fire. Let the holy flame take invader and captive alike. <<if GetBool("bTechGreekFire") and GetInt("iAmmunition") >= 10 and (GetInt("iFocus") == 3 or GetInt("iCommander") == 203)>> #locked:Requires_Greek_Fire,_10_ammunition_and_either_Faith_and_Unity_or_Gennadios_as_commander #cost:10_ammunition__heavy_vitality_loss #reward:moat_unharmed
+    <<LoseCaptives 1500>>
     <<EventOutcomeArt story24Fire>>
     <<Change iAmmunition -10>>
-    <<RndChange iBazouks -2000 -1000>>
+    <<RndChange iOttUnitVolunteer -2000 -1000>>
     <<RndChange fHealth -0.15 -0.10>>
     Greek fire pours over the parapet. For an instant you see every face below turned up towards you. Then the flame spreads in a single bright sheet. Turkish guards and thousands of Roman labourers perish together.<br>Your hands shake so badly that a page must hold the cup to your lips.<br>For days the acrid smell lingers. The monks who consecrated the fire walk among the mourners, calling the dead by name. “They gave their lives for the City. The flame carried them to Heaven.” Little by little, the living take heart.<br>The moat lies clear. The walls stand.
 ===

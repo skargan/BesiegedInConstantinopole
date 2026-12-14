@@ -97,6 +97,7 @@ public partial class CouncilUI
         var scroll=view.AddComponent<ScrollRect>();scroll.content=cr;scroll.viewport=area;scroll.horizontal=false;scroll.scrollSensitivity=40;scroll.movementType=ScrollRect.MovementType.Clamped;
         if(cr.sizeDelta.y>area.rect.height)CampaignHUD.AddScrollbar(scroll,sheet,new Vector2(.683f,.08f),new Vector2(.694f,.80f));
         questions=CampaignHUD.Panel(sheet,"Your words",new Vector2(.708f,0),Vector2.one).transform;
+        ImperialTheme.Frame(questions.gameObject);
         questions.GetComponent<Image>().color=new Color(.32f,.145f,.065f,.13f);
         AudienceChoice(4,"Farewell",()=>Location(conversationLocation));
     }
@@ -104,6 +105,7 @@ public partial class CouncilUI
     {
         float top=i==4?.186f:.944f-i*.185f;
         var option=CampaignHUD.Panel(questions,"Response "+i,new Vector2(.055f,top-(i==4?.123f:.157f)),new Vector2(.945f,top));
+        ImperialTheme.Frame(option);
         var surface=option.GetComponent<Image>();surface.color=Color.white;
         option.AddComponent<ButtonAudioBound>();
         var button=option.AddComponent<Button>();button.targetGraphic=surface;

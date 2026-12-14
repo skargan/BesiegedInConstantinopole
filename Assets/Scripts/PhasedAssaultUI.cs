@@ -335,7 +335,7 @@ public class PhasedAssaultUI : MonoBehaviour
     }
     void Cannon(){
         if(Battle.Mixed && !Battle.Engineering){
-            Screen("Give the gunners their orders","The irregulars are crossing first. Fire now, or keep the guns loaded until the Balkan troops advance.",1);
+            Screen("Give the gunners their orders","The irregulars are crossing first. Fire now, or keep the guns loaded until the Azab infantry advance.",1);
             int options=Battle.ArrowScreens?3:2;
             Order("Fire on the vanguard",0,options,()=>{Battle.FireGun(0);Volley();});
             Order("Hold fire for the main body",1,options,()=>{Battle.HoldShot();Volley();});

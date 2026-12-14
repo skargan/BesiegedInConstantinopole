@@ -31,6 +31,10 @@ public static class MapCompactChecks
         Check(new[]{"naples","sicily","sardinia"}.Select(id=>WarTheatreUI.TerritorySummary(WarTheatre.Find(id))).Distinct().Count()==3,"Three distinct territorial descriptions");
         foreach(var region in WarTheatre.Data.regions)Check(WarTheatreUI.CourtReligion(region)!="Unclassified","Every current region has a court mapping: "+region.id);
         foreach(string id in new[]{"bosnia","lithuania","gazaria","cyprus","athens","ionian_tocco"})Check(WarTheatreUI.CourtReligion(WarTheatre.Find(id))=="Catholic","Catholic ruling court "+id);
+        foreach(string port in new[]{"caffa","soldaia","cembalo"}){
+            var site=WarTheatre.Find(port);
+            Check(WarTheatre.HighlightKey(site)=="gazaria"&&WarTheatre.DiplomaticPower(site).id=="gazaria","Shared Gazaria identity: "+port);
+        }
         foreach(var size in new[]{new Vector2Int(1280,720),new Vector2Int(1600,900)}){
             Screen.SetResolution(size.x,size.y,false);yield return new WaitForSecondsRealtime(.4f);WarTheatreUI.Show();yield return null;
             string words=string.Join("\n",Map.GetComponentsInChildren<TMP_Text>().Select(t=>t.text));
@@ -39,7 +43,12 @@ public static class MapCompactChecks
             region.OnPointerEnter(new PointerEventData(EventSystem.current));region.OnPointerClick(new PointerEventData(EventSystem.current){button=PointerEventData.InputButton.Left});yield return null;
             words=string.Join("\n",Map.GetComponentsInChildren<TMP_Text>().Select(t=>t.text));
             Check(words.Contains("Ionian Lordships")&&!words.Contains("No war commitment")&&!words.Contains("nearby Corfu")&&!words.Contains("All possessions"),"Country detail is concise");
-            Check(Map.GetComponentsInChildren<Image>().Any(i=>i.name.Contains("Attitudes/")),"Country detail shows shared attitude art");
+            Check(region.DoubleClick==null,"Ionian overview has no court shortcut");
+            Check(!Map.GetComponentsInChildren<TMP_Text>().Any(t=>t.text=="Diplomatic relations"),"Ionian territory has no diplomatic actions");
+            Check(GameObject.Find("Landmark · Copa · Circassian coast")==null,"Copa unavailable from the atlas");
+            GameObject.Find("Landmark · Ragusa").GetComponent<Button>().onClick.Invoke();
+            Check(Map!=null&&Map.GetComponentsInChildren<TMP_Text>().Any(t=>t.text==WarTheatreUI.TerritorySummary(WarTheatre.Find("ragusa"))),"Ragusa landmark opens historical overview");
+            Check(!Map.GetComponentsInChildren<TMP_Text>().Any(t=>t.text=="Diplomatic relations"),"Ragusa territory has no diplomatic actions");
             foreach(string id in new[]{"naples","sicily","sardinia"}){
                 Map.GetComponentsInChildren<TerritoryGraphic>().First(t=>t.name==id).OnPointerClick(new PointerEventData(EventSystem.current){button=PointerEventData.InputButton.Left});yield return null;
                 Check(Map.GetComponentsInChildren<TMP_Text>().Any(t=>t.text==WarTheatreUI.TerritoryTitle(WarTheatre.Find(id))),"Territory heading rendered: "+id);
@@ -96,12 +105,16 @@ public static class MapCompactChecks
             popup=GameObject.Find("Maritime status");popup.GetComponentsInChildren<Button>().First(b=>b.GetComponentInChildren<TMP_Text>().text=="Return").onClick.Invoke();yield return null;
             Map.GetComponentsInChildren<TerritoryGraphic>().First(t=>t.name=="ionian_tocco").OnPointerClick(new PointerEventData(EventSystem.current){button=PointerEventData.InputButton.Left});yield return null;
             yield return Shot(output,"compact-map-"+size.x);
-            Click("Diplomacy");yield return null;Check(Map==null,"Diplomacy navigation closes map");WarTheatreUI.Show();yield return null;Click("Return");yield return null;Check(Map==null,"Return closes map");
+            Click("Imperial Council");yield return null;Check(Map==null,"Imperial Council navigation closes map");
+            bool returned=false;
+            WarTheatreUI.Show("Relations Overview",()=>returned=true);yield return null;
+            Click("Relations Overview");yield return null;
+            Check(Map==null&&returned,"Return closes map and invokes its origin");
         }
         DiplomaticNames.Mode=originalNameMode;
         File.WriteAllText(Path.Combine(output,"map-checks.txt"),"COMPACT_MAP_CHECKS "+count+" passed");
     }
-    static IEnumerator Shot(string output,string name){
+    internal static IEnumerator Shot(string output,string name){
         Canvas.ForceUpdateCanvases();var obj=new GameObject("Map review camera",typeof(Camera));var camera=obj.GetComponent<Camera>();camera.orthographic=true;camera.clearFlags=CameraClearFlags.SolidColor;camera.backgroundColor=ImperialTheme.Navy;
         var canvases=UnityEngine.Object.FindObjectsOfType<Canvas>().Where(c=>c.isRootCanvas).ToArray();var modes=canvases.Select(c=>c.renderMode).ToArray();var cameras=canvases.Select(c=>c.worldCamera).ToArray();var distances=canvases.Select(c=>c.planeDistance).ToArray();var target=RenderTexture.GetTemporary(Screen.width,Screen.height,24);var previous=RenderTexture.active;
         camera.targetTexture=target;foreach(var c in canvases){c.renderMode=RenderMode.ScreenSpaceCamera;c.worldCamera=camera;c.planeDistance=10;}Canvas.ForceUpdateCanvases();camera.Render();RenderTexture.active=target;var image=new Texture2D(target.width,target.height,TextureFormat.RGB24,false);image.ReadPixels(new Rect(0,0,target.width,target.height),0,0);image.Apply();File.WriteAllBytes(Path.Combine(output,name+".png"),image.EncodeToPNG());

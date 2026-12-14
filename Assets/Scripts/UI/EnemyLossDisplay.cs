@@ -14,13 +14,16 @@ public class EnemyLossDisplay : MonoBehaviour
         switch (AssaultType) 
         {
             case 0:
-                enemyLossInfo.text = "Christian Balkan Subjects:<br>";
+                enemyLossInfo.text = "Azab infantry:<br>";
                 break;
 
             case 1:
-                enemyLossInfo.text = "Bashi-Bazouk Troops:<br>";
+                enemyLossInfo.text = "Gönüllü irregulars:<br>";
                 break;
 
+            case 3:
+                enemyLossInfo.text = "Sipahi cavalry:<br>";
+                break;
             case 2:
                 enemyLossInfo.text = "Janissary Warriors:<br>";
                 break;

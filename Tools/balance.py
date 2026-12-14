@@ -28,7 +28,7 @@ def ending_id(cause):
                      ("Assassinated by poison","poison"),
                      ("The Ottoman field army has been destroyed","field-victory"),
                      ("The Ottoman infantry is spent.","field-victory"),
-                     ("After 240 days","siege-lifted")):
+                     ("After 165 days","siege-lifted"),("After 240 days","siege-lifted")):
         if (cause or "").startswith(text):return key
     return re.sub("[^a-z]+","-", (cause or "unknown").split(".")[0].lower()).strip("-") or "unknown"
 
@@ -60,7 +60,7 @@ def matrix(args):
     if len(seeds)!=len(set(seeds)) or any(not 0<=s<2**31 for s in seeds):
         raise ValueError("Seeds must be distinct nonnegative 32-bit integers")
     focuses=range(5) if args.focus is None else [args.focus]
-    cases=[dict(seed=s,focus=f,route=args.route,difficulty="Normal",policy=args.policy)
+    cases=[dict(seed=s,focus=f,route=args.route,difficulty=args.difficulty,policy=args.policy,**({"winter":True} if args.winter else {}))
            for s in seeds for f in focuses]
     if args.policy=="machiavelli":
         cases=[dict(c,strategy=v) for c in cases for v in STRATEGIES]
@@ -88,11 +88,19 @@ def records(folder,case,result):
     route=("siege" if turns[0]["siege"] else "normal") if turns else None
     status=result["status"]
     issues=list(result["issues"])
+    if turns and not turns[0]["siege"]:
+        start=next((int(v["value"]) for v in turns[0]["changes"] if v["field"]=="iStartLevel"),0)
+        if start!=dict(Normal=0,Balanced=0,Bard=1,Historical=2,AgainstFate=3)[case["difficulty"]]:
+            status="failed"
+            issues.append(dict(issue="unexpected-start-level",actual=start))
+    if case.get("winter") and (not turns or not any(v["field"]=="iWinterSiege" and int(v["value"])==1 for v in turns[0]["changes"])):
+        status="failed"
+        issues.append(dict(issue="winter-mode-missing"))
     if status=="passed" and (not final or actual!=case["focus"] or route!=case["route"]):
         status="failed"
         issues.append(dict(issue="settings-or-final-state",actual_focus=actual,actual_route=route))
     yield dict(type="run",**case,actual_focus=actual,actual_route=route,
-               difficulty_evidence="Normal start handler; sole enabled difficulty")
+               difficulty_evidence=case["difficulty"]+" starting ledger")
     stats={}
     zeros=set()
     hunger=None
@@ -112,12 +120,14 @@ def records(folder,case,result):
         yield dict(type="partial-actions",run=case["run"],turn=turn,actions=remaining)
     ledger=h.rows(folder/"runs.csv")
     cause=ledger[0]["end"].removeprefix("campaign ended ").split("Siege days survived:")[0].strip() if ledger else None
+    stage=int(stats.get("iFinalStandStage",0))
+    if stage==4 and not cause:cause="The last defenders lose the City." if not int(stats.get("iFinalStandFlight",0)) else "Flight intercepted."
     won=None
     if status=="passed":
         won=final["won"] or any((cause or "").startswith(v) for v in (
-            "The Ottoman field army has been destroyed.", "The Ottoman infantry is spent.", "After 240 days, the Ottoman siege collapses."))
+            "The Ottoman field army has been destroyed.", "The Ottoman infantry is spent.", "After 165 days, the Ottoman siege collapses.", "After 240 days, the Ottoman siege collapses."))
     yield dict(type="end",run=case["run"],status=status,issues=issues,cause=cause,won=won,
-               ending_id=ending_id(cause),first_hunger=hunger,technologies=sorted(tech),
+               ending_id={5:"posthumous-victory",6:"final-stand-win",7:"exile"}.get(stage,ending_id(cause)),first_hunger=hunger,technologies=sorted(tech),
                orders=Counter(a[2].split(" / ")[0] for group in ordered for a in group if a[1]=="action"),
                preparation_turns=sum(not s["siege"] for s in turns),turns=len(turns),
                reached_siege=any(s["siege"] for s in turns),siege_days=final["siegeDay"] if final else None,
@@ -199,6 +209,8 @@ def execute(batch,player,key,case,mode,preset=None,fixture="",decisions=None):
     attempt=case["run"]+"-"+uuid.uuid4().hex[:8]
     spec=h.spec(case["seed"],focus=case["focus"],route=case["route"],fixture=fixture)
     spec.update(mode=mode,prefer_focus=case["policy"] in ("focus-aware","historian","machiavelli"),historian=case["policy"] in ("historian","machiavelli"),strategy=case.get("strategy","control"))
+    spec["start_level"]=dict(Normal=0,Balanced=0,Bard=1,Historical=2,AgainstFate=3)[case["difficulty"]]
+    if case.get("winter"):spec["winter"]=True
     if decisions:spec["decision_script"]=str(decisions)
     with lock(h.BASE/("balance-slot-"+str(read(player/"verified.json")["worker"])+".lock")):
         result=h.run_case(player,key,batch,spec,attempt,preset)
@@ -446,7 +458,8 @@ def main():
     seed.add_argument("--seeds");seed.add_argument("--master-seed",type=int)
     parser.add_argument("--focus",type=int,choices=range(5))
     parser.add_argument("--route",choices=["normal","siege"],default="normal")
-    parser.add_argument("--difficulty",choices=["Normal"],default="Normal")
+    parser.add_argument("--winter",action="store_true",help="Require the 240-day winter siege")
+    parser.add_argument("--difficulty",choices=["Normal","Balanced","Bard","Historical","AgainstFate"],default="Normal")
     parser.add_argument("--policy",type=str.lower,choices=POLICIES,default="baseline")
     parser.add_argument("--workers",type=int,choices=range(1,5),default=1)
     parser.add_argument("--presets",type=Path,help="Directory containing focus-0.json through focus-4.json as needed")

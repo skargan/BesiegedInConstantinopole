@@ -50,15 +50,42 @@ public sealed class ConstantinopleVicinityUI:MonoBehaviour
     void Marker(Site site){
         var button=CampaignHUD.MakeButton(map,site.Id=="city"?"C":"",site.Point,site.Point,()=>{if(site.Id=="blachernae")Navigate("palace");else Select(site);});button.name="Local site "+site.Id;
         var rect=(RectTransform)button.transform;rect.sizeDelta=Vector2.one*site.Size;
-        if(site.Id=="city")CapitalSeal.Add(button.transform);else{
-            var icon=new GameObject("Site tower",typeof(RectTransform),typeof(RawImage));icon.transform.SetParent(button.transform,false);var ir=(RectTransform)icon.transform;ir.anchorMin=new Vector2(.08f,.08f);ir.anchorMax=new Vector2(.92f,.92f);ir.offsetMin=ir.offsetMax=Vector2.zero;
-            var image=icon.GetComponent<RawImage>();image.texture=Resources.Load<Texture2D>(site.Id=="horn"?"UI/MidnightMosaic/Council/fleet":"UI/Maps/Landmarks/city");image.uvRect=site.Id=="horn"?new Rect(0,0,1,1):new Rect(.115f,.115f,.77f,.77f);image.raycastTarget=false;
-        }
+        if(site.Id=="city")CapitalSeal.Add(button.transform);
+        else SetSiteIcon(button,site);
         var label=CampaignHUD.Label(map,site.Name,site.Point-new Vector2(.075f,.04f),site.Point+new Vector2(.075f,-.015f),16);label.name="Local label "+site.Id;label.alignment=TextAlignmentOptions.Center;label.fontStyle=FontStyles.Bold;label.enableAutoSizing=true;label.fontSizeMin=12;label.raycastTarget=false;
         if(site.Id=="rumeli"){rect.anchoredPosition=new Vector2(-15,14);label.rectTransform.anchoredPosition=new Vector2(-28,18);}
         if(site.Id=="anadolu"){rect.anchoredPosition=new Vector2(13,-8);label.rectTransform.anchoredPosition=new Vector2(35,-12);}
         if(site.Id=="blachernae")label.rectTransform.anchoredPosition=new Vector2(-32,20);
         if(site.Id=="horn")label.rectTransform.anchoredPosition=new Vector2(-42,14);
+    }
+    static void SetSiteIcon(Button button,Site site){
+        string symbol;
+        switch(site.Id){
+            case "rumeli":case "anadolu":case "therapia":case "stadia":symbol="fortress";break;
+            case "blachernae":symbol="palace";break;
+            case "galata":case "horn":symbol="harbour";break;
+            case "chalcedon":symbol="church";break;
+            case "prinkipo":symbol="island";break;
+            default:symbol="settlement";break;
+        }
+        foreach(Transform child in button.transform)child.gameObject.SetActive(false);
+        button.GetComponent<Graphic>().color=Color.clear;
+        var icon=new GameObject("Map icon · "+symbol,typeof(RectTransform),typeof(RawImage));
+        icon.transform.SetParent(button.transform,false);
+        var bounds=(RectTransform)icon.transform;
+        bounds.anchorMin=Vector2.zero;
+        bounds.anchorMax=Vector2.one;
+        bounds.offsetMin=bounds.offsetMax=Vector2.zero;
+        var image=icon.GetComponent<RawImage>();
+        image.texture=MapLandmarks.LoadIcon(symbol);
+        image.raycastTarget=false;
+        button.targetGraphic=image;
+        var colours=button.colors;
+        colours.highlightedColor=new Color(1f,1f,.88f);
+        colours.selectedColor=Color.white;
+        colours.pressedColor=new Color(.83f,.77f,.64f);
+        colours.colorMultiplier=1.2f;
+        button.colors=colours;
     }
     void Select(Site site){
         foreach(Transform child in detail){child.gameObject.SetActive(false);Destroy(child.gameObject);}

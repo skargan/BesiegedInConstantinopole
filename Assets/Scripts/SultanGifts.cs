@@ -18,8 +18,11 @@ public static class SultanGifts
         new Gift("Timber for a pleasure pavilion","Seasoned wood and dressed stone, offered for a garden pavilion. Your own workshops must surrender the stock.",600,8,"iMaterials",100),
         new Gift("A portfolio of distant courts","Your agents prepare an account of foreign courts and their rivalries. The intelligence leaves your own archive.",1200,10,"iSecrets",2)
     };
+    public static bool Sent(int i)=>(DailyLifeEvents.I("iGiftsSent")&(1<<i))!=0;
     public static string GiftUnavailable(int index) {
+        if(SultanNegotiations.Broken)return "Diplomatic customs broken";
         if(index<0 || index>=Gifts.Length)return "Unknown gift";
+        if(Sent(index))return "Already sent";
         var g=Gifts[index];
         if(CouncilActions.Int("iMoney")<g.Gold)return "Requires "+g.Gold.ToString("N0")+" gold";
         if(g.Quantity>0 && CouncilActions.Int(g.Resource)<g.Quantity)return "Requires "+g.Cost;
@@ -28,6 +31,7 @@ public static class SultanGifts
     public static bool Send(int index,out string report) {
         report=GiftUnavailable(index);if(report!=null)return false;
         var g=Gifts[index];var before=VariableSingleton.Instance.CaptureState();
+        VariableSingleton.SetInt("iGiftsSent",DailyLifeEvents.I("iGiftsSent")|(1<<index));
         VariableSingleton.ChangeInt("iMoney",-g.Gold);
         if(g.Quantity>0)VariableSingleton.ChangeInt(g.Resource,-g.Quantity);
         VariableSingleton.ChangePercentFloat("fSultanRage",-g.Fury/100f);

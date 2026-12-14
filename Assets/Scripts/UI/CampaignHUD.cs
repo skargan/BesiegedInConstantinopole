@@ -16,7 +16,8 @@ public partial class CampaignHUD : MonoBehaviour
 
 {
 
-    const string SiegeOutlasted = "After 240 days, the Ottoman siege collapses. Constantinople endures.";
+    public static int EnduranceDays=>DailyLifeEvents.I("iWinterSiege")>0?240:165;
+    static string SiegeOutlasted => "After "+EnduranceDays+" days, the Ottoman siege collapses. Constantinople endures.";
     const string InfantryExhausted = "The Ottoman infantry is spent. The Sultan lifts the siege.";
 
     public static CampaignHUD Instance { get; private set; }
@@ -132,7 +133,7 @@ public partial class CampaignHUD : MonoBehaviour
         else if(CouncilActions.Int("iSurrenderEnding")>0) reason=SurrenderTerms.EndingText;
         else if (VariableSingleton.Instance.EnduringWall.CityLost && DailyLifeEvents.I("iDeposed")==0)
         {
-            if(VariableSingleton.CompletedSiegeDays>=240) reason=SiegeOutlasted;
+            if(VariableSingleton.CompletedSiegeDays>=EnduranceDays&&FinalStand.Stage==0) reason=SiegeOutlasted;
             else {
                 if(FinalStand.Stage==0){FinalStand.Begin();if(FinalStand.Active)SaveGames.Checkpoint();}
                 if(FinalStand.Active){ShowStand();return;}
@@ -150,11 +151,9 @@ public partial class CampaignHUD : MonoBehaviour
 
         else if (VariableSingleton.GetFloatVariable("fPriestRep") <= 0) reason = "The Church has turned against your rule.";
 
-        else if (VariableSingleton.GetIntVariable("iBalkans") + VariableSingleton.GetIntVariable("iBazouks") +
+        else if (OttomanFormations.Foot == 0) reason = InfantryExhausted;
 
-            VariableSingleton.GetIntVariable("iJanissaries") == 0) reason = InfantryExhausted;
-
-        else if (VariableSingleton.CompletedSiegeDays >= 240) reason = SiegeOutlasted;
+        else if (VariableSingleton.CompletedSiegeDays >= EnduranceDays) reason = SiegeOutlasted;
 
         if(!MehmedAssassination.Victory && VariableSingleton.GetIntVariable("iDeposed")>0)reason="Giovanni has seized the imperial throne. Your reign ends; the defence continues under another emperor.";
         if (reason == null) return;
@@ -168,6 +167,7 @@ public partial class CampaignHUD : MonoBehaviour
         string summary="Siege days survived: "+VariableSingleton.CompletedSiegeDays;
         bool reflection=FinalStand.Stage==4&&DailyLifeEvents.I("iFinalStandFlight")==0&&DailyLifeEvents.I("iFinalStandLastWave")>0;
         string outcome=reflection?summary+"\n\n"+reason+"\n\nDid you save Constantinople?":reason+"\n\n"+summary;
+        outcome+=FinalStand.Reckoning(ionianVictory);
         if(!SaveGames.Terminal)SaveGames.End(title,outcome);
         ended = true;
         if (FinalStand.Stage < 4) CouncilMusic.Silence(6f);
@@ -307,7 +307,9 @@ public partial class CampaignHUD : MonoBehaviour
         if(modal!=null){modal.SetActive(false);Destroy(modal);}
         modal=Panel(canvas.transform,"Event outcome",Vector2.zero,Vector2.one);
         ImperialTheme.Panel(modal);
-        Label(modal.transform,title,new Vector2(.075f,.87f),new Vector2(.925f,.98f),34);
+        var tablet=Panel(modal.transform,"Outcome title",new Vector2(.03f,.867f),new Vector2(.97f,.987f));
+        ImperialTheme.Panel(tablet,false);
+        Label(tablet.transform,title,new Vector2(.018f,.05f),new Vector2(.98f,.95f),32).alignment=TextAlignmentOptions.Center;
         if(!string.IsNullOrEmpty(outcome.verdict))
         {
             var plaque=Panel(modal.transform,"Outcome seal",new Vector2(.36f,.802f),new Vector2(.64f,.888f));
@@ -347,6 +349,7 @@ public partial class CampaignHUD : MonoBehaviour
         ImperialTheme.Panel(card,false);
         if(showHeading)Label(card.transform,name,new Vector2(.045f,.85f),new Vector2(.95f,.97f),24);
         var viewport=Panel(card.transform,"Outcome scroll",new Vector2(.045f,.035f),new Vector2(.91f,showHeading?.84f:.95f));
+        viewport.GetComponent<Image>().color=Color.clear;
         viewport.AddComponent<RectMask2D>();
         var scroll=viewport.AddComponent<ScrollRect>();
         scroll.viewport=(RectTransform)viewport.transform;
@@ -436,13 +439,15 @@ public partial class CampaignHUD : MonoBehaviour
         ImperialTheme.Button(MakeButton(card.transform,"Return to main menu",new Vector2(.12f,.11f),new Vector2(.88f,.21f),()=>{if(SaveGames.CanCheckpointCouncil)VariableSingleton.Instance.Save();SceneManager.LoadScene("Menu");}));
     }
 
+    int displayedStand=-1;
     void ShowStand()
     {
         int wave=FinalStand.Stage;
         int screen=FinalStand.Screen;
         bool submitted=false;
         string name="Final stand wave "+wave+" mode "+FinalStand.Mode;
-        if(modal!=null && modal.name==name)return;
+        if(modal!=null && modal.name==name&&displayedStand==screen)return;
+        displayedStand=screen;
         if(modal!=null){modal.SetActive(false);Destroy(modal);}
         modal=Panel(canvas.transform,name,Vector2.zero,Vector2.one);
         CouncilMusic.Finale(gameObject);
@@ -461,7 +466,7 @@ public partial class CampaignHUD : MonoBehaviour
         Label(modal.transform,FinalStand.Chapter,new Vector2(.55f,.88f),new Vector2(.96f,.95f),23);
         Label(modal.transform,FinalStand.Title,new Vector2(.55f,.76f),new Vector2(.97f,.89f),40);
         bool report=FinalStand.Mode==3, pairs=FinalStand.Mode==2;
-        float top=report?.15f:FinalStand.Mode==1||pairs?.54f:.39f;
+        float top=report?.15f:FinalStand.Mode==1||pairs?.54f:FinalStand.Mode==4?.47f:.39f;
         string body=FinalStand.Description;
         if(report){
         var viewport=Panel(modal.transform,"Campaign outcome scroll",new Vector2(.55f,.19f),new Vector2(.94f,.75f));

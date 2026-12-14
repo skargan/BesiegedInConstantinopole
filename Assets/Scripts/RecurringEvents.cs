@@ -24,11 +24,14 @@ public static class RecurringEvents
     [YarnFunction("OfficerServing")] public static bool OfficerServing(int id)=>CourtRoster.InService(id);
     [YarnCommand("StormRaid")] public static void StormRaid()
     {
-        int total=CouncilActions.Int("iBalkans")+CouncilActions.Int("iBazouks")+CouncilActions.Int("iJanissaries");int kills=UnityEngine.Mathf.Min(100,total);if(total==0)return;
-        int b=UnityEngine.Mathf.Min(CouncilActions.Int("iBalkans"),UnityEngine.Mathf.RoundToInt(kills*CouncilActions.Int("iBalkans")/(float)total));
-        int j=UnityEngine.Mathf.Min(CouncilActions.Int("iJanissaries"),UnityEngine.Mathf.RoundToInt(kills*CouncilActions.Int("iJanissaries")/(float)total));
-        int z=UnityEngine.Mathf.Min(CouncilActions.Int("iBazouks"),kills-b-j);
-        VariableSingleton.ChangeInt("iBalkans",-b);VariableSingleton.ChangeInt("iJanissaries",-j);VariableSingleton.ChangeInt("iBazouks",-z);
+        int[] foot=OttomanFormations.Counts();
+        double[] weights=new double[foot.Length];
+        for(int i=0;i<foot.Length;i++){
+            int group=OttomanFormations.All[i].Group;
+            if(group==0||group==1)weights[i]=foot[i];
+        }
+        var losses=OttomanFormations.Allocate(100,foot,weights);
+        for(int i=0;i<losses.Length;i++)OttomanFormations.CombatLoss(i,losses[i]);
     }
     [YarnCommand("RndFraction")]
     public static void RndFraction(string key,float min,float max) => VariableSingleton.ChangePercentFloat(key,UnityEngine.Random.Range(System.Math.Min(min,max),System.Math.Max(min,max)));

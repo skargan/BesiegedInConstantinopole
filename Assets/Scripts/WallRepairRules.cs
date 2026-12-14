@@ -4,6 +4,13 @@ using UnityEngine;
 // Moat and sea-wall actions retain their own rules.
 public static class WallRepairRules
 {
+    public static string ConditionText(float health)
+    {
+        int p = health <= 0 ? 0 : Mathf.Clamp(Mathf.RoundToInt(100 * health), 1, 100);
+        string state = p >= 90 ? "Intact" : p >= 70 ? "Battered" : p >= 50 ? "Damaged" :
+            p >= 30 ? "Severely compromised" : p > 0 ? "Near collapse" : "Breached";
+        return p + "% · " + state;
+    }
     const string SalvageKey = "iInnerWallsSalvaged";
     public static bool InnerWallsSalvaged => DailyLifeEvents.I(SalvageKey) != 0;
     public static bool Dismantled(string wall) => (wall == "fMiddleWall" || wall == "fInnerWall") && InnerWallsSalvaged;

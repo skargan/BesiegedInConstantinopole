@@ -6,7 +6,7 @@ public class AIBalkanSubjectAssault : OttomanAction
 {
     public override bool IsRestricted()
     {
-        return VariableSingleton.GetIntVariable("iBalkans") == 0;
+        return OttomanFormations.LineInfantry == 0;
     }
 
     public override void Execute()

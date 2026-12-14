@@ -91,10 +91,18 @@ public partial class TwentyCampaignProbe:MonoBehaviour
 #if AF_BALANCE
             if(Batch && fixture=="tour"){yield return SmokeTour();yield break;}
 #endif
+#if AF_BALANCE
+            if(Batch && System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-winter-siege")>=0)VariableSingleton.WinterRequested=true;
+#endif
             if(Batch && route=="siege") {
                 if(!VariableSingleton.HasPreparationPreset) { Issue("missing-preset",route);Application.Quit(2);yield break; }
                 SaveMenu.StartSiegeCampaign(false);
-            } else SaveMenu.StartCampaign(false);
+            } else {
+#if AF_BALANCE
+                VariableSingleton.StartLevel=int.Parse(Arg("-start-level","0"));
+#endif
+                SaveMenu.StartCampaign(false);
+            }
             yield return null;yield return null;yield return null;
             foreach(var view in FindObjectsOfType<OptionListButtons>(true))typeof(OptionListButtons).GetField("fadeTime",System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic).SetValue(view,0f);
             if(!Batch)UnityEngine.Random.InitState(seed);bool siegeStart=Batch?route=="siege":new[]{1,3,4,5,7,8}.Contains(group);if(siegeStart && !Batch){var start=VariableSingleton.Instance.CaptureState();start.turn=16;VariableSingleton.Instance.RestoreValidated(start);}
@@ -137,13 +145,20 @@ public partial class TwentyCampaignProbe:MonoBehaviour
         if(CampaignHUD.Instance.HasModal){
             var buttons=FindObjectsOfType<Button>().Where(b=>b.interactable);
             var next=buttons.FirstOrDefault(b=>b.GetComponentInChildren<TMPro.TMP_Text>()?.text=="Continue");
-            if(next==null && FinalStand.Active)next=buttons.FirstOrDefault(b=>b.GetComponentInChildren<TMPro.TMP_Text>()?.text==FinalStand.Order(FinalStand.Mode==1&&FinalStand.Order(0)==null?6:0));
+            if(next==null && FinalStand.Active){
+                int pick=FinalStand.Mode==1&&FinalStand.Order(0)==null?6:0;
+#if AF_BALANCE
+                if(FinalStand.Mode==4 && FinalStand.Order(seed%4)!=null)pick=seed%4;
+                if(FinalStand.Stage==2&&FinalStand.Mode==0&&seed%2==1)pick=1;
+                if(FinalStand.Stage==1&&FinalStand.Mode==0&&seed%3==0&&FinalStand.Order(1)!=null)pick=1;
+#endif
+                next=buttons.FirstOrDefault(b=>b.GetComponentInChildren<TMPro.TMP_Text>()?.text==FinalStand.Order(pick));}
             if(next!=null){Write(tracePath,run+1,Groups[group],lastTurn,node,"modal",next.name);next.onClick.Invoke();}return "";
         }
 #if AF_BALANCE
         if(Historian && HandleAudience())return "";
 #endif
-        var options=FindObjectsOfType<OptionButton>().Where(o=>o.IsInteractable()&&o.Option!=null).OrderBy(o=>o.Option.Line.Text.Text,StringComparer.Ordinal).ToArray();
+        var options=FindObjectsOfType<OptionButton>().Where(o=>o.IsInteractable()&&o.Option!=null&&o.Option.Line.Metadata?.Contains("envoy-terms")!=true).OrderBy(o=>o.Option.Line.Text.Text,StringComparer.Ordinal).ToArray();
         if(options.Length>0){var ev=FindObjectOfType<EventUI>();node=ev?.Node??"";if(seenNodes.Add(node))events++;var option=options[policy.Next(options.Length)];
             if(Batch && options.Any(o=>o.Option.Line.Metadata?.Contains("opening-focus")==true))
                 option=options.Single(o=>o.Option.Line.Metadata.Contains("focus:"+focus));

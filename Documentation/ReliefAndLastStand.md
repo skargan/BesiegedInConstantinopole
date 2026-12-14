@@ -18,6 +18,10 @@ This section supersedes the earlier concept below. Published in Version 53 after
 
 Keep akıncı within Sipahi cavalry. Reserve the frontier riders for a named event later. Keep the four gate farewells intact. The optional conquest epilogue now has retrospective passages for Notaras after an evacuation, Isidore in the fortified church, Kjeld and Gennadios. They require a present character, an actual battle defeat and no flight. They add no combat effects. The question “Did you save Constantinople?” closes this outcome. Grant’s farewell appears after defeat in wave II or III if he remains available. No additional combat effects.
 
+## War Beyond the Walls follow-up
+
+Copa and the Kuban Anchorage are held for future development. Ragusa and the Ionian Lordships remain selectable territories with basic histories. Their full scenes, agreements, artwork and save records are retained for reconnecting later. Genoa and its separate Crimean administration are priorities for future development. Gazaria groups Caffa, Soldaia and Cembalo. Add Mount Athos as a future location, with research on the monastic communities and their position in 1453. The current review covers affiliations and descriptions using the existing coastline artwork.
+
 ## Private QA
 
 28 fresh campaigns under four policies and seven paired seeds. One defence runner stall on unavailable repairs was corrected and the affected case replayed. 17 lost public support, 9 died after breach, 2 held, both training. Target of 8–12% remains unverified. Separate sensitivity test used the last recorded pre-breach turn of 74 older campaigns with a median nine aid deliveries. Forcing the breach before the final assault produced 67 wins with counterattack and church, 68 with a stronger final commitment. No eligible warrior commanders in this panel, so the gate fallback duplicated the second policy. Dedicated gate test uses Kjeld. These heavily reinforced positions are a stress test, not a balance estimate.
