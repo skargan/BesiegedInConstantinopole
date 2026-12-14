@@ -34,10 +34,11 @@ public class ManagerUI : UIWindowFam
             commandPanel.anchorMin=new Vector2(.61f,commandPanel.anchorMin.y);
             commandPanel.anchorMax=new Vector2(.98f,commandPanel.anchorMax.y);
             commandPanel.gameObject.SetActive(true);
+
             var view=siegeUI.transform.Find("Wall view toggle")?.GetComponent<UnityEngine.UI.Button>();
             if(!view){
-                view=CampaignHUD.MakeButton(siegeUI.transform,"View walls",new Vector2(.025f,.045f),
-                    new Vector2(.195f,.105f),()=>{
+                view=CampaignHUD.MakeButton(siegeUI.transform,"View walls",new Vector2(.025f,.042f),
+                    new Vector2(.195f,.096f),()=>{
                         bool show=!commandPanel.gameObject.activeSelf;
                         commandPanel.gameObject.SetActive(show);
                         siegeUI.transform.Find("Wall view toggle").GetComponentInChildren<TMP_Text>().text=
@@ -46,6 +47,12 @@ public class ManagerUI : UIWindowFam
                 view.name="Wall view toggle";
             }
             view.GetComponentInChildren<TMP_Text>().text="View walls";
+            TechnologyPanelRail.Attach(commandPanel,"Drag wall panel",x=>{
+                var toggle=(RectTransform)view.transform;
+                float left=x<.30f?.805f:.025f;
+                toggle.anchorMin=new Vector2(left,.042f);
+                toggle.anchorMax=new Vector2(left+.17f,.096f);
+            });
         }
         ControlSingleton.Instance.LogToEsc(this.gameObject, siegeUI);
     }
