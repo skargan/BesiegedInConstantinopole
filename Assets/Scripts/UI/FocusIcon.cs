@@ -5,7 +5,8 @@ using UnityEngine.UI;
 [RequireComponent(typeof(CanvasRenderer))]
 public class FocusIcon : MaskableGraphic
 {
-    public int Focus;
+    [SerializeField, UnityEngine.Serialization.FormerlySerializedAs("Focus")] int focus;
+    public int Focus { get=>focus; set { if(focus==value)return; focus=value; SetVerticesDirty(); SetMaterialDirty(); } }
     public static readonly string[] Names = { "Fortifications and Artillery", "Mobilisation", "War Economy", "Faith and Unity", "Diplomacy and Spycraft" };
     public static readonly string[] Descriptions = {
         "Opens engineering and artillery options in events, helping you strengthen the defences and disrupt Ottoman preparations. Enables night work at the moat.",
@@ -15,12 +16,37 @@ public class FocusIcon : MaskableGraphic
         "Improves aid negotiations and opens covert options in events, from recruiting agents to screening suspect volunteers."
     };
     public static readonly Color[] Colours = { new Color(.64f,.76f,.81f), new Color(.79f,.57f,.49f), new Color(.84f,.72f,.43f), new Color(.75f,.68f,.85f), new Color(.51f,.75f,.65f) };
-    private static Texture2D ivory;
-    public override Texture mainTexture { get { if(ivory==null) ivory=Resources.Load<Texture2D>("UI/MidnightMosaic/ivory-focus"); return ivory!=null?ivory:base.mainTexture; } }
+    static Texture2D ivory,fortifications,mobilisation;
+    public override Texture mainTexture {
+        get {
+            const string root="UI/MidnightMosaic/";
+            if(Focus==0){
+                if(!fortifications)fortifications=Resources.Load<Texture2D>(root+"focus-fortifications");
+                if(fortifications)return fortifications;
+            }
+            if(Focus==1){
+                if(!mobilisation)mobilisation=Resources.Load<Texture2D>(root+"focus-mobilisation");
+                if(mobilisation)return mobilisation;
+            }
+            if(!ivory)ivory=Resources.Load<Texture2D>(root+"ivory-focus");
+            return ivory!=null?ivory:base.mainTexture;
+        }
+    }
     protected override void OnPopulateMesh(VertexHelper vh)
     {
         vh.Clear();
-        if(mainTexture==ivory && ivory!=null) {
+        var texture=mainTexture;
+        if(texture!=null && (texture==fortifications || texture==mobilisation)){
+            var rect=rectTransform.rect;
+            float half=Mathf.Min(rect.width,rect.height)*.5f;
+            Vector2 centre=rect.center;
+            vh.AddVert(centre+new Vector2(-half,-half),Color.white,Vector2.zero);
+            vh.AddVert(centre+new Vector2(half,-half),Color.white,Vector2.right);
+            vh.AddVert(centre+new Vector2(half,half),Color.white,Vector2.one);
+            vh.AddVert(centre+new Vector2(-half,half),Color.white,Vector2.up);
+            vh.AddTriangle(0,1,2);vh.AddTriangle(0,2,3);return;
+        }
+        if(texture==ivory && ivory!=null) {
             // Measured gutters on the 2172 x 724 ivory sheet. Keep the original aspect ratio.
             int[] edges={0,453,878,1282,1730,2172};
             int[] cells={4,1,0,3,2};int cell=cells[Mathf.Clamp(Focus,0,4)];

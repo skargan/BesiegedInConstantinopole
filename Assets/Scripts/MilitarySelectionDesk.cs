@@ -17,8 +17,8 @@ public sealed class MilitarySelectionDesk:MonoBehaviour
         view.upgrades=root.GetComponentsInChildren<Button>(true).Where(b=>b.GetComponentInChildren<TMP_Text>()?.text=="Upgrades").OrderByDescending(b=>b.transform.position.y).ToArray();
         if(view.recruitment.Length!=6)return;
         foreach(Transform child in root.transform)if(child.name!="Scene artwork")child.gameObject.SetActive(false);
-        view.pane=CampaignHUD.Panel(root.transform,"Military selection desk",new Vector2(.48f,.09f),new Vector2(.98f,.94f)).transform;
-        ImperialTheme.Panel(view.pane.gameObject,false);view.Draw();
+        view.pane=CampaignHUD.Panel(root.transform,"Military selection desk",new Vector2(.505f,.09f),new Vector2(.98f,.94f)).transform;
+        ImperialTheme.Panel(view.pane.gameObject,false);view.selected=-1;view.Draw();
     }
     public static readonly string[] Art={"training-infantry","training-archers","training-cavalry","training-varangians","training-cannons","shipyard"};
     public static void ShowUnit(ManagerUI owner,int unit)
@@ -29,11 +29,14 @@ public sealed class MilitarySelectionDesk:MonoBehaviour
     }
     void Draw()
     {
-        SceneBackdrop.Apply(gameObject,Art[selected]);
+        SceneBackdrop.Apply(gameObject,selected<0?"troop-upgrades":Art[selected]);
         foreach(Transform child in pane){child.gameObject.SetActive(false);Destroy(child.gameObject);}
         Text("MILITARY & RECRUITMENT",.04f,.91f,.96f,.99f,28);
-        for(int i=0;i<6;i++){int unit=i;float top=.90f-i*.08f;
-            var button=CampaignHUD.MakeButton(pane,Names[i],new Vector2(.04f,top-.069f),new Vector2(.96f,top),()=>{selected=unit;if(unit==5){gameObject.SetActive(false);CouncilUI.For(manager).Shipyard();}else Draw();});
+        Text("Unit",.055f,.85f,.47f,.91f,21);
+        Text("In service",.50f,.85f,.71f,.91f,21).alignment=TextAlignmentOptions.Center;
+        Text("Lethality",.73f,.85f,.94f,.91f,21).alignment=TextAlignmentOptions.Center;
+        for(int i=0;i<6;i++){int unit=i;float top=.845f-i*.074f;
+            var button=CampaignHUD.MakeButton(pane,Names[i],new Vector2(.04f,top-.065f),new Vector2(.96f,top),()=>{selected=unit;if(unit==5){gameObject.SetActive(false);CouncilUI.For(manager).Shipyard(manager.BringUpTroopsUI);}else Draw();});
             var title=button.GetComponentInChildren<TMP_Text>();
             title.rectTransform.anchorMax=new Vector2(.49f,1);title.alignment=TextAlignmentOptions.MidlineLeft;
             var count=CampaignHUD.Label(button.transform,CouncilActions.Int(Keys[i]).ToString("N0"),new Vector2(.50f,.08f),new Vector2(.73f,.92f),23);count.alignment=TextAlignmentOptions.Center;count.raycastTarget=false;
@@ -43,15 +46,21 @@ public sealed class MilitarySelectionDesk:MonoBehaviour
             if(i==selected){var colours=button.colors;colours.normalColor=new Color(1f,.78f,.36f);button.colors=colours;}
             button.name="Select military unit "+i;
         }
-        Text(Names[selected],.04f,.35f,.96f,.42f,27);
-        var combat=FindObjectOfType<AssaultSystem>(true);
-        Text(selected<3?"Lethality "+TroopTraining.Lethality(selected).ToString("0%"):selected==5?"Manage missions, harbour defence and shipyards in Fleet management.":"Lethality "+(selected==3?combat.GuardLethality:combat.CannonLethality).ToString("0%"),.04f,.255f,.96f,.35f,21);
-        CampaignHUD.MakeButton(pane,selected<4?"Train "+Names[selected]:"Build "+Names[selected],new Vector2(.04f,.18f),new Vector2(.48f,.25f),()=>{gameObject.SetActive(false);CouncilUI.For(manager).RecruitmentOrder(selected,()=>manager.BringUpTroopsUI());});
-        CampaignHUD.MakeButton(pane,"Upgrades",new Vector2(.52f,.18f),new Vector2(.96f,.25f),()=>{if(upgrades.Length>selected)upgrades[selected].onClick.Invoke();});
+        if(selected<0){
+            Text("Available manpower",.055f,.30f,.65f,.39f,24);
+            Text(RecruitmentLogistics.AvailableManpower.ToString("N0"),.65f,.30f,.94f,.39f,25).alignment=TextAlignmentOptions.MidlineRight;
+            Text("Troops in training",.055f,.20f,.65f,.29f,24);
+            Text(RecruitmentLogistics.Queued.ToString("N0"),.65f,.20f,.94f,.29f,25).alignment=TextAlignmentOptions.MidlineRight;
+        }else{
+            Text(Names[selected],.04f,.29f,.48f,.39f,27);
+            Text(TrainingPool.Duration(Keys[selected])+" days",.52f,.29f,.96f,.39f,23).alignment=TextAlignmentOptions.MidlineRight;
+            CampaignHUD.MakeButton(pane,selected<4?"Train "+Names[selected]:"Build "+Names[selected],new Vector2(.04f,.18f),new Vector2(.48f,.265f),()=>{gameObject.SetActive(false);CouncilUI.For(manager).RecruitmentOrder(selected,()=>ShowUnit(manager,selected));});
+            CampaignHUD.MakeButton(pane,"Upgrades",new Vector2(.52f,.18f),new Vector2(.96f,.265f),()=>{if(upgrades.Length>selected)upgrades[selected].onClick.Invoke();});
+        }
         CampaignHUD.MakeButton(pane,"Lethality & unit roles",new Vector2(.04f,.105f),new Vector2(.48f,.17f),()=>CampaignHUD.Instance.ShowReport("Lethality and unit roles",ManagerUI.MilitaryExplanation,()=>CampaignHUD.Instance.DismissReport()));
         CampaignHUD.MakeButton(pane,selected==5?"Fleet management":"Recruitment logistics",new Vector2(.52f,.105f),new Vector2(.96f,.17f),()=>{gameObject.SetActive(false);if(selected==5)CouncilUI.For(manager).Fleet();else CouncilUI.For(manager).Training();});
         CampaignHUD.MakeButton(pane,"Specialists",new Vector2(.04f,.025f),new Vector2(.48f,.095f),()=>{gameObject.SetActive(false);CouncilUI.For(manager).Specialists();});
         CampaignHUD.MakeButton(pane,"Return",new Vector2(.52f,.025f),new Vector2(.96f,.095f),()=>ControlSingleton.Instance.GoBack());
     }
-    void Text(string s,float x,float y,float right,float top,int size){var t=CampaignHUD.Label(pane,s,new Vector2(x,y),new Vector2(right,top),size);t.enableAutoSizing=true;t.fontSizeMin=17;t.fontSizeMax=size;t.alignment=TextAlignmentOptions.MidlineLeft;}
+    TMP_Text Text(string s,float x,float y,float right,float top,int size){var t=CampaignHUD.Label(pane,s,new Vector2(x,y),new Vector2(right,top),size);t.enableAutoSizing=true;t.fontSizeMin=17;t.fontSizeMax=size;t.alignment=TextAlignmentOptions.MidlineLeft;return t;}
 }
