@@ -23,12 +23,28 @@ public class EnemyTroopsCapture:MonoBehaviour
   var card=GameObject.Find("Intelligence troop details");Check(card!=null&&card.GetComponent<Button>()!=null,"Troop details button unavailable");card.GetComponent<Button>().onClick.Invoke();yield return Capture("enemy-troops-known");
   Check(Visible().Contains("12,345") && OttomanFormations.All.Where(f=>f.Group>=0).All(f=>GameObject.Find(f.Name)!=null),"Formation rows present");
   Check(OttomanFormations.All.Where(f=>f.Group>=0).All(f=>GameObject.Find(f.Name).GetComponent<CampaignChoiceTooltip>().Hint==f.Tip),"Formation inspection");
+  foreach(var formation in OttomanFormations.All.Where(f=>f.Group>=0)){
+   GameObject.Find(formation.Name).GetComponent<Button>().onClick.Invoke();
+   yield return null;
+   var profile=GameObject.Find("Formation profile");
+   var painting=profile.GetComponentInChildren<RawImage>();
+   Check(painting!=null && painting.texture.name=="Ottoman-"+formation.Key.Substring(8) &&
+    painting.transform.Find("Imperial goldwork")!=null,"Framed portrait for "+formation.Name);
+   Check(profile.GetComponentsInChildren<TMPro.TMP_Text>().Any(t=>t.text==formation.Name),"Profile follows selected formation");
+  }
+  yield return Capture("enemy-troops-engineer");
   ControlSingleton.Instance.ReturnAction();yield return null;Check(GameObject.Find("Intelligence troop details")!=null,"Return to spies failed");
   c.Overview();yield return null;card=GameObject.Find("Enemy report 0");Check(card!=null&&card.GetComponent<Button>()!=null,"Overview card not clickable");card.GetComponent<Button>().onClick.Invoke();yield return null;
   ControlSingleton.Instance.ReturnAction();yield return null;Check(GameObject.Find("Enemy report 0")!=null,"Return to overview failed");
   VariableSingleton.SetInt("iSpies",0);c.EnemyTroops(c.Overview);yield return Capture("enemy-troops-unknown");
   Check(!Visible().Contains("12,345")&&!Visible().Contains("23,456"),"Hidden counts leaked");Check(Visible().Contains("Unknown"),"Unknown status missing");
   VariableSingleton.SetInt("iSpies",1);VariableSingleton.SetInt("iJanissaries",0);c.EnemyTroops(c.Overview);yield return null;Check(GameObject.Find("Assault Janissaries").GetComponentsInChildren<TMPro.TMP_Text>().Any(t=>t.text=="0"),"Zero-force wave incorrect");
+  c.SpecialistRoster();yield return null;
+  foreach(string role in new[]{"engineer","agent","monk","envoy"}){
+   var portrait=GameObject.Find(role+" portrait");
+   Check(portrait!=null && portrait.transform.Find("Painting/Imperial goldwork")!=null,"Specialist portrait framed for "+role);
+  }
+  yield return Capture("specialists-framed");
   Check(CouncilActions.Int("iMoney")==money&&VariableSingleton.Turn==turn,"Inspection changed campaign");
   File.WriteAllText(Path.Combine(output,"checks.txt"),passed+" exported-player checks passed.");Application.Quit();
  }

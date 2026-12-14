@@ -17,18 +17,8 @@ public partial class CouncilUI
         var card=SpyPanel(title,row*304,290);var r=card.GetComponent<RectTransform>();
         r.anchorMin=new Vector2(column*.5f,1);r.anchorMax=new Vector2((column+1)*.5f,1);
         var texture=Resources.Load<Texture2D>("UI/MidnightMosaic/Scenes/roster-"+role);
-        if(texture!=null){
-            var slot=new GameObject(role+" portrait",typeof(RectTransform)).GetComponent<RectTransform>();
-            slot.SetParent(card.transform,false);
-            slot.anchorMin=new Vector2(.73f,.29f);slot.anchorMax=new Vector2(.975f,.96f);
-            slot.offsetMin=slot.offsetMax=Vector2.zero;
-            var image=new GameObject("Painting",typeof(RectTransform),typeof(RawImage)).GetComponent<RawImage>();
-            image.transform.SetParent(slot,false);
-            image.texture=texture;image.raycastTarget=false;
-            var fit=image.gameObject.AddComponent<AspectRatioFitter>();
-            fit.aspectRatio=(float)texture.width/texture.height;
-            fit.aspectMode=AspectRatioFitter.AspectMode.FitInParent;
-        }
+        if(texture!=null) FramedRosterPortrait(card.transform,role+" portrait",texture,
+            new Vector2(.73f,.29f),new Vector2(.975f,.96f));
         SpecialistText(card.transform,title,new Vector2(.04f,.83f),new Vector2(.71f,.98f),28);return card;
     }
     public void SpecialistRoster()
