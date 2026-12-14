@@ -91,9 +91,18 @@ public partial class CouncilUI
             CompactText(row,objectives[i],.03f,.59f,.97f,.96f,23);
             CompactText(row,Width[i]+" ships per line"+(i==2?" · Towers score 2 hits each exchange":""),.03f,.32f,.97f,.60f,19);
             var button=CampaignHUD.MakeButton(row,ready>today?"Available in "+PlayerCount.Days((ready-today)):Challenges[i],new Vector2(.03f,.02f),new Vector2(.97f,.32f),()=>StartExpedition(site));
-            button.interactable=ready<=today&&CouncilActions.Int("iShips")>0&&NavalState.EnemyShips>0;
+            string unavailable=NavalBattleUnavailable()??(ready>today
+                ?"This expedition can sail again in "+PlayerCount.Days(ready-today)+".":null);
+            button.interactable=unavailable==null;
+            if(unavailable!=null)CampaignChoiceTooltip.Attach(button,unavailable);
         }
         CampaignHUD.MakeButton(pane,"Return",new Vector2(.30f,.03f),new Vector2(.70f,.12f),Fleet);
+    }
+    static string NavalBattleUnavailable()
+    {
+        if(CouncilActions.Int("iShips")<=0)return "You need an operational warship to offer battle.";
+        if(NavalState.EnemyShips<=0)return "There is no Ottoman fleet to engage.";
+        return null;
     }
     void StartExpedition(int site)
     {

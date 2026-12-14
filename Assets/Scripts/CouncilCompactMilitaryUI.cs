@@ -125,8 +125,10 @@ public partial class CouncilUI
         float actionBottom=damaged>0?.52f:.16f;
         float actionTop=damaged>0?.94f:.84f;
         var battle=CampaignHUD.MakeButton(actions,"Plan naval battle",new Vector2(.025f,actionBottom),new Vector2(.48f,actionTop),ReviewNavalBattle);
-        battle.interactable=ships>0&&NavalState.EnemyShips>0;
-        if(CouncilActions.Int("iNavalBattles")>0)
+        string battleBlocked=NavalBattleUnavailable();
+        battle.interactable=battleBlocked==null;
+        if(battleBlocked!=null) CampaignChoiceTooltip.Attach(battle,battleBlocked);
+        else if(CouncilActions.Int("iNavalBattles")>0)
             CampaignChoiceTooltip.Attach(battle,"Last battle losses · Imperial "+CouncilActions.Int("iNavalOurLoss")+" · Ottoman "+CouncilActions.Int("iNavalEnemyLoss")+".");
 
         var shipyard=CampaignHUD.MakeButton(actions,"Open shipyard",new Vector2(.505f,actionBottom),new Vector2(.975f,actionTop),()=>Shipyard(Fleet));

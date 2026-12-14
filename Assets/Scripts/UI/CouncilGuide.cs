@@ -115,7 +115,7 @@ public partial class CampaignHUD
             DailyLifeEvents.I(CouncilGuideSeen) > 0 || !SaveGames.CanCheckpointCouncil) return;
 
         guideOpen = true;
-        DrawCouncilGuide(-2);
+        DrawCouncilGuide(-1);
     }
 
     void DrawCouncilGuide(int step, bool detail = false)
@@ -144,11 +144,11 @@ public partial class CampaignHUD
         var card = Panel(modal.transform, "Guide card", cardBounds.min, cardBounds.max);
         ImperialTheme.Panel(card);
 
-        string title = step < 0 ? "Imperial Council" : CouncilGuide[step].Title;
+        string title = step == -1 ? "Imperial Council tour" : step == -2 ? "Time and orders" : CouncilGuide[step].Title;
         string copy = step == -2 && VariableSingleton.HasSiegeStarted()
-            ? "Each turn of the siege lasts one day. Orders marked with this hourglass move time forward."
+            ? "Each turn of the siege lasts one day."
             : step == -2
-            ? "The campaign begins in January 1452 with one turn per month. When the siege begins on 6 April 1453, each turn becomes one day.\n\nOrders marked with this hourglass move time forward."
+            ? "The campaign begins in January 1452 with one turn per month. When the siege begins on 6 April 1453, each turn becomes one day."
             : step == -1 ? "Tour the council to see what each room is for."
             : detail ? GuideDetails(step) : CouncilGuide[step].Brief;
 
@@ -166,18 +166,26 @@ public partial class CampaignHUD
         bool palaceExample = step == CouncilGuide.Length-1;
         var image = detail && step == 6 ? Resources.Load<Texture2D>("UI/CouncilGuide/opening-focus")
             : palaceExample ? Resources.Load<Texture2D>("UI/MidnightMosaic/Locations/palace-interior") : null;
-        DrawGuideCopy(card.transform,copy,step,image,palaceExample);
+        if (step == -2 || step == -1) {
+            var intro=Label(card.transform,copy,new Vector2(.085f,.58f),new Vector2(.915f,.79f),23);
+            intro.alignment=TextAlignmentOptions.MidlineLeft;
+            intro.enableAutoSizing=true;intro.fontSizeMin=17;intro.fontSizeMax=23;
+        } else DrawGuideCopy(card.transform,copy,step,image,palaceExample);
 
         if (step == -2) {
-            var hourglass = Panel(card.transform,"Turn hourglass example",new Vector2(.46f,.175f),new Vector2(.54f,.30f)).GetComponent<Image>();
+            var hourglass = Panel(card.transform,"Turn hourglass example",new Vector2(.085f,.395f),new Vector2(.155f,.54f)).GetComponent<Image>();
             hourglass.sprite = TurnActionButton.Emblem;
             hourglass.color = Color.white;
             hourglass.preserveAspect = true;
             hourglass.raycastTarget = false;
-            AddGuideButton(card.transform,"OK",.34f,.66f,()=>DrawCouncilGuide(-1));
+            var explanation=Label(card.transform,"Orders marked with this hourglass move time forward.",
+                new Vector2(.175f,.39f),new Vector2(.915f,.55f),22);
+            explanation.alignment=TextAlignmentOptions.MidlineLeft;
+            explanation.enableAutoSizing=true;explanation.fontSizeMin=17;explanation.fontSizeMax=22;
+            AddGuideButton(card.transform,"OK",.30f,.70f,()=>DrawCouncilGuide(0));
         } else if (step == -1) {
-            AddGuideButton(card.transform,"I’ll discover it myself",.07f,.49f,FinishCouncilGuide);
-            AddGuideButton(card.transform,"Tutorial",.51f,.93f,()=>DrawCouncilGuide(0));
+            AddGuideButton(card.transform,"Tutorial",.19f,.81f,()=>DrawCouncilGuide(-2),.36f,.51f);
+            AddGuideButton(card.transform,"I’ll discover it myself",.19f,.81f,FinishCouncilGuide,.17f,.32f);
         } else if (detail) {
             AddGuideButton(card.transform,"Return",.34f,.66f,()=>DrawCouncilGuide(step));
         } else {
@@ -237,7 +245,7 @@ public partial class CampaignHUD
 
     static void DrawGuideCopy(Transform card,string copy,int step,Texture2D illustration,bool palaceExample)
     {
-        float bottom = step == -2 ? .31f : .21f;
+        const float bottom = .21f;
         float top = illustration == null ? .76f : .43f;
         if (illustration != null) {
             var region = Panel(card,"Example region",new Vector2(.075f,.46f),new Vector2(.925f,.76f));
@@ -376,9 +384,9 @@ public partial class CampaignHUD
         mark.raycastTarget = false;
     }
 
-    static void AddGuideButton(Transform parent,string label,float left,float right,UnityEngine.Events.UnityAction action)
+    static void AddGuideButton(Transform parent,string label,float left,float right,UnityEngine.Events.UnityAction action,float bottom=.055f,float top=.175f)
     {
-        var control = MakeButton(parent,label,new Vector2(left,.055f),new Vector2(right,.175f),action);
+        var control = MakeButton(parent,label,new Vector2(left,bottom),new Vector2(right,top),action);
         ImperialTheme.Button(control);
         var caption = control.GetComponentInChildren<TMP_Text>();
         caption.fontSizeMin = 14;

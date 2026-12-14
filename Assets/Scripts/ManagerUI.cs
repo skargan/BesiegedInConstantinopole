@@ -29,6 +29,24 @@ public class ManagerUI : UIWindowFam
     {
         SwitchPhase(siegeUI);ImperialTheme.LegacySurface(siegeUI);SceneBackdrop.Apply(siegeUI,SceneBackdrop.Phase("walls"));
         WallDefenceLayout.Apply(siegeUI,this);
+        var commandPanel=siegeUI.transform.Find("Wall command panel") as RectTransform;
+        if(commandPanel){
+            commandPanel.anchorMin=new Vector2(.61f,commandPanel.anchorMin.y);
+            commandPanel.anchorMax=new Vector2(.98f,commandPanel.anchorMax.y);
+            commandPanel.gameObject.SetActive(true);
+            var view=siegeUI.transform.Find("Wall view toggle")?.GetComponent<UnityEngine.UI.Button>();
+            if(!view){
+                view=CampaignHUD.MakeButton(siegeUI.transform,"View walls",new Vector2(.025f,.045f),
+                    new Vector2(.195f,.105f),()=>{
+                        bool show=!commandPanel.gameObject.activeSelf;
+                        commandPanel.gameObject.SetActive(show);
+                        siegeUI.transform.Find("Wall view toggle").GetComponentInChildren<TMP_Text>().text=
+                            show?"View walls":"Show orders";
+                    });
+                view.name="Wall view toggle";
+            }
+            view.GetComponentInChildren<TMP_Text>().text="View walls";
+        }
         ControlSingleton.Instance.LogToEsc(this.gameObject, siegeUI);
     }
 

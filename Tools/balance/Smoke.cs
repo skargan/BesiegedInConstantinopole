@@ -30,8 +30,8 @@ public partial class TwentyCampaignProbe {
         const string guide="Imperial Council guide";
         for(int i=0;i<200 && !GameObject.Find(guide);i++)yield return null;
         int turn=VariableSingleton.Turn;
-        TourClick("OK");yield return null;
         TourClick("Tutorial");yield return null;
+        TourClick("OK");yield return null;
         int details=0;
         for(int i=0;i<14;i++) {
             var panel=GameObject.Find(guide).transform;
