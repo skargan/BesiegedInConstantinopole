@@ -65,10 +65,14 @@ public static class SaveGames {
     static string SafeId(string value)=>new string((value??"").Where(c=>char.IsLetterOrDigit(c)||c=='-').Take(64).ToArray());
     public static string CurrentPath=>Path.Combine(Root,(Ironman?"ironman-":"autosave-")+SafeId(CampaignId)+".besieged.json");
     public static bool CanCheckpointCouncil=>VariableSingleton.IsInitialized&&!Terminal&&Phase=="council"&&PhasedAssaultUI.Current==null&&AssaultDuelUI.Current==null&&LadderDefenceUI.Current==null&&UnityEngine.Object.FindObjectOfType<ManagerUI>(true)!=null&&UnityEngine.Object.FindObjectOfType<EventUI>()==null&&UnityEngine.Object.FindObjectOfType<RestUI>()==null&&UnityEngine.Object.FindObjectOfType<AssaultUI>()==null;
-    public static bool CanManualSave=>CanCheckpointCouncil&&!Ironman;
-    public static bool AchievementEligible=>VariableSingleton.IsInitialized&&Ironman&&!Terminal&&!Automated&&(PhasedAssaultUI.Current==null||!PhasedAssaultUI.Current.Battle.Practice)&&!AssaultPractice.Active;
-    public static bool DiscoveryAchievementEligible=>VariableSingleton.IsInitialized&&!Terminal&&!Automated&&(PhasedAssaultUI.Current==null||!PhasedAssaultUI.Current.Battle.Practice)&&!AssaultPractice.Active;
+    public static bool CanManualSave=>!DirectorReview.Active&&CanCheckpointCouncil&&!Ironman;
+    public static bool AchievementEligible=>VariableSingleton.IsInitialized&&Ironman&&!DirectorReview.Active&&!Terminal&&!Automated&&(PhasedAssaultUI.Current==null||!PhasedAssaultUI.Current.Battle.Practice)&&!AssaultPractice.Active;
+    public static bool DiscoveryAchievementEligible=>VariableSingleton.IsInitialized&&!DirectorReview.Active&&!Terminal&&!Automated&&(PhasedAssaultUI.Current==null||!PhasedAssaultUI.Current.Battle.Practice)&&!AssaultPractice.Active;
     public static void PrepareNew(bool ironman){RequestedFile=null;RequestedIronman=ironman;NewRequested=true;}
+    internal static void RestoreReviewIdentity(Archive a){
+        CampaignId=a.campaignId;Sequence=a.sequence-1;Ironman=a.ironman;Terminal=a.terminal;
+        Phase=a.phase;VariableSingleton.ArrivalNotice=a.notice;PendingResume=null;
+    }
     public static void BeginNew(){Ironman=NewRequested&&RequestedIronman;Terminal=false;CampaignId=Guid.NewGuid().ToString("N");Sequence=0;Phase="council";PendingResume=null;NewRequested=false;LastError="";VariableSingleton.LastCheckpointTurn=-1;}
     public static string Hash(VariableSingleton.CampaignSave data){using(var sha=SHA256.Create())return BitConverter.ToString(sha.ComputeHash(Encoding.UTF8.GetBytes(JsonUtility.ToJson(data)))).Replace("-","");}
     public static string Integrity(Archive a){string original=a.payloadHash;a.payloadHash=null;try {using(var sha=SHA256.Create())return BitConverter.ToString(sha.ComputeHash(Encoding.UTF8.GetBytes(JsonUtility.ToJson(a)))).Replace("-","");}finally{a.payloadHash=original;}}
@@ -166,7 +170,7 @@ public static class SaveGames {
     }
     static void Written(Archive a,string path){Sequence=a.sequence;Phase=a.phase;if(Automated)return;PlayerPrefs.SetString("Besieged.LastSave",path);if(a.ironman)PlayerPrefs.SetInt("Besieged.IronSequence."+a.campaignId,a.sequence);PlayerPrefs.Save();}
     public static bool Checkpoint(string phase="council",string node=null,string title=null,string report=null){
-        if(restoring||AssaultPractice.Active||!VariableSingleton.IsInitialized||string.IsNullOrEmpty(CampaignId))return false;
+        if(DirectorReview.Active||restoring||AssaultPractice.Active||!VariableSingleton.IsInitialized||string.IsNullOrEmpty(CampaignId))return false;
         try {PalaceAdministration.Checkpoint();var a=Snapshot(Ironman?"Ironman campaign":"Automatic checkpoint",phase,node,title,report);
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             if(Automated){AtomicWrite(VariableSingleton.SavePath,JsonUtility.ToJson(a,true));Written(a,VariableSingleton.SavePath);VariableSingleton.LastCheckpointTurn=VariableSingleton.Turn;LastError="";return true;}
@@ -215,6 +219,6 @@ public static class SaveGames {
         try {if(File.Exists(old)&&!File.Exists(dest)){Read(old);File.Copy(old,dest);}string prep=old+".preparation";if(File.Exists(prep)&&!File.Exists(VariableSingleton.PreparationPresetPath)){Read(prep);File.Copy(prep,VariableSingleton.PreparationPresetPath);}}
         catch(Exception e){Debug.LogWarning("Legacy checkpoint was not imported: "+e.Message);}
     }
-    public static void End(string title,string report){Terminal=true;Checkpoint("ended",null,title,report);}
+    public static void End(string title,string report){if(DirectorReview.Active)return;Terminal=true;Checkpoint("ended",null,title,report);}
     public static void OpenFolder(){Application.OpenURL(new Uri(Root+Path.DirectorySeparatorChar).AbsoluteUri);}
 }

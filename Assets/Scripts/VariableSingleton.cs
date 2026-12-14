@@ -525,8 +525,10 @@ public class VariableSingleton : MonoBehaviour
     private void Awake()
     {
         _instance = this;
+        var review=DirectorReview.Active;
         SaveGames.BeginNew();
         InitializeVariables();
+        if(review){DirectorReview.Initialise(this);return;}
         if (QuickStartRequested && HasPreparationPreset)
             RestoreState(JsonUtility.FromJson<CampaignSave>(File.ReadAllText(PreparationPresetPath)));
         else if (ContinueRequested) Load();

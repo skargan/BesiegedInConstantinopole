@@ -38,7 +38,7 @@ public class EventUI : UIWindowFam
         var match=Regex.Match(text,@"<b>\s*(.*?)\s*</b>");
         if(match.Success) title=match.Groups[1].Value;
     }
-    public void RecordChoice(string text,string order=null) { history?.Choose(text);decision=order??EventDecisionHistory.Plain(text); narrative="";chose=true; }
+    public void RecordChoice(string text,string order=null) { DirectorReview.Choice(text);history?.Choose(text);decision=order??EventDecisionHistory.Plain(text); narrative="";chose=true; }
     [YarnCommand("EventOutcomeArt")]
     public static void SetOutcomeArt(string key)
     {
@@ -66,6 +66,11 @@ public class EventUI : UIWindowFam
         };
         historyId=history?.Finish(title,changes,outcome);
         string body=(decision.Length>0?"<i>"+decision+"</i>\n\n":"")+(narrative.Length>0?narrative+"\n\n":"")+changes;
+        if(DirectorReview.Active){
+            DirectorReview.Outcome(Node,body);
+            CampaignHUD.Instance.ShowEventReport(title+" — outcome",outcome,DirectorReview.Continue);
+            return;
+        }
         SaveGames.Checkpoint("event",Node,title+" — outcome",body);
         CampaignHUD.Instance.ShowEventReport(title+" — outcome",outcome,ContinueToAssault);MarkCalendarProgression();
     }

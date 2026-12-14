@@ -61,7 +61,7 @@ public class PlaytestCapture : MonoBehaviour
             ChooseAssaultIncident();yield return Capture("27-crowd-contact");AssaultClick("Resolve remaining");yield return new WaitForSecondsRealtime(1.3f);
             AssaultClick("Divide evenly");yield return null;AssaultClick("Commit ");yield return Capture("27-aftermath");
             if(!b.Committed||VariableSingleton.Turn!=beforeTurn||CouncilActions.Int("iInfantry")!=beforeFoot||CouncilActions.Int("iAmmunition")!=beforeAmmo||CouncilActions.Int("iMoney")!=beforeGold)throw new Exception("Practice changed campaign");
-            AssaultClick("Return to assault practice");yield return null;
+            AssaultClick("Return to Testing Mode");yield return null;
             PhasedAssaultUI.ActiveMode=true;AssaultPractice.Launch(0);yield return null;ui=PhasedAssaultUI.Current;AssaultClick("Command from shelter");yield return null;AssaultClick("Keep the captains");yield return null;
             if(FindObjectsOfType<Button>().Any(x=>x.GetComponentInChildren<TMPro.TMP_Text>()?.text.StartsWith("Start cover")==true)){AssaultClick("Start cover");yield return null;var ef=typeof(PhasedAssaultUI).GetField("elapsed",System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Instance);ef.SetValue(ui,1.7f);AssaultClick("Take cover");yield return null;}
             AssaultClick("Start volleys");yield return Capture("27-active-controls");

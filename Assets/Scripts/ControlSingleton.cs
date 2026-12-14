@@ -92,6 +92,7 @@ public class ControlSingleton : MonoBehaviour
 
     private void Update()
     {
+        if (DirectorReview.Active && Input.GetKeyDown(KeyCode.Escape)){DirectorReview.Home();return;}
         if (Input.GetKeyDown(KeyCode.Escape))
         {
             if(BisevoUI.Back()||MercenaryUI.Close())return;

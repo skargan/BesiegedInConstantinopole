@@ -111,7 +111,7 @@ public partial class CampaignHUD
     void CheckCouncilGuide()
     {
         if (guideCouncil == null || !guideCouncil.isActiveAndEnabled || HasModal || ended ||
-            SaveGames.Automated || SaveGames.PendingResume != null || AssaultPractice.Active ||
+            DirectorReview.Active || SaveGames.Automated || SaveGames.PendingResume != null || AssaultPractice.Active ||
             DailyLifeEvents.I(CouncilGuideSeen) > 0 || !SaveGames.CanCheckpointCouncil) return;
 
         guideOpen = true;

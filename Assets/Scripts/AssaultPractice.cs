@@ -34,6 +34,6 @@ public static class AssaultPractice {
   PhasedAssaultUI.Open(b,manager.transform.parent);
  }
  public static void Duel(){council.Hide();AssaultDuelUI.Open(manager.transform.parent,(won,wounds)=>{Show(manager);});}
- public static void Exit(){if(practising)UnityEngine.Random.state=savedRandom;practising=false;council.Hide();manager.gameObject.SetActive(true);}
- public static void Return(){if(manager==null)return;manager.gameObject.SetActive(true);Show(manager);}
+ public static void Exit(){if(DirectorReview.Active){DirectorReview.Exit();return;}DirectorReview.CloseMenu();if(practising)UnityEngine.Random.state=savedRandom;practising=false;council.Hide();manager.gameObject.SetActive(true);}
+ public static void Return(){if(DirectorReview.Active){DirectorReview.Home();return;}if(manager==null)return;manager.gameObject.SetActive(true);Show(manager);}
 }

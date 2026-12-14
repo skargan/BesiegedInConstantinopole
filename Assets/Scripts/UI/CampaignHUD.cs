@@ -183,6 +183,7 @@ public partial class CampaignHUD : MonoBehaviour
 
     {
 
+        if(DirectorReview.Active){DirectorReview.Home();return;}
         if (ended || FinalStand.Active || guideOpen) return;
 
         if (modal != null && modal.name == "Campaign Modal")
@@ -435,8 +436,11 @@ public partial class CampaignHUD : MonoBehaviour
         ImperialTheme.Button(MakeButton(card.transform,"Resume",new Vector2(.12f,.59f),new Vector2(.88f,.69f),TogglePause));
         ImperialTheme.Button(MakeButton(card.transform,"Save / load",new Vector2(.12f,.47f),new Vector2(.88f,.57f),()=>SaveMenu.Show(canvas.transform)));
         ImperialTheme.Button(MakeButton(card.transform,"Settings",new Vector2(.12f,.35f),new Vector2(.88f,.45f),()=>AudioSettingsUI.Show(canvas.transform)));
-        ImperialTheme.Button(MakeButton(card.transform,"Assault practice",new Vector2(.12f,.23f),new Vector2(.88f,.33f),()=>{TogglePause();AssaultPractice.Show(FindObjectOfType<ManagerUI>(true));}));
-        ImperialTheme.Button(MakeButton(card.transform,"Return to main menu",new Vector2(.12f,.11f),new Vector2(.88f,.21f),()=>{if(SaveGames.CanCheckpointCouncil)VariableSingleton.Instance.Save();SceneManager.LoadScene("Menu");}));
+        var testing=MakeButton(card.transform,"Testing Mode",new Vector2(.12f,.23f),new Vector2(.88f,.33f),()=>{TogglePause();AssaultPractice.Show(FindObjectOfType<ManagerUI>(true));});
+        ImperialTheme.Button(testing);
+        testing.interactable=SaveGames.CanCheckpointCouncil && pausedReport==null && pausedMap==null;
+        if(!testing.interactable)CampaignChoiceTooltip.Attach(testing,"Finish the current decision and return to the Council first.");
+        ImperialTheme.Button(MakeButton(card.transform,"Return to main menu",new Vector2(.12f,.11f),new Vector2(.88f,.21f),()=>{if(DirectorReview.Active){DirectorReview.Home();return;}if(SaveGames.CanCheckpointCouncil)VariableSingleton.Instance.Save();SceneManager.LoadScene("Menu");}));
     }
 
     int displayedStand=-1;
@@ -538,7 +542,7 @@ public partial class CampaignHUD : MonoBehaviour
             MakeButton(modal.transform,"Settings",new Vector2(.52f,.04f),new Vector2(.92f,.13f),()=>AudioSettingsUI.Show(canvas.transform));
         }
         else ImperialTheme.Button(MakeButton(modal.transform,"Credits",new Vector2(illustrated?.55f:.3f,.04f),new Vector2(illustrated?.94f:.7f,.13f),()=>MainMenuUI.ShowCredits(canvas.transform)));
-        MakeButton(modal.transform, "Return to main menu", new Vector2(illustrated?.55f:.3f,.17f), new Vector2(illustrated?.94f:.7f,.26f), () => {if(SaveGames.CanCheckpointCouncil)VariableSingleton.Instance.Save();SceneManager.LoadScene("Menu");});
+        MakeButton(modal.transform, "Return to main menu", new Vector2(illustrated?.55f:.3f,.17f), new Vector2(illustrated?.94f:.7f,.26f), () => {if(DirectorReview.Active){DirectorReview.Home();return;}if(SaveGames.CanCheckpointCouncil)VariableSingleton.Instance.Save();SceneManager.LoadScene("Menu");});
 
     }
 

@@ -216,7 +216,7 @@ public class PhasedAssaultUI : MonoBehaviour
             CommandOrder("Replay the same assault",1,()=>NextPractice(true),true,rows);
             CommandOrder("Face another assault",2,()=>NextPractice(false),true,rows);
         }
-        CommandOrder(Battle.Practice?"Return to assault practice":"Continue to siege report",practice?3:1,()=>{
+        CommandOrder(Battle.Practice?"Return to Testing Mode":"Continue to siege report",practice?3:1,()=>{
             panel.SetActive(false);Destroy(panel);Current=null;
             if(Battle.Practice)AssaultPractice.Return();else FindObjectOfType<AssaultUI>(true).AssaultAftermathUI();
             Destroy(gameObject);
@@ -405,7 +405,7 @@ public class PhasedAssaultUI : MonoBehaviour
     void PhaseAftermath(){
         Screen("Assault aftermath",Battle.Result+(Battle.Mixed?"\n"+Battle.LossReport:"")+"\nEnemy losses: "+Battle.Dead+". Our losses: "+Battle.OurDead+". Read the ledger or return to the siege report; the next siege day awaits your orders.",5);
         Order("Read phase ledger",0,2,()=>CampaignHUD.Instance.ShowReport("Assault ledger",AssaultDispatch.Report(Battle),()=>CampaignHUD.Instance.DismissReport(),dispatch:true));
-        Order(Battle.Practice?"Return to assault practice":"Continue to siege report",1,2,()=>{Destroy(panel);Current=null;if(Battle.Practice)AssaultPractice.Return();else FindObjectOfType<AssaultUI>(true).AssaultAftermathUI();Destroy(gameObject);});
+        Order(Battle.Practice?"Return to Testing Mode":"Continue to siege report",1,2,()=>{Destroy(panel);Current=null;if(Battle.Practice)AssaultPractice.Return();else FindObjectOfType<AssaultUI>(true).AssaultAftermathUI();Destroy(gameObject);});
     }
     void Impact(bool ourLoss) {
         for(int i=0;i<12;i++) {
