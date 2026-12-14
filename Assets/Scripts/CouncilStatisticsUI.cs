@@ -43,7 +43,7 @@ public partial class CouncilUI
 
 
         var medical=SpyPanel("Medical service summary",top+664,88);
-        var care=CampaignHUD.Label(medical.transform,"<b>MEDICAL SERVICE</b>   Wounded: "+N(MedicalRecovery.Total)+"   Â·   Capacity: "+N(MedicalRecovery.Capacity)+"   Â·   Free places: "+N(MedicalRecovery.FreePlaces)+"\nExtra care: "+MedicalRecovery.CareCostText+" provisions / day"+(MedicalRecovery.Total>0?"   Â·   Earliest recovery: "+MedicalRecovery.SoonestReturnDays+" treatment days":""),new Vector2(.022f,.08f),new Vector2(.77f,.94f),22);
+        var care=CampaignHUD.Label(medical.transform,"<b>MEDICAL SERVICE</b>   Wounded: "+N(MedicalRecovery.Total)+"   ·   Capacity: "+N(MedicalRecovery.Capacity)+"   ·   Free places: "+N(MedicalRecovery.FreePlaces)+"\nExtra care: "+MedicalRecovery.CareCostText+" provisions / day"+(MedicalRecovery.Total>0?"   ·   Earliest recovery: "+MedicalRecovery.SoonestReturnDays+" treatment days":""),new Vector2(.022f,.08f),new Vector2(.77f,.94f),22);
         care.enableAutoSizing=true;care.fontSizeMin=18;care.fontSizeMax=22;
         CampaignHUD.MakeButton(medical.transform,"Infirmary",new Vector2(.80f,.18f),new Vector2(.98f,.82f),Infirmary);
         var links=SpyPanel("City statistics navigation",top+766,68);
