@@ -6,3 +6,5 @@
 - Review surrender terms on an illustrated Ottoman charter. Historical choices have source notes, and each gift to Mehmed can be sent once.
 - Visit Aydos Castle, Mount Auxentios and the Monastery of Satyros. The map uses revised landmarks, and wall orders can slide aside to show the full painting.
 - Read the daily quotation from the Council manuscript. Fleet orders, relief and siege reports have also been revised.
+- Preview four painted starting conditions, from Epic Poem to Against Fate.
+- Open Testing Mode through the campaign menu to review events, conversations and practice assaults.

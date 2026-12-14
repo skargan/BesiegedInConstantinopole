@@ -44,10 +44,10 @@ public static class SaveMenu {
 
     static readonly (string Name,string Description,string Art,Action<bool,bool> Start)[] Difficulties =
     {
-        ("Bard","200,000 gold · 6,000 provisions · 10,950 defenders. A well supplied capital.","senate-landmarks",StartBard),
-        ("Balanced","100,000 gold · 4,000 provisions · 5,350 defenders. Recommended for your first campaign.","council-chamber-clean",StartNormalDifficulty),
-        ("Historical","45,000 gold · 3,500 provisions · 4,500 defenders. A treasury stretched thin.","walls-war",(s,i)=>StartScarce(2,s,i)),
-        ("Against Fate","25,000 gold · 3,000 provisions · 3,525 defenders. Every promise costs you dearly.","assault-battlefield",(s,i)=>StartScarce(3,s,i))
+        ("Epic Poem","200,000 gold · 6,000 provisions · 10,950 defenders. A well supplied capital.","start-epic-poem",StartBard),
+        ("Challenging","100,000 gold · 4,000 provisions · 5,350 defenders. Recommended for your first campaign.","start-challenging",StartNormalDifficulty),
+        ("Historical","45,000 gold · 3,500 provisions · 4,500 defenders. A treasury stretched thin.","start-historical",(s,i)=>StartScarce(2,s,i)),
+        ("Against Fate","25,000 gold · 3,000 provisions · 3,525 defenders. Every promise costs you dearly.","start-against-fate",(s,i)=>StartScarce(3,s,i))
     };
 
     static void StartScarce(int level,bool siege,bool ironman)
@@ -78,7 +78,7 @@ public static class SaveMenu {
         var parent=Surface();
         panel=CampaignHUD.Panel(parent,"Campaign difficulty",new Vector2(.055f,.065f),new Vector2(.945f,.935f));
         ImperialTheme.Panel(panel);
-        var title=CampaignHUD.Label(panel.transform,"Choose your difficulty",new Vector2(.08f,.855f),new Vector2(.92f,.975f),43);
+        var title=CampaignHUD.Label(panel.transform,"Choose your starting conditions",new Vector2(.08f,.855f),new Vector2(.92f,.975f),43);
         title.alignment=TextAlignmentOptions.Center;
         var context=CampaignHUD.Label(panel.transform,(siege?"Start at the Siege":"Begin in 1452")+"  ·  "+(ironman?"Ironman":"Standard campaign"),
             new Vector2(.08f,.79f),new Vector2(.92f,.855f),21);
@@ -88,7 +88,7 @@ public static class SaveMenu {
         ImperialTheme.Panel(artwork,false);
         var caption=CampaignHUD.Label(panel.transform,"",new Vector2(.565f,.17f),new Vector2(.95f,.30f),21);
         caption.alignment=TextAlignmentOptions.TopLeft;
-        var defaultDifficulty=Array.FindIndex(Difficulties,d=>d.Name=="Balanced");
+        const int defaultDifficulty=1;
         void Preview(int index){
             var difficulty=Difficulties[index];
             SceneBackdrop.Apply(artwork,difficulty.Art);
