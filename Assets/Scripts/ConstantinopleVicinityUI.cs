@@ -21,6 +21,9 @@ public sealed class ConstantinopleVicinityUI:MonoBehaviour
         new Site("stadia","Fortress Stadia",.08f,.63f,"Three unequal towers rise from a rock above the Marmara, their parapets linked along the narrow ridge. Below them, a small courtyard shelters the garrison and its stores. From these walls the watch can follow sails along the coast and riders crossing the countryside towards Constantinople.","visit"),
         // Display anchor brought inside the illustrated atlas edge.
         new Site("prinkipo","Prinkipo",.675f,.955f,"Pine-covered Prinkipo rises from the Sea of Marmara, the largest of the Princes’ Islands. Fishermen work its shore beneath a modest fortified refuge. From the capital, the island may seem remote from the quarrels of emperors. Yet its boats, inhabitants and little garrison are exposed to any fleet that commands these waters.","visit"),
+        new Site("satyros","Monastery of Satyros",.6686f,.7396f,"Upon these ancient vaults, Patriarch Ignatios founded a sanctuary dedicated to the Archangel Michael. Once a monument to imperial devotion, Satyros now stands weathered and largely forgotten. Beneath its ruined church, immense cisterns and silent chambers preserve the craftsmanship of earlier centuries.","visit"),
+        new Site("auxentios","Mount Auxentios",.7327f,.6537f,"For centuries, ascetics withdrew to this mountain to seek wisdom beyond the quarrels of emperors and kingdoms. Its monasteries witnessed the struggles over sacred images and the divisions of the Roman Church. Though many sanctuaries have fallen silent, the mountain still commands a view of the City across the waters.","visit"),
+        new Site("aydos","Aydos Castle — Aetos",.8550f,.7196f,"The fortress of Aetos once guarded the imperial roads of Bithynia. More than a century has passed since its towers fell to the Ottoman warriors. The descendants of those who once served Constantinople now live beneath another sovereign, and the roads below the castle carry merchants, soldiers and news from inland Anatolia.","visit"),
         new Site("horn","Golden Horn",.441f,.393f,"The long inlet shelters the city's shipping between Constantinople and Galata.","fleet",23)
     };
     static GameObject root;Transform detail;RectTransform map;Vector2 fit;float zoom=1;
@@ -56,6 +59,9 @@ public sealed class ConstantinopleVicinityUI:MonoBehaviour
         if(site.Id=="rumeli"){rect.anchoredPosition=new Vector2(-15,14);label.rectTransform.anchoredPosition=new Vector2(-28,18);}
         if(site.Id=="anadolu"){rect.anchoredPosition=new Vector2(13,-8);label.rectTransform.anchoredPosition=new Vector2(35,-12);}
         if(site.Id=="blachernae")label.rectTransform.anchoredPosition=new Vector2(-32,20);
+        if(site.Id=="auxentios")label.rectTransform.anchoredPosition=new Vector2(0,49);
+        if(site.Id=="satyros")label.rectTransform.anchoredPosition=new Vector2(0,-5);
+        if(site.Id=="aydos")label.rectTransform.anchoredPosition=new Vector2(14,-5);
         if(site.Id=="horn")label.rectTransform.anchoredPosition=new Vector2(-42,14);
     }
     static void SetSiteIcon(Button button,Site site){
