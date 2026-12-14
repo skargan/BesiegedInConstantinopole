@@ -4,6 +4,8 @@
 
 ## 0. Current Snapshot
 
+**14 December 2026 · Unpublished event pass** · [Review scope and release checklist](Documentation/ReleaseReadiness.md). New opening audience and day-two moat event, deferred crusades, recurring events and sea storms. Private output/Petitions54 passed 193 checks including current Yarn source compilation against a recompiled private player. Fresh content export and end-to-end playthrough pending. Reserve visual-polish-v53 (fb3aebf, de47f9b and forthcoming emblem/recruitment handover) for next integrated QA. Check free space first.
+
 **14 December 2026 · [Version 53 published](https://github.com/skargan/BesiegedInConstantinopole/releases/tag/v53)**
 
 Official tag v53 at e5d038b. Public download HTTP 200. GitHub and local ZIP SHA-256 match 4e45a1af466b15e6d2220bc78af208ccfa563ebd8c589d4c67e1bbf1f397619d. Verified desktop shortcut to Builds/Version-53/Saving Constantinople.exe. Shared build reservation released. See [release notes](Documentation/Version53%20release%20notes.md).

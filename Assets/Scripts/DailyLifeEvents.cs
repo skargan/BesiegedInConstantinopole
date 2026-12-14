@@ -8,7 +8,12 @@ public static class DailyLifeEvents
     static int Day=>TrainingPool.Day(VariableSingleton.GetDate());
     public static readonly string[] Roots={"lifeSails","lifeBread","lifeWell","lifeGhost","lifeBarrel","lifeCobbler","lifeDrawing","lifeCandles","lifeCoin","lifeWedding","lifeOnions","lifeQuiet","lifeInsult","lifeStones","lifeSaints","lifeRoof","lifeSong","lifeGenerosity","lifeGunner","lifeLights","lifeTavern"};
     public static IEnumerable<string> Available(){if(!VariableSingleton.HasSiegeStarted())yield break;foreach(var n in Roots)if(Day>=I("iLifeCooldown"+n)&&(n!="lifeSails"||I("iLifeSailsDue")==0)&&(n!="lifeBarrel"||I("iLifeBarrelDue")==0)&&(n!="lifeTavern"||I("iLifeTavernDue")==0))yield return n;}
-    [YarnCommand("LifeSeen")] public static void Seen(string node)=>VariableSingleton.SetInt("iLifeCooldown"+node,Day+30);
+    [YarnCommand("LifeSeen")] public static void Seen(string node)
+    {
+        VariableSingleton.SetInt("iLifeCooldown"+node,Day+30);
+        if(node=="hardStorm" || node=="hardCatastrophicStorm")
+            VariableSingleton.SetInt("iLifeSeaStormUntil",Day+7);
+    }
     public static string DueNode {get {if(I("iLifeSailsDue")>0&&Day>=I("iLifeSailsDue"))return new[]{"lifeFalseHope","lifeMorea","lifeMercenaries","lifeRefugees"}[I("iLifeSailsResult")];if(I("iLifeBarrelDue")>0&&Day>=I("iLifeBarrelDue"))return "lifeBarrelOwner";if(I("iLifeMentorDue")>0&&Day>=I("iLifeMentorDue"))return "lifeGunnerResult";if(I("iLifeTavernDue")>0&&Day>=I("iLifeTavernDue"))return "lifeTavernPledge";return null;}}
     public static int SailsOutcome(int roll)=>roll<15?1:roll<30?2:roll<45?3:0;
     [YarnCommand("LifeSails")] public static void Sails(int announced){VariableSingleton.SetInt("iLifeAnnounced",announced);VariableSingleton.SetInt("iLifeSailsResult",SailsOutcome(Random.Range(0,100)));VariableSingleton.SetInt("iLifeSailsDue",Day+1);if(announced==1)VariableSingleton.ChangePercentFloat("fPeopleRep",.05f);}

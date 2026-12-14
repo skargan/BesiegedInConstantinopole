@@ -81,12 +81,15 @@ link(pid('shah1'),pid('shah2'),'Gift storyline progresses',relation='condition')
 link(pid('shah2'),pid('shah3'),'Later conditional follow-up',relation='condition')
 for code,threshold in zip(['galata26','galata27','galata28','galata29','galata30','galata31','galata32'],[100,70,60,50,40,30,0]):
  n=next(n for n in flow if n['code']==code);n['conditions']=['Goodwill '+('≥' if threshold>=50 else '≤')+' '+str(threshold),'Siege active; Galata not under Turkish control; once per campaign'];n['notes']='Eligible optional event. It is not the next step of a seven-event chain.'
-for i,code in enumerate(['story21','story24']):
- n=node(code,'attention','attention',55+(i%3)*360,70+(i//3)*170,'No active dispatch in the new campaign');n['review']=['Decide whether to schedule, redesign or retire this event. It exists in source but is not routed into the new campaign.'];n['external']=False;n['status']='Needs a scheduling decision'
+node('story21','chain','calendar',55,70+row*150,'Opening audience before the first Ottoman action')
+node('story24','fixed','calendar',55,220+row*150,'Siege day two')
+link(pid('story23'),pid('story21'),'Same-day audience')
+link(pid('story21'),pid('story24'),'Next siege day if the campaign continues',kind='schedule')
 # Follow the implemented HardNext scheduler commands, retaining choice association.
 for n in flow:
  if n['code'] in hard:n['notes']='Approved siege hardship; 30-day repeat cooldown. Investigated named chains run once per campaign.'
- if n['code'] in ['hardStorm','hardCatastrophicStorm']:n['notes']='Recurring siege event; 30-day cooldown. One uniformly selected incoming maritime relief expedition: delay10days or lose its undelivered cargo. Open-water missions lose0–5ships; harbour mission protected. Ottomans lose1–10ships bounded by remaining fleet.'
+ if n['code'] in ['hardStorm','hardCatastrophicStorm']:n['notes']='30 days per storm, at least seven days between sea storms. Active escorts are exposed. One uniformly selected incoming maritime relief expedition: delay10days or lose its undelivered cargo. Open-water missions lose0–5ships; harbour mission protected. Ottomans lose1–10ships bounded by remaining fleet.'
+ if n['code'] in ('hardGrave','hardSand','random16'):n['notes']='Once per campaign, even if the inquiry ends immediately.'
  if n['code']=='story23':n['notes']+=' Opening infiltration:1agent50%,2agents30%,3agents17%,5agents3%; costs5000gold, replacing oldfixed5reward.'
  if n['code'].startswith('sermon'):n['notes']='Gennadius Scholarius, historical anti-Unionist monk. The seven-sin game arc and all speeches are authored fiction, not historical quotations. Scripture is paraphrased. Seven calendar days between chapters; choices can end the chain.'
  for choice,effects in [(None,n['effects'])]+[(c,c['effects']) for c in n['choices']]:
@@ -111,7 +114,7 @@ for n in flow:
  if n['flowRole']=='random' and n['isChain']:n['category']='Random event · chain start'
 spec.update(version=6,title='Current Unity campaign flow',status='Synced from desktop Unity source; map edits do not change game code',months=months,baseProjectPool=[key(c) for c in pool if c not in ['prepGrain','story16','story17','prepScorched']],unlockedProjectPool=[key(c) for c in ['prepGrain','story16','story17','prepScorched']],projectPool=[key(c) for c in pool])
 spec['profileUnlocks']['minimumCounts']={'grain-missions':1,'story16':2,'story17':3,'prepScorched':2};spec['profileUnlocks']['suggestedCounts']=spec['profileUnlocks']['minimumCounts'].copy()
-spec['decisions']=[{'question':'Which unscheduled stories should return?','recommendation':'Review the two cards in Needs attention; they are excluded from the playable flow.'},{'question':'How demanding should career unlocks be?','recommendation':'Current playtest counts: grain 1, Rumeli 2, Greek Fire 3, scorched earth 2. Tune after playtesting.'},{'question':'Are the new naval, grain and scorched-earth rewards balanced?','recommendation':'The visible choices show the implemented values. Treat them as provisional playtest numbers.'}]
+spec['decisions']=[{'question':'How demanding should career unlocks be?','recommendation':'Current playtest counts: grain 1, Rumeli 2, Greek Fire 3, scorched earth 2. Tune after playtesting.'},{'question':'Are the new naval, grain and scorched-earth rewards balanced?','recommendation':'The visible choices show the implemented values. Treat them as provisional playtest numbers.'}]
 for n in flow:spec['events'].append(dict(key=n['id'][9:],title=n['title'],access=n.get('access'),lane=n['category'],group='preparation' if n['section']=='pool' else n['section'],choices=n['choices'],status=n['status']))
 d['events']=[n for n in d['events'] if n['collection']!='proposal']+flow
 d['edges']=[e for e in d['edges'] if not e['source'].startswith('proposal:') and not(e['source'].startswith('runtime:') and e['kind']=='schedule')]+links
@@ -123,7 +126,7 @@ d['flowSections']=[{'id':'calendar','title':'Dated milestones & flexible months'
 (B/'planning/preparation.json').write_text(json.dumps(spec,ensure_ascii=False,indent=2),encoding='utf-8')
 (B/'dist/data.json').write_text(json.dumps(d,ensure_ascii=False,indent=2),encoding='utf-8')
 (B/'dist/data.js').write_text('window.BESIEGED_DATA = '+json.dumps(d,ensure_ascii=False).replace('</','<\\/')+';\n',encoding='utf-8')
-print('Current flow:',len(flow),'nodes;',len(links),'links; 21 preparations; 2 scheduling decisions.')
+print('Current flow:',len(flow),'nodes;',len(links),'links; 21 preparation records; opening audience and moat scheduled.')
 if (B/'planning/next-campaign/court-stories.json').exists():
  import runpy
  runpy.run_path(str(B/'scripts/next_campaign_review.py'))

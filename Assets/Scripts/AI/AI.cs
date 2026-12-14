@@ -198,6 +198,11 @@ public class AI: MonoBehaviour
     public void AIFillMoat()
     {
         Debug.Log("*Enemy is filling the moat!");
+        if (PreparationCampaign.Active && DailyLifeEvents.I("iLifePrisonerTurn",-1)==VariableSingleton.Turn)
+        {
+            LastReport="The fighting at the moat has ended. No further work is attempted today.";
+            return;
+        }
         if (!MoatRecovery.OuterLine) return;
         VariableSingleton.ChangePercentFloat("fMoat", -OttomanFormations.Productivity*Random.Range(9,21)/100f);
         LastReport = "Ottoman labourers fill the moat, reducing its protection.";

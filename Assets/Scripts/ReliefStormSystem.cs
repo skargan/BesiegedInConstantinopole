@@ -10,11 +10,14 @@ public static class ReliefStormSystem {
         if(RagusaDiplomacy.FoodAtSea)result.Add(RagusaDiplomacy.FoodStormTarget);
         return result;
     }
+    [YarnFunction("ReliefAtSea")] public static bool ReliefAtSea()=>Incoming().Count>0;
     [YarnCommand("ReliefStorm")]public static void Resolve(int severity) {
         var incoming=Incoming();int target=incoming.Count==0?-1:incoming[Random.Range(0,incoming.Count)];
         Apply(severity,target,Random.Range(1,11),Random.Range(0,6));
     }
     public static void Apply(int severity,int target,int enemyRoll,int ourRoll) {
+        // Losing the convoy cancels the mission, but the escort was at sea when the storm struck.
+        bool atSea=Relief.Escorting || Exposed(CouncilActions.Int("iFleet"));
         var lines=new List<string>();
         if(target==RagusaDiplomacy.FoodStormTarget)lines.Add(RagusaDiplomacy.ApplyFoodStorm(severity));
         else if(target>=0 && target<CouncilActions.Allies.Length && AidRouting.BySea(target) && CouncilActions.Int("iAidState"+target)==1) {
@@ -26,7 +29,7 @@ public static class ReliefStormSystem {
         VariableSingleton.ChangeInt("iTurkShips",-enemyLoss);NavalState.Sync();
         lines.Add(enemyLoss>0?"Ottoman losses: "+enemyLoss+(enemyLoss==1?" ship sunk.":" ships sunk."):"No Ottoman ships remain at sea to be lost.");
         int ours=CouncilActions.Int("iShips");
-        if(Exposed(CouncilActions.Int("iFleet")) && ours>0) {
+        if(atSea && ours>0) {
             int loss=NavalState.SinkShips(Mathf.Clamp(ourRoll,0,5));
             if(loss>0){
                 int remaining=CouncilActions.Int("iShips");

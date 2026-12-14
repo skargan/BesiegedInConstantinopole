@@ -140,17 +140,17 @@ title: random4
 title: random5
 ---
 <<LifeSeen random5>>
-<b>Our Cannon Explodes</b>: <br> One of our cannons bursts as it fires. The crew scatters beneath a cloud of burnt powder; broken metal rings against the stone. Men from the neighbouring battery refuse to load their gun until someone explains what happened. Christ protect us…
--> Execute the artilleryman responsible for the cannon which exploded #cost:1_engineer__1_cannon__2_army_morale_points
-    This kind of negligence will not be tolerated! Incompetent gunner is stripped naked and his head is cut off in front of his whole detachment. Discipline will be maintained at all costs!
+<b>A Thunderclap on the Walls</b>: <br> A report shakes the shutters. From the battery a boy comes running, his face grey with dust. “The great gun, Majesty. They say it burst.” Behind him, the men of the next battery have laid down their tools. Nobody will go back until you send word.
+-> Hold the master gunner responsible and order his execution. <<if GetInt("iEngineers") >= 1>> #need:iEngineers:1 #cost:1_engineer__1_cannon__2_army_morale_points
+    The gun is lost. At dusk the sentence is carried out. The men return to their posts in silence. All evening, the gunner’s boy waits at the foot of the stairs with his father’s supper.
     <<Change iEngineers -1>>
     <<Change iCannons -1>>
     <<ChangeFraction fTroopRep -0.02>>
--> It's only a bad dream... Since we hired Orban as our Master Gunner, his practices prevent all accidents. <<if GetBool("bCharArtillerist5")>> #needflag:bCharArtillerist5 #reward:5_ammunition
-    Hiring him was a valuable investment - our artillery force is possibly the most professional in Europe right now. Also, we receive news that Orban has managed to create some additional ammunition at no cost to us!
+-> Call for Orban’s account before passing judgement. <<if OfficerServing(5)>> #needflag:bCharArtillerist5 #reward:5_ammunition
+    “The gun?” Orban brushes the dust from his sleeve. “I condemned its carriage yesterday. It was the old shed that fell.” He had moved the battery before dawn. Under the wreckage his men find five rounds missing from the rolls.
     <<Change iAmmunition 5>>
--> This is war, accidents happen. Do nothing. #cost:5_army_morale_points__1_cannon
-    The men feel unsafe around our cannons, morale drops.
+-> Accept the loss and order the men back to their posts. #cost:5_army_morale_points__1_cannon
+    The captain confirms the loss of the gun. By evening the battery is manned again, though every man there has found a reason to stand a little farther away.
     <<ChangeFraction fTroopRep -0.05>>
     <<Change iCannons -1>>
 ===
@@ -503,17 +503,17 @@ title: random19
 title: random20
 ---
 <<LifeSeen random20>>
-<b>An Engineer Falls to His Death</b>: <br> An engineer slips from a ladder while repairing the walls. The men beneath him can do nothing. By the time his foreman reaches him, he is dead. The foreman brings you his name and asks what should be sent to his family.
--> Very unfortunate, but such is life. #cost:1_engineer
-    We shall remember his sacrifice.
+<b>A Fall from the Scaffold</b>: <br> A plank gives way high above the street. An engineer falls, and a moment later his cap lands at the feet of his little daughter. She has brought him bread. The foreman sends a man running to the palace.
+-> Have the foreman bring word to the family. #cost:1_engineer
+    He died before the priest could reach him. The foreman takes the girl home himself. He carries the loaf under his arm.
     <<Change iEngineers -1>>
 -> Send his family a small sum in compensation. <<if GetInt("iMoney") >= 150>> #need:iMoney:150 #cost:150_gold__1_engineer #reward:2_public_morale_points
     The engineer's family will receive compensation from you for his service. While it will not bring their husband and father back, it will help them to endure his loss more easily.
     <<Change iMoney -150>>
     <<Change iEngineers -1>>
     <<ChangeFraction fPeopleRep 0.02>>
--> This is merely a bad dream. Johannes Grant would not allow this... <<if GetInt("iCommander") == 6>>
-    Johannes Grant is our siege commander and as an experienced architect he ensures that your ladders and scaffolding are always well maintained and no such stupid accidents occur.
+-> Send Grant’s men to the lower staging at once. <<if GetInt("iCommander") == 6 && OfficerServing(6)>> #needflag:bCharArchitect6
+    The carpenters had grumbled for a week about the second platform Grant insisted they build. They find the engineer lying across it, bruised and cursing. From the street below comes a small, indignant voice. “Father, your bread is cold.”
 ===
 
 title: random21

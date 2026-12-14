@@ -10,8 +10,8 @@ public static class PreparationCampaign
     public static readonly DateTime RumeliOperational = new DateTime(1452, 9, 1);
     public const int SiegeTurn=16;
     public static readonly string[] Nodes={"story2","story8","story10","story11","story6","story15","story19","story18","story14","prepIntelligence","prepNaval","prepGrain","story16","story17","prepScorched","story13","story12","story9","prepAdventurers","story7","story20"};
-    public static readonly string[] Titles={"Walls","Call on a Major Christian Power","Recruitment","Morean Orders","Provisions Planning","Galata","The Great Chain of the Golden Horn","Orders for the Fleet","Commander","Intelligence","Naval Warfare — Under development","Overseas Grain Missions","Assault on the Straitcutter Fortress","Greek Fire","Scorched Earth","Our Turks","Will the Venetian Galleys Stay?","Mind over Matter","Call on Adventurers","Lord of the Imperial Wardrobe","Fate of Stadia and Therapia"};
-    public static readonly string[] Summaries={"Strengthen the City's walls.","Ask foreign powers for aid.","Raise troops for the defence.","Decide what the Morea should contribute.","Build a reserve before prices rise.","Support, neutrality, gifts or control of Galata.","Keep, sell or repurpose the harbour chain.","Prepare the fleet's first mission; routine orders remain in the Fleet menu.","Appoint an available commander and gain 10 army morale points.","Plant agents in the approaching Ottoman army.","Invest in ships, recovery, stores, a hidden anchorage or pilots.","Dispatch merchant agents; grain arrives later.","Act against the fortress on the Bosphorus.","Seek the lost incendiary weapon.","Deny the advancing army food, routes and materiel.","Decide the place of Turkish households and soldiers in our service.","Decide whether five Venetian galleys stay to defend the City.","Receive Johannes Grant and his proposal for an engineering workshop.","Invite one traveller, inventor or dispossessed prince to your court.","Hear Sphrantzes and decide the fate of the imperial treasures.","Withdraw, sacrifice or reinforce the outpost garrisons."};
+    public static readonly string[] Titles={"Walls","Diplomatic Appeal","Recruitment","Morean Orders","Provisions Planning","Galata","The Great Chain of the Golden Horn","Orders for the Fleet","Commander","Intelligence","Naval Warfare — Under development","Overseas Grain Missions","Assault on the Straitcutter Fortress","Greek Fire","Scorched Earth","Our Turks","Will the Venetian Galleys Stay?","Mind over Matter","Call on Adventurers","Lord of the Imperial Wardrobe","Fate of Stadia and Therapia"};
+    public static readonly string[] Summaries={"Strengthen the City's walls.","Spend a preparation month appealing for aid from Christian powers.","Raise troops for the defence.","Decide what the Morea should contribute.","Build a reserve before prices rise.","Support, neutrality, gifts or control of Galata.","Keep, sell or repurpose the harbour chain.","Prepare the fleet's first mission; routine orders remain in the Fleet menu.","Appoint an available commander and gain 10 army morale points.","Plant agents in the approaching Ottoman army.","Invest in ships, recovery, stores, a hidden anchorage or pilots.","Dispatch merchant agents; grain arrives later.","Act against the fortress on the Bosphorus.","Seek the lost incendiary weapon.","Deny the advancing army food, routes and materiel.","Decide the place of Turkish households and soldiers in our service.","Decide whether five Venetian galleys stay to defend the City.","Receive Johannes Grant and his proposal for an engineering workshop.","Invite one traveller, inventor or dispossessed prince to your court.","Hear Sphrantzes and decide the fate of the imperial treasures.","Withdraw, sacrifice or reinforce the outpost garrisons."};
     // Provisional unlock counts use the three implemented career achievements, not event flags.
     public static readonly int[] UnlockCounts={0,0,0,0,0,0,0,0,0,0,0,1,2,3,2,0,0,0,0,0,0};
     static int I(string key)=>VariableSingleton.GetIntVariable(key);
@@ -23,7 +23,7 @@ public static class PreparationCampaign
     public static DateTime Date(int turn)=>turn<12?new DateTime(1452,turn+1,turn==11?12:1):turn==12?new DateTime(1453,1,1):turn==13?new DateTime(1453,2,1):turn==14?new DateTime(1453,3,1):turn==15?new DateTime(1453,4,1):new DateTime(1453,4,6).AddDays(turn-SiegeTurn);
     public static string FixedNode(int turn)
     {
-        switch(turn){case 0:return "story0";case 3:return "prepFortress";case 5:return "story3";case 11:return "story1";case 12:return "story5";case 15:return "story22";case 16:return "story23";default:return null;}
+        switch(turn){case 0:return "story0";case 3:return "prepFortress";case 5:return "story3";case 11:return "story1";case 12:return "story5";case 15:return "story22";case 16:return "story23";case SiegeTurn+1:return "story24";default:return null;}
     }
     public static bool Listed(int index)=>Nodes[index]!="story18" && Nodes[index]!="prepNaval";
     public static string Unavailable(int index,int achievements=-1)
@@ -44,11 +44,14 @@ public static class PreparationCampaign
     public static string Followup(string node)
     {
         if(!Active)return null;
+        // The audience is part of the opening day, before any Ottoman operation.
+        if(node=="story23")return "story21";
         if(node=="story1" && I("iPrepDone"+Array.IndexOf(Nodes,"story12"))==0)return "story12";
         return node=="story5"?"story4":null;
     }
     public static void Complete(string node)
     {
+        if(node=="story24")VariableSingleton.SetInt("iLifePrisonerTurn",VariableSingleton.Turn);
         if(node=="story1")ChurchCourt.ResolveUnion();
         if(node=="story1")DecisionJournal.Record("union-of-florence","Union of Florence",I("iReligion")==1?"The Emperor implements the Union of Florence.":I("iReligion")==2?"The Emperor accepts the Union of Florence symbolically, without enforcing it.":"The Emperor rejects the Union of Florence and retains Orthodox observance.",true);
         int index=Array.IndexOf(Nodes,node);

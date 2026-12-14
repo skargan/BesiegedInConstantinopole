@@ -8,19 +8,20 @@ public static class RecurringEvents
     {
         if(VariableSingleton.CompletedSiegeDays<=0 || TrainingPool.Day(VariableSingleton.GetDate())<DailyLifeEvents.I("iLifeCooldownrandom"+id)) return false;
         switch(id) {
+            case 16: return CouncilActions.Int("iCavalry")>0 && DailyLifeEvents.I("iLifeCooldownrandom16")==0;
             case 18: return false; // Replaced by the independent fleet operation clock.
             case 23: return VariableSingleton.CompletedSiegeDays>=7 && CouncilActions.Int("iArtilleryConvoy")==0;
             case 1: return CouncilActions.Int("iInfantry")>=100 && CouncilActions.Int("iArchers")>=50;
             case 5: return CouncilActions.Int("iCannons")>0;
             case 8: return CouncilActions.Int("iHarvestDay")==0;
             case 14: return VariableSingleton.Instance.EnduringWall.GetCodeName()=="OuterWall";
-            case 16: return CouncilActions.Int("iCavalry")>0;
             case 17: return CouncilActions.Int("iTurkCannons")>0;
             case 20: return CouncilActions.Int("iEngineers")>0;
             case 21: return CouncilActions.Int("iProvisions")>=150;
             default: return id>=0 && id<=22;
         }
     }
+    [YarnFunction("OfficerServing")] public static bool OfficerServing(int id)=>CourtRoster.InService(id);
     [YarnCommand("StormRaid")] public static void StormRaid()
     {
         int total=CouncilActions.Int("iBalkans")+CouncilActions.Int("iBazouks")+CouncilActions.Int("iJanissaries");int kills=UnityEngine.Mathf.Min(100,total);if(total==0)return;

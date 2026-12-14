@@ -31,6 +31,42 @@ public sealed class MoatEventCapture : MonoBehaviour
     }
     void Fixture(bool war){var data=JsonUtility.FromJson<VariableSingleton.CampaignSave>(JsonUtility.ToJson(baseline));data.turn=war?VariableSingleton.EffectiveSiegeTurn+1:0;VariableSingleton.Instance.RestoreValidated(data);
         VariableSingleton.SetInt("iMoney",999999);VariableSingleton.SetInt("iPopulation",999999);VariableSingleton.SetInt("iMaterials",999999);VariableSingleton.SetInt("iProvisions",999999);}
+    void CheckCampaignEvents()
+    {
+        Fixture(true);
+        int start=PreparationCampaign.SiegeTurn;
+        Check(PreparationCampaign.FixedNode(start)=="story23" && PreparationCampaign.Followup("story23")=="story21","arrival before envoy");
+        Check(PreparationCampaign.Followup("story21")==null,"audience concludes opening");
+        Check(VariableSingleton.SiegeDay==2 && VariableSingleton.Instance.StoryScheduled() && PreparationCampaign.FixedNode(VariableSingleton.Turn)=="story24","prisoners on second day");
+        Check(Enumerable.Range(start,240).Count(t=>PreparationCampaign.FixedNode(t)=="story24")==1,"one prisoner event");
+        PreparationCampaign.Complete("story24");
+        VariableSingleton.SetInt("iCavalry",100);
+        foreach(var key in new[]{"random16","hardGrave","hardSand","hardStorm"})DailyLifeEvents.Seen(key);
+        var saved=VariableSingleton.Instance.CaptureState();
+        VariableSingleton.Instance.RestoreValidated(saved);
+        var moat=VariableSingleton.GetFloatVariable("fMoat");
+        AI.Instance.AIFillMoat();
+        Check(VariableSingleton.GetFloatVariable("fMoat")==moat && moat>0,"checkpoint prevents second moat loss");
+        Check(!SiegeHardships.Available().Contains("hardCatastrophicStorm") && RecurringEvents.Eligible(3),"sea cooldown leaves city storm available");
+        saved.turn+=7;
+        VariableSingleton.Instance.RestoreValidated(saved);
+        Check(SiegeHardships.Available().Contains("hardCatastrophicStorm") && !SiegeHardships.Available().Contains("hardStorm"),"seven-day sea interval");
+        AI.Instance.AIFillMoat();
+        Check(VariableSingleton.GetFloatVariable("fMoat")<moat,"later moat operations resume");
+        saved.turn+=24;
+        VariableSingleton.Instance.RestoreValidated(saved);
+        Check(!RecurringEvents.Eligible(16) && !SiegeHardships.Available().Intersect(new[]{"hardGrave","hardSand"}).Any(),"unique petitions stay closed after cooldown");
+        Check(SiegeHardships.Available().Contains("hardStorm"),"same sea storm returns after thirty days");
+        VariableSingleton.SetInt("iShips",10);
+        VariableSingleton.SetInt("iAidState6",1);
+        VariableSingleton.SetInt("iDiplomacyConvoyKind6",Relief.Military);
+        Check(Relief.Assign(6,out _),"escort assigned");
+        ReliefStormSystem.Apply(2,6,1,1);
+        Check(CouncilActions.Int("iShips")==9 && !Relief.Escorting && CouncilActions.Int("iAidState6")==4,"escort exposed even when convoy lost");
+        ReliefStormSystem.Apply(1,-1,1,1);
+        Check(CouncilActions.Int("iShips")==9,"idle fleet protected");
+        VariableSingleton.Instance.RestoreValidated(baseline);
+    }
     IEnumerator Run()
     {
         AudioListener.volume=0;
@@ -41,6 +77,7 @@ public sealed class MoatEventCapture : MonoBehaviour
         SaveMenu.StartCampaign(false);
         yield return new WaitForSecondsRealtime(.9f);
         baseline=VariableSingleton.Instance.CaptureState();
+        CheckCampaignEvents();
         string[] labels={"We have no choice","Fire only","Open the gates","An emperor","Blessed be"};
         foreach(int width in new[]{1280,1600})
         {
