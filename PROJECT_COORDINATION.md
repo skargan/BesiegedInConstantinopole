@@ -4,6 +4,12 @@
 
 ## 0. Current Snapshot
 
+**14 December 2026 · [Version 54 published](https://github.com/skargan/BesiegedInConstantinopole/releases/tag/v54)**
+
+Official tag v54 at 3fc8fc0, public Windows download HTTP 200. GitHub and local ZIP SHA-256 match ad068ce2b0ccafadc35981493ab9cbc1855da9d3def90753afd37a1c754067fc. Desktop shortcut verified against Builds/Version-54/Saving Constantinople.exe. Preserve Versions 52 and 53. Release reservation released. See [release notes](Documentation/Version54%20release%20notes.md).
+
+Final Unity export and two unmodified launches passed. Private QA with final exported assets verified all four starting-condition previews, native Bithynian artwork, Testing Mode guidance and return to the original campaign. Earlier integrated export passed native wall controls and art, 263 map checks, 216 fleet and research checks, 407 chamber checks, 30 formation checks and five Historian smoke campaigns. Evidence in output/Ship54QA, output/Native54 and output/Native54Campaigns. Superseded candidate resources retired to recover 1.8 GB. Check free disk before another full export.
+
 **14 December 2026 | Winter and the Sultan** [Design, QA and event proposals](Documentation/WinterAndTheSultan.md). Private WinterViews54 and BalkanAutumn54 / BalkanWinter54. Christian Balkan subjects use roster index 9 as infantry. No release or ongoing build reservation. Reconcile isolated 536ec39 against this roster before integration. Keep 00121b5 and the d191a83 then 3ae4770 pair queued. Preserve separate wall panel and Bithynian work.
 
 **14 December 2026 | Unpublished last order** [Campaign panel and QA](Documentation/LastOrder54.md). Four starts with Balanced default. Endgame54B completed 100 campaigns. EndgameViews54 verified follow-up scripts privately. Preserve output/EndgamePanel, the staged shots and the overnight baseline. No release. Queue isolated manuscript 00121b5 and portrait 536ec39 for integration checks before next release.
