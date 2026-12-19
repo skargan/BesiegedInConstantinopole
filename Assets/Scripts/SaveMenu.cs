@@ -44,10 +44,10 @@ public static class SaveMenu {
 
     static readonly (string Name,string Description,string Art,Action<bool,bool> Start)[] Difficulties =
     {
-        ("Epic Poem","200,000 gold · 6,000 provisions · 10,950 defenders. A well supplied capital.","start-epic-poem",StartBard),
-        ("Challenging","100,000 gold · 4,000 provisions · 5,350 defenders. Recommended for your first campaign.","start-challenging",StartNormalDifficulty),
-        ("Historical","45,000 gold · 3,500 provisions · 4,500 defenders. A treasury stretched thin.","start-historical",(s,i)=>StartScarce(2,s,i)),
-        ("Against Fate","25,000 gold · 3,000 provisions · 3,525 defenders. Every promise costs you dearly.","start-against-fate",(s,i)=>StartScarce(3,s,i))
+        ("Epic Poem","Compared with Challenging\nDouble the gold · +2,000 provisions · +5,600 defenders","start-epic-poem",StartBard),
+        ("Challenging","The game as it was meant to be played.","start-challenging",StartNormalDifficulty),
+        ("Historical","Compared with Challenging\n−55,000 gold · −500 provisions · −850 defenders","start-historical",(s,i)=>StartScarce(2,s,i)),
+        ("Against Fate","Compared with Challenging\n−75,000 gold · −1,000 provisions · −1,825 defenders","start-against-fate",(s,i)=>StartScarce(3,s,i))
     };
 
     static void StartScarce(int level,bool siege,bool ironman)
@@ -87,7 +87,7 @@ public static class SaveMenu {
         var artwork=CampaignHUD.Panel(panel.transform,"Difficulty illustration",new Vector2(.555f,.305f),new Vector2(.96f,.75f));
         ImperialTheme.Panel(artwork,false);
         var caption=CampaignHUD.Label(panel.transform,"",new Vector2(.565f,.17f),new Vector2(.95f,.30f),21);
-        caption.alignment=TextAlignmentOptions.TopLeft;
+        caption.alignment=TextAlignmentOptions.Center;
         const int defaultDifficulty=1;
         void Preview(int index){
             var difficulty=Difficulties[index];
@@ -95,16 +95,15 @@ public static class SaveMenu {
             caption.enableAutoSizing=true;
             caption.fontSizeMin=16;
             caption.fontSizeMax=21;
-            caption.text="<b>"+difficulty.Name+"</b>  "+difficulty.Description;
+            caption.text=difficulty.Description;
         }
 
         Button launch=null;
         int selected=defaultDifficulty;
-        var labels=new TMP_Text[Difficulties.Length];
+        var highlights=new GameObject[Difficulties.Length];
         void Select(int index){
             selected=index;
-            for(int i=0;i<labels.Length;i++)
-                labels[i].text=Difficulties[i].Name+(i==selected?"  ·  Selected":Difficulties[i].Start!=null?"":"  ·  Unavailable");
+            for(int i=0;i<highlights.Length;i++) highlights[i].SetActive(i==selected);
             Preview(index);
         }
         for(int i=0;i<Difficulties.Length;i++){
@@ -120,27 +119,19 @@ public static class SaveMenu {
             button.name="Difficulty "+difficulty.Name;
             ImperialTheme.Button(button);
             button.interactable=difficulty.Start!=null;
-            labels[i]=button.GetComponentInChildren<TMP_Text>();
-            if(!button.interactable)labels[i].color=new Color(.58f,.61f,.65f);
-            var events=button.gameObject.AddComponent<EventTrigger>();
-            var enter=new EventTrigger.Entry{eventID=EventTriggerType.PointerEnter};
-            enter.callback.AddListener(_=>Preview(index));
-            var exit=new EventTrigger.Entry{eventID=EventTriggerType.PointerExit};
-            exit.callback.AddListener(_=>Preview(selected));
-            events.triggers.Add(enter);
-            events.triggers.Add(exit);
+            // Keep the selected mosaic visible underneath a pale blue wash.
+            var wash=CampaignHUD.Panel(button.transform,"Chosen difficulty",Vector2.zero,Vector2.one);
+            wash.transform.SetAsFirstSibling();
+            var tint=wash.GetComponent<Image>();
+            tint.raycastTarget=false;
+            tint.color=new Color(.32f,.72f,1f,.21f);
+            highlights[i]=wash;
         }
 
-        CampaignHUD.MakeButton(panel.transform,"Back",new Vector2(.10f,.055f),new Vector2(.25f,.125f),
+        CampaignHUD.MakeButton(panel.transform,"Back",new Vector2(.10f,.055f),new Vector2(.515f,.125f),
             ()=>{if(siege)StartAtSiege(parent);else NewCampaign(parent);});
-        bool winter=false;
-        Button length=null;
-        length=CampaignHUD.MakeButton(panel.transform,"Autumn · 165 days",new Vector2(.712f,.055f),new Vector2(.973f,.125f),()=>{
-            winter=!winter;
-            length.GetComponentInChildren<TMP_Text>().text=winter?"Winter · 240 days":"Autumn · 165 days";
-        });
-        launch=CampaignHUD.MakeButton(panel.transform,siege?"Begin the siege":"Begin campaign",new Vector2(.32f,.055f),new Vector2(.68f,.125f),()=>{
-            if(selected>=0){VariableSingleton.WinterRequested=winter;Difficulties[selected].Start?.Invoke(siege,ironman);}
+        launch=CampaignHUD.MakeButton(panel.transform,siege?"Begin the siege":"Begin campaign",new Vector2(.555f,.055f),new Vector2(.96f,.125f),()=>{
+            if(selected>=0){VariableSingleton.WinterRequested=false;Difficulties[selected].Start?.Invoke(siege,ironman);}
         });
         launch.interactable=selected>=0;
         if(selected>=0)Select(selected);
