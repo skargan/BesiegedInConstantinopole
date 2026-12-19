@@ -4,6 +4,12 @@
 
 ## 0. Current Snapshot
 
+**[Version 55 published](https://github.com/skargan/BesiegedInConstantinopole/releases/tag/v55)** · Tag e0356b9. [Release notes](Documentation/Version55%20release%20notes.md) and [court review](Documentation/Testing%20Mode%20review.md). The new-campaign siege lasts 165 days. The desktop shortcut points to Builds/Version-55. GitHub and local ZIP SHA-256 match ec633c6e965d7ba18617bb7f5c3ff8bcb6d484c6f34bfbc39f6020f021e14b15. All 217 packaged files verified against the export. Personal saves and notes excluded.
+
+Testing Mode uses 193 stable codes in Assets/Scripts/DirectorReview.cs. Preserve codes across revisions. High priority covers eight decisions affecting later systems. Easy to miss covers 21 less visible scenes. When the Director quotes a code, resolve the ID and revision there. Freeze completed work, put substantial changes in Second review for approval, retain notes and outcome history. The review notebook is local under DevelopmentReview/review.json in the Unity persistent data folder. Keep personal decisions out of distributed builds.
+
+Unity export and unmodified launch passed. Private player checks covered four starting previews, eight priority entries, guidance, queue transitions, five added endings and campaign restoration. Final Stand passed 59 checks. Logs in output/Release55-build.log and output/Verify55QA. All branches still require individual editorial review. Release reservation released.
+
 **14 December 2026 · [Version 54 published](https://github.com/skargan/BesiegedInConstantinopole/releases/tag/v54)**
 
 Official tag v54 at 3fc8fc0, public Windows download HTTP 200. GitHub and local ZIP SHA-256 match ad068ce2b0ccafadc35981493ab9cbc1855da9d3def90753afd37a1c754067fc. Desktop shortcut verified against Builds/Version-54/Saving Constantinople.exe. Preserve Versions 52 and 53. Release reservation released. See [release notes](Documentation/Version54%20release%20notes.md).
