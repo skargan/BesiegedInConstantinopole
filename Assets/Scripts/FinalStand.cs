@@ -15,7 +15,7 @@ public static class FinalStand
     public static int Stage=>Read("Stage");
     public static bool Active=>Stage>=1&&Stage<=3;
     public static bool Won=>Stage==5||Stage==6;
-    public static int Mode=>Read("Mode"); // 0 battle, 1 civil, 2 confidant, 3 report, 4 exchange, 5 Sultan, 6 succession
+    public static int Mode=>Read("Mode"); // 0 battle, 1 civil, 2 confidant, 3 report, 4 exchange, 5 Sultan, 6 succession, 7 opening stance
     public static int Screen=>Stage*10+Mode+100*Read("Round");
     public static string Condition(int level)=>new[]{"Untouched","Damaged","Ravaged","Ruined","Razed"}[Mathf.Clamp(level,0,4)];
     static int Damage=>Read("Damage");
@@ -32,10 +32,10 @@ public static class FinalStand
     static readonly string[] Titles={"","Through the Breach","The Agony of the City","The Last Emperor","Constantinople Has Fallen","The City Lives. The Emperor Has Fallen.","The Emperor Holds Constantinople","The Emperor in Exile"};
     static readonly string[] Art={"","breach","reserve","standard","fallen","mourning","endures","fallen"};
     public static string Artwork=>"stand-"+Art[Stage];
-    public static string Title=>Mode==6?"The standard passes":Mode==5?"The Sultan’s Hour":
+    public static string Title=>Mode==7?"Where will you stand?":Mode==6?"The standard passes":Mode==5?"The Sultan’s Hour":
         Mode==4?(Read("Round")==0?"Where will you stand?":RoundTitles[(Read("Round")-1)%RoundTitles.Length]):Mode==1?(Stage==1?"The Bells of Constantinople":"What Can Still Be Saved?"):
         Mode==2?"Who will stay behind?":Mode==3?GardenConversations.Name(Read("Report")-1):Titles[Stage];
-    public static string Chapter=>Mode>=4?"The Last Emperor · Exchange "+(Read("Round")+(Mode==4?1:0)):Mode==3?"A last dispatch":"The Last Days of Rome · "+(Stage*2-1+(Mode==1?1:0))+" of 5";
+    public static string Chapter=>Mode==7?"The Last Days of Rome · Opening engagement":Mode>=4?"The Last Emperor · Exchange "+(Read("Round")+(Mode==4?1:0)):Mode==3?"A last dispatch":"The Last Days of Rome · "+(Stage*2-1+(Mode==1?1:0))+" of 5";
     public static void Reset(){
         foreach(string key in new[]{"Stage","Seed","Lost","EnemyLost","Escaped","EmperorDead","SultanDead","Routed","LastWave","LastOwn","LastEnemy","Mode","Damage","FireDead","Church","FortifiedChurch","Sailed","Crews","Citizens","Rallied","Secrets","Relics","Charts","Cross","Fire","Gate","Report","Flight","Decoy","Consent","Docks","Version","Refuge","Archive","Led","Legacy","Round","Stance","Successor","Crisis","Initial","AfterDeath","DiedInLine"})
             Write(key,0);
@@ -106,6 +106,7 @@ public static class FinalStand
     public static string Description {
         get {
             if(!Active)return Epilogue();
+            if(Mode==7)return "Your officers await your order. How far forward will you stand?";
             if(Mode>=4)return FinalText();
             if(Mode==3)return ReportText(Read("Report")-1);
             if(Mode==2)return "Someone must keep the standard flying. If they agree, you have a 50% chance of reaching the docks. Otherwise, 10%. Failure means death. Your command ends here.";
@@ -116,11 +117,11 @@ public static class FinalStand
             return line+"\n\n"+Incoming.ToString("N0")+" attackers · "+Fit.ToString("N0")+" fit defenders · "+Enumerable.Range(0,4).Sum(Wounded)+" wounded";
         }
     }
-    public static int Options=>Mode==4?4:Mode==2?Courtiers.Length+1:Mode==1?7:3;
+    public static int Options=>Mode==4||Mode==7?4:Mode==2?Courtiers.Length+1:Mode==1?7:3;
     public static string Order(int choice){
         if(!Active||choice<0||choice>=Options)return null;
         if(Mode==5||Mode==6)return choice==0?"Continue":null;
-        if(Mode==4){
+        if(Mode==4||Mode==7){
             if(Read("EmperorDead")!=0)return choice==0?"The guard fights on":null;
             return Orders[Read("Round")%3,choice]+(choice==0?" · No personal risk":" · +"+choice*10+"% defence · "+choice*15+"% risk of death");
         }
@@ -248,6 +249,12 @@ public static class FinalStand
             else Rout();
             return true;
         }
+        if(mode==7)
+        {
+            Write("Mode",0);
+            FightOpeningWave(wave,Read("EmperorDead")==0?choice:0,rng);
+            return true;
+        }
         if(mode==4){Exchange(choice);return true;}
         if(mode==3){Write("Mode",1);return true;}
         if(mode==2){if(choice==0)Write("Mode",0);else Flee(Courtiers[choice-1],rng);return true;}
@@ -279,6 +286,17 @@ public static class FinalStand
             if(Read("Initial")==0)Write("Initial",Incoming+Read("EnemyLost"));
             Write("Mode",4);return true;
         }
+        Write("Mode",7);
+        return true;
+    }
+
+    static void FightOpeningWave(int wave,int stance,System.Random rng)
+    {
+        var enemies=Enumerable.Range(0,10).Select(WaveCount).ToArray();
+        if(Read("EmperorDead")==0)Write("Stance",stance);
+        else stance=Read("Stance");
+        if(stance>0)Write("Led",1);
+        bool fatal=stance>0 && Read("EmperorDead")==0 && rng.Next(100)<stance*15;
         if(Church||wave==1)Write("Damage",Math.Min(4,Damage+1));
         double attack=0;
         for(int i=0;i<10;i++){
@@ -286,7 +304,7 @@ public static class FinalStand
             attack+=enemies[i]*(f.Contact*(Church?1:2)+f.Ranged);
         }
         attack*=OttomanDirector.AssaultEffectiveness;
-        double power=Power();
+        double power=Power()*(1+.1*stance);
         if(TechnologySystem.Has("GreekFire"))power*=1.05;
         double effective=power*(.90+.20*rng.NextDouble());
         bool held=attack==0||effective>=attack;
@@ -296,8 +314,13 @@ public static class FinalStand
         double killed=attack==0?0:Math.Min(.85,.38*effective/attack);
         Write("LastEnemy",EnemyLosses(enemies,(int)Math.Round(enemies.Sum()*killed)));
         Write("LastOwn",OurLosses((int)Math.Round(Fit*loss),loss));
+        if(fatal)
+        {
+            Die();Write("DiedInLine",1);
+            int heir=Courtiers.Where(Present).OrderByDescending(x=>x==200?100:DailyLifeEvents.I("iLoyalty"+x,50)).DefaultIfEmpty(-1).First();
+            Write("Successor",heir+1);
+        }
         if(!held)Finish(false);else AfterBattle(rng);
-        return true;
     }
 
     static readonly string[] RoundTitles={"Thousands more are coming","The bells","The silence of the drums","No reserves remain","The purple"};
@@ -400,6 +423,12 @@ public static class FinalStand
             lines.Add("Gennadios Scholarios · The Last Roman\n\nThey bring him before Mehmed in chains.\n\nThe Sultan asks whether the Empire of the Romans is dead.\n\n“There is no Emperor,” Gennadios says at last.\n\n“That was not my question.”\n\n“No, Your Majesty. It was not.”\n\nMonths later, with the assent of Mehmed, Sultan of the Ottomans, Gennadios Scholarios is enthroned as Ecumenical Patriarch of Constantinople. He takes up the pastoral staff in a city whose Emperor is dead.\n\nIn the years that follow, beneath the shadow of the crescent, Gennadios devotes what strength remains to him to gathering the scattered clergy, finding churches for their congregations and keeping the faith of the Romans alive.\n\nA child is baptised. A marriage is celebrated. An old woman is buried beside her husband.\n\nIn a little school adjoining a church, a boy struggles through his first lines of Homer.\n\nYears later, when that boy is asked what manner of man he is, he answers without hesitation.\n\n“Rhōmaîos.”\n\nA Roman.\n\nThe Empire has ended. The Romans have not.");
         }
     }
+    public static IReadOnlyList<string> WitnessScenes()
+    {
+        var scenes=new List<string>();
+        LastWitnesses(scenes);
+        return scenes;
+    }
     public static string Reckoning(bool won){
         var paragraphs=new List<string>();
         int surrender=I("iSurrenderEnding");
@@ -478,7 +507,7 @@ public static class FinalStand
         if(Read("Charts")>0)lines.Add("In the archives of the Apostolic Palace lay the charts of Atlantis. In the spring of 1492, a copy disappeared.");
         foreach(int id in Courtiers)if(Read("Fate"+id)>0&&id!=Read("Decoy")-1)
             lines.Add(Name(id)+(Read("Fate"+id)==2?" died in the defence of the City.":" sailed with the refugees."));
-        LastWitnesses(lines);
+
         return string.Join("\n\n",lines);
     }
 }

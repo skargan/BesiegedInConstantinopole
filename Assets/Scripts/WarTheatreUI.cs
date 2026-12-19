@@ -114,7 +114,7 @@ public class WarTheatreUI : MonoBehaviour
         }
         foreach(var r in WarTheatre.Data.regions.Where(r=>r.id==r.group&&!WarTheatre.InformationOnly(r.id)&&CountryDiplomacy.Index(r.group)>=0&&WarTheatre.AtWar(r)))Icon(overlays,new[]{"venice","genoa","naples","cyprus"}.Contains(r.group)?5:4,r.front,38,()=>WarReport(r));
         MaritimeMapMedallions.Add(overlays,detail,hover,ClearHover);
-        MapLandmarks.Add(overlays,hover,ClearHover,()=>Select(WarTheatre.Find("ragusa")));
+        MapLandmarks.Add(overlays,hover,ClearHover);
         MercenaryMapMarkers.Add(overlays,hover,ClearHover);
     }
     static void Icon(Transform parent,int index,Vector2 point,float size,UnityEngine.Events.UnityAction action=null){

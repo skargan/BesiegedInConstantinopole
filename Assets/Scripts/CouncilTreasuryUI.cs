@@ -127,6 +127,7 @@ public partial class CouncilUI
     void TreasurySpecialActions()
     {
         var desk = TreasuryDesk("Special actions");
+        ImperialTheme.Frame(desk.gameObject);
         ControlSingleton.Instance.ReturnAction = TreasuryAndGranaries;
         EmergencyChoice(desk, SiegeTreasury.Emergency.Levy, .79f);
         EmergencyChoice(desk, SiegeTreasury.Emergency.Seizure, .60f);

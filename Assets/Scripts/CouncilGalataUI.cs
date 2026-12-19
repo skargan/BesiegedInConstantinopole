@@ -57,8 +57,11 @@ public partial class CouncilUI
         var root=panel.transform;
         GalataText(root,"Galata title","GALATAN DIPLOMACY",.925f,.985f,29);
         int state=Mathf.Clamp(PreparationCampaign.GalataState,0,3);
-        GalataText(root,"Galata control",PreparationCampaign.GalataStates[state],.875f,.925f,23);
-        GalataText(root,"Galata measures",PreparationCampaign.GalataMeasure+" "+VariableSingleton.GetPercentFloat("fGalataRep")+"  ·  Defences "+DailyLifeEvents.I("iGalataDefences")+"\n"+(state==2?"":"Giovanni's loyalty "+DailyLifeEvents.I("iLoyalty0")+"  ·  ")+"Claims "+DailyLifeEvents.I("iGalataClaims")+"\nTen-year credit "+DailyLifeEvents.I("iGalataDebt").ToString("N0")+" gold",.735f,.87f,22);
+        var relations=CampaignHUD.Panel(root,"Galata–Ottoman relations",new Vector2(.42f,.862f),new Vector2(.975f,.925f));
+        ImperialTheme.Panel(relations,false);
+        string status=state==3?"Conquered":state==0?"Neutral":"Hostile";
+        GalataText(relations.transform,"Galata control","Galata–Ottoman relations · "+status,0,1,18);
+        GalataText(root,"Galata measures",PreparationCampaign.GalataMeasure+" "+VariableSingleton.GetPercentFloat("fGalataRep")+"  ·  Defences "+DailyLifeEvents.I("iGalataDefences")+"\n"+(state==2?"":"Giovanni's loyalty "+DailyLifeEvents.I("iLoyalty0")),.735f,.856f,22);
         if(review>=0){
             GalataText(root,"Galata review title",GalataOrderNames[review],.62f,.715f,29);
             GalataText(root,"Galata review terms",GalataTerms(review),.455f,.61f,25);
@@ -70,13 +73,15 @@ public partial class CouncilUI
                 if(submitted)return;bool ok=PreparationCampaign.DiplomaticAction(review,out var report);submitted=ok;Finish(ok,report);
             });confirm.name="Galata confirm "+review;confirm.interactable=reason==null;MarketButtonText(confirm,23);
         }else{
-            string[] tabs={"Relations","Claims","Giovanni"};
+            string[] tabs={"Relations","Genoese colonies","Giovanni"};
             for(int i=0;i<tabs.Length;i++){
                 int tab=i;float left=.035f+i*.315f;
                 var button=CampaignHUD.MakeButton(root,tabs[i],new Vector2(left,.65f),new Vector2(left+.30f,.715f),()=>{galataTab=tab;Galata();});
                 button.name="Galata tab "+i;button.interactable=galataTab!=i;MarketButtonText(button,22);
             }
-            var ordered=GalataGroups[Mathf.Clamp(galataTab,0,2)].OrderBy(a=>PreparationCampaign.GalataActionUnavailable(a)==null?0:1).ToArray();
+            if(galataTab==1)
+                GalataText(root,"Genoese colonies","Gazaria in the Black Sea includes Kaffa, Soldaia and Cembalo. Genoa’s other maritime possessions have their own governors and interests. Open War Beyond the Walls to inspect them.",.28f,.61f,23);
+            var ordered=(galataTab==1?System.Array.Empty<int>():GalataGroups[Mathf.Clamp(galataTab,0,2)]).OrderBy(a=>PreparationCampaign.GalataActionUnavailable(a)==null?0:1).ToArray();
             for(int pos=0;pos<ordered.Length;pos++){
                 int action=ordered[pos];float top=.63f-pos*.112f;
                 var row=CampaignHUD.Panel(root,"Galata order "+action,new Vector2(.025f,top-.103f),new Vector2(.975f,top));ImperialTheme.Panel(row,false);
@@ -88,7 +93,7 @@ public partial class CouncilUI
                 // Locked orders may be inspected: their full requirement is shown, but confirmation remains disabled.
                 if(reason!=null)text.color=new Color(.65f,.62f,.51f);
             }
-            string explanation=state==3?"Galata is under Ottoman control. Orders are unavailable.":galataTab==1?"Redeem diplomatic claims for supplies, credit, soldiers or stronger defences.":state==2?"Giovanni rules Galata. His loyalty determines the district's response.":galataTab==2?"Giovanni's personal loyalty is separate from Galatan goodwill.":"Goodwill shapes Galata's willingness to stand with the City.";
+            string explanation=state==3?"Galata is under Ottoman control. Orders are unavailable.":galataTab==1?"":state==2?"Giovanni rules Galata. His loyalty determines the district's response.":galataTab==2?"Giovanni's personal loyalty is separate from Galatan goodwill.":"Goodwill shapes Galata's willingness to stand with the City.";
             GalataText(root,"Galata context",explanation,.10f,.175f,19);
         }
         var back=CampaignHUD.MakeButton(root,review>=0?"Back to Galata":"Return",new Vector2(.20f,.025f),new Vector2(.80f,.09f),()=>{if(review>=0)Galata();else Diplomacy();});

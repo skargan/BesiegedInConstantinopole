@@ -201,7 +201,7 @@ public partial class CouncilUI
         int cargo=Random.Range(0,3),amount=500/Price(cargo);
         void Grant(int i,int quantity){if(i==0)SharedProvisions.Add(SharedProvisions.City,quantity);else VariableSingleton.ChangeInt(goods[i],quantity);}
         var shop=MilitaryCanvas("Smugglers reach the City","naval-smugglers","",showSceneHeading:false);
-        string gift="The blockade opens. The City receives "+amount+" "+names[cargo]+".";
+        string gift="The Ottoman patrols give way without a battle. Smugglers use the opening to reach the City with "+amount+" "+names[cargo]+".";
         CompactText(shop,gift,.04f,.78f,.96f,.97f,25);
         void Accept(int i){
             if(finished||(i>=0&&CouncilActions.Int("iMoney")<1000))return;

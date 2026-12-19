@@ -1,50 +1,60 @@
 title: courtLady
 ---
 <<LadyBegin>>
-<b>Promiscuous Court Lady</b>: <br> Lady Helena, a widowed noblewoman of thirty-two, has made the besieged palace considerably less monastic. A captain's signet has been found beneath her cushions; a minister has discovered that his supposedly private compliment was also delivered to his rival. Helena calls this generosity. The Patriarch prefers another word.<br>Tonight she approaches you with wine, a neckline calculated to test imperial discipline, and an observation: men who say nothing useful at council become remarkably candid after midnight. Her fingers linger on your wrist.<br>"Must everything at this court be a matter of duty, Majesty?"
--> Invite her to your private apartments. #cost:Noble_support_-5__clergy_support_-10 #terms:Begins_a_personal_intrigue
-    <<ChangeFraction fNobleRep -0.05>>
-    <<ChangeFraction fPriestRep -0.10>>
+<b>Promiscuous Court Lady</b>: <br> Lady Helena, a widowed noblewoman of thirty-two, has made the besieged palace considerably less monastic. A captain’s signet has been found beneath her cushions. A minister has discovered that his supposedly private compliment was also delivered to his rival. Helena says nothing. The rumours swirl around the palace.<br>Tonight she approaches you with wine, a necklace calculated to test imperial discipline, and an observation: men who say nothing useful at council become remarkably candid after midnight. Her fingers linger on your wrist.<br>“Must everything at this court be a matter of duty, Majesty?”
+-> Invite her to your private apartments. #cost:Noble_support_-5__clergy_support_-10 #reward:Lady_Helena_becomes_your_lover__1_vitality_per_day
     <<LadyRoute 1>>
-    You dismiss the attendants. By dawn, Helena knows which imperial door sticks in its frame, and the servants know considerably more than they should. For once, the council's whispers concern something other than the walls.
--> Ignore her advances. #terms:No_immediate_effect
+    By dawn the servants know more than they should. For once, the whispers at court concern something other than the walls.
+-> Pray God grant me patience with such women. #reward:5_vitality
+    <<ChangeFraction fHealth 0.05>>
     <<LadyRoute 0>>
-    You return to your papers. Helena studies the dispatches, then your expression. "How fortunate for the dispatches." She takes the wine with her.
--> Arrange a marriage with {LadyMatchName()}. <<if LadyHasMatch()>> #cost:noble_support_-5 #reward:His_loyalty_+15 #terms:Begins_a_marriage_intrigue
-    <<LadyLoyalty 15>>
-    <<ChangeFraction fNobleRep -0.05>>
-    <<LadyRoute 2>>
-    You offer Helena an imperial dowry in prestige rather than coin, and a place beside {LadyMatchName()}. Both accept. He sees an honour; she sees a household of her own. The families passed over for the match discover an urgent concern for proper breeding.
--> Diplomacy: cultivate her as a source of secrets. <<if GetInt("iFocus") == 4>> #needfocus:4 #cost:noble_support_-3 #reward:1_secret
-    <<Change iSecrets 1>>
-    <<ChangeFraction fNobleRep -0.03>>
+    You set the papers aside and say a short prayer. Helena leaves with the wine and a smile.
+-> This lady will soon be trouble. Let us find her a husband. <<if LadyCanMarry()>> #terms:Choose_an_available_courtier
+    <<jump courtLadyChooseMatch>>
+-> Make use of her connections. She knows every corner of the palace. <<if GetInt("iFocus") == 4>> #focus:4 #needfocus:4 #reward:2_secrets
+    <<Change iSecrets 2>>
     <<LadyRoute 0>>
-    "Keep your admirers," you tell her. "Remember what they say." Helena laughs and names an official whose night-time boasting contradicts his accounts. By the following council, several nobles have noticed how closely you listen when she speaks.
--> Diplomacy: recruit her as an agent. <<if GetInt("iFocus") == 4>> #needfocus:4 #cost:clergy_support_-5 #reward:1_agent
+    Helena names two men whose private words would surprise their colleagues. You listen until the candles burn low.
+-> Lady Helena has a gift for finding things out. Give her a place in our intelligence service. <<if GetInt("iFocus") == 4>> #focus:4 #needfocus:4 #reward:1_agent
     <<Change iSpies 1>>
-    <<ChangeFraction fPriestRep -0.05>>
     <<LadyRoute 0>>
-    You give her a handler, a cipher and the means to report safely. Helena accepts on one condition: she chooses whom to approach. Her new errands attract clerical suspicion, but the intelligence office acquires someone who can enter rooms its sober gentlemen never see.
-===
+    You give her a handler and a cipher. Within days she has disappeared from the palace gatherings. Her reports still arrive.
 
+===
+title: courtLadyChooseMatch
+---
+<b>A Husband for Lady Helena</b>: <br> Helena hears your proposal with a raised eyebrow. “Then I hope, Majesty, that you have someone in mind.”
+-> Propose Giovanni Giustiniani Longo. <<if LadyEligible(0)>> #reward:His_loyalty_rises_to_100
+    <<LadyMarry 0>>
+    Helena accepts the match. Her husband takes the Emperor’s support as a mark of confidence he will remember.
+-> Propose Alvise Diedo. <<if LadyEligible(1)>> #reward:His_loyalty_rises_to_100
+    <<LadyMarry 1>>
+    Helena accepts the match. Her husband takes the Emperor’s support as a mark of confidence he will remember.
+-> Propose Prince Orhan. <<if LadyEligible(3)>> #reward:His_loyalty_rises_to_100
+    <<LadyMarry 3>>
+    Helena accepts the match. Her husband takes the Emperor’s support as a mark of confidence he will remember.
+-> Propose Orban. <<if LadyEligible(5)>> #reward:His_loyalty_rises_to_100
+    <<LadyMarry 5>>
+    Helena accepts the match. Her husband takes the Emperor’s support as a mark of confidence he will remember.
+-> Propose Johannes Grant. <<if LadyEligible(6)>> #reward:His_loyalty_rises_to_100
+    <<LadyMarry 6>>
+    Helena accepts the match. Her husband takes the Emperor’s support as a mark of confidence he will remember.
+-> Reconsider the match.
+    <<jump courtLady>>
+===
 title: courtLadyLetters
 ---
 <<SetInt iLadyFollowup 1>>
-<b>A Letter Left Unburned</b>: <br> A letter in your hand has escaped Helena's apartments. Its description of an evening without imperial robes would entertain the taverns for weeks. A chamberlain offers to recover it. Helena offers to find whoever stole it; her anger, at least, appears entirely sincere.
--> Pay for its discreet recovery. <<if GetInt("iMoney") >= 1000>> #need:iMoney:1000 #cost:1000_gold__Noble_support_-2
-    <<Change iMoney -1000>>
-    <<ChangeFraction fNobleRep -0.02>>
-    The letter returns with a faint smell of another man's perfume. You burn it yourself. The chamberlain leaves richer; discretion, it seems, is a taxable commodity.
--> Acknowledge the affair and refuse to be blackmailed. #cost:Noble_support_-5__clergy_support_-10
-    <<ChangeFraction fNobleRep -0.05>>
-    <<ChangeFraction fPriestRep -0.10>>
-    Your refusal deprives the blackmailer of his price, though not the court of its entertainment. Helena takes your arm in public. The Patriarch requests a private audience of a rather different kind.
--> Diplomacy: let Helena trace the blackmailer. <<if GetInt("iFocus") == 4>> #needfocus:4 #cost:noble_support_-5 #reward:1_secret
-    <<Change iSecrets 1>>
-    <<ChangeFraction fNobleRep -0.05>>
-    She sends a second letter, more enticing and entirely false. The man who comes to buy it supplies a name. You gain a useful secret, although the first letter remains beyond your control.
+<b>Scheming with Helena</b>: <br> Helena has become a comfort in the long nights of the siege. She is also better informed than half your chamberlains. One evening she sets her cup aside and offers to help you govern the palace. “You hear what they say at council. I hear what they say after it.”
+-> Thank her and decline.
+    She lets the matter drop and pours you another cup.
+-> Give Helena the means to host a ball for the court. <<if GetInt("iMoney") >= 1500>> #need:iMoney:1500 #cost:1500_gold #reward:All_serving_court_advisers_gain_10_loyalty
+    <<HelenaBall>>
+    The courtiers leave talking about the Emperor who gave the ball. Helena knows whose work it was.
+-> Tell her what we know about the spy in the palace. <<if HelenaCanCatchSpy()>> #need:iSecrets:2 #cost:2_secrets #reward:1_enemy_spy_removed #terms:Requires_an_enemy_spy_in_the_city
+    <<HelenaCatchSpy>>
+    Helena compares your reports with what she has heard at supper. By dawn the palace guard has the spy in custody. His next report will never reach the Ottoman camp.
 ===
-
 title: courtLadyMarriage
 ---
 <<SetInt iLadyFollowup 1>>

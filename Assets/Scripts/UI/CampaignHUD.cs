@@ -166,14 +166,16 @@ public partial class CampaignHUD : MonoBehaviour
         string title=FinalStand.Stage>=4?FinalStand.Title:"Campaign ended";
         string summary="Siege days survived: "+VariableSingleton.CompletedSiegeDays;
         bool reflection=FinalStand.Stage==4&&DailyLifeEvents.I("iFinalStandFlight")==0&&DailyLifeEvents.I("iFinalStandLastWave")>0;
-        string outcome=reflection?summary+"\n\n"+reason+"\n\nDid you save Constantinople?":reason+"\n\n"+summary;
+        string outcome=FinalStand.Stage>=4?FinalStand.Description:reason;
+        if(reflection)outcome+="\n\nDid you save Constantinople?";
         outcome+=FinalStand.Reckoning(ionianVictory);
         if(!SaveGames.Terminal)SaveGames.End(title,outcome);
         ended = true;
         if (FinalStand.Stage < 4) CouncilMusic.Silence(6f);
         CouncilMusic.Finale(gameObject);
 
-        ShowModal(title, outcome, false, ordinaryVictory);
+        string headline=FinalStand.Stage>=4?reason.Split('\n')[0]:reason;
+        ShowModal(title, headline+"\n\n"+summary, false, ordinaryVictory, outcome);
 
     }
 
@@ -457,8 +459,12 @@ public partial class CampaignHUD : MonoBehaviour
         CouncilMusic.Finale(gameObject);
         ImperialTheme.Panel(modal);
         var frame=Panel(modal.transform,"The square",new Vector2(.025f,.08f),new Vector2(.52f,.92f));
+        ImperialTheme.Panel(frame,false);
         var image=new GameObject("Wave illustration",typeof(RectTransform),typeof(RawImage));
         image.transform.SetParent(frame.transform,false);
+        var artRect=(RectTransform)image.transform;
+        artRect.anchorMin=Vector2.zero;artRect.anchorMax=Vector2.one;
+        artRect.offsetMin=new Vector2(12,12);artRect.offsetMax=new Vector2(-12,-12);
         var raw=image.GetComponent<RawImage>();
         raw.texture=Resources.Load<Texture2D>("UI/Endings/"+FinalStand.Artwork);
         raw.raycastTarget=false;
@@ -470,7 +476,7 @@ public partial class CampaignHUD : MonoBehaviour
         Label(modal.transform,FinalStand.Chapter,new Vector2(.55f,.88f),new Vector2(.96f,.95f),23);
         Label(modal.transform,FinalStand.Title,new Vector2(.55f,.76f),new Vector2(.97f,.89f),40);
         bool report=FinalStand.Mode==3, pairs=FinalStand.Mode==2;
-        float top=report?.15f:FinalStand.Mode==1||pairs?.54f:FinalStand.Mode==4?.47f:.39f;
+        float top=report?.15f:FinalStand.Mode==1||pairs?.54f:(FinalStand.Mode==4||FinalStand.Mode==7)?.47f:.39f;
         string body=FinalStand.Description;
         if(report){
         var viewport=Panel(modal.transform,"Campaign outcome scroll",new Vector2(.55f,.19f),new Vector2(.94f,.75f));
@@ -506,7 +512,18 @@ public partial class CampaignHUD : MonoBehaviour
         }
     }
 
-    private void ShowModal(string title, string body, bool resume, bool ordinaryVictory = false)
+    void ShowEndingWitnesses(string epilogue,bool ordinaryVictory,int index)
+    {
+        var scenes=FinalStand.WitnessScenes();
+        if(index>=scenes.Count){ShowModal("Epilogue",epilogue,false,ordinaryVictory);return;}
+        string scene=scenes[index];
+        int split=scene.IndexOf("\n\n",System.StringComparison.Ordinal);
+        string title=split>=0?scene.Substring(0,split):"A last dispatch";
+        string text=split>=0?scene.Substring(split+2):scene;
+        ShowModal(title,text,false,ordinaryVictory,followup:()=>ShowEndingWitnesses(epilogue,ordinaryVictory,index+1));
+    }
+
+    private void ShowModal(string title, string body, bool resume, bool ordinaryVictory = false, string epilogue=null, System.Action followup=null)
 
     {
 
@@ -518,6 +535,7 @@ public partial class CampaignHUD : MonoBehaviour
         bool illustrated=!string.IsNullOrEmpty(artKey);
         if(illustrated){
             var frame=Panel(modal.transform,"Ending illustration",new Vector2(.035f,.07f),new Vector2(.50f,.91f));
+            ImperialTheme.Panel(frame,false);
             var image=new GameObject("Cause artwork",typeof(RectTransform),typeof(RawImage));image.transform.SetParent(frame.transform,false);
             var rect=(RectTransform)image.transform;rect.anchorMin=Vector2.zero;rect.anchorMax=Vector2.one;rect.offsetMin=new Vector2(10,10);rect.offsetMax=new Vector2(-10,-10);
             var raw=image.GetComponent<RawImage>();raw.texture=Resources.Load<Texture2D>("UI/Endings/"+artKey);raw.raycastTarget=false;
@@ -541,6 +559,10 @@ public partial class CampaignHUD : MonoBehaviour
             MakeButton(modal.transform,"Save / load",new Vector2(.08f,.04f),new Vector2(.48f,.13f),()=>SaveMenu.Show(canvas.transform));
             MakeButton(modal.transform,"Settings",new Vector2(.52f,.04f),new Vector2(.92f,.13f),()=>AudioSettingsUI.Show(canvas.transform));
         }
+        else if(followup!=null)
+            ImperialTheme.Button(MakeButton(modal.transform,"Continue",new Vector2(illustrated?.55f:.3f,.04f),new Vector2(illustrated?.94f:.7f,.13f),()=>followup()));
+        else if(epilogue!=null)
+            ImperialTheme.Button(MakeButton(modal.transform,"Read the epilogue",new Vector2(illustrated?.55f:.3f,.04f),new Vector2(illustrated?.94f:.7f,.13f),()=>ShowEndingWitnesses(epilogue,ordinaryVictory,0)));
         else ImperialTheme.Button(MakeButton(modal.transform,"Credits",new Vector2(illustrated?.55f:.3f,.04f),new Vector2(illustrated?.94f:.7f,.13f),()=>MainMenuUI.ShowCredits(canvas.transform)));
         MakeButton(modal.transform, "Return to main menu", new Vector2(illustrated?.55f:.3f,.17f), new Vector2(illustrated?.94f:.7f,.26f), () => {if(DirectorReview.Active){DirectorReview.Home();return;}if(SaveGames.CanCheckpointCouncil)VariableSingleton.Instance.Save();SceneManager.LoadScene("Menu");});
 

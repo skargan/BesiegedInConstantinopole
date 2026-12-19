@@ -64,7 +64,7 @@ public static class SurrenderTerms
         int walls=Mathf.RoundToInt(VariableSingleton.Instance.EnduringWall.GetHealth()*100);
         int pressure=Mathf.RoundToInt(fury*.4f+alert*.2f+DefensiveLoss(VariableSingleton.Instance.EnduringWall.GetCodeName(),walls)*.4f);
         int[] fates;
-        if(pressure<25) fates=new[]{0,4,4,1,4,0,0};
+        if(pressure<25) fates=new[]{0,4,1,1,4,0,0};
         else if(pressure<50) fates=new[]{fury>=50?1:0,1,1,1,1,1,1};
         else if(pressure<75) fates=alert>=60?new[]{0,3,2,1,1,1,1}:new[]{0,4,3,2,1,1,1};
         else fates=new[]{fury>=95 && walls<=10?3:2,3,3,alert>=90?3:2,3,2,2};

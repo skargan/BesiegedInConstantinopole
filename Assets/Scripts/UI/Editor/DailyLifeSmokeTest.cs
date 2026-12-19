@@ -23,13 +23,90 @@ public class DailyLifeSmokeProbe:MonoBehaviour
     void Check(bool result,string name){checks++;if(!result)failures.Add(name);}
     int I(string key)=>VariableSingleton.GetIntVariable(key);
     void Set(string key,int value)=>VariableSingleton.SetInt(key,value);
-    IEnumerator Run(){yield return null;FindObjectOfType<MainMenuUI>().NewGame();for(int i=0;i<10;i++)yield return null;
+    IEnumerator Run(){yield return null;SaveMenu.StartCampaign(false);for(int i=0;i<10;i++)yield return null;
+        yield return EventBranches();
         try{Tests();}catch(Exception e){failures.Add(e.ToString());}Finish();
     }
+    IEnumerator EventBranches()
+    {
+        var baseline=VariableSingleton.Instance.CaptureState();
+        var view=FindObjectOfType<EventUI>(true);
+        var manager=FindObjectOfType<ManagerUI>(true);
+        float Morale()=>VariableSingleton.GetFloatVariable("fPeopleRep");
+        var branches=new[]{("day’s business",.08f,0),("Have faith",.01f,0),("pay for bread",.04f,500)};
+        foreach(var branch in branches)
+        {
+            view.gameObject.SetActive(false);
+            CampaignHUD.Instance.DismissReport();
+            VariableSingleton.Instance.RestoreValidated(baseline);
+            Set("iFocus",3);Set("iMoney",2000);Set("iLifeAnnounced",1);
+            manager.gameObject.SetActive(false);
+            view.SetStartNode("lifeFalseHope");
+            view.gameObject.SetActive(true);
+            float before=Morale();
+            yield return new WaitForSecondsRealtime(.8f);
+            var choice=FindObjectsOfType<Yarn.Unity.OptionButton>().FirstOrDefault(o=>o.Option.Line.Text.Text.Contains(branch.Item1));
+            Check(Mathf.Approximately(Morale(),before),"False Hope does not deduct morale before a choice");
+            Check(choice!=null && choice.IsInteractable(),"False Hope offers "+branch.Item1);
+            if(choice!=null)choice.InvokeOptionSelected();
+            yield return new WaitForSecondsRealtime(.8f);
+            Check(Mathf.Approximately(Morale(),before-branch.Item2)&&I("iMoney")==2000-branch.Item3,"False Hope applies the stated cost for "+branch.Item1);
+        }
+        view.gameObject.SetActive(false);
+        CampaignHUD.Instance.DismissReport();
+        VariableSingleton.Instance.RestoreValidated(baseline);
+        Set("iFocus",4);
+        VariableSingleton.ChangeBool(CourtRoster.Keys[0],true);
+        Set("iLoyalty0",40);
+        view.SetStartNode("courtLady");
+        view.gameObject.SetActive(true);
+        yield return new WaitForSecondsRealtime(.8f);
+        var matches=FindObjectsOfType<Yarn.Unity.OptionButton>().FirstOrDefault(o=>o.Option.Line.Text.Text.Contains("find her a husband"));
+        Check(matches!=null && matches.IsInteractable(),"Helena offers the courtier picker");
+        if(matches!=null)matches.InvokeOptionSelected();
+        yield return new WaitForSecondsRealtime(.8f);
+        var courtier=FindObjectsOfType<Yarn.Unity.OptionButton>().FirstOrDefault(o=>o.Option.Line.Text.Text.Contains("Propose Giovanni"));
+        Check(courtier!=null && courtier.IsInteractable(),"The picker offers Giustiniani");
+        if(courtier!=null)courtier.InvokeOptionSelected();
+        yield return new WaitForSecondsRealtime(.8f);
+        Check(I("iLoyalty0")==100 && I("iLadyDue")==0,"Choosing Giustiniani completes the match");
+        view.gameObject.SetActive(false);
+        CampaignHUD.Instance.DismissReport();
+        VariableSingleton.Instance.RestoreValidated(baseline);
+        manager.gameObject.SetActive(true);
+    }
+
     void Tests()
     {
         var runner=FindObjectOfType<DialogueRunner>(true);
         foreach(var n in DailyLifeEvents.Roots.Concat(new[]{"lifeFalseHope","lifeMorea","lifeMercenaries","lifeRefugees","lifeBarrelOwner","lifeSurprise","lifeSaintsDebate","lifeSaintsQuestion","combatAssassin","lifeGunnerResult"}))Check(runner.yarnProject.NodeNames.Contains(n),"Compiled "+n);
+        foreach(var node in new[]{"courtLady","courtLadyChooseMatch","courtLadyLetters"})
+            Check(runner.yarnProject.NodeNames.Contains(node),"Compiled "+node);
+        var original=VariableSingleton.Instance.CaptureState();
+        VariableSingleton.ChangeBool(CourtRoster.Keys[0],true);
+        Set("iLoyalty0",40);
+        CourtIntrigue.Marry(2);
+        Check(I("iLoyalty0")==40 && !CourtIntrigue.Eligible(2),"Notaras is ineligible");
+        CourtIntrigue.Marry(0);
+        Check(I("iLoyalty0")==100 && I("iLadyDue")==0 && !CourtIntrigue.HelenaIsLover,"Marriage sets loyalty and schedules no affair");
+        VariableSingleton.Instance.RestoreValidated(original);
+        CourtIntrigue.Route(1);
+        Check(CourtIntrigue.HelenaIsLover && I("iLadyDue")==TrainingPool.Day(VariableSingleton.GetDate())+5,"Affair schedules the Helena follow-up");
+        var affair=VariableSingleton.Instance.CaptureState();
+        VariableSingleton.Instance.RestoreValidated(original);
+        Check(!CourtIntrigue.HelenaIsLover,"Old campaign does not inherit Helena");
+        VariableSingleton.Instance.RestoreValidated(affair);
+        Check(CourtIntrigue.HelenaIsLover && JournalStrategicStatus.Read().Any(x=>x.Id=="marriage"&&x.Status=="Love affair"),"Affair survives restore");
+        VariableSingleton.ChangePercentFloat("fHealth",.50f-VariableSingleton.GetFloatVariable("fHealth"));
+        CourtIntrigue.CompleteSiegeDay();
+        Check(Mathf.Approximately(VariableSingleton.GetFloatVariable("fHealth"),.51f),"Helena restores one vitality");
+        Set("iMoney",2000);Set("iLoyalty0",40);VariableSingleton.ChangeBool(CourtRoster.Keys[0],true);
+        CourtIntrigue.Ball();
+        Check(I("iMoney")==500&&I("iLoyalty0")==50,"Ball deducts 1500 gold and raises loyalty 10");
+        Set("iSecrets",3);Set("iTurkSpies",1);
+        CourtIntrigue.CatchSpy();CourtIntrigue.CatchSpy();
+        Check(I("iSecrets")==1&&I("iTurkSpies")==0,"Catch spy only when a spy is present");
+        VariableSingleton.Instance.RestoreValidated(original);
         var counts=Enumerable.Range(0,100).GroupBy(DailyLifeEvents.SailsOutcome).ToDictionary(g=>g.Key,g=>g.Count());
         Check(counts[0]==55&&counts[1]==15&&counts[2]==15&&counts[3]==15,"Exact 55/15/15/15 distribution");
         Set("iPopulation",100000);Set("iPopulationRemainder",0);Set("iPopulationFoodCarry",0);Set("iPopulationTaxCarry",0);Set("iPopulationTaxFine",0);

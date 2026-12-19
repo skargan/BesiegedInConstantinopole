@@ -124,7 +124,18 @@ namespace Yarn.Unity
             }
 
             EnsureScroll();
-            EventCardArt.Refresh(transform,FindObjectOfType<EventUI>()?.Node ?? "",paragraphs);
+            var node=FindObjectOfType<EventUI>()?.Node ?? "";
+            EventCardArt.Refresh(transform,node,paragraphs);
+            var prior=transform.Find("Event intelligence");
+            if(prior!=null){prior.gameObject.SetActive(false);Destroy(prior.gameObject);}
+            if(EspionageSystem.HasDetailedIntelligence && node=="story24")
+            {
+                var intelligence=CampaignHUD.MakeButton(transform,"I",new Vector2(.42f,.92f),new Vector2(.455f,.976f),()=>{});
+                intelligence.name="Event intelligence";
+                intelligence.transform.SetAsLastSibling();
+                ImperialTheme.Button(intelligence);
+                CampaignChoiceTooltip.Attach(intelligence,"Detailed intelligence · "+OttomanFormations.Captives.ToString("N0")+" prisoners remain in the Ottoman camp. Prisoners can add up to 10% to the speed of siege works. Their present contribution is "+UnityEngine.Mathf.RoundToInt(OttomanFormations.Labour*100)+"%.");
+            }
             FindObjectOfType<EventUI>()?.PresentChoices();
             foreach(var old in optionButtons) old.gameObject.SetActive(false);
             float usedHeight=0;

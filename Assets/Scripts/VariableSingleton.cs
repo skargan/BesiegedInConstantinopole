@@ -48,7 +48,7 @@ public class VariableSingleton : MonoBehaviour
         if(completedSiegeDay) { ChangePercentFloat("fSultanRage",-.01f); ArrivalNotice+=SupplyEconomy.CompleteDay(); ArrivalNotice+=SiegeTreasury.CompleteTaxDay(CompletedSiegeDays); NavalState.CompleteDay(); ArrivalNotice+=FleetOperations.CompleteDay(); }
         if(CompletedSiegeDays>0 && GetIntVariable("iIncome")>0) {int income=GetIntVariable("iIncome");ChangeInt("iMoney",income);ArrivalNotice+="Merchant levy: +"+income+" gold.\n\n";}
         ArrivalNotice+=CampaignPersonnelCalendar.Advance(previousDate,GetDate());
-        if(completedSiegeDay)ArrivalNotice+=DefencePosture.Advance();
+        if(completedSiegeDay){CourtIntrigue.CompleteSiegeDay();ArrivalNotice+=DefencePosture.Advance();}
         ArrivalNotice+=ProvinceCampaign.Advance(GetDate());
         ArrivalNotice+=CouncilActions.AdvanceAid(Math.Max(0,(GetDate()-previousDate).Days));
         ArrivalNotice+=TroopTraining.Complete(GetDate());

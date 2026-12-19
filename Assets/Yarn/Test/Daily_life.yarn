@@ -1,8 +1,8 @@
 title: lifeSails
 ---
 <<LifeSeen lifeSails>>
-<b>Sails on the Horizon</b>: <br> A lookout sees pale shapes beyond the blockade. Sails, he insists. His companion says low cloud. Already people are climbing roofs to look. By tomorrow, you should know whether anyone is coming.
--> Announce that help is approaching. #reward:Public_morale_+5 #terms:If_the_sighting_proves_false,_lose_8_public_morale_points
+<b>Sails on the Horizon</b>: <br> A lookout sees pale shapes beyond the blockade. Sails, he insists. His companion says low cloud. Already people are climbing roofs to look. By tomorrow, you should know whether anyone is coming. Announcing the news now might lift the City’s spirits. If the sails prove to be clouds, the people will remember who promised them help.
+-> Announce that help is approaching. #reward:Public_morale_+5 #cost:Possible_loss_of_public_morale_if_no_help_arrives
     <<LifeSails 1>>
     The news passes through the markets faster than any ship could sail. For tonight, the City has something to look forward to.
 -> Wait quietly for confirmation.
@@ -14,13 +14,20 @@ title: lifeFalseHope
 <<SetInt iLifeSailsDue 0>>
 <b>Sails: False Hope</b>: <br> Morning brings a clear horizon. Whatever the lookout saw, it was not a ship coming to our aid.
 <<if LifeInt("iLifeAnnounced") == 1>>
-The people waiting by the harbour turn away. Yesterday's promise has become today's bitter joke.
-<<ChangeFraction fPeopleRep -0.08>>
+The people waiting by the harbour turn away. Yesterday’s promise has become today’s bitter joke.
 <<else>>
-You fold the report. A good thing you did not announce it too early.
+You fold the report. At least the disappointment follows a rumour of its own making.
 <<endif>>
--> Return to the day's business.
-    The lookout resumes his watch.
+-> Return to the day’s business. #cost:Public_morale_-8
+    <<ChangeFraction fPeopleRep -0.08>>
+    The lookout resumes his watch. The crowd disperses in silence.
+-> Have faith, my friends. Help may yet come any day. <<if GetInt("iFocus") == 3>> #focus:3 #needfocus:3 #cost:Public_morale_-1
+    <<ChangeFraction fPeopleRep -0.01>>
+    The people leave the harbour a little less downcast.
+-> Tell them what happened and pay for bread at the harbour. <<if GetInt("iMoney") >= 500>> #need:iMoney:500 #cost:500_gold__Public_morale_-4
+    <<Change iMoney -500>>
+    <<ChangeFraction fPeopleRep -0.04>>
+    You own the disappointment and pay the bakers. The ships did not come, but there is bread to take home.
 ===
 title: lifeMorea
 ---

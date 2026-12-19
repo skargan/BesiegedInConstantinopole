@@ -35,8 +35,28 @@ public partial class CouncilUI
             return;
         }
         if(person==ChurchCourt.Gennadios){
-            AudiencePage(person,topic<0?Salutation(person):ChurchCourt.Biography);
-            AudienceChoice(0,"Tell me about yourself.",()=>GardenTalk(person,0));return;
+            AudiencePage(person,topic<0?Salutation(person):topic==1?ChurchCourt.LatinChurch:ChurchCourt.Biography);
+            AudienceChoice(0,"Tell me about yourself.",()=>GardenTalk(person,0));
+            AudienceChoice(1,"What is your opinion of the Latin Church?",()=>GardenTalk(person,1));
+            if(ChurchCourt.CanReconcile && DailyLifeEvents.I("iLifeChurchReconciled")==0)
+                AudienceChoice(2,"Debate theology and seek an accord with Isidore",ReconcileChurchmen);
+            return;
+        }
+        if(person==7){
+            AudiencePage(person,topic<0?Salutation(person):topic==1?GardenConversations.Florence:GardenConversations.Introduction(person));
+            AudienceChoice(0,"Tell me about yourself",()=>GardenTalk(person,0));
+            AudienceChoice(1,"How should I think about the Union of Florence?",()=>GardenTalk(person,1));
+            return;
+        }
+        if(person==1||person==2){
+            string passage=topic<0?Salutation(person):topic==0?GardenConversations.Introduction(person):
+                person==1?GardenConversations.FleetAssessment():GardenConversations.Siege(person);
+            AudiencePage(person,passage);
+            AudienceChoice(0,"Tell me about yourself",()=>GardenTalk(person,0));
+            AudienceChoice(1,person==1?"What is your opinion of our fleet?":"What do you make of the siege?",()=>GardenTalk(person,1));
+            if(person==1)AudienceChoice(2,"Tell me about 1204. Why do you defend the City now?",DiedoOn1204);
+            else AudienceChoice(2,"You have a request for me?",NotarasRequest);
+            return;
         }
         string text=topic<0?Salutation(person):topic==0?GardenConversations.Introduction(person):topic==1?GardenConversations.Siege(person):GardenConversations.Advice(person);
         AudiencePage(person,text);
@@ -45,6 +65,77 @@ public partial class CouncilUI
         AudienceChoice(2,"What should I attend to?",()=>GardenTalk(person,2));
         if(CharacterQuestions.For(person)!=null)AudienceChoice(3,"Was there something you wished to ask me?",()=>PersonalQuestion(person));
     }
+    void ReconcileChurchmen()
+    {
+        AudiencePage(ChurchCourt.Gennadios,"‘Tell me, Majesty. If the Cardinal and I cannot agree on the procession of the Holy Spirit, what agreement do you expect either of us to keep?’");
+        AudienceChoice(0,"Accept the decree of Florence as binding on your conscience.",()=>ChurchDebateResult(false));
+        AudienceChoice(1,"Keep your convictions. Give Isidore your word that you will defend the City together.",()=>ChurchDebateResult(true));
+        AudienceChoice(2,"Let the arguments be settled by whichever side sends soldiers.",()=>ChurchDebateResult(false));
+    }
+    void ChurchDebateResult(bool accepted)
+    {
+        string reply=accepted && ChurchCourt.Reconcile()
+            ?"‘Then I can give him my word. I shall dispute with him again, Majesty, but when the City calls on us, he will find me here.’"
+            :"‘I cannot bring him an agreement I could not keep. Ask something of me that is within my power, Majesty.’";
+        SaveGames.Checkpoint();
+        AudiencePage(ChurchCourt.Gennadios,reply);
+        AudienceChoice(0,"Return to our conversation",()=>GardenTalk(ChurchCourt.Gennadios,-1));
+    }
+
+    void DiedoOn1204()
+    {
+        int answer=DailyLifeEvents.I("iLifeDiedo1204");
+        string words="‘I cannot answer for men who died two centuries ago, Majesty. I grieve that Christians fought Christians here and left the Empire weaker for it. Venice has tried, by many deeds since then, to restore its standing with your emperors. Today the Sultan is our common enemy. I hope that, when you see us at our posts, you will know that Venice has not abandoned you in your need.’";
+        AudiencePage(1,words+(answer==0?"":answer==1?"\n\nDiedo bows. “You have my word, Majesty.”":"\n\nDiedo lowers his eyes. “I understand why you remember.”"));
+        ControlSingleton.Instance.ReturnAction=()=>GardenTalk(1,-1);
+        if(answer!=0)return;
+        void Reply(bool trust)
+        {
+            if(DailyLifeEvents.I("iLifeDiedo1204")!=0)return;
+            VariableSingleton.SetInt("iLifeDiedo1204",trust?1:2);
+            PreparationCampaign.Loyalty(1,trust?10:-10);
+            if(!trust)VariableSingleton.ChangePercentFloat("fTroopRep",.02f);
+            SaveGames.Checkpoint();DiedoOn1204();
+        }
+        AudienceChoice(0,"I believe you. I am glad you and the Venetians are here. · +10 loyalty",()=>Reply(true));
+        AudienceChoice(1,"I cannot forget what was done to my ancestors. · −10 loyalty, +2 army morale",()=>Reply(false));
+    }
+
+    void NotarasRequest()
+    {
+        int answer=DailyLifeEvents.I("iLifeNotarasFamily");
+        string request="‘My Emperor, I have a request. My family has served the Empire long and faithfully. I have never seen it in greater danger. Allow me to send my family to Italy. I would be forever grateful. I shall stay here, by your side.’";
+        AudiencePage(2,request+(answer==0?"":answer==1?"\n\nNotaras bows. “My family will remember what you have done.”":"\n\nNotaras bows without speaking."));
+        ControlSingleton.Instance.ReturnAction=()=>GardenTalk(2,-1);
+        if(answer!=0)return;
+        for(int i=0;i<screen.transform.childCount;i++)
+            if(screen.transform.GetChild(i).name=="Return")screen.transform.GetChild(i).gameObject.SetActive(false);
+        var farewell=questions.Find("Response 4");
+        if(farewell)farewell.gameObject.SetActive(false);
+        var control=ControlSingleton.Instance;
+        control.ReturnAction=NotarasRequest;control.SuppressHudBack=true;control.ImperialCouncilShortcut=null;
+        void Reply(bool allow)
+        {
+            if(DailyLifeEvents.I("iLifeNotarasFamily")!=0 || allow&&CouncilActions.Int("iShips")<1)return;
+            VariableSingleton.SetInt("iLifeNotarasFamily",allow?1:2);
+            PreparationCampaign.Loyalty(2,allow?20:-10);
+            if(allow)
+            {
+                VariableSingleton.ChangeInt("iShips",-1);
+                foreach(string faction in new[]{"fPeopleRep","fNobleRep","fTroopRep","fPriestRep"})
+                    if(Random.Range(0,2)==0)VariableSingleton.ChangePercentFloat(faction,-.01f);
+            }
+            DecisionJournal.Record("notaras-family","Notaras’s request",allow?"The Emperor granted a warship to take Notaras’s family to Italy. Notaras remained in the City.":"The Emperor refused passage for Notaras’s family.",true);
+            control.SuppressHudBack=false;
+            SaveGames.Checkpoint();NotarasRequest();
+        }
+        AudienceChoice(0,"Approved · 1 warship, +20 loyalty, possible loss of faction support",()=>Reply(true));
+        var button=questions.Find("Response 0").GetComponent<Button>();
+        button.interactable=CouncilActions.Int("iShips")>0;
+        if(!button.interactable)CampaignChoiceTooltip.Attach(button,"Requires one warship.");
+        AudienceChoice(1,"Not approved · −10 loyalty",()=>Reply(false));
+    }
+
     private void PersonalQuestion(int person)
     {
         if(!GardenConversations.Available(person)){Location(conversationLocation);return;}

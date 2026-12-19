@@ -44,11 +44,12 @@ public static class SultanGifts
     static int Today=>TrainingPool.Day(VariableSingleton.GetDate());
     public static bool Known=>Get("Stage")>0;
     public static string PendingNode=>Get("Stage")>=1 && Get("Stage")<=3 && Get("Due")<=Today ? "shah"+Get("Stage") : null;
+    static readonly bool StorytellerOfferEnabled=false; // Pending approval of the revised opening.
     // One roll per paid exchange. Identity is drawn once and saved with all other campaign state.
     public static string ReturnGift(int roll)
     {
         if(roll<0 || roll>=35) return "";
-        if(roll<10 && !Known) {
+        if(StorytellerOfferEnabled && roll<10 && !Known && VariableSingleton.GetFloatVariable("fSultanRage")<.10f) {
             Set("Stage",1);Set("Due",Today);Set("Identity",Random.Range(0,2));Set("Status",1);
             return "\n\nYour envoy returns with Shaherezade, an enslaved storyteller from Mehmed's household. She carries her own green book. The envoy carries a letter in the Sultan's hand. ‘She used to read to me in the evenings,’ Mehmed writes. ‘I thought you might enjoy her company.’";
         }

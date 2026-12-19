@@ -25,10 +25,9 @@ public sealed class MapLandmarks : MonoBehaviour, IPointerEnterHandler, IPointer
     string title; TMP_Text hint; Action clear; Outline glow;
     static GameObject view;
     public static bool ViewOpen=>view!=null;
-    public static void Add(Transform map,TMP_Text hover,Action clearHover,UnityEngine.Events.UnityAction showRagusa)
+    public static void Add(Transform map,TMP_Text hover,Action clearHover)
     {
         var capital=Create(map,"Constantinople",WarTheatre.Find("constantinople").label+new Vector2(-.008f,.006f),46,hover,clearHover,ConstantinopleVicinityUI.Show);CapitalSeal.Add(capital.transform);
-        Create(map,"Ragusa",WarTheatre.Find("ragusa").label+new Vector2(0,-.035f),29,hover,clearHover,showRagusa);
         Create(map,"Rome",WarTheatre.Find("papacy").label+new Vector2(0,-.045f),29,hover,clearHover,RomeVisitUI.Show,"church");
         Create(map,"Genoa",MaritimeCityVisitUI.MapPosition("genoa"),25,hover,clearHover,()=>MaritimeCityVisitUI.Show("genoa"),"harbour");
         Create(map,"Venice",MaritimeCityVisitUI.MapPosition("venice"),25,hover,clearHover,()=>MaritimeCityVisitUI.Show("venice"),"harbour");

@@ -1,9 +1,11 @@
 title: shah1
 ---
-<b>The Sultan's Return Gift</b>: The chamberlain reads Mehmed's letter aloud. At the word ‘gift’, the young woman looks up. She has a green book under one arm and ink on the side of her finger.
-‘Do you read Greek?’ you ask.
-‘Yes, Majesty. Slowly, when someone is watching.’
-She lets you leaf through the book. There are stories in several hands and a recipe for a fever draught. A few pages have been sewn together. When you reach them, she holds out her hand for the book. The chamberlain waits for your orders.
+<b>The Sultan’s Return Gift</b>: <br> Your envoy has returned from Mehmed’s camp. With him is a young woman carrying a green book under her arm. The chamberlain breaks the seal on the letter and reads it aloud.
+“Your gift was well received. Shaherezade used to read to me in the evenings. Perhaps she will find a willing listener in Constantinople.”
+At her name she raises her eyes. There is ink on one of her fingers.
+“Do you read Greek?” you ask.
+“Slowly, Majesty, when someone is watching.”
+She lets you leaf through the book. There are tales in several hands and a recipe for a fever draught. When you reach the pages she has sewn shut, she holds out her hand for it. The chamberlain waits for your orders.
 -> Receive her into the household under guard.
     <<ShahChoose guard>>
     The chamberlain gives her a room beside the servants' court and takes charge of her letters. She asks him for a lamp. ‘There's a window,’ he says. ‘I read in the evenings,’ she replies.

@@ -26,6 +26,7 @@ public partial class CouncilUI
         DiplomaticNames.Bind(CandarLabel(candarDesk,"CANDAR · İSMAİL BEY",new Vector2(.04f,.91f),new Vector2(.96f,.98f),28),"candar"," · İsmail Bey");
         CandarPlainButton(candarDesk,"Secret negotiations with Candar",new Vector2(.04f,.78f),new Vector2(.96f,.88f),CandarRealm);
         if(!CandarDiplomacy.Unlocked) {
+            CandarLabel(candarDesk,"İsmail Bey governs a semi-independent principality. He owes allegiance to Mehmed and guards what remains of his freedom.",new Vector2(.04f,.25f),new Vector2(.96f,.441f),19);
             string requirements="Strait open: "+(CandarDiplomacy.StraitOpen?"yes":"required")+"\nOrhan Çelebi in service: "+(CandarDiplomacy.OrhanInService?"yes":"required");
             var button=CandarPlainButton(candarDesk,"Open secret negotiations\n"+requirements,new Vector2(.04f,.46f),new Vector2(.96f,.69f),CandarOpening);
             button.interactable=CandarDiplomacy.UnlockReason==null;
@@ -110,7 +111,7 @@ public partial class CouncilUI
         CandarPlainButton(candarDesk,"Return",new Vector2(.20f,.025f),new Vector2(.80f,.095f),CandarCourt);
         ControlSingleton.Instance.ReturnAction=CandarCourt;
     }
-    void CandarRealm()=>CandarReport("İsmail Bey has ruled Kastamonu and the Black Sea port of Sinop since 1443. He was a guest at Mehmed’s wedding. He knows the Sultan well enough to fear what may follow the fall of Constantinople.\n\nWhile the City holds, Mehmed has business to the west. That gives the Bey a reason to hear us in private.\n\nWith the strait open, Prince Orhan can send word to Sinop. Through his contacts we can ransom captives, buy secrets or delay Ottoman orders.");
+    void CandarRealm()=>CandarReport("İsmail Bey rules the semi-independent principality of Candar from Kastamonu and Sinop. He owes allegiance to Mehmed, but fears that the Sultan will take what remains of his independence. He was a guest at Mehmed’s wedding. He knows the Sultan well enough to fear what may follow the fall of Constantinople.\n\nWhile the City holds, Mehmed has business to the west. That gives the Bey a reason to hear us in private.\n\nWith the strait open, Prince Orhan can send word to Sinop. Through his contacts we can ransom captives, buy secrets or delay Ottoman orders.");
     static TMP_Text CandarLabel(Transform parent,string text,Vector2 min,Vector2 max,float size)
     {
         var label=CampaignHUD.Label(parent,text,min,max,size);label.enableAutoSizing=true;label.fontSizeMin=Mathf.Max(16,size-4);label.fontSizeMax=size;label.alignment=TextAlignmentOptions.MidlineLeft;label.overflowMode=TextOverflowModes.Ellipsis;return label;

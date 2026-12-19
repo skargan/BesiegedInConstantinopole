@@ -6,23 +6,23 @@ public partial class CouncilUI
     private void KjoldTalk(int topic=0)
     {
         if(!GardenConversations.Available(GardenConversations.Kjold)){Location(conversationLocation);return;}
-        string text=topic==1?KjoldConversations.SecurityAssessment():topic==2?KjoldConversations.Text.guardHistory:KjoldConversations.Text.introduction;
+        string text=topic==1?KjoldConversations.SecurityAssessment():topic==2?KjoldConversations.Text.guardHistory:topic==3?"‘Put us where the line must hold, Majesty. A Varangian needs muscle like steel and a heart like ice. Send us on an exceptional task or throw us into a breach. But men like these take years to find. Keep some of us together. If it comes to your last hour, you will want us there.’":KjoldConversations.Text.introduction;
         if(topic==1){KjoldConversations.HearSecurity();SaveGames.Checkpoint();}
         AudiencePage(GardenConversations.Kjold,topic<0?Salutation(GardenConversations.Kjold):text);
         AudienceChoice(0,"Tell me about yourself",()=>KjoldTalk(0));
         AudienceChoice(1,"How do you assess my security?",()=>KjoldTalk(1));
         AudienceChoice(2,"Tell me about the Varangian Guard",()=>KjoldTalk(2));
-        if(KjoldConversations.SecurityHeard)AudienceChoice(3,"I have orders",KjoldOrders);
+        AudienceChoice(3,"How should I use the Varangian Guard?",()=>KjoldTalk(3));
+        if(KjoldConversations.SecurityHeard){questions.Find("Response 4").gameObject.SetActive(false);AudienceChoice(4,"I have orders",KjoldOrders);}
     }
     private void KjoldOrders()
     {
         if(!KjoldCourtOrders.Available){KjoldTalk(0);return;}
-        Open("Kjeld Haraldsson · Your orders","“Of course, my emperor. What are your orders?”");ControlSingleton.Instance.ReturnAction=()=>KjoldTalk(1);FitConversation();
-        CharacterPortraits.Draw(body,GardenConversations.Kjold,new Vector2(.03f,.08f),new Vector2(.30f,.96f));
+        AudiencePage(GardenConversations.Kjold,"“Of course, my Emperor. What are your orders?”");
         var actions=new[]{KjoldCourtOrders.Sentence.Exile,KjoldCourtOrders.Sentence.Imprison,KjoldCourtOrders.Sentence.Execute};
         string[] labels={"Exile a courtier","Imprison a courtier","Execute a courtier"};
-        for(int i=0;i<actions.Length;i++){var choice=actions[i];float top=.85f-i*.20f;CampaignHUD.MakeButton(body,labels[i],new Vector2(.36f,top-.15f),new Vector2(.95f,top),()=>KjoldTargets(choice));}
-        CampaignHUD.MakeButton(body,"Nothing for now",new Vector2(.36f,.10f),new Vector2(.95f,.25f),()=>KjoldTalk(1));
+        for(int i=0;i<actions.Length;i++){var order=actions[i];AudienceChoice(i,labels[i],()=>KjoldTargets(order));}
+        AudienceChoice(3,"Nothing for now",()=>KjoldTalk(1));
     }
     private void KjoldTargets(KjoldCourtOrders.Sentence sentence)
     {

@@ -20,6 +20,7 @@ public static class ValidateStory
         Debug.Log("STORY_NODES "+string.Join(",",project.NodeNames));
         if(!project.NodeNames.Contains("random22") || !project.NodeNames.Contains("random8a")) throw new System.Exception("Missing recurring events");
         if(!project.NodeNames.Contains("shah3")) throw new System.Exception("Missing Shaherezade chain");
+        if(new[]{"courtLady","courtLadyChooseMatch","courtLadyLetters","lifeSails","lifeFalseHope"}.Any(n=>!project.NodeNames.Contains(n)))throw new System.Exception("Missing revised Helena or Sails events");
         if(!project.NodeNames.Contains("story0")) throw new System.Exception("Missing story0");
     }
 }

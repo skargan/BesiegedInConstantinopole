@@ -7,10 +7,11 @@ public partial class CouncilUI
     // Presentation only: the existing mission and intelligence rules remain authoritative.
     private void IntelligenceMenu(bool operations)
     {
-        var desk=MilitaryCanvas("Spies and intelligence","intelligence","");
+        var desk=MilitaryCanvas("Spies and intelligence","intelligence","",showSceneHeading:false);
         int agents=CouncilActions.Int("iSpies");
-        var network=CampaignHUD.Panel(desk.transform,"Intelligence network",new Vector2(.025f,.72f),new Vector2(.975f,.98f));
+        var network=CampaignHUD.Panel(desk.transform,"Intelligence network",new Vector2(.025f,.72f),new Vector2(.975f,.93f));
         ImperialTheme.Panel(network,false);
+        IntelligenceText(network.transform,"Spies and intelligence",new Vector2(.02f,1.02f),new Vector2(.98f,1.22f),24,TextAlignmentOptions.Center);
         IntelligenceStat(network.transform,"Our agents in the camp",agents.ToString("N0"),0,0,"Agents embedded in the Ottoman camp unlock reports and carry out operations.");
         IntelligenceStat(network.transform,"Our agents abroad",ProvinceCampaign.Assigned.ToString("N0"),0,1,"Agents assigned to provincial networks beyond Constantinople.");
         IntelligenceStat(network.transform,"Enemy operations delay",PlayerCount.Days(CouncilActions.Int("iEnemyDelay")),1,0,"Days of delay secured against Ottoman operations.");
@@ -73,6 +74,10 @@ public partial class CouncilUI
             IntelligenceText(detail.transform,EspionageSystem.IntelligenceLabels[i],new Vector2(.05f,.82f),new Vector2(.95f,.97f),25).color=ImperialTheme.Gold;
             var report=IntelligenceText(detail.transform,EspionageSystem.IntelligenceValue(i),new Vector2(.05f,.20f),new Vector2(.95f,.80f),23);
             report.alignment=TextAlignmentOptions.TopLeft;
+            if(i==5){
+                var badge=IntelligenceButton(detail.transform,"I · Detailed intelligence",new Vector2(.04f,.025f),new Vector2(.96f,.18f),()=>EnemyTroops(Spies));
+                CampaignChoiceTooltip.Attach(badge,"Six camp agents reveal guns, prisoners, forced labour, raids, and the risk disclosed in surrender terms. Click for the Ottoman field army.");
+            }
             if(i==9){var attempt=IntelligenceButton(detail.transform,"Review attempt",new Vector2(.04f,.025f),new Vector2(.96f,.18f),ReviewAssassination);attempt.name="Intelligence assassination";}
         };
         for(int i=0;i<10;i++){int tier=i;float top=.985f-i*.097f;

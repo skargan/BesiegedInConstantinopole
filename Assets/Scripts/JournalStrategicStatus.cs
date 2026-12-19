@@ -10,6 +10,7 @@ public static class JournalStrategicStatus
         switch(id){
             case "city":return "Damage to Constantinople, from untouched to razed. The final fighting can leave permanent scars.";
             case "customs":return SultanNegotiations.CustomsHint;
+            case "marriage":return "The Emperor’s personal relationship status. An affair can influence his daily vitality and standing at court.";
             case "food":return "Consecutive days of shortages and their cost in public morale.";
             case "bosphorus":return "Whether Black Sea expeditions can pass the strait.";
             case "chain":return "The harbour barrier. Overland slipways can bypass an intact chain.";
@@ -54,6 +55,7 @@ public static class JournalStrategicStatus
         var rows=new List<Indicator>{
             new Indicator("city","Condition of the City",FinalStand.Condition(number("iFinalStandDamage"))),
             new Indicator("customs","Diplomatic customs",customs),
+            new Indicator("marriage","Emperor’s marriage",CourtIntrigue.MarriageStatus(number("iLadyMarriageState"),number("iLadyRoute")==1)),
             new Indicator("food","Food situation",foodStatus),
             new Indicator("bosphorus","Bosphorus Passage",flag("bStraitsOpen")?"Open":"Closed"),
             new Indicator("chain","Golden Horn Chain",flag("bGoldenHornChain")?"Present":"Absent"),

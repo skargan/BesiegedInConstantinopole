@@ -549,6 +549,27 @@ public partial class CouncilUI : MonoBehaviour
 
     public void Diplomacy()=>Diplomacy(false);
 
+    void PersonalRelationships()
+    {
+        Open("Personal relationships","");
+        ControlSingleton.Instance.ReturnAction=Court;
+        LabelCouncilReturn("Blachernae Imperial Court");
+        BodyHeight(280);
+        var row=Row(0,250);
+        ImperialTheme.Panel(row,false);
+        if(!CourtIntrigue.HelenaIsLover)
+        {
+            CampaignHUD.Explanation(row.transform,"No active relationships.",new Vector2(.05f,.15f),new Vector2(.95f,.85f),25);
+            return;
+        }
+
+        var portrait=Resources.Load<Texture2D>("EventArt/Covers/Handover/courtLady");
+        if(portrait)FramedRosterPortrait(row.transform,"Lady Helena portrait",portrait,new Vector2(.025f,.075f),new Vector2(.40f,.925f));
+        CampaignHUD.Label(row.transform,"Lady Helena",new Vector2(.43f,.73f),new Vector2(.96f,.94f),30);
+        CampaignHUD.Label(row.transform,"Lover · Love affair",new Vector2(.43f,.54f),new Vector2(.96f,.73f),23);
+        CampaignHUD.Explanation(row.transform,"Helena’s company restores one point of vitality each siege day.",new Vector2(.43f,.15f),new Vector2(.96f,.51f),23);
+    }
+
     private void Diplomacy(bool foreignAid)
     {
         Open("Diplomacy and Court","Receive your advisers, send envoys abroad or exchange messages with the Sultan.");
@@ -795,6 +816,7 @@ public partial class CouncilUI : MonoBehaviour
 
         ControlSingleton.Instance.ReturnAction=Diplomacy;
         LabelCouncilReturn("Diplomacy and Court");
+        CampaignHUD.MakeButton(screen.transform,"Personal relationships",new Vector2(.035f,.02f),new Vector2(.29f,.09f),PersonalRelationships);
 
         bool shahServing=SultanGifts.Known && (DailyLifeEvents.I("iShahStatus")==4 || DailyLifeEvents.I("iShahStatus")==7);
 
