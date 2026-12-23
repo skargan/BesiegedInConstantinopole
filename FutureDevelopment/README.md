@@ -40,3 +40,14 @@ To resume an item: read its handover, identify the current owner, compare agains
 ## Older local working files
 
 `Prototypes/local-preconsolidation-working-tree.zip` additionally preserves 27 uncommitted files from the earlier Besieged-release18 checkout, based on fc5ad71. Much of this is superseded presentation work. Its internal manifest records original paths and SHA-256 hashes. The original checkout is retained, detached at its previous commit, with dirty files unchanged. Do not import these older whole files over current main.
+
+## Ottoman discipline and the countryside
+
+Potential development only. No release commitment.
+
+- **Discipline** measures the Sultan’s control over his army. Higher discipline reduces infighting and limits independent action by Christian subject contingents, including the Serbians. Keep this distinct from morale and the existing discipline order.
+- **Prisoners** consume Ottoman provisions and can be assigned to siege works or used in terror tactics. Extend the existing captive count (iOttCaptives) and labour system. Count each captive once for food and keep losses, releases and exchanges consistent.
+- **Plunder the countryside** lets Ottoman forces seize provisions and other supplies from the surrounding Byzantine settlements.
+- **Enslave peasants** sends Ottoman troops into the Byzantine countryside to capture villagers. Adapt the existing RaidVillages action and its raid limit.
+
+Design question for review — should both actions deplete the same countryside, forcing Mehmed to choose between supplies today and labour that needs feeding tomorrow?

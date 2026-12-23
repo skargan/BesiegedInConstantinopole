@@ -293,3 +293,7 @@ This is ConstantineX — 7 November 2026 — BLUF: Frameless vicinity camps and 
 ### ConstantineX — 8 November 2026 — Repository backup handover
 BLUF: Final approved Fortress Stadia painting, seven preserved artwork variants, provenance and the Morea character backlog note are included in this source backup, alongside the preceding Stadia/map implementation commit. This is a GitHub source update, not a new playable release. Version 45 remains the published build. Before the next build, adjust the Stadia information panel so it does not obscure the offshore tower and quay, then visually verify it. Machine-specific editor settings, runtime logs and Python caches remain local.
 
+
+## V55 laptop handover
+
+Use main-current-november-2026 for development and v55 for the published baseline. Unity 2022.3.15f1. BuildEndgameQA is an optional editor-only QA export to output/Winter54, separate from retail builds. The Ottoman countryside notes are proposals only. Keep campaigns, the review notebook and publishing materials outside version control. Sync the branch before switching machines.

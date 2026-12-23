@@ -74,3 +74,7 @@ crashlytics-build.properties
 # Local simulation players, traces and Python bytecode
 /output/
 /Tools/__pycache__/
+
+# Private campaigns and review notes
+/Saves/
+/DevelopmentReview/
