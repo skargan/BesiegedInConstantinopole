@@ -20,7 +20,7 @@ public partial class CouncilUI
         Button apply=null;
         Action refresh=()=>{
             int capacity=MonasticResearch.TotalMonks-selected;
-            string estimate=selected==0?"Research paused":"+"+MonasticResearch.ProgressFor(selected)+" progress per day · Next Secret in "+PlayerCount.Days(MonasticResearch.DaysToDiscovery(selected));
+            string estimate=selected==0?"Research paused":"+"+Math.Round(MonasticResearch.ProgressFor(selected),MidpointRounding.AwayFromZero)+" progress per day · Next Secret in "+PlayerCount.Days(MonasticResearch.DaysToDiscovery(selected));
             preview.text="<b>Research  "+selected+"     ·     Infirmary  "+capacity+"</b>\n"+estimate+
                 (MedicalRecovery.Total>capacity?"\n"+(MedicalRecovery.Total-capacity)+" patients will wait for care.":"");
             if(apply!=null)apply.interactable=selected!=MonasticResearch.PendingResearchMonks&&VariableSingleton.GetFloatVariable("fHealth")>.010001f;

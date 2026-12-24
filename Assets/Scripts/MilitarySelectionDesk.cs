@@ -17,7 +17,13 @@ public sealed class MilitarySelectionDesk:MonoBehaviour
         view.upgrades=root.GetComponentsInChildren<Button>(true).Where(b=>b.GetComponentInChildren<TMP_Text>()?.text=="Upgrades").OrderByDescending(b=>b.transform.position.y).ToArray();
         if(view.recruitment.Length!=6)return;
         foreach(Transform child in root.transform)if(child.name!="Scene artwork")child.gameObject.SetActive(false);
-        view.pane=CampaignHUD.Panel(root.transform,"Military selection desk",new Vector2(.505f,.09f),new Vector2(.98f,.94f)).transform;
+        // The legacy prefab has side insets and an extra 130 units of height.
+        // Both halves now use the same area below the campaign status strip.
+        var area=(RectTransform)root.transform;
+        area.anchorMin=Vector2.zero;
+        area.anchorMax=new Vector2(1,.88f);
+        area.offsetMin=area.offsetMax=Vector2.zero;
+        view.pane=CampaignHUD.Panel(area,"Military selection desk",new Vector2(.505f,0),Vector2.one).transform;
         ImperialTheme.Panel(view.pane.gameObject,false);view.selected=-1;view.Draw();
     }
     public static readonly string[] Art={"training-infantry","training-archers","training-cavalry","training-varangians","training-cannons","shipyard"};
@@ -30,6 +36,9 @@ public sealed class MilitarySelectionDesk:MonoBehaviour
     void Draw()
     {
         SceneBackdrop.Apply(gameObject,selected<0?"troop-upgrades":Art[selected]);
+        if(selected<0)SceneBackdrop.BesideDesk(gameObject,pane,.505f);
+        else if(selected==0 || selected==1 || selected==3)FitTrainingGroup(gameObject,pane,selected);
+        else ((RectTransform)pane).anchorMin=new Vector2(.505f,0);
         foreach(Transform child in pane){child.gameObject.SetActive(false);Destroy(child.gameObject);}
         Text("MILITARY & RECRUITMENT",.04f,.91f,.96f,.99f,28);
         Text("Unit",.055f,.85f,.47f,.91f,21);
@@ -62,5 +71,13 @@ public sealed class MilitarySelectionDesk:MonoBehaviour
         CampaignHUD.MakeButton(pane,"Specialists",new Vector2(.04f,.025f),new Vector2(.48f,.095f),()=>{gameObject.SetActive(false);CouncilUI.For(manager).Specialists();});
         CampaignHUD.MakeButton(pane,"Return",new Vector2(.52f,.025f),new Vector2(.96f,.095f),()=>ControlSingleton.Instance.GoBack());
     }
+    public static void FitTrainingGroup(GameObject root,Transform desk,int unit)
+    {
+        // Include the last shield in the line and both sparring Varangians.
+        if(unit==0)SceneBackdrop.BesideDesk(root,desk,.60f);
+        if(unit==1)SceneBackdrop.BesideDesk(root,desk,.575f);
+        if(unit==3)SceneBackdrop.BesideDesk(root,desk,.675f);
+    }
+
     TMP_Text Text(string s,float x,float y,float right,float top,int size){var t=CampaignHUD.Label(pane,s,new Vector2(x,y),new Vector2(right,top),size);t.enableAutoSizing=true;t.fontSizeMin=17;t.fontSizeMax=size;t.alignment=TextAlignmentOptions.MidlineLeft;return t;}
 }

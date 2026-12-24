@@ -9,7 +9,7 @@ public static class BisevoDiscovery
     public static bool Pending => State == 1 || State == 2;
     public static bool Discovered => DailyLifeEvents.I(SecretKey) != 0;
     static bool Eligible => VariableSingleton.IsInitialized && !SaveGames.Terminal && !AssaultPractice.Active;
-    public static bool CanEnter => Eligible && (Pending || DailyLifeEvents.I("iShips") > 0);
+    public static bool CanEnter => Eligible && (Pending || Horn.Outside > 0);
     public static bool Enter()
     {
         if(!CanEnter) return false;

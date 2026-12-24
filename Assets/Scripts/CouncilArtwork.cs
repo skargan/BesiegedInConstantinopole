@@ -133,9 +133,16 @@ public class CouncilArtwork : RawImage, ICanvasRaycastFilter
         }
         if(path==null)return;
         if(inscription){
-            if(lit)Quad(h,path[0],path[1],path[3],path[5],new Color(1,.75f,.30f,.11f));
-            if(texture!=null)Quad(h,new Vector2(130,919),new Vector2(299,919),
-                new Vector2(299,971),new Vector2(130,971),Color.white,new Rect(0,0,1,1));
+            // The parchment rises at its centre. Follow both halves of the page.
+            // Overprint the fine strokes so the ink survives minification at council scale.
+            if(texture!=null){
+                var ink=new Color(.44f,.38f,.34f,.93f);
+                for(int pass=0;pass<3;pass++){
+                    Quad(h,new Vector2(142,944),new Vector2(211,934),new Vector2(222,967),new Vector2(152,977),ink,new Rect(.11f,.095f,.46f,.75f));
+                    Quad(h,new Vector2(211,934),new Vector2(275,935),new Vector2(287,966),new Vector2(222,967),ink,new Rect(.57f,.095f,.43f,.75f));
+                }
+            }
+            if(lit)for(int i=0;i<path.Length;i++)Stroke(h,path[i],path[(i+1)%path.Length],2.5f,Leaf);
             return;
         }
         if(texture!=null)Quad(h,path[0],path[1],path[2],path[3],color,uvRect);

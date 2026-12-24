@@ -9,10 +9,10 @@ public partial class CouncilUI
         int[] sequence={3,2,4,1,0};for(int n=0;n<sequence.Length;n++){int mission=sequence[n];float top=.91f-n*.158f;var row=CompactCard(pane,"Fleet mission "+mission,top-.15f,top);
         CompactText(row,FleetMissionRules.Names[mission],.025f,.66f,.975f,.98f,23);
         CompactText(row,FleetMissionRules.Descriptions[mission],.025f,.06f,.73f,.65f,19);
-        bool current=CouncilActions.Int("iFleet")==mission;bool closed=mission==2&&!VariableSingleton.GetBoolVariable("bStraitsOpen");var button=CampaignHUD.MakeButton(row,FleetMissionRules.Restricted(mission)?"Contest the seas first":closed?"Straits closed":current?"Current orders":"Review",new Vector2(.76f,.08f),new Vector2(.975f,.61f),()=>ReviewFleetMission(mission));button.interactable=!current&&!FleetMissionRules.Restricted(mission)&&!closed&&CouncilActions.Int("iShips")>0;}
+        bool current=CouncilActions.Int("iFleet")==mission;bool closed=mission==2&&!VariableSingleton.GetBoolVariable("bStraitsOpen");var button=CampaignHUD.MakeButton(row,FleetMissionRules.Restricted(mission)?"Contest the seas first":closed?"Straits closed":current?"Current orders":"Review",new Vector2(.76f,.08f),new Vector2(.975f,.61f),()=>ReviewFleetMission(mission));button.interactable=!current&&!FleetMissionRules.Restricted(mission)&&!closed&&Horn.Outside>0;}
         CampaignHUD.MakeButton(pane,"Return",new Vector2(.04f,.025f),new Vector2(.28f,.095f),Fleet);
         var escort=CampaignHUD.MakeButton(pane,"Escort incoming relief",new Vector2(.29f,.025f),new Vector2(.69f,.095f),()=>EscortOrders(0));
-        escort.interactable=CouncilActions.Int("iShips")>0&&System.Linq.Enumerable.Any(System.Linq.Enumerable.Range(0,CountryDiplomacy.Definitions.Length),Relief.Eligible);
+        escort.interactable=Horn.Outside>0&&System.Linq.Enumerable.Any(System.Linq.Enumerable.Range(0,CountryDiplomacy.Definitions.Length),Relief.Eligible);
         CampaignChoiceTooltip.Attach(escort,"Select an incoming expedition. On contact, both fleets lose up to two ships and the cargo gets through.");
         CampaignHUD.MakeButton(pane,"Naval battle",new Vector2(.70f,.025f),new Vector2(.96f,.095f),ReviewNavalBattle);
     }
@@ -51,13 +51,13 @@ public partial class CouncilUI
 
         bool defence=mission==3;
         CompactText(pane,FleetMissionRules.Names[mission],.06f,.81f,.94f,.95f,34);
-        CompactText(pane,defence?"Guard the Golden Horn and support the walls with arrows and cannon fire during assaults."
+        CompactText(pane,defence?"Stand guard at the harbour mouth. While the chain holds, only ships stationed inside can fire in support of the walls."
             :FleetMissionRules.Descriptions[mission],.06f,.64f,.94f,.81f,24);
 
         var terms=CompactCard(pane,"Mission commitments",.235f,.59f);
-        int ships=CouncilActions.Int("iShips");
+        int ships=Horn.Outside;
         CompactText(terms,"Fleet commitment",.04f,.72f,.42f,.94f,22);
-        CompactText(terms,ships==1?"The only warship":ships.ToString("N0")+" warships · Entire fleet",.43f,.72f,.96f,.94f,23);
+        CompactText(terms,ships==1?"The only warship":ships.ToString("N0")+" warships at sea",.43f,.72f,.96f,.94f,23);
         if(!defence)CompactText(terms,"First report",.04f,.41f,.42f,.64f,22);
         if(!defence)CompactText(terms,"In 14–21 active siege days",.43f,.41f,.96f,.64f,23);
         if(!defence)CompactText(terms,"Changing orders restarts the report interval.",.04f,.08f,.96f,.32f,20);
@@ -100,14 +100,14 @@ public partial class CouncilUI
     }
     static string NavalBattleUnavailable()
     {
-        if(CouncilActions.Int("iShips")<=0)return "You need an operational warship to offer battle.";
+        if(Horn.Outside<=0)return "You need an operational warship to offer battle.";
         if(NavalState.EnemyShips<=0)return "There is no Ottoman fleet to engage.";
         return null;
     }
     void StartExpedition(int site)
     {
         int day=TrainingPool.Day(VariableSingleton.GetDate());
-        int ours=CouncilActions.Int("iShips"),enemy=NavalState.EnemyShips;
+        int ours=Horn.Outside,enemy=NavalState.EnemyShips;
         if(ours<=0||enemy<=0||DailyLifeEvents.I("iFleetChallengeDue"+site)>day)return;
         VariableSingleton.SetInt("iFleetChallengeDue"+site,day+10);
         int width=Width[site],round=0,ourDamage=0,enemyDamage=0,ourTotal=ours,enemyTotal=enemy,ourLine=0,enemyLine=0,enemyLineDamage=0;
@@ -133,7 +133,7 @@ public partial class CouncilUI
             NavalState.SinkShips(ours-ourTotal);
             VariableSingleton.ChangeInt("iShips",-ourDamage);
             VariableSingleton.ChangeInt("iDamagedShips",ourDamage);
-            VariableSingleton.ChangeInt("iTurkShips",enemyTotal-enemy-enemyDamage);
+            Horn.EnemyLosses(enemy-enemyTotal,enemyDamage,false);
             NavalState.Sync();
             VariableSingleton.SetInt("iNavalOurLoss",ours-ourTotal);
             VariableSingleton.SetInt("iNavalEnemyLoss",enemy-enemyTotal);
@@ -142,28 +142,17 @@ public partial class CouncilUI
             if(won){Support(.05f);if(site==2)VariableSingleton.ChangeInt("iMoney",5000);}
             Outcome(won?"victory":ourTotal==0?"defeat":retreatArt,won?"Victory at sea":ourTotal==0?"Fleet lost":"Fleet withdrawn",(won?"Imperial victory · Domestic support +5":"The expedition ends")+ (won&&site==2?" · Prize 5,000 gold":"")+"\n"+report+"\nImperial ships sunk: "+(ours-ourTotal)+" · Returned for repair: "+ourDamage+"\nOttoman ships sunk: "+(enemy-enemyTotal)+" · Disabled: "+enemyDamage);
         }
-        int Volley(int count,int damaged){
-            int hits=0;
-            for(int i=0;i<count;i++)if(Random.value<(i<damaged?.15f:.30f))hits++;
-            return hits;
-        }
-        void Apply(int hits,int focus,ref int total,ref int damage,ref int line,ref int hurt){
-            while(hits-->0&&line>0){
-                if(hurt>0&&(hurt==line||Random.Range(0,100)<focus)){total--;damage--;line--;hurt--;}
-                else{damage++;hurt++;}
-            }
-        }
         void Exchange(bool incendiary){
             round++;
             ourLine=Mathf.Min(width,ourTotal);enemyLine=Mathf.Min(width,enemyTotal);
             int hurt=Mathf.Max(0,ourLine-(ourTotal-ourDamage));
             enemyLineDamage=Mathf.Max(0,enemyLine-(enemyTotal-enemyDamage));
             int rolls=ourLine+(round==1&&TechnologySystem.Has("ArtilleryShips")?(ourLine-hurt)/5:0);
-            int a=Volley(rolls,hurt),b=Volley(enemyLine,enemyLineDamage),enemyRolls=enemyLine;
-            Apply(a,75,ref enemyTotal,ref enemyDamage,ref enemyLine,ref enemyLineDamage);
-            Apply(b+(site==2?2:0),75,ref ourTotal,ref ourDamage,ref ourLine,ref hurt);
+            int a=NavalState.Volley(rolls,hurt),b=NavalState.Volley(enemyLine,enemyLineDamage),enemyRolls=enemyLine;
+            NavalState.Apply(a,75,ref enemyTotal,ref enemyDamage,ref enemyLine,ref enemyLineDamage);
+            NavalState.Apply(b+(site==2?2:0),75,ref ourTotal,ref ourDamage,ref ourLine,ref hurt);
             report="Imperial: "+rolls+" rolls, "+a+" hits · Ottoman: "+enemyRolls+" rolls, "+b+" hits"+(site==2?" + 2 tower hits":"");
-            if(incendiary&&ourLine>0){fire=false;int extra=Volley(3,0);Apply(extra,75,ref enemyTotal,ref enemyDamage,ref enemyLine,ref enemyLineDamage);report+="\nGreek Fire: 3 rolls, "+extra+" hits";}
+            if(incendiary&&ourLine>0){fire=false;int extra=NavalState.Volley(3,0);NavalState.Apply(extra,75,ref enemyTotal,ref enemyDamage,ref enemyLine,ref enemyLineDamage);report+="\nGreek Fire: 3 rolls, "+extra+" hits";}
             if(ourTotal==0||enemyTotal==0||enemyTotal*2<=enemy){End(ourTotal>0);return;}
             var pane=MilitaryCanvas(Challenges[site],incendiary?"naval-fire":new[]{"naval-bosphorus","naval-marmara","naval-smyrna"}[site],"",showSceneHeading:false);
             ControlSingleton.Instance.ReturnAction=()=>{};
@@ -179,7 +168,7 @@ public partial class CouncilUI
             void Retreat(bool cover){
                 int line=cover?Mathf.CeilToInt(ourLine/10f):ourTotal;
                 int damaged=cover?Mathf.Min(hurt,line):ourDamage;
-                Apply(Volley(enemyLine,enemyLineDamage),cover?75:10,ref ourTotal,ref ourDamage,ref line,ref damaged);
+                NavalState.Apply(NavalState.Volley(enemyLine,enemyLineDamage),cover?75:10,ref ourTotal,ref ourDamage,ref line,ref damaged);
                 End(false);
             }
             Order("Cover withdrawal · "+Mathf.CeilToInt(ourLine/10f)+" rearguard",()=>Retreat(true));

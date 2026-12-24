@@ -3,13 +3,13 @@ using UnityEngine;
 public static class FleetMissionRules
 {
  public static readonly string[] Names={"Raid Ottoman supply ships","Raid Ottoman merchant shipping","Bring grain from Crimea","Defend the Golden Horn","Bring volunteers","Awaiting orders"};
- public static readonly string[] Descriptions={"Seize 300–1,500 provisions per raid, limited by Ottoman stocks.","Each raid yields 500–1,500 gold and 0–100 materials, with a 2% chance of a Secret.","While the straits are open, 100 grain reaches market daily. Each delivery adds 500 provisions and 1,500 gold.","During wall assaults, each ship adds 4 firepower, or 8 with Artillery Ships.","Each voyage brings 100–300 infantry, 75–150 archers and 25–50 cavalry. Specialists may join them.","Issue new orders to your ships."};
+ public static readonly string[] Descriptions={"Seize 300–1,500 provisions per raid, limited by Ottoman stocks.","Each raid yields 500–1,500 gold and 0–100 materials, with a 2% chance of a Secret.","While the straits are open, 100 grain reaches market daily. Each delivery adds 500 provisions and 1,500 gold.","Each ship inside the Horn adds 4 firepower, or 8 with Artillery Ships. If the chain falls, this order commits the whole fleet.","Each voyage brings 100–300 infantry, 75–150 archers and 25–50 cavalry. Specialists may join them.","Issue new orders to your ships."};
  [Yarn.Unity.YarnFunction("ImperialSeaDominance")] public static bool ImperialSeaDominance()=>NavalState.Uncontested;
- [Yarn.Unity.YarnFunction("CanContestSea")] public static bool CanContestSea()=>CouncilActions.Int("iShips")>0 && NavalState.Dominance!=NavalState.Control.Ottoman;
+ [Yarn.Unity.YarnFunction("CanContestSea")] public static bool CanContestSea()=>Horn.Outside>0 && NavalState.Dominance!=NavalState.Control.Ottoman;
  public static bool Restricted(int mission)=>(mission==0||mission==1||mission==4)&&!CanContestSea();
- public static int Defence=>CouncilActions.Int("iFleet")==3?RecurringEvents.FleetDefensiveDamage:0;
+ public static int Defence=>RecurringEvents.FleetDefensiveDamage;
  public static string Resolve(int mission,Func<int,int,int> roll=null){
- if(CouncilActions.Int("iShips")<=0||mission<0||mission>4||mission==3||Restricted(mission))return "";
+ if(Horn.Outside<=0||mission<0||mission>4||mission==3||Restricted(mission))return "";
  if(mission==2&&!VariableSingleton.GetBoolVariable("bStraitsOpen"))return "The Bosphorus is closed; the grain mission cannot proceed.";
  if(roll==null)roll=(low,high)=>UnityEngine.Random.Range(low,high+1);
  if(mission==0){double food=SharedProvisions.Transfer(SharedProvisions.Camp,SharedProvisions.City,roll(300,1500));return "Captured Ottoman provisions: "+SharedProvisions.Format(food)+".";}

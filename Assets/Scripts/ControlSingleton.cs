@@ -59,7 +59,7 @@ public class ControlSingleton : MonoBehaviour
     {
         if(BisevoUI.Back()||MercenaryUI.Close())return;
         if(MapLandmarks.ViewOpen){MapLandmarks.CloseView();return;}
-        if(ConstantinopleVicinityUI.Close())return;
+        if(DefenceMap.Close()||ConstantinopleVicinityUI.Close())return;
         if(ProvinceHistoryUI.Close()||ProvincialConflictUI.Back())return;
         if(EventCardArt.ClosePreview()||DecisionJournal.Close()||WorldMapUI.Close()||MaritimeCityVisitUI.Close()||HexamilionVisitUI.Close()||WarTheatreUI.Back()||TechnologyArtwork.ClosePreview())return;
         if (ReturnAction != null) { var action=ReturnAction; ClearHistory(); action(); return; }
@@ -97,7 +97,7 @@ public class ControlSingleton : MonoBehaviour
         {
             if(BisevoUI.Back()||MercenaryUI.Close())return;
             if(MapLandmarks.ViewOpen){MapLandmarks.CloseView();return;}
-            if(ConstantinopleVicinityUI.Close())return;
+            if(DefenceMap.Close()||ConstantinopleVicinityUI.Close())return;
             if(ProvinceHistoryUI.Close()||ProvincialConflictUI.Back())return;
             if(EventCardArt.ClosePreview()||AudioSettingsUI.Close()||DecisionJournal.Close()||WorldMapUI.Close()||MaritimeCityVisitUI.Close()||HexamilionVisitUI.Close()||WarTheatreUI.Back()||SaveMenu.Close()||TechnologyArtwork.ClosePreview())return;
             if (CampaignHUD.Instance != null && CampaignHUD.Instance.HasModal) { CampaignHUD.Instance.TogglePause(); return; }

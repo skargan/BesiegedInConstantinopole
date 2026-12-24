@@ -46,16 +46,28 @@ public sealed class CouncilDesk : MonoBehaviour
         return t;
     }
     public void Bind(GameObject panel){
-        quotation=panel.AddComponent<CanvasGroup>();quotation.blocksRaycasts=false;quotation.interactable=false;quotation.alpha=0;
+        quotation=panel.AddComponent<CanvasGroup>();
+        panel.GetComponent<Image>().raycastTarget=false;
+        panel.GetComponentInChildren<CouncilQuoteView>(true).GetComponent<TMPro.TMP_Text>().raycastTarget=false;
+        var close=CampaignHUD.MakeButton(panel.transform,"X",Vector2.one,Vector2.one,()=>ShowQuotation(false));
+        close.name="Close wisdom";
+        var corner=(RectTransform)close.transform;
+        corner.pivot=Vector2.one;corner.sizeDelta=new Vector2(32,32);corner.anchoredPosition=new Vector2(-9,-9);
+        close.GetComponent<Image>().color=new Color(.085f,.065f,.045f,.95f);
+        close.GetComponentInChildren<TMPro.TMP_Text>().color=ImperialTheme.Gold;
+        CampaignChoiceTooltip.Attach(close,"Close · Select the Gospel inscription to read again.");
+        ShowQuotation(false);
         guest=Art("Visitor by the window");guest.texture=CouncilArtwork.Load("Visitors");
         Touch(guest,null,null).dwell=Acknowledge;guest.gameObject.SetActive(false);
         chart=Art("Imperial siege chart");chart.texture=CouncilArtwork.Load("Miniatures");chart.chart=true;chart.enabled=false;
         scroll=Art("Rolled chart",826,716,838,708,850,711,1060,750,1072,760,1070,779,1059,786,839,742,828,734);
-        Touch(scroll,Toggle,"Unroll the city plan");
+        Touch(scroll,Toggle,"Unroll the small siege chart");
+        var miniature=Art("Small siege chart",735,720,820,710,825,741,1048,790,1016,842,755,818);
+        Touch(miniature,()=>DefenceMap.Open(),"The Defence of Constantinople");
         focus=Art("Illuminated siege focus",264,805,388,797,467,917,327,934);
         focus.texture=CouncilArtwork.Load("Pages");focus.color=new Color(.9f,.76f,.61f);
         Touch(focus,null,null);
-        var verse=Art("Gospel inscription",133,941,207,926,276,928,292,960,214,959,145,974);
+        var verse=Art("Gospel inscription",136,941,210,930,278,932,293,969,224,971,149,983);
         verse.inscription=true;
         verse.raycastTarget=true;
         verse.texture=CouncilArtwork.Load("GospelInk");
@@ -67,8 +79,16 @@ public sealed class CouncilDesk : MonoBehaviour
     }
     void ToggleQuotation(){
         if(!quotation || !ClearView())return;
-        quotation.alpha=quotation.alpha==0?1:0;
-        if(quotation.alpha>0)quotation.GetComponentInChildren<CouncilQuoteView>().Refresh();
+        ShowQuotation(quotation.alpha==0);
+    }
+    void ShowQuotation(bool show){
+        quotation.alpha=show?1:0;
+        quotation.blocksRaycasts=quotation.interactable=show;
+        if(show)quotation.GetComponentInChildren<CouncilQuoteView>().Refresh();
+        else {
+            var tooltip=quotation.GetComponentInChildren<CampaignChoiceTooltip>(true);
+            if(tooltip)tooltip.OnPointerExit(null);
+        }
     }
     void Toggle(){
         if(!VariableSingleton.HasSiegeStarted())return;
@@ -90,7 +110,7 @@ public sealed class CouncilDesk : MonoBehaviour
         scroll.gameObject.SetActive(siege);
         bool show=siege&&VariableSingleton.CouncilValue("iCouncilCleanChart")==0;
         chart.enabled=show;
-        scroll.GetComponentInChildren<CampaignChoiceTooltip>(true).Hint=show?"Unroll the city plan":"Unroll the siege chart";
+        scroll.GetComponentInChildren<CampaignChoiceTooltip>(true).Hint=show?"Roll up the siege chart":"Unroll the siege chart";
         if(show){
             var wall=VariableSingleton.Instance.EnduringWall.GetCodeName();
             int line=wall=="OuterWall"?0:wall=="MiddleWall"?1:2;
@@ -147,7 +167,7 @@ public sealed class CouncilDesk : MonoBehaviour
         DecisionJournal.Record("counsel_"+active,CourtRoster.Names[active],notes[n]);
         VariableSingleton.SetInt(keys[active],-1);heard=true;shownDay=VariableSingleton.SiegeDay;
     }
-    void OnDisable(){Dismiss();if(quotation)quotation.alpha=0;}
+    void OnDisable(){Dismiss();if(quotation)ShowQuotation(false);}
     void OnEnable(){visitAfter=Time.unscaledTime+.2f;nextCheck=0;}
     void Update(){
         if(!quotation)return;

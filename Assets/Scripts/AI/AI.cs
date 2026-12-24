@@ -53,6 +53,7 @@ public class AI: MonoBehaviour
         WasAssault=true;AwaitingBreachDecision=false;assaultType=(AssaultType)type;
         var b=CreateAssault(type,plannedColumn,Random.Range(1,int.MaxValue),false);
         if(b==null){WasAssault=false;PendingPhased=null;LastReport="No troops remain to mount this assault.";return;}
+        b.Landing=CoastalLanding.TryPlan(b);
         PendingPhased=b;LastReport=(type==3?"Sipahi cavalry":type==2?"Janissaries":type==1?"Gönüllü irregulars":"Azab infantry")+" assemble for an assault: "+b.Attackers.ToString("N0")+" committed attackers. Prepare to command the defence.";
         if(b.Mixed)LastReport=DailyLifeEvents.I("iSpies")>0?"An Ottoman column approaches. "+b.FormationReport:"The watch reports an Ottoman column approaching the walls.";
         assaultUI.SetAssaultResultButton(true);
@@ -112,8 +113,8 @@ public class AI: MonoBehaviour
         if(b.Engineering)b.DefenceDetails=assaultSystem.DefenceDetails(WallOverrunThreshold);
         b.MoatEffectiveness=MoatRecovery.Effectiveness;
         float rangedMultiplier=MoatRecovery.Multiplier(b.MoatEffectiveness);
-        b.ArcherBudget=rangedMultiplier*b.Archers*TroopTraining.Lethality(1)*(1+(CouncilActions.Int("iFleet")==3&&CouncilActions.Int("iShips")>0?CourtRoster.Bonus(1,.05f,.15f):0));
-        b.Cannons=CouncilActions.Int("iCannons");float supply=TechnologySystem.AssaultSupply(b.Cannons,out b.Ammo);
+        b.ArcherBudget=rangedMultiplier*b.Archers*TroopTraining.Lethality(1)*(1+(Horn.Support>0?CourtRoster.Bonus(1,.05f,.15f):0));
+        b.Cannons=DefencePosture.LandGuns;float supply=TechnologySystem.AssaultSupply(b.Cannons,out b.Ammo);
         b.GunBudget=rangedMultiplier*b.Cannons*assaultSystem.CannonLethality*supply+FleetMissionRules.Defence;
         b.FootBudget=.45f*b.Infantry*(TechnologySystem.Quality("Infantry")+(TechnologySystem.Has("Grenades")?.25f:0))*(1+CourtRoster.Bonus(0,.05f,.15f))*(1+CourtRoster.Bonus(3,.05f,.15f));
         b.CavalryBudget=b.Cavalry*TroopTraining.WallCavalry;b.GuardPower=assaultSystem.GuardLethality;b.EnemyLethality=TroopLethality(b.Type);
@@ -131,7 +132,9 @@ public class AI: MonoBehaviour
                 VariableSingleton.SetInt("iAdventurerLoyalty",Mathf.Max(0,CharacterPreparations.Loyalty-1));
             else if(b.CommanderId>=0)PreparationCampaign.Loyalty(b.CommanderId,-1);
         }
-        string medical=MedicalRecovery.ApplyCombatLosses(r.Held,-r.InfantryDelta,-r.ArcherDelta,-r.CavalryDelta,-r.GuardDelta);
+        var sea=b.Landing;
+        sea?.Settle();
+        string medical=MedicalRecovery.ApplyCombatLosses(r.Held,-r.InfantryDelta+(sea?.FootLost??0),-r.ArcherDelta+(sea?.BowsLost??0),-r.CavalryDelta+(b.InitialCavalry==0?(sea?.MountedLost??0):0),-r.GuardDelta);
         medical+=DiplomaticBattleEvents.HeldLandDefence(b.Attackers,r.Held,r.Health>0);
         VariableSingleton.ChangeInt("iAmmunition",-r.AmmoSpent);VariableSingleton.ChangeInt("iMaterials",-r.MaterialsSpent);VariableSingleton.ChangePercentFloat("fHealth",(r.HealthDelta)/100f);
         VariableSingleton.SetInt("iEmperorAtWall",0);
@@ -153,7 +156,7 @@ public class AI: MonoBehaviour
         string dispatch=AssaultDispatch.PlainReport(b);
         SaveGames.Checkpoint("advance",null,"Assault aftermath",dispatch+"\n\n"+medical);
         LastReport=r.Summary+(medical.Length>0?"\n\n"+medical:"");AwaitingBreachDecision=false;assaultUI.SetAssaultResultButton(r.Held);
-        assaultSystem.SetPhasedReport(dispatch+"\n\n"+medical,"Enemy dead: "+r.EnemyDead+"\nEnemy survivors: "+r.EnemySurvivors+"\nInfantry lost: "+(-r.InfantryDelta)+"\nArchers lost: "+(-r.ArcherDelta)+"\nCavalry lost: "+(-r.CavalryDelta)+"\nGuards lost: "+(-r.GuardDelta)+"\nAmmunition spent: "+r.AmmoSpent+"\n\n"+r.Summary+"\n\n"+medical);
+        assaultSystem.SetPhasedReport(dispatch+"\n\n"+medical,"Enemy dead: "+(r.EnemyDead+(sea?.Lost??0))+"\nEnemy survivors: "+r.EnemySurvivors+"\nInfantry lost: "+(-r.InfantryDelta+(sea?.FootLost??0))+"\nArchers lost: "+(-r.ArcherDelta+(sea?.BowsLost??0))+"\nCavalry lost: "+(-r.CavalryDelta+(b.InitialCavalry==0?(sea?.MountedLost??0):0))+"\nGuards lost: "+(-r.GuardDelta)+"\nAmmunition spent: "+(r.AmmoSpent+(sea?.Ammo??0))+"\n\n"+r.Summary+"\n\n"+medical);
     }
 
     public void TakeAIAction()

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -49,7 +49,7 @@ public sealed class MaritimeMapMedallions : MonoBehaviour, IPointerEnterHandler,
     void Refresh()
     {
         if(artwork==null)return;
-        int ours=CouncilActions.Int("iShips"),theirs=NavalState.EnemyShips;
+        int ours=Horn.Outside,theirs=NavalState.EnemyShips;
         string asset=Passage?(PassageOpen?"strait-open":"strait-interdicted"):SeaAsset(ours,theirs);
         if(currentAsset!=asset){currentAsset=asset;artwork.texture=Resources.Load<Texture2D>("UI/Maps/Maritime/"+asset);}
         caption.text=Passage?"Bosphorus\n"+PassageTitle:"Sea control\n"+NavalState.SeaControl;
@@ -91,7 +91,7 @@ public sealed class MaritimeMapMedallions : MonoBehaviour, IPointerEnterHandler,
         picture.GetComponent<RawImage>().texture=artwork.texture;picture.GetComponent<RawImage>().raycastTarget=false;
         CampaignHUD.Label(card.transform,Passage?PassageTitle:NavalState.SeaControl,new Vector2(.06f,.36f),new Vector2(.94f,.45f),28).alignment=TextAlignmentOptions.Center;
         string explanation=Passage?(PassageOpen?"The Black Sea passage is currently open.":"The Black Sea passage is currently interdicted. Opening it permits Black Sea voyages."):
-            "Our fleet: "+PlayerCount.Of(CouncilActions.Int("iShips"),"ship")+" · Ottoman fleet: "+PlayerCount.Of(NavalState.EnemyShips,"ship");
+            "Our fleet: "+PlayerCount.Of(Horn.Outside,"ship")+" · Ottoman fleet: "+PlayerCount.Of(NavalState.EnemyShips,"ship");
         var text=CampaignHUD.Explanation(card.transform,explanation,new Vector2(.08f,.20f),new Vector2(.92f,.35f),21);text.alignment=TextAlignmentOptions.Center;text.enableAutoSizing=true;text.fontSizeMin=17;
         CampaignHUD.MakeButton(card.transform,"Fleet management",new Vector2(.07f,.05f),new Vector2(.57f,.15f),()=>{Destroy(popup);popup=null;OpenFleet();});
         CampaignHUD.MakeButton(card.transform,"Return",new Vector2(.62f,.05f),new Vector2(.93f,.15f),()=>{Destroy(popup);popup=null;});

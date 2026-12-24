@@ -104,7 +104,7 @@ title: random3
 -> Let the troops rest beneath the cover of the storm #reward:+10_army_morale_points
     Acknowledging the toll of the prolonged siege on the troops, the Emperor opts to let them rest during the storm, providing an opportunity for recuperation and regaining strength, as there is little chance of any major attack by the enemy tonight. Troops appreciate the respite, and their overall morale improves.
     <<ChangeFraction fTroopRep 0.1>>
--> Deploy fire ships in the storm to confuse the enemy fleet <<if GetInt("iShips") >= 1>> #need:iShips:1 #cost:-1_ship #terms:-2_enemy_supply_days
+-> Deploy fire ships in the storm to confuse the enemy fleet <<if ShipsAtSea() >= 1>> #need:iShips:1 #cost:-1_ship #terms:-2_enemy_supply_days
     Taking advantage of the storm's chaos, the Emperor orders the deployment of fire ships to confuse and disrupt the enemy fleet. The storm provides additional cover for the Byzantine naval forces to execute this manoeuvre. The fire ships create confusion among the enemy fleet, causing some vessels to scatter.
     <<SinkShips 1>>
     <<EnemyFoodDays -2>>
@@ -463,13 +463,13 @@ title: random18
 ---
 <<LifeSeen random18>>
 <b>News from the Fleet</b>: A boat enters the harbour after dark. Its messenger carries the seal of your fleet commander.
--> Hear the report. | {FleetReportPreview()} <<if GetInt("iFleet") != 5 && GetInt("iShips") > 0>> #need:iShips:1
+-> Hear the report. | {FleetReportPreview()} <<if GetInt("iFleet") != 5 && ShipsAtSea() > 0>> #need:iShips:1
     <<FleetReport>>
     The account is entered into the naval ledger. The ships return to their assigned duties.
--> Question him under guard. <<if GetInt("iFleet") == 5 || GetInt("iShips") == 0>> #reward:1_secret
+-> Question him under guard. <<if GetInt("iFleet") == 5 || ShipsAtSea() == 0>> #reward:1_secret
     His account names a ship already lost. Your guards seize him before he can reach inside his cloak. His papers reveal an Ottoman contact.
     <<Change iSecrets 1>>
--> Receive him alone despite the warning. <<if GetInt("iFleet") == 5 || GetInt("iShips") == 0>> #terms:Mortal_danger_to_the_Emperor
+-> Receive him alone despite the warning. <<if GetInt("iFleet") == 5 || ShipsAtSea() == 0>> #terms:Mortal_danger_to_the_Emperor
     The visitor strikes before you can summon the guards. His concealed blade pierces your chest.
     <<ChangeFraction fHealth -1>>
 ===

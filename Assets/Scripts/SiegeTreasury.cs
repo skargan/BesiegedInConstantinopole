@@ -67,15 +67,16 @@ public static class SiegeTreasury
     }
     // Ordinary trade follows naval control. Special routes supply their own transport.
     static int Trade => 100-Blockade;
-    static int BlackSea => I("iFleet")==2 && I("iShips")>0 && VariableSingleton.GetBoolVariable("bStraitsOpen") ? 100 : 0;
+    static int BlackSea => I("iFleet")==2 && Horn.Outside>0 && VariableSingleton.GetBoolVariable("bStraitsOpen") ? 100 : 0;
     static int Informal => Smuggling ? 50 : 0;
     static int Gross => Trade+BlackSea+Informal;
     public static int DailyImports => ImportPenaltyDays==0 ? Gross : (Gross+ImportPenaltyDays%2)/2;
     public static string ImportHint {
         get {
-            string sources="General trade  ·  100"+(Blockade>0?"  −  "+Blockade+" blockaded  =  "+Trade:"");
+            string sources=(Blockade==0?"":("<color=#F19B83>Ottoman blockade · "+Blockade+"%\nLand encampment +50% · "+NavalState.SeaControl+" "+(Blockade==50?"0%":"+"+(Blockade-50)+"%")+"</color>\n"))+"General trade  ·  100"+(Blockade>0?"  −  "+Blockade+" blockaded  =  "+Trade:"");
+            if(BlackSea>0||Smuggling)sources+="\n<color=#8ACDF6>Other routes</color>";
             if(BlackSea>0)sources+="\nBlack Sea grain fleet  ·  +100";
-            else if(I("iFleet")==2)sources+="\nBlack Sea fleet  ·  "+(I("iShips")<=0?"No ships":"Straits closed");
+            else if(I("iFleet")==2)sources+="\nBlack Sea fleet  ·  "+(Horn.Outside<=0?"No ships":"Straits closed");
             if(Smuggling)sources+="\nTurkish black market via Chrysopolis  ·  +50";
             if(ImportPenaltyDays>0)sources+="\nGrain seizure  ·  −"+(Gross-DailyImports)+"  ("+ImportPenaltyDays+" days left)";
             return sources+"\n<b>Daily market supply  ·  "+DailyImports+" grain</b>";

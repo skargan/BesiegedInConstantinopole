@@ -97,11 +97,11 @@ public static class Relief
     }
     public static int Escort=>Read("Escort")-1;
     public static bool Eligible(int i)=>i>=0&&i<CountryDiplomacy.Definitions.Length&&State(i)==1&&Kind(i)>0&&Read("Checked"+i)==0;
-    public static bool Escorting=>Eligible(Escort)&&DailyLifeEvents.I("iFleet")==5&&DailyLifeEvents.I("iShips")>0;
+    public static bool Escorting=>Eligible(Escort)&&DailyLifeEvents.I("iFleet")==5&&Horn.Outside>0;
     public static void Cancel()=>Set("Escort",0);
     public static bool Assign(int i,out string report){
         report="Select an approaching expedition and an available fleet.";
-        if(!Eligible(i)||DailyLifeEvents.I("iShips")<1||Escorting&&Escort==i)return false;
+        if(!Eligible(i)||Horn.Outside<1||Escorting&&Escort==i)return false;
         VariableSingleton.SetInt("iFleet",5);
         FleetOperations.OrdersChanged(5);
         Set("Escort",i+1);
@@ -128,5 +128,5 @@ public static class Relief
         if(!protectedRoute)VariableSingleton.SetInt("iAidState"+i,4);
         return protectedRoute;
     }
-    static bool EscortingAtArrival(int i)=>Escort==i&&DailyLifeEvents.I("iFleet")==5&&DailyLifeEvents.I("iShips")>0;
+    static bool EscortingAtArrival(int i)=>Escort==i&&DailyLifeEvents.I("iFleet")==5&&Horn.Outside>0;
 }

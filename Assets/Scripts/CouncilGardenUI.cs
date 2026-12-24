@@ -116,7 +116,7 @@ public partial class CouncilUI
         control.ReturnAction=NotarasRequest;control.SuppressHudBack=true;control.ImperialCouncilShortcut=null;
         void Reply(bool allow)
         {
-            if(DailyLifeEvents.I("iLifeNotarasFamily")!=0 || allow&&CouncilActions.Int("iShips")<1)return;
+            if(DailyLifeEvents.I("iLifeNotarasFamily")!=0 || allow&&Horn.Outside<1)return;
             VariableSingleton.SetInt("iLifeNotarasFamily",allow?1:2);
             PreparationCampaign.Loyalty(2,allow?20:-10);
             if(allow)
@@ -131,7 +131,7 @@ public partial class CouncilUI
         }
         AudienceChoice(0,"Approved · 1 warship, +20 loyalty, possible loss of faction support",()=>Reply(true));
         var button=questions.Find("Response 0").GetComponent<Button>();
-        button.interactable=CouncilActions.Int("iShips")>0;
+        button.interactable=Horn.Outside>0;
         if(!button.interactable)CampaignChoiceTooltip.Attach(button,"Requires one warship.");
         AudienceChoice(1,"Not approved · −10 loyalty",()=>Reply(false));
     }
@@ -238,7 +238,18 @@ public partial class CouncilUI
     }
     public void IntelligenceBriefing()
     {
-        Open("Reading the enemy's actions","");
+        const string title="Reading the enemy's actions";
+        if(!SiegeIntelligenceBriefing.HasReport){
+            var card=(RectTransform)MilitaryCanvas(title,"intelligence","",showSceneHeading:false);
+            ControlSingleton.Instance.ReturnAction=Overview;
+            card.anchorMin=new Vector2(.51f,.28f);
+            card.anchorMax=new Vector2(.97f,.72f);
+            CompactText(card,title,.06f,.76f,.94f,.95f,30);
+            CampaignHUD.Label(card,SiegeIntelligenceBriefing.Text(),new Vector2(.06f,.26f),new Vector2(.94f,.75f),22);
+            CampaignHUD.MakeButton(card,"Siege overview",new Vector2(.18f,.06f),new Vector2(.82f,.23f),Overview);
+            return;
+        }
+        Open(title,"");
         ControlSingleton.Instance.ReturnAction=Overview;BodyHeight(700);
         CampaignHUD.Explanation(body,SiegeIntelligenceBriefing.Text(),new Vector2(.04f,.08f),new Vector2(.96f,.96f),26);
     }

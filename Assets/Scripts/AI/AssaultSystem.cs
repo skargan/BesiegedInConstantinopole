@@ -59,10 +59,10 @@ public class AssaultSystem : MonoBehaviour
     public int AssaultAftermath(bool isJanissaryAssault,int attackerNumbers,bool isWallHeld=true,int VarangiansDeployed=0)
     {
         float moat=MoatRecovery.Multiplier(MoatRecovery.Effectiveness);
-        float ranged=TroopTraining.Lethality(1)*(1+(VariableSingleton.GetIntVariable("iFleet")==3&&VariableSingleton.GetIntVariable("iShips")>0?CourtRoster.Bonus(1,.05f,.15f):0));
-        float arrows=moat*ranged*VariableSingleton.GetIntVariable("iArchers");
+        float ranged=TroopTraining.Lethality(1)*(1+(Horn.Support>0?CourtRoster.Bonus(1,.05f,.15f):0));
+        float arrows=moat*ranged*DefencePosture.LandArchers;
         float fire=TechnologySystem.Has("GreekFire")?attackerNumbers*.05f:0;
-        int batteries=CouncilActions.Int("iCannons");
+        int batteries=DefencePosture.LandGuns;
         float supply=TechnologySystem.AssaultSupply(batteries,out int ammunition);
         VariableSingleton.ChangeInt("iAmmunition",-ammunition);
         float guns=moat*CannonLethality*batteries*supply+FleetMissionRules.Defence;
@@ -75,13 +75,13 @@ public class AssaultSystem : MonoBehaviour
         int archerLoss=losses*archerLossWeight/(archerLossWeight+infantryLossWeight);
         int infantryLoss=losses*infantryLossWeight/(archerLossWeight+infantryLossWeight);
         float foot=(TechnologySystem.Quality("Infantry")+(TechnologySystem.Has("Grenades")?.25f:0))*(1+CourtRoster.Bonus(0,.05f,.15f));
-        float infantryPower=foot*VariableSingleton.GetIntVariable("iInfantry");
+        float infantryPower=foot*DefencePosture.LandInfantry;
         float cavalryPower=TroopTraining.WallCavalry*VariableSingleton.GetIntVariable("iCavalry");
         float guards=GuardLethality*VarangiansDeployed,ourRoll=Random.value*100-50;
         float command=1+CourtRoster.Bonus(3,.05f,.15f);
         int enemyLoss=Mathf.Clamp(Mathf.RoundToInt((attackerNumbers-reached+Mathf.RoundToInt(infantryPower+cavalryPower+guards+ourRoll))*command),0,attackerNumbers);
         EmperorCombat.ConsumeWallPresence();
-        int infantry=VariableSingleton.GetIntVariable("iInfantry"),archers=VariableSingleton.GetIntVariable("iArchers"),cavalry=VariableSingleton.GetIntVariable("iCavalry");
+        int infantry=DefencePosture.LandInfantry,archers=DefencePosture.LandArchers,cavalry=VariableSingleton.GetIntVariable("iCavalry");
         archerLoss+=Mathf.Max(0,infantryLoss-infantry);infantryLoss=Mathf.Min(infantryLoss,infantry);
         int cavalryLoss=Mathf.Min(cavalry,Mathf.Max(0,archerLoss-archers));archerLoss=Mathf.Min(archerLoss,archers);
         VarangiansDeployed=Mathf.Min(VariableSingleton.GetIntVariable("iVarangians"),Mathf.Max(0,VarangiansDeployed));

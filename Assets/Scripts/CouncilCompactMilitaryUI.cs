@@ -37,11 +37,11 @@ public partial class CouncilUI
     }
     void CompactTroopUpgrades(int selected)
     {
-        var pane=MilitaryCanvas("Training and equipment","troop-upgrades","");
-        // Keep the full three-man ensemble beside the desk, rather than cropping the third man under it.
-        screen.transform.Find("Scene artwork").GetComponent<RectTransform>().anchorMax=new Vector2(.88f,1);
+        var pane=MilitaryCanvas("Training and equipment","troop-upgrades","",showSceneHeading:false);
+        SceneBackdrop.BesideDesk(screen,pane,.505f);
+        ImperialTheme.Panel(pane.gameObject,false);
         ControlSingleton.Instance.ReturnAction=()=>{Hide();manager.BringUpTroopsUI();};
-        CompactText(pane,"THE GARRISON'S CRAFT",.045f,.93f,.95f,.985f,28);
+        CompactText(pane,"TRAINING AND EQUIPMENT",.045f,.93f,.95f,.985f,28);
         CompactText(pane,"Five days of drills; your troops remain ready for battle.",.045f,.885f,.95f,.935f,21);
         string[] names={"Roman Tactics","Upgraded Crossbows","Cataphract Armour"};
         string[] keys={"RomanTraining","UpgradedCrossbows","PlateArmour"};
@@ -79,7 +79,7 @@ public partial class CouncilUI
     }
     void CompactFleet()
     {
-        int ships=CouncilActions.Int("iShips");
+        int ships=Horn.Outside;
         string artwork=SceneBackdrop.Phase("fleet");
         var pane=MilitaryCanvas("The Imperial Fleet",artwork,"",showSceneHeading:false);
         if(ships==0){
@@ -97,7 +97,7 @@ public partial class CouncilUI
         int order=Mathf.Clamp(CouncilActions.Int("iFleet"),0,5);
         bool known=CouncilActions.Int("iSpies")>=EspionageSystem.FleetAgents;
         var strength=CompactCard(pane,"Naval balance",.69f,.88f);
-        FleetText(strength,"IMPERIAL WARSHIPS",.02f,.60f,.29f,.92f,19);
+        FleetText(strength,"IMPERIAL AT SEA",.02f,.60f,.29f,.92f,19);
         FleetText(strength,ships.ToString("N0"),.02f,.08f,.29f,.62f,36);
         var status=FleetText(strength,"SEA CONTROL",.30f,.60f,.70f,.92f,19);
         var control=FleetText(strength,NavalState.SeaControl,.30f,.08f,.70f,.62f,25);
@@ -106,13 +106,13 @@ public partial class CouncilUI
         const string rule="A fleet controls the sea when it has more than three warships for every two on the opposing side. Otherwise the waters are contested.";
         AttachLedgerHint(status,rule);
         AttachLedgerHint(control,rule);
-        FleetText(strength,"OTTOMAN WARSHIPS",.71f,.60f,.98f,.92f,19);
+        FleetText(strength,"OTTOMAN AT SEA",.71f,.60f,.98f,.92f,19);
         var enemy=FleetText(strength,known?NavalState.EnemyShips.ToString("N0"):"Unknown",.71f,.08f,.98f,.62f,36);
         if(!known)AttachLedgerHint(enemy,"At least three agents in the Ottoman camp are needed to report the enemy fleet’s strength.");
 
         var mission=CompactCard(pane,"Current mission",.40f,.67f);
         CompactText(mission,"STANDING ORDERS",.025f,.73f,.975f,.96f,19);
-        var current=CompactText(mission,ships==0?"No warships available":Relief.Escorting?"Escort · "+CouncilActions.Allies[Relief.Escort].Name:FleetMissionRules.Names[order],.025f,.39f,.66f,.73f,25);
+        var current=CompactText(mission,ships==0?"No ships at sea":Relief.Escorting?"Escort · "+CouncilActions.Allies[Relief.Escort].Name:FleetMissionRules.Names[order],.025f,.39f,.66f,.73f,25);
         if(ships>0)AttachLedgerHint(current,Relief.Escorting?AidRouting.Status(Relief.Escort):FleetMissionRules.Descriptions[order]);
         string missionStatus=ships==0||order>=5?"":FleetMissionRules.Restricted(order)?"Suspended · Contest the seas first":
             order==2&&!VariableSingleton.GetBoolVariable("bStraitsOpen")?"Suspended · Bosphorus closed":
@@ -137,6 +137,7 @@ public partial class CouncilUI
         if(damaged>0)CampaignHUD.MakeButton(actions,"Repair ships · "+damaged,new Vector2(.505f,.07f),new Vector2(.975f,.45f),RepairDamagedShips);
 
         float footer=damaged>0?.035f:.085f;
+        CampaignHUD.MakeButton(pane,"Defence of Constantinople",new Vector2(.048f,footer),new Vector2(.635f,footer+.09f),()=>DefenceMap.Open(()=>Fleet()));
         CampaignHUD.MakeButton(pane,"Return",new Vector2(.66f,footer),new Vector2(.952f,footer+.09f),()=>ControlSingleton.Instance.GoBack());
     }
 }

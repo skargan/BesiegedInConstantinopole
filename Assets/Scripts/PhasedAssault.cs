@@ -397,6 +397,15 @@ public sealed class PhasedAssault
         int loss=Mathf.Min(Health-1,Mathf.Clamp(wounds,0,20));Health-=loss;if(won)PressureRelief+=8;
         Journal.Add("Personal duel: "+(won?"passage held":"guard intervened")+", vitality lost "+loss+".");
     }
+    public CoastalLanding Landing;
+    public void LeaveCoast(){
+        if(Finished||Landing==null||Health>0&&!CoastalLanding.CanFallBack)return;
+        Held=false;
+        Stage=Phase.Aftermath;
+        Result=Health==0?"The Emperor fell at the waterfront.":"The garrison withdraws to the next line.";
+        Outcome=new AssaultResult(this);
+        Resolved?.Invoke(this);
+    }
     public void Resolve(bool deploy) {
         if(Finished || (EnemyLeft>0 && (Stage!=Phase.Contact || Round<3)))return;
         int needed=GuardsNeeded;if(needed>0&&deploy&&Guards<needed)return;

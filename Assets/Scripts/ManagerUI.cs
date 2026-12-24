@@ -27,12 +27,17 @@ public class ManagerUI : UIWindowFam
     //*****************************
     public void BringUpSiegeUI()
     {
-        SwitchPhase(siegeUI);ImperialTheme.LegacySurface(siegeUI);SceneBackdrop.Apply(siegeUI,SceneBackdrop.Phase("walls"));
+        SwitchPhase(siegeUI);
+        var wallArea=(RectTransform)siegeUI.transform;
+        wallArea.anchorMin=Vector2.zero;
+        wallArea.anchorMax=new Vector2(1,.88f);
+        wallArea.offsetMin=wallArea.offsetMax=Vector2.zero;
+        ImperialTheme.LegacySurface(siegeUI);SceneBackdrop.Apply(siegeUI,SceneBackdrop.Phase("walls"));
         WallDefenceLayout.Apply(siegeUI,this);
         var commandPanel=siegeUI.transform.Find("Wall command panel") as RectTransform;
         if(commandPanel){
-            commandPanel.anchorMin=new Vector2(.61f,commandPanel.anchorMin.y);
-            commandPanel.anchorMax=new Vector2(.98f,commandPanel.anchorMax.y);
+            commandPanel.anchorMin=new Vector2(.655f,.025f);
+            commandPanel.anchorMax=new Vector2(.985f,.975f);
             commandPanel.gameObject.SetActive(true);
 
             var view=siegeUI.transform.Find("Wall view toggle")?.GetComponent<UnityEngine.UI.Button>();

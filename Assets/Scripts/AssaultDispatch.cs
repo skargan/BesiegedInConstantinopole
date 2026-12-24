@@ -65,19 +65,20 @@ public static class AssaultDispatch
 
     public static string CommandSummary(PhasedAssault b){
         string leader=b.Command==PhasedAssault.Authority.Emperor?"The Emperor":b.Commander;
-        string decisive=b.InitialGuards>b.Guards?"The Guard held the breach.":!b.Held?
+        if(b.Command==PhasedAssault.Authority.Undecided&&b.Landing!=null)return b.Result+"\n"+b.Landing.Last;
+        string decisive=b.InitialGuards-b.Guards>(b.Landing?.GuardLost??0)?"The Guard held the breach.":!b.Held?
             (b.InitialGuards>=b.GuardsNeeded?"The personal Guard remained in reserve. The defenders withdrew.":"Too few Varangians remained to hold the breach.") :
             b.EngineDisrupted?b.TargetReport:"The garrison checked the advance.";
         return leader+" · "+b.PrincipalOrder+"\n"+decisive+
-            (b.PersonalUsed?"\n"+b.PersonalLabel:"")+"\nOttoman losses "+b.Dead.ToString("N0")+" · Defender losses "+b.OurDead.ToString("N0")+
-            "\nAmmunition "+b.Ammo+" · Guards spent "+(b.InitialGuards-b.Guards)+" · Vitality lost "+(b.InitialHealth-b.Health)+
+            (b.PersonalUsed?"\n"+b.PersonalLabel:"")+"\nOttoman losses "+(b.Dead+(b.Landing?.Lost??0)).ToString("N0")+" · Defender losses "+(b.OurDead+(b.Landing?.Extra??0)).ToString("N0")+
+            "\nAmmunition "+(b.Ammo+(b.Landing?.Ammo??0))+" · Guards lost "+(b.InitialGuards-b.Guards)+" · Vitality lost "+(b.InitialHealth-b.Health)+
             (!b.Held && b.Health>0?"\n"+b.NextLine:"");
     }
 
     public static string Summary(PhasedAssault battle)
     {
         int injury = battle.InitialHealth - battle.Health;
-        return "Ottoman losses   " + Enemy(battle.Dead) + "\nDefender losses   " + Friendly(battle.OurDead) +
+        return "Ottoman losses   " + Enemy(battle.Dead+(battle.Landing?.Lost??0)) + "\nDefender losses   " + Friendly(battle.OurDead+(battle.Landing?.Extra??0)) +
             (injury > 0 ? "\nEmperor’s vitality   −" + Friendly(injury) : "");
     }
 
@@ -97,12 +98,12 @@ public static class AssaultDispatch
             if(battle.PersonalUsed)lines.AppendLine(battle.PersonalResult);
             lines.AppendLine();
         }
-        lines.Append("<b>Defender losses</b>   ").Append(Friendly(battle.OurDead)).Append('\n');
+        lines.Append("<b>Defender losses</b>   ").Append(Friendly(battle.OurDead+(battle.Landing?.Extra??0))).Append('\n');
         lines.Append(Breakdown(new[]{
-            ("infantry",battle.InitialInfantry-battle.Infantry), ("archers",battle.InitialArchers-battle.Archers),
-            ("cavalry",battle.InitialCavalry-battle.Cavalry), ("Varangians",battle.InitialGuards-battle.Guards)
+            ("infantry",battle.InitialInfantry-battle.Infantry+(battle.Landing?.FootLost??0)), ("archers",battle.InitialArchers-battle.Archers+(battle.Landing?.BowsLost??0)),
+            ("cavalry",battle.InitialCavalry-battle.Cavalry+(battle.InitialCavalry==0?(battle.Landing?.MountedLost??0):0)), ("Varangians",battle.InitialGuards-battle.Guards)
         },false)).Append("\n\n");
-        lines.Append("<b>Ottoman losses</b>   ").Append(Enemy(battle.Dead)).Append('\n');
+        lines.Append("<b>Ottoman losses</b>   ").Append(Enemy(battle.Dead+(battle.Landing?.Lost??0))).Append('\n');
         if(battle.Expanded)lines.AppendLine(battle.LossReport).AppendLine("Defenders lost to Ottoman missile fire: "+battle.MissileDefenderLoss);
         else lines.Append(Breakdown(battle.Mixed ? new[]{
             (Troops[1],battle.RoleLoss(0)), (Troops[0],battle.RoleLoss(1)), (Troops[2],battle.RoleLoss(2))
@@ -144,6 +145,7 @@ public static class AssaultDispatch
             lines.Append("The Varangian Guard holds the breach and brings down ").Append(Enemy(battle.BreachEnemyLoss)).Append(" attackers.\n");
         int injury=battle.InitialHealth-battle.Health;
         if(injury>0)lines.Append("\nEmperor’s vitality −").Append(Friendly(injury)).Append('.');
+        if(battle.Landing!=null)lines.AppendLine("\n"+battle.Landing.Log);
         return lines.ToString().TrimEnd();
     }
 

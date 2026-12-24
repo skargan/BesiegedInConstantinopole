@@ -45,7 +45,7 @@ public static class EspionageSystem
         if(CouncilActions.Int("iSpies")<level+1) return "Unknown";
         switch(level) {
             case 0: return OttomanFormations.Total.ToString("N0");
-            case FleetAgents-1: return PlayerCount.Of(NavalState.EnemyShips,"warship");
+            case FleetAgents-1: return PlayerCount.Of(NavalState.EnemyShips,"warship")+$" at sea · {Horn.Theirs} in the Horn · {Horn.DisabledOutside+Horn.DisabledInside} damaged";
             case LogisticsAgents-1: return SharedProvisions.Format(SharedProvisions.Stock(SharedProvisions.Camp))+" provisions · "+SharedProvisions.Format(SharedProvisions.OttomanDemand)+" per day · "+PlayerCount.Days(Mathf.FloorToInt((float)SharedProvisions.CampDays))+" remaining";
             case EngineeringAgents-1: return PlayerCount.Of(CouncilActions.Int("iTurkCannons"),"cannon")+(DailyLifeEvents.I("iOttGrandCannon")>0?" and the great bombard":"")+
                 "\nRamp "+VariableSingleton.GetPercentFloat("fSiegeRamp")+" · Tower "+SiegeEngineering.TowerStatus+" · Ram "+(VariableSingleton.GetBoolVariable("bBatteringRam")?"ready":"absent")+

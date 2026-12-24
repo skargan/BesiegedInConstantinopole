@@ -98,7 +98,7 @@ public static class TechnologySystem
     // The sea-wall action retains its existing price/output in this land-wall revision.
     public static float SeaRepairMultiplier => Has("RomanConcrete") ? .75f : 1f;
 
-    public static int FleetDefence => VariableSingleton.GetIntVariable("iFleet")==3 ? VariableSingleton.GetIntVariable("iShips")*(Has("ArtilleryShips")?2:1):0;
+    public static int FleetDefence => Horn.Support*(Has("ArtilleryShips")?2:1);
 
 
     public static int AssaultCost(int guns) =>
@@ -128,7 +128,7 @@ public static class TechnologySystem
         if(grand && CouncilActions.Int("iGrandCannon")!=2)return "Grand Cannon required";
         if(!grand && !Has("CounterCannons"))return "Research counter-battery artillery";
         if(!VariableSingleton.HasSiegeStarted())return "Available during siege";
-        if(!grand && CouncilActions.Int("iCannons")<5)return "Requires 5 cannons";
+        if(!grand && DefencePosture.LandGuns<5)return "Requires 5 cannons";
         if(!grand && CouncilActions.Int("iTurkCannons")==0)return "No enemy cannons";
         if(CouncilActions.Int("iAmmunition")<ArtilleryCost(grand))return "Insufficient ammunition";
         return null;

@@ -39,7 +39,44 @@ public class PhasedAssaultUI : MonoBehaviour
         description.enableAutoSizing=true;description.fontSizeMin=18;description.fontSizeMax=24;
         choices=CampaignHUD.Panel(panel.transform,"Command orders",new Vector2(.565f,.065f),new Vector2(.975f,.45f));
         choices.GetComponent<Image>().color=Color.clear;
-        CommandPost();
+        if(Battle.Landing==null)CommandPost();else LandingOrders();
+    }
+    void LandingOrders(){
+        var sea=Battle.Landing;
+        CommandPage("Boats off the "+sea.Coast.Name,$"{sea.Coast.Ships} ships are making for the sea wall with {sea.Men:N0} men. Our watch has {sea.Forces}. Chance of landing · {sea.Coast.Risk}%. Ammunition free after land orders · {sea.Available}.","naval-bosphorus");
+        for(int i=0;i<4;i++){
+            bool guns=(i&1)!=0,fire=(i&2)!=0;
+            int cost=(guns?sea.Guns:0)+(fire?5:0);
+            CommandOrder((sea.Coast.Bows>0?"Loose a volley":"Hold the shore")+(guns?" · "+sea.Guns+" guns":"")+(fire?" · Greek Fire":"")+(cost>0?"\n"+cost+" ammunition":""),
+                i,()=>{sea.Fire(guns,fire);Beachhead();},sea.CanFire(guns,fire),4);
+        }
+    }
+    void Beachhead(){
+        var sea=Battle.Landing;
+        if(sea.Ashore==0){LandingResult();return;}
+        if(!sea.Local){sea.Wait();Waterfront();return;}
+        CommandPage("The Beachhead",sea.Last+$"\nOur {sea.Forces} can strike the first {(sea.Ashore+1)/2} before the rest form up.","naval-smugglers");
+        CommandOrder("Drive them into the water\nDefeat · +10 breach pressure",0,()=>{if(sea.Fight(true,false))LandingResult();else Waterfront();});
+        CommandOrder("Wait for reinforcements\n+5 breach pressure",1,()=>{sea.Wait();Waterfront();});
+    }
+    void Waterfront(){
+        var sea=Battle.Landing;
+        CommandPage("The Enemy Has Landed",sea.Last+$"\n{sea.Ashore} attackers remain. {(sea.CanFight?$"Our strength · {sea.Forces}, {sea.Reinforcements}.":"The waterfront lies undefended.")} Defeat adds 15 breach pressure.","assault-reserves");
+        if(!sea.CanFight){
+            CommandOrder("Warn the land walls\n+15 breach pressure",0,()=>{sea.Fight(false,false);LandingResult();});
+        }else{
+        CommandOrder("Lead the charge\n+25% lethality · 30% risk of losing 15–110 vitality",0,()=>{sea.Fight(false,true);LandingResult();});
+        CommandOrder("Entrust the attack to the captains",1,()=>{sea.Fight(false,false);LandingResult();});
+        }
+        CommandOrder(CoastalLanding.CanFallBack?"Withdraw to the next wall":"There is nowhere left to retreat.",2,LeaveCoast,CoastalLanding.CanFallBack);
+    }
+    void LeaveCoast(){
+        Battle.LeaveCoast();AI.Instance.CommitPhased(Battle);CommandAftermath();
+    }
+    void LandingResult(){
+        var sea=Battle.Landing;
+        CommandPage("The coastal watch",sea.Last+$"\nTotal breach pressure from the shore · +{sea.Pressure}.","naval-expedition");
+        CommandOrder(Battle.Health>0?"To the land walls":"Receive the dispatch",0,()=>{if(Battle.Health>0)CommandPost();else LeaveCoast();});
     }
     int commandPageId;
     string exchangeReport="";
@@ -142,12 +179,13 @@ public class PhasedAssaultUI : MonoBehaviour
             return;
         }
         int needed=Battle.GuardsNeeded;
-        if(dispatchOnly){CommandResult(false);return;}
-        CommandPage("The breach",(Observing?"<b>Withdraw from the line.</b> Only the Emperor can release the personal Guard. ":"")+needed+" Varangians can hold the breach at the cost of their lives. You have "+Battle.Guards+" available.","assault-reserves");
+        if(dispatchOnly){CommandResult(!Battle.Practice&&!CoastalLanding.CanFallBack&&Battle.Guards>=Battle.GuardsNeeded);return;}
+        CommandPage("The breach",(Observing&&(Battle.Practice||CoastalLanding.CanFallBack)?"<b>Withdraw from the line.</b> Only the Emperor can release the personal Guard. ":"")+needed+" Varangians can hold the breach at the cost of their lives. You have "+Battle.Guards+" available.","assault-reserves");
         CommandOrder("Commit "+needed+" Varangians",0,()=>CommandResult(true),Battle.Guards>=needed,Observing?4:3);
-        CommandOrder(Observing?"Let the order stand":"Withdraw from this line",1,()=>CommandResult(false),true,Observing?4:3);
+        bool retreat=Battle.Practice||CoastalLanding.CanFallBack;
+        CommandOrder(retreat?(Observing?"Let the order stand":"Withdraw from this line"):Battle.Guards<needed?"The breach is lost":"There is nowhere left to retreat.",1,()=>CommandResult(false),retreat||Battle.Guards<needed,Observing?4:3);
         CommandOrder("Go to the parapet",2,Parapet,HasDeed(),Observing?4:3);
-        if(Observing)CommandOrder("Send me the final report",3,()=>CommandResult(false),true,4);
+        if(Observing)CommandOrder("Send me the final report",3,()=>CommandResult(!retreat&&Battle.Guards>=needed),true,4);
     }
     void Engage(){Battle.Clash();CommandStep();}
     void Reinforce(int share){Battle.AssignReserve(share);CommandStep();}
@@ -207,7 +245,7 @@ public class PhasedAssaultUI : MonoBehaviour
     }
     void CommandAftermath(){
         CommandPage(Battle.Health==0?"The Emperor falls":Battle.Held?"The line holds":"The line falls",
-            AssaultDispatch.CommandSummary(Battle),"assault-"+(Battle.Held?"line-holds":"reserves"));
+            AssaultDispatch.CommandSummary(Battle)+(Battle.Landing?.Reckoning.Length>0?"\n"+Battle.Landing.Reckoning:""),"assault-"+(Battle.Held?"line-holds":"reserves"));
         bool practice=Battle.CurrentCampaignPractice;
         if(practice)comparison=AssaultPractice.FinishAttempt(Battle);
         int rows=practice?4:3;

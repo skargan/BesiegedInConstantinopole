@@ -144,12 +144,12 @@ public static class PreparationCampaign
     }
     public static bool ChangeFleet(int mission,out string report)
     {
-        report="A fleet and an available route are required.";if(mission<0||mission>4||FleetMissionRules.Restricted(mission)||I("iShips")<=0||(mission==2&&!B("bStraitsOpen")))return false;
+        report="A fleet and an available route are required.";if(mission<0||mission>4||FleetMissionRules.Restricted(mission)||Horn.Outside<=0||(mission==2&&!B("bStraitsOpen")))return false;
         if(I("iFleet")==mission){report="The fleet already has those orders.";return false;}
         VariableSingleton.SetInt("iFleet",mission);FleetOperations.OrdersChanged(mission);VariableSingleton.SetInt("iFleetPrepared",0);report="The whole fleet receives its new mission. ";return true;
     }
-    [YarnCommand("PrepFleet")] public static void PrepareFleet(int mission){if(mission<0||mission>4||FleetMissionRules.Restricted(mission)||I("iShips")<=0||(mission==2&&!B("bStraitsOpen")))throw new InvalidOperationException("Fleet mission unavailable");VariableSingleton.SetInt("iFleet",mission);FleetOperations.OrdersChanged(mission);VariableSingleton.SetInt("iFleetPrepared",0);}
-    [YarnCommand("FleetRetreat")] public static void Retreat(){int sailed=Mathf.Max(0,I("iShips")),survived=(sailed+1)/2,damaged=(sailed-survived)/2;NavalState.SinkShips(sailed-survived-damaged);VariableSingleton.SetInt("iShips",survived);Add("iDamagedShips",damaged);VariableSingleton.SetInt("iFleet",3);VariableSingleton.SetInt("iFleetPrepared",0);}
+    [YarnCommand("PrepFleet")] public static void PrepareFleet(int mission){if(mission<0||mission>4||FleetMissionRules.Restricted(mission)||Horn.Outside<=0||(mission==2&&!B("bStraitsOpen")))throw new InvalidOperationException("Fleet mission unavailable");VariableSingleton.SetInt("iFleet",mission);FleetOperations.OrdersChanged(mission);VariableSingleton.SetInt("iFleetPrepared",0);}
+    [YarnCommand("FleetRetreat")] public static void Retreat(){int sailed=Mathf.Max(0,Horn.Outside),survived=(sailed+1)/2,damaged=(sailed-survived)/2;NavalState.SinkShips(sailed-survived-damaged);VariableSingleton.ChangeInt("iShips",-damaged);Add("iDamagedShips",damaged);VariableSingleton.SetInt("iFleet",3);VariableSingleton.SetInt("iFleetPrepared",0);}
     [YarnCommand("PrepGrain")] public static void Grain(int route)
     {
         int[] costs={4000,6000,3000},cargo={3000,5000,2500},days={30,45,21};if(route<0||route>2||I("iMoney")<costs[route]||(route==1&&!B("bStraitsOpen"))||(route==2&&GalataState==3))throw new InvalidOperationException("Grain mission unavailable");

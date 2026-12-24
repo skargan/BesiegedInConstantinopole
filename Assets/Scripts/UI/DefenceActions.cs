@@ -102,7 +102,7 @@ public class DefenseActions : MonoBehaviour
         if (abandonable) AbandonCurrentWall();
     }
 
-    public bool CanAbandonCurrentWall => !Committed && !VariableSingleton.Instance.EnduringWall.CityLost;
+    public bool CanAbandonCurrentWall => CoastalLanding.CanFallBack && !Committed && !VariableSingleton.Instance.EnduringWall.CityLost;
 
     public void AbandonCurrentWall()
     {

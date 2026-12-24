@@ -10,6 +10,7 @@ public partial class CouncilUI
  {
   string key=OrderKeys[unit];var item=VariableSingleton.Instance.RecruitmentPricelist.First(x=>x.GetVariableName()==key);int price=TrainingPool.UnitPrice(key,item.GetCost());int quantity=1;
   var pane=MilitaryCanvas((unit>=4?"Build ":"Train ")+TrainingPool.Name(key),MilitarySelectionDesk.Art[unit],"");screen.name="Military order screen";screen.transform.Find("Scene heading").gameObject.SetActive(false);ControlSingleton.Instance.ReturnAction=()=>{Hide();back();};
+  MilitarySelectionDesk.FitTrainingGroup(screen,pane,unit);
   CompactText(pane,TrainingPool.Name(key),.05f,.87f,.95f,.98f,30);
   CompactText(pane,price.ToString("N0")+" gold each \u00B7 "+TrainingPool.Duration(key)+" days"+(key=="iVarangians"?"\n"+CourtServiceBenefits.GuardAvailability:"")+"\nReady "+VariableSingleton.GetDate().AddDays(TrainingPool.Duration(key)).ToString("d MMM yyyy"),.05f,.72f,.95f,.87f,23);
   var count=CompactText(pane,"",.05f,.58f,.95f,.72f,32);count.alignment=TextAlignmentOptions.Center;

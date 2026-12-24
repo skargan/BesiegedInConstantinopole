@@ -478,7 +478,7 @@ title: story15
     You extend an offer of alliance to Angelo Lomellini. A well-placed bribe persuades an ambitious podestà to covertly support your cause, ensuring Galata becomes an invaluable ally in your defence against the Ottoman threat.
     <<Change fGalataRep 0.3>> 
     <<Change iMoney -7500>>
--> Send the Varangian Guard to seize Galata. Take the gates by night. <<if GetInt("iVarangians") >= 50 && GetInt("iShips") >= 7 && GetInt("iSecrets") >= 1>> #cost:Varangian_losses__warship_losses__one_Secret #odds:65 #intel:galata #inspect:On_either_outcome__lose_5_to_20_Varangians__7_warships_and_1_Secret__Success__take_control_of_Galata #need:iVarangians:50 #need:iShips:7 #need:iSecrets:1
+-> Send the Varangian Guard to seize Galata. Take the gates by night. <<if GetInt("iVarangians") >= 50 && ShipsAtSea() >= 7 && GetInt("iSecrets") >= 1>> #cost:Varangian_losses__warship_losses__one_Secret #odds:65 #intel:galata #inspect:On_either_outcome__lose_5_to_20_Varangians__7_warships_and_1_Secret__Success__take_control_of_Galata #need:iVarangians:50 #need:iShips:7 #need:iSecrets:1
     <<RndChange iVarangians -20 -5>>
     <<Change iShips -7>>
     <<Change iSecrets -1>>
@@ -620,7 +620,7 @@ title: story17
 ===
 title: story18
 ---
-<b>Siege Preparation — Orders for the Fleet</b>: <br> It is clear that the Empire is too weak to meet Mehmed in the open field, however our small, but professional fleet is one of the few tools we have which we could still use offensively against our enemy. Our fleet is currently {GetInt("iShips")}, while the Ottoman western fleet gathered for the siege by your estimation has around 31 galleys and a large number of rowboats. Our admirals think that victory in a direct battle is possible, but far from guaranteed. Some suggest that we should instead use the fleet in a more defensive manner. What shall be the purpose of our fleet during the siege? We will be able to change this mission at a later point, however we should consider carefully.
+<b>Siege Preparation — Orders for the Fleet</b>: <br> It is clear that the Empire is too weak to meet Mehmed in the open field, however our small, but professional fleet is one of the few tools we have which we could still use offensively against our enemy. Our fleet is currently {ShipsAtSea()}, while the Ottoman western fleet gathered for the siege by your estimation has around 31 galleys and a large number of rowboats. Our admirals think that victory in a direct battle is possible, but far from guaranteed. Some suggest that we should instead use the fleet in a more defensive manner. What shall be the purpose of our fleet during the siege? We will be able to change this mission at a later point, however we should consider carefully.
 {NavalReport()}
 -> The fleet should be used to raid Ottoman food shipping and disrupt their logistics <<if CanContestSea()>>
     Our fleet will now engage in raiding activities, interfering with Turkish supply routes, causing Ottoman food supplies to run out quicker than they would otherwise.

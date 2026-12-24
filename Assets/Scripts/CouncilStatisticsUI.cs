@@ -36,7 +36,7 @@ public partial class CouncilUI
             Pair("Manpower pool",N(RecruitmentLogistics.ManpowerPool)),Pair("Available manpower",N(RecruitmentLogistics.AvailableManpower)),
             Pair("Regulars in service",N(RecruitmentLogistics.Serving)),Pair("Troops in training",N(RecruitmentLogistics.Queued)),
             Pair("Ships being built",N(Queued("iShips"))),Pair("Cannons being built",N(Queued("iCannons"))),
-            Pair("Fleet report",CouncilActions.Int("iShips")>0&&CouncilActions.Int("iFleet")>=0?FleetOperations.DaysRemaining+" active days":"No active mission")
+            Pair("Fleet report",Horn.Outside>0&&CouncilActions.Int("iFleet")>=0&&CouncilActions.Int("iFleet")!=3&&CouncilActions.Int("iFleet")!=5?FleetOperations.DaysRemaining+" active days":"No active mission")
         };
         StatsLedger(panel.transform,"SPECIALISTS & COURT",people,0,false,CampaignStatusStrip.GroupColours[0]);
         StatsLedger(panel.transform,"RECRUITMENT & LOGISTICS",logistics,1,false,CampaignStatusStrip.GroupColours[1]);

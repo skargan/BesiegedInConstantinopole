@@ -15,10 +15,11 @@ public partial class CouncilUI
     {
         Open("Infirmary and Monasteries", "");
         ControlSingleton.Instance.ReturnAction=medicalReturnsToResearch?(System.Action)Technologies:Training;
-        SceneBackdrop.Apply(screen,medicalTab==1?"monastic-rediscovery":"infirmary",fitInsideFrame:medicalTab==1);
+        SceneBackdrop.Apply(screen,medicalTab==1?"monastic-rediscovery":"infirmary");
         foreach(Transform child in screen.transform)
             if(child.name!="Scene artwork" && child.name!="Imperial goldwork")child.gameObject.SetActive(false);
         var desk=CampaignHUD.Panel(screen.transform,"Infirmary desk",new Vector2(.505f,.025f),new Vector2(.985f,.975f));
+        SceneBackdrop.BesideDesk(screen,desk.transform,.565f);
         if(!VariableSingleton.HasSiegeStarted())
         {
             ImperialTheme.Panel(desk);

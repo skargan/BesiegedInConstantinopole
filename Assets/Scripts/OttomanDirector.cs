@@ -115,6 +115,12 @@ public static class OttomanDirector
     static void Reassess()
     {
         int[] weights={30,25,20,25};if(Personality==Temperament.Aggressive){weights[0]+=20;weights[1]+=10;}if(Personality==Temperament.Cautious){weights[1]+=15;weights[3]+=25;weights[0]-=15;}
+        if(Horn.CanBuild){
+            if(I("EstimateWall")>=75)weights[2]+=12;
+            if(I("LastAssaultCommitted")>0&&I("LastAssaultDead")>I("LastAssaultCommitted")*.6f)weights[2]+=12;
+            if(Own("iNavalEnemyLoss")>0&&Horn.Enemy>=12)weights[2]+=8;
+            if(Horn.Enemy<10||I("EstimateWall")<30)weights[2]=3;
+        }
         if(I("EstimateWall")<40)weights[0]+=25;if(DefencePosture.HornOpen)weights[2]=8;if(Own("iTurkShips")==0)weights[2]=0;if(Own("iTurkSpies")>5)weights[3]+=10;
         if(I("LastAssaultDead")>I("LastAssaultCommitted")*.6f&&I("LastAssaultCommitted")>0){weights[0]=Mathf.Max(5,weights[0]-20);weights[1]+=15;weights[3]+=10;}
         int roll=UnityEngine.Random.Range(0,weights.Sum());int pick=0;for(int i=0;i<4;i++){roll-=weights[i];if(roll<0){pick=i;break;}}
@@ -145,10 +151,10 @@ public static class OttomanDirector
     public static bool Legal(Operation op)
     {
         if(SiegeEngineering.Active && (op==Operation.BalkanAssault || op==Operation.IrregularAssault || op==Operation.JanissaryAssault) && SiegeEngineering.Capacity<=0)return false;
-        switch(op){case Operation.RaidVillages:return OttomanFormations.CanRaid;case Operation.OrderShip:return NavalState.CanCommission;case Operation.Discipline:return CanDiscipline;case Operation.Reinforce:return false;case Operation.Resupply:return SharedProvisions.Stock(SharedProvisions.Camp)<SharedProvisions.OttomanDemand;case Operation.AwaitOrders:return Own("iEnemyDelay")>0;case Operation.PrepareLadders:return SiegeEngineering.Active;case Operation.FillMoat:return MoatRecovery.Effectiveness>0;case Operation.ChainBattery:return !DefencePosture.HornOpen&&Own("iTurkCannons")>0&&I("Ammo")>0;case Operation.Bombard:case Operation.Carcasses:return Own("iTurkCannons")>0&&I("Ammo")>0;
+        switch(op){case Operation.RaidVillages:return OttomanFormations.CanRaid;case Operation.OrderShip:return NavalState.CanCommission;case Operation.Discipline:return CanDiscipline;case Operation.Reinforce:return false;case Operation.Resupply:return SharedProvisions.Stock(SharedProvisions.Camp)<SharedProvisions.OttomanDemand;case Operation.AwaitOrders:return Own("iEnemyDelay")>0;case Operation.PrepareLadders:return SiegeEngineering.Active;case Operation.FillMoat:return MoatRecovery.Effectiveness>0;case Operation.ChainBattery:return Horn.Chain&&Own("iTurkCannons")>0&&I("Ammo")>0;case Operation.Bombard:case Operation.Carcasses:return Own("iTurkCannons")>0&&I("Ammo")>0;
             case Operation.Mine:return OttomanFormations.Count(2)>0 && VariableSingleton.HasSiegeStarted();case Operation.Tower:return OttomanFormations.Count(10)>=250 && !VariableSingleton.GetBoolVariable("bSiegeTower");case Operation.Ram:return OttomanFormations.Count(10)>=100 && !VariableSingleton.GetBoolVariable("bBatteringRam");case Operation.Ramp:return MoatRecovery.Effectiveness<=0 && VariableSingleton.GetFloatVariable("fSiegeRamp")<1;case Operation.ArrowScreens:return I("ArrowScreens")<(SiegeEngineering.Active?SiegeEngineering.Rules.maxScreens:1);
             case Operation.BalkanAssault:return OttomanFormations.LineInfantry>0&&VariableSingleton.CompletedSiegeDays-I("LastLandAssault")>=2;case Operation.IrregularAssault:return Own("iOttUnitVolunteer")>0&&VariableSingleton.CompletedSiegeDays-I("LastLandAssault")>=2;case Operation.JanissaryAssault:return OttomanFormations.Janissaries>0&&VariableSingleton.CompletedSiegeDays-I("LastLandAssault")>=2;
-            case Operation.OverlandShips:return Own("iTurkShips")>0&&!DefencePosture.HornOpen;case Operation.NavalAssault:return Own("iTurkShips")>0&&DailyLifeEvents.I("iSeaRaidDue")==0;case Operation.SabotageFood:return Own("iTurkSpies")>0&&Own("iProvisions")>0;case Operation.Infiltrate:return Own("iTurkSpies")<10;case Operation.GalataAttack:return PreparationCampaign.CanAttackGalata;case Operation.Advance:return VariableSingleton.Instance.EnduringWall.GetHealth()<=0;default:return true;}
+            case Operation.OverlandShips:return Horn.CanBuild;case Operation.NavalAssault:return Horn.BattleReady;case Operation.SabotageFood:return Own("iTurkSpies")>0&&Own("iProvisions")>0;case Operation.Infiltrate:return Own("iTurkSpies")<10;case Operation.GalataAttack:return PreparationCampaign.CanAttackGalata;case Operation.Advance:return VariableSingleton.Instance.EnduringWall.GetHealth()<=0;default:return true;}
     }
     public static void Observe(bool combat)
     {

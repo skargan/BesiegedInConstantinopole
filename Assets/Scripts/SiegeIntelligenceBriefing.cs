@@ -1,9 +1,10 @@
 public static class SiegeIntelligenceBriefing
 {
+    public static bool HasReport => VariableSingleton.HasSiegeStarted() && AI.Instance!=null && !string.IsNullOrWhiteSpace(AI.Instance.LastReport);
     public static string Text()
     {
         if(!VariableSingleton.HasSiegeStarted())return "The siege has not begun. There is no daily Ottoman operation to report yet.\n\nAgents improve access to enemy information; the intelligence cards show what your present network can establish.";
-        string report=AI.Instance==null?"":AI.Instance.LastReport;
+        string report=HasReport?AI.Instance.LastReport:"";
         string actual=string.IsNullOrEmpty(report)?"No current operation report is available. Advance the turn to receive the next report.":report;
         string advice=null;
         if(report.Contains("provisions"))advice="The Ottomans have spent the day replenishing their stores. Disrupting their supplies can force another such delay. Exact stock information depends on your agents.";

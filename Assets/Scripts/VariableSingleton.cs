@@ -183,7 +183,9 @@ public class VariableSingleton : MonoBehaviour
     static public void ChangeBool(string varName, bool newValue)
     {
         if(varName=="bCharNomad3" && newValue && DailyLifeEvents.I("iTurkPolicy")==1)return;
+        if(varName=="bGoldenHornChain"&&newValue&&DailyLifeEvents.I("iPortBroken")>0)return;
         bDict[varName] = newValue;
+        if(varName=="bGoldenHornChain"&&!newValue)Horn.Merge();
         CourtRoster.Record(varName,newValue);
         Achievements.CheckCampaign();
     }
@@ -499,6 +501,7 @@ public class VariableSingleton : MonoBehaviour
         foreach(var f in OttomanFormations.All)iDict.Remove(f.Key);
         foreach(var key in OttomanFormations.Pools)iDict.Remove(key);
         foreach (var pair in data.ints) iDict[pair.key] = pair.value;
+        Horn.Restore();
         OttomanFormations.Initialize(iDict,true);
         NeutraliseRetiredFactions();
         // Older campaigns began without Sphrantzes until the wardrobe audience. Preserve recorded removals.

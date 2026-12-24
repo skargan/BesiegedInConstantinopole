@@ -44,6 +44,7 @@ public sealed class ConstantinopleVicinityUI:MonoBehaviour
         var scroll=viewport.AddComponent<MapDragScrollRect>();scroll.viewport=(RectTransform)viewport.transform;scroll.content=ui.map;scroll.inertia=false;scroll.movementType=ScrollRect.MovementType.Clamped;scroll.scrollSensitivity=0;
         ui.detail=CampaignHUD.Panel(root.transform,"Local site information",new Vector2(.80f,.16f),new Vector2(.975f,.89f)).transform;ImperialTheme.Panel(ui.detail.gameObject,false);
         if(VariableSingleton.HasSiegeStarted())VicinityCampArt.Add(ui.map,ui.Select);
+        if(Horn.Known)ui.Marker(new Site("slipways","Slipways",.47f,.42f,"The timber road behind Galata."));
         foreach(var site in Sites){if(site.Id=="rumeli"&&!MapLandmarks.FortressVisible)continue;ui.Marker(site);}
         var minus=CampaignHUD.MakeButton(root.transform,"−",new Vector2(.03f,.015f),new Vector2(.085f,.065f),()=>ui.Resize(ui.zoom/1.3f));
         CampaignHUD.MakeButton(root.transform,"Fit",new Vector2(.09f,.015f),new Vector2(.17f,.065f),()=>{ui.Resize(1);ui.map.anchoredPosition=Vector2.zero;});
@@ -51,7 +52,7 @@ public sealed class ConstantinopleVicinityUI:MonoBehaviour
         ui.Select(Sites[0]);
     }
     void Marker(Site site){
-        var button=CampaignHUD.MakeButton(map,site.Id=="city"?"C":"",site.Point,site.Point,()=>{if(site.Id=="blachernae")Navigate("palace");else Select(site);});button.name="Local site "+site.Id;
+        var button=CampaignHUD.MakeButton(map,site.Id=="city"?"C":"",site.Point,site.Point,()=>{if(site.Id=="city"||site.Id=="slipways")DefenceMap.Open(null,site.Id=="slipways"?6:0);else if(site.Id=="blachernae")Navigate("palace");else Select(site);});button.name="Local site "+site.Id;
         var rect=(RectTransform)button.transform;rect.sizeDelta=Vector2.one*site.Size;
         if(site.Id=="city")CapitalSeal.Add(button.transform);
         else SetSiteIcon(button,site);
@@ -69,7 +70,7 @@ public sealed class ConstantinopleVicinityUI:MonoBehaviour
         switch(site.Id){
             case "rumeli":case "anadolu":case "therapia":case "stadia":symbol="fortress";break;
             case "blachernae":symbol="palace";break;
-            case "galata":case "horn":symbol="harbour";break;
+            case "slipways":case "galata":case "horn":symbol="harbour";break;
             case "chalcedon":symbol="church";break;
             case "prinkipo":symbol="island";break;
             default:symbol="settlement";break;

@@ -10,6 +10,7 @@ public sealed class OttomanActivityView
     static readonly System.Random artRandom=new System.Random();
     static int lastArt=-1;
     readonly GameObject panel;
+    readonly Button shoreline;
     readonly RawImage painting;
     readonly TMP_Text day,report,ladderStock;
     readonly ScrollRect scroll;
@@ -68,15 +69,21 @@ public sealed class OttomanActivityView
         }
         proceed.transform.SetParent(panel.transform,false);var r=proceed.GetComponent<RectTransform>();r.anchorMin=new Vector2(.045f,.025f);r.anchorMax=new Vector2(.955f,.092f);r.offsetMin=r.offsetMax=Vector2.zero;
         proceed.gameObject.SetActive(true);ImperialTheme.Button(proceed);
+        shoreline=CampaignHUD.MakeButton(panel.transform,"Watch",new Vector2(.045f,.025f),new Vector2(.475f,.092f),()=>DefenceMap.Open(Refresh,Horn.Quiet?4:0));
+        shoreline.gameObject.SetActive(false);
     }
     public void Show(bool assault){
         panel.SetActive(true);ArtworkIndex=NextArtwork();painting.texture=Resources.Load<Texture2D>(ArtPaths[ArtworkIndex]);
         if(painting.texture!=null)painting.GetComponent<AspectRatioFitter>().aspectRatio=painting.texture.width/(float)painting.texture.height;
         var button=panel.GetComponentInChildren<Button>(true);var caption=button.GetComponentInChildren<TMP_Text>(true);caption.text=assault?"Prepare the defence":"Continue";
+        bool offer=!assault&&(Horn.Quiet||Horn.Known);
+        shoreline.gameObject.SetActive(offer);
+        shoreline.GetComponentInChildren<TMP_Text>().text=Horn.Quiet?"Investigate":"Harbour orders";
+        button.GetComponent<RectTransform>().anchorMin=new Vector2(offer?.49f:.045f,.025f);
         Refresh();scroll.verticalNormalizedPosition=1;
     }
     public void Hide()=>panel.SetActive(false);
-    public static float[] Progress()=>new[]{Mathf.Clamp01(VariableSingleton.GetFloatVariable("fSiegeRamp")),SiegeEngineering.TowerPercent/100f,VariableSingleton.GetBoolVariable("bBatteringRam")?1f:0f,DailyLifeEvents.I("iOttArrowScreens")>0?1f:0f,Mathf.Clamp01(DailyLifeEvents.I("iOttHornWorks")/100f),Mathf.Clamp01(DailyLifeEvents.I("iOttChainDamage")/100f),Mathf.Clamp01(VariableSingleton.GetFloatVariable("fMoat"))};
+    public static float[] Progress()=>new[]{Mathf.Clamp01(VariableSingleton.GetFloatVariable("fSiegeRamp")),SiegeEngineering.TowerPercent/100f,VariableSingleton.GetBoolVariable("bBatteringRam")?1f:0f,DailyLifeEvents.I("iOttArrowScreens")>0?1f:0f,Horn.Known?Mathf.Clamp01(DailyLifeEvents.I("iOttHornWorks")/100f):0f,Mathf.Clamp01(DailyLifeEvents.I("iOttChainDamage")/100f),Mathf.Clamp01(VariableSingleton.GetFloatVariable("fMoat"))};
     public void Refresh(){
         day.text="Siege day "+VariableSingleton.SiegeDay;
         report.text=AI.Instance.LastReport;
@@ -86,6 +93,8 @@ public sealed class OttomanActivityView
         report.rectTransform.sizeDelta=new Vector2(0,Mathf.Max(viewport.height,report.GetPreferredValues(report.text,viewport.width,99999).y+12));report.rectTransform.anchoredPosition=Vector2.zero;
         var values=Progress();for(int i=0;i<values.Length;i++){
             statuses[i].text=i>=1&&i<=3?(values[i]>0?"Ready":"Not built"):Mathf.RoundToInt(values[i]*100)+"%";
+            if(i==4&&!Horn.Known)statuses[i].text=Horn.Chain?"Unconfirmed":"—";
+            if(i==4&&Horn.Known&&DailyLifeEvents.I("iPortSurvey")==0&&values[i]<1){statuses[i].text="Under construction";values[i]=0;}
             if(i==1)statuses[i].text=SiegeEngineering.TowerStatus;
             if(i==3 && SiegeEngineering.Active && engineeringKnown)statuses[i].text=$"{SiegeEngineering.Screens:N0} in camp";
             fills[i].rectTransform.anchorMax=new Vector2(values[i],1);

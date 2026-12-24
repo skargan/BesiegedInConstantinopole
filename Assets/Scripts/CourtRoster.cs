@@ -51,7 +51,7 @@ public static class CourtRoster
         if(id>=100)return new[]{"Infantry lethality +12%.","Aid acceptance +12 percentage points.","Wall defence +4 points.","Cannon lethality +12%.","Effective army morale in breach tests +6 points.","Assault casualty bonus +9%."}[id-100];
         switch(id){
             case 0:return "Infantry lethality +15%.";
-            case 1:return "Ranged lethality +15% while the fleet defends the harbour."+(CouncilActions.Int("iFleet")==3&&CouncilActions.Int("iShips")>0?" Active.":" Currently inactive.");
+            case 1:return "Ranged lethality +15% while the fleet defends the harbour."+(Horn.Support>0?" Active.":" Currently inactive.");
             case 2:return "Wall repair labour cost −15%.";
             case 3:return "Assault casualty bonus +15%.";
             case 4:return "Aid acceptance +20 percentage points.";

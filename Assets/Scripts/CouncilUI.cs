@@ -763,7 +763,7 @@ public partial class CouncilUI : MonoBehaviour
     private void CourtBonuses(Transform row,int person,float left=.64f)
     {
         bool commanding=CouncilActions.Int("iCommander")==person;
-        bool harbourDefended=person!=1 || (CouncilActions.Int("iFleet")==3 && CouncilActions.Int("iShips")>0);
+        bool harbourDefended=person!=1 || (Horn.Support>0);
         string passive=CourtRoster.CharacterBenefit(person);
         string command=CourtRoster.CommanderBenefit(person);
         switch(person){
@@ -922,7 +922,7 @@ public partial class CouncilUI : MonoBehaviour
         string line=VariableSingleton.Instance.EnduringWall.GetCodeName();
         bool last=line=="InnerWall"||WallRepairRules.InnerWallsSalvaged;
         string wall=line=="OuterWall"?"Theodosian Wall":line=="MiddleWall"?"Constantinian Wall":"Severan Wall";
-        Order(3,"Abandon wall","Withdraw the garrison from the "+wall+".",last?"Last line of defence · The City will fall":"Surrender this wall permanently","Withdraw",()=>defence.AbandonCurrentWall(),true).interactable=defence!=null&&defence.CanAbandonCurrentWall;
+        Order(3,"Abandon wall","Withdraw the garrison from the "+wall+".",last?"There is nowhere left to retreat.":"Surrender this wall permanently","Withdraw",()=>defence.AbandonCurrentWall(),true).interactable=defence!=null&&defence.CanAbandonCurrentWall;
         Order(2,"Sally out","Choose a target and how many riders to send beyond the gates.","Requires cavalry · Riders risk being cut off","Plan sortie",()=>SallyOrders());
         bool fired=false;
         string reason=TechnologySystem.ArtilleryUnavailable(false);

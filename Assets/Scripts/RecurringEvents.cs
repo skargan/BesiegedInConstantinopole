@@ -2,7 +2,7 @@ using System.Linq;
 using Yarn.Unity;
 public static class RecurringEvents
 {
-    public static int FleetDefensiveDamage=>CouncilActions.Int("iShips")*4*(TechnologySystem.Has("ArtilleryShips")?2:1);
+    public static int FleetDefensiveDamage=>Horn.Support*4*(TechnologySystem.Has("ArtilleryShips")?2:1);
     public static bool HarvestDue => CouncilActions.Int("iHarvestDay")>0 && CouncilActions.Int("iHarvestDay")<=TrainingPool.Day(VariableSingleton.GetDate());
     public static bool Eligible(int id)
     {

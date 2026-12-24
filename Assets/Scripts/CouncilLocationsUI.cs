@@ -10,15 +10,20 @@ public partial class CouncilUI
     private static readonly Sprite[] locationPaintings=new Sprite[3];
     public void Palace()=>Location(0);
     public void HagiaSophia()=>Location(2);
+    private void HideRoomScroll()
+    {
+        // The track belongs to the screen, so hiding the viewport alone leaves it visible.
+        var viewport=body.parent.GetComponent<ScrollRect>();
+        viewport.gameObject.SetActive(false);
+        if(viewport.verticalScrollbar!=null)viewport.verticalScrollbar.gameObject.SetActive(false);
+    }
     private void Location(int place)
     {
         string[] titles={"The Palace","The Palace Garden","Hagia Sophia"};
         string[] art={"palace-interior","palace-garden","hagia-sophia"};
         string subtitle=place==2?PalaceLocations.VisitSanctuary():"";
         Open(titles[place],subtitle);
-        body.parent.gameObject.SetActive(false);
-        var scrollbar=body.parent.GetComponent<ScrollRect>().verticalScrollbar;
-        if(scrollbar!=null)scrollbar.gameObject.SetActive(false);
+        HideRoomScroll();
         if(place==2&&!string.IsNullOrEmpty(subtitle)){
             // Keep the sanctuary message beside the title so the painting can use the space beneath.
             var message=screen.transform.Find("Council introduction").GetComponent<TMPro.TMP_Text>();
@@ -38,7 +43,7 @@ public partial class CouncilUI
         if(place==0){
             LocationHotspot.Create(holder.transform,"To the garden",GardenDoor(),Garden);
             LocationHotspot.Create(holder.transform,"Hagia Sophia",PalaceCathedral(),HagiaSophia);
-            LocationHotspot.Create(holder.transform,"Defence of the walls",PalaceObjectContours.DefenceMap,PalaceActions);
+            LocationHotspot.Create(holder.transform,"Defence of the walls",PalaceObjectContours.DefenceMap,()=>DefenceMap.Open());
             LocationHotspot.Create(holder.transform,"The Emperor's chamber",PalaceObjectContours.PalaceToChamber,PrivateChamber);
             for(int shelf=0;shelf<PalaceObjectContours.LibraryShelves.Length;shelf++){
                 int book=shelf;
@@ -85,7 +90,7 @@ public partial class CouncilUI
     private static Sprite privateChamberPainting;
     public void PrivateChamber()
     {
-        Open("The Emperor's Chamber","");ControlSingleton.Instance.ReturnAction=Palace;body.parent.gameObject.SetActive(false);
+        Open("The Emperor's Chamber","");ControlSingleton.Instance.ReturnAction=Palace;HideRoomScroll();
         var region=CampaignHUD.Panel(screen.transform,"Private chamber region",new Vector2(.025f,.115f),new Vector2(.975f,.87f));region.GetComponent<Image>().color=Color.clear;
         var holder=CampaignHUD.Panel(region.transform,"Private chamber painting",Vector2.zero,Vector2.one);
         var image=holder.GetComponent<Image>();image.raycastTarget=false;

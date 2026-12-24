@@ -162,6 +162,13 @@ public sealed class CouncilChamberCapture : MonoBehaviour
         inscription.OnPointerClick(pointer);
         Check(overlay.alpha==1&&!string.IsNullOrEmpty(quote.QuoteId),"inscription reveals the current council quote");
         yield return Capture("gospel-quotation");
+        string firstQuote=quote.QuoteId;
+        var close=overlay.GetComponentsInChildren<Button>().Single(b=>b.name=="Close wisdom");
+        Check(close.IsInteractable()&&overlay.blocksRaycasts,"visible quote accepts close");
+        close.onClick.Invoke();
+        Check(overlay.alpha==0&&!overlay.blocksRaycasts&&!close.IsInteractable(),"closed quote releases pointer");
+        inscription.OnPointerClick(pointer);
+        Check(overlay.alpha==1&&quote.QuoteId==firstQuote,"inscription restores the same wisdom");
         inscription.OnPointerClick(pointer);
         Check(overlay.alpha==0&&State()==prior&&JsonUtility.ToJson(UnityEngine.Random.state)==random,
             "second click hides quote without advancing or changing the campaign");

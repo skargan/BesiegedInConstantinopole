@@ -49,7 +49,9 @@ public static class JournalStrategicStatus
     }
     static List<Indicator> Rows(System.Func<string,int> number,System.Func<string,bool> flag,System.Func<string,bool> recorded,string union,string customs,double penalty){
         int galata=number("iGalataState"),shortageDays=number("iHungerDays");
-        var dominance=NavalState.CompareFleets(number("iShips"),number("iTurkShips"));
+        bool chain=flag("bGoldenHornChain");
+        int inside=chain?number("iPortShips"):0, enemyInside=chain?number("iOttHornShips"):0;
+        var dominance=NavalState.CompareFleets(number("iShips")-inside-(chain?System.Math.Abs(number("iPortPassage")):0),number("iTurkShips")-enemyInside);
         string foodStatus=shortageDays==0?"No shortages":
             "Shortage day "+shortageDays+" · Public morale −"+SharedProvisions.Format(penalty)+" points";
         var rows=new List<Indicator>{
@@ -58,6 +60,7 @@ public static class JournalStrategicStatus
             new Indicator("marriage","Emperor’s marriage",CourtIntrigue.MarriageStatus(number("iLadyMarriageState"),number("iLadyRoute")==1)),
             new Indicator("food","Food situation",foodStatus),
             new Indicator("bosphorus","Bosphorus Passage",flag("bStraitsOpen")?"Open":"Closed"),
+            new Indicator("horn","Golden Horn",Horn.Status(chain,inside,enemyInside)),
             new Indicator("chain","Golden Horn Chain",flag("bGoldenHornChain")?"Present":"Absent"),
             new Indicator("galata","Galata Alignment",galata==3?"Pro-Ottoman":galata==1||galata==2?"Pro-Emperor":"Neutral"),
             new Indicator("union","Union of Florence",union),
